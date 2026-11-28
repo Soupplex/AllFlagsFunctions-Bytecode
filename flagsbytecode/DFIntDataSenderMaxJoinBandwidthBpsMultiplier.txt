@@ -10,7 +10,7 @@ Operação  : 0x472c520: mov/math reg, [flag] ; fn=0x472c460..0x472c768
     Padrão  : DFIntDataSenderMaxJoinBandwidthBpsMultiplier = 100000000 (default) [int, mode=2]
     Papel   : Parâmetro de configuração lido diretamente pela rotina
     Fórmula : v4 ? DFIntDataSenderMaxBandwidthBpsMultiplier : DFIntDataSenderMaxJoinBandwidthBpsMultiplier
-    Altera  : this->s32_48, this->largeDataSenderMinBandwidthBps_0x78, this->largeDataSenderMaxBandwidthBps_0x7c, this->f64_50
+    Altera  : this->f64_48, this->largeDataSenderMinBandwidthBps_0x78, this->largeDataSenderMaxBandwidthBps_0x7c, this->f64_50
   
   === [Contexto do Chamador (Parent Caller Stack Trace & RCX/RDX)] ===
     Caller @0x472c28e (in fn_0x472bc70): call 0x472c460  [rcx = rcx (this), arg2 = rdx/xmm1 (param_2)]
@@ -25,18 +25,18 @@ Operação  : 0x472c520: mov/math reg, [flag] ; fn=0x472c460..0x472c768
     struct RBX::DataSender {
       /* +0x0 */ void*   ptr_0;
       /* +0x8 */ float   f32_8;
-      /* +0x48 */ int32_t s32_48;
+      /* +0x48 */ double  f64_48;
       /* +0x50 */ double  f64_50;
       /* +0x78 */ int32_t largeDataSenderMinBandwidthBps_0x78;
       /* +0x7c */ int32_t largeDataSenderMaxBandwidthBps_0x7c;
     };
     
     void RBX::DataSender::func_0x472c460(RBX::DataSender* this, double param_2) {
-      this->s32_48 = 0;
+      this->f64_48 = 0;
     
       if (DFFlagTrackNetworkSenderStall) { // current: true
         auto* v1 = this->ptr_0;
-        v1->u64_2cf0.assign(v1->ptr_3b28->u64_870 - v1->u64_3fc0 + v1->u64_3be8 + v1->u64_3bb8);
+        call_0x47e6fa0(&v1->u64_2cf0, v1->ptr_3b28->u64_870 - v1->u64_3fc0 + v1->u64_3be8 + v1->u64_3bb8);
       }
     
       double prev_f64_50 = this->f64_50;
@@ -45,7 +45,7 @@ Operação  : 0x472c520: mov/math reg, [flag] ; fn=0x472c460..0x472c768
       bool v4 = this->ptr_0->vfunc_0x2e0();
       int32_t v5 = v4 ? DFIntDataSenderMaxBandwidthBpsMultiplier : DFIntDataSenderMaxJoinBandwidthBpsMultiplier;
       auto v6 = std::clamp(param_2 - prev_f64_50, 1.0 / (double)DFIntDataSenderRate, (double)DFIntBandwidthManagerDataSenderMaxWorkCatchupMs / 1000.0); // 0.0042, 1
-      this->s32_48 = std::min(v3 / DFIntDataSenderRate * v5, (int32_t)((double)v3 * v6));
+      this->f64_48 = std::min(v3 / DFIntDataSenderRate * v5, (int32_t)((double)v3 * v6));
       auto v7 = (double)DFIntLargeDataSenderMinBandwidthBps * v6;
       this->largeDataSenderMinBandwidthBps_0x78 = (int32_t)v7;
       auto* v8 = this->ptr_0;
@@ -69,7 +69,7 @@ Operação  : 0x472c520: mov/math reg, [flag] ; fn=0x472c460..0x472c768
       this->f64_50 = param_2;
     
       if (this->f32_8 < 1.0f) {
-        this->s32_48 = (int32_t)((float)this->s32_48 * this->f32_8);
+        this->f64_48 = (int32_t)((float)this->f64_48 * this->f32_8);
       }
     }
   
@@ -94,7 +94,7 @@ Operação  : 0x472c520: mov/math reg, [flag] ; fn=0x472c460..0x472c768
     0x472c4b2 | 48 03 91 e8 3b 00 00               | add rdx, qword ptr [rcx + 0x3be8]
     0x472c4b9 | 48 03 91 b8 3b 00 00               | add rdx, qword ptr [rcx + 0x3bb8]
     0x472c4c0 | 48 81 c1 f0 2c 00 00               | add rcx, 0x2cf0
-    0x472c4c7 | e8 d4 aa 0b 00                     | call 0x47e6fa0 ; std::string::assign
+    0x472c4c7 | e8 d4 aa 0b 00                     | call 0x47e6fa0
     L_0x472c4cc:
     0x472c4cc | 48 8b 0f                           | mov rcx, qword ptr [rdi]
     0x472c4cf | f2 0f 10 77 50                     | movsd xmm6, qword ptr [rdi + 0x50]
@@ -296,7 +296,7 @@ Operação  : 0x472c520: mov/math reg, [flag] ; fn=0x472c460..0x472c768
             local_0x30 = this->s32_0;
             float mem_2_2 = local_0x30;
             local_0x30 = 716;
-            FLog::Log("[DFLog::PPJProgressHalt] {}: {} queue has been empty for {} frames", "hSA] Rollback: No node found for attribute {}, skipping", f_8->u64_18, mem_2_2);
+            FLog::Log("[DFLog::PPJProgressHalt] {}: {} queue has been empty for {} frames", "QueueEmpty", f_8->u64_18, mem_2_2);
           }
     
           bool ret_0x295e5e0_1 = call_0x295e5e0(this->ptr_8->u64_10);
@@ -305,18 +305,24 @@ Operação  : 0x472c520: mov/math reg, [flag] ; fn=0x472c460..0x472c768
             uint64_t local_0xf0;
             call_0x746610(&local_0xf0, this->ptr_8->u64_8);
             uint64_t local_0x3d0;
-            local_0x3d0.assign();
+            call_0x2dc1640(&local_0x3d0);
             auto ret_0x4954e70_4 = call_0x4954e70(global_0x84bc6dc);
             local_0x40 = ret_0x4954e70_4;
             local_0x30 = "Reason";
+            uint64_t local_0x94;
+            auto local_0x34 = local_0x94;
             auto local_0x38 = 6;
-            auto local_0xa0 = "hSA] Rollback: No node found for attribute {}, skipping";
-            auto local_0xa8 = 10;
+            uint64_t local_0x9c;
+            auto local_0x3c = local_0x9c;
             void* local_0x160;
-            (*(((uint8_t*)&local_0x160 + local_0x160->s32_4)->u64_0)->u64_10)(((uint8_t*)&local_0x160 + local_0x160->s32_4), &local_0x30, &local_0xa0, 1);
+            (*(((uint8_t*)&local_0x160 + local_0x160->s32_4)->u64_0)->u64_10)(((uint8_t*)&local_0x160 + local_0x160->s32_4), &local_0x30, std::string_view("QueueEmpty", 10), 1);
             call_0x4954e70(ret_0x4954e70_4);
             local_0x30 = "NumFramesStuck";
+            uint64_t local_0xb4;
+            local_0x34 = local_0xb4;
             local_0x38 = 14;
+            uint64_t local_0xbc;
+            local_0x3c = local_0xbc;
             call_0x2dbd340(&local_0x3d0, &local_0x30, this->s32_0);
             uint64_t local_0x418;
             call_0x2db2c00(&local_0x418);
@@ -357,7 +363,7 @@ Operação  : 0x472c520: mov/math reg, [flag] ; fn=0x472c460..0x472c768
     0x47e6ff3 | 48 8b 47 08                        | mov rax, qword ptr [rdi + 0x8]
     0x47e6ff7 | 3b 08                              | cmp ecx, dword ptr [rax]
     0x47e6ff9 | 0f 86 f5 01 00 00                  | jbe 0x47e71f4
-    0x47e6fff | 48 8d 35 42 a5 c9 02               | lea rsi, [rip + 0x2c9a542] ; "hSA] Rollback: No node found for attribute {}, skipping"
+    0x47e6fff | 48 8d 35 42 a5 c9 02               | lea rsi, [rip + 0x2c9a542] ; "QueueEmpty"
     0x47e7006 | 80 3d ab be 94 03 00               | cmp byte ptr [rip + 0x394beab], 0x0 ; DFFlagTrackDPJProgress
     0x47e700d | 0f 84 cc 00 00 00                  | je 0x47e70df
     0x47e7013 | 48 8b 05 66 05 95 03               | mov rax, qword ptr [rip + 0x3950566] ; DFLogPPJProgressHalt
@@ -416,7 +422,7 @@ Operação  : 0x472c520: mov/math reg, [flag] ; fn=0x472c460..0x472c768
     0x47e70ff | e8 0c f5 f5 fb                     | call 0x746610
     0x47e7104 | 90                                 | nop
     0x47e7105 | 48 8d 8d d0 02 00 00               | lea rcx, [rbp + 0x2d0]
-    0x47e710c | e8 2f a5 5d fe                     | call 0x2dc1640 ; std::string::assign
+    0x47e710c | e8 2f a5 5d fe                     | call 0x2dc1640
     0x47e7111 | 48 8d 05 b0 73 a0 02               | lea rax, [rip + 0x2a073b0] ; "Reason"
     0x47e7118 | 48 89 45 90                        | mov qword ptr [rbp - 0x70], rax
     0x47e711c | 48 c7 45 98 06 00 00 00            | mov qword ptr [rbp - 0x68], 0x6

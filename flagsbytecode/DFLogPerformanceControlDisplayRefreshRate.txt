@@ -13,9 +13,8 @@ Operação  : 0x2014963: mov/math reg, [flag] ; fn=0x2014850..0x2014b69
     Fórmula : (uint64_t)DFLogPerformanceControlDisplayRefreshRate >> 8
     Fórmula : (uint8_t)DFLogPerformanceControlDisplayRefreshRate >= 6 && (uint8_t)v9 >= 4
     Fórmula : "[DFLog::PerformanceControlDisplayRefreshRate] getPrimaryDisplayRefreshRate SUCCESS: Found {} Hz, VRR: {}"
-    Fórmula : *(uint32_t*)((uint8_t*)&DFLogPerformanceControlDisplayRefreshRate + 0x4)
-    Fórmula : *(uint32_t*)((uint8_t*)&DFLogPerformanceControlDisplayRefreshRate + 0xc)
-    Altera  : this->f64_8, this->s32_18, this->u8_1c, this->f64_28, this->f64_40, this->u8_48
+    Fórmula : "[DFLog::PerformanceControlDisplayRefreshRate] getPrimaryDisplayRefreshRate FAILED: Could not retrieve screen info. Defaulting to {} Hz"
+    Altera  : this->f64_8, this->f32_18, this->f32_1c, this->f64_28, this->f64_40, this->u8_48
     Wasm    : .data=0x124f350 [via DFIntNetworkBandwidthEarlyWindowSec]
     [Wasm]  : w2c_WebClient_f71657(&NetworkBandwidthEarlyWindowSec)
   
@@ -24,8 +23,8 @@ Operação  : 0x2014963: mov/math reg, [flag] ; fn=0x2014850..0x2014b69
     // Co-flags: FFlagApplicationFrameRatePolicy3(true)
     struct RBX::PerformanceControl {
       /* +0x8 */ double  f64_8;
-      /* +0x18 */ int32_t s32_18;
-      /* +0x1c */ uint8_t u8_1c;
+      /* +0x18 */ float   f32_18;
+      /* +0x1c */ float   f32_1c;
       /* +0x28 */ double  f64_28;
       /* +0x30 */ double  f64_30;
       /* +0x40 */ double  f64_40;
@@ -35,7 +34,7 @@ Operação  : 0x2014963: mov/math reg, [flag] ; fn=0x2014850..0x2014b69
     void RBX::PerformanceControl::func_0x2014850(RBX::PerformanceControl* this) {
       call_0x29aab60();
       double v1;
-      void* local_0x78;
+      uint64_t local_0x78;
     
       if (global_0x84a44d6 != 0 && FFlagApplicationFrameRatePolicy3) { // current: true
         auto ret_0x29aab60_3 = call_0x29aab60();
@@ -43,11 +42,7 @@ Operação  : 0x2014963: mov/math reg, [flag] ; fn=0x2014850..0x2014b69
         auto ret_0x29aabf0_5 = call_0x29aabf0(ret_0x29aab60_3);
     
         if (((uint8_t)local_0x78 & 0x1) != 0) {
-          if ((local_0x78 & 0xfffffffffffffffeULL)->ptr_0 == 3) {
-            if (!atomic_cas(&(local_0x78 & 0xfffffffffffffffeULL)->ptr_0, (local_0x78 & 0xfffffffffffffffeULL)->ptr_0, 1)) {
-              call_0xdac0(local_0x78 & 0xfffffffffffffffeULL);
-            }
-          } else {
+          if ((local_0x78 & 0xfffffffffffffffeULL)->u64_0 != 3 || !atomic_cas(&(local_0x78 & 0xfffffffffffffffeULL)->u64_0, (local_0x78 & 0xfffffffffffffffeULL)->u64_0, 1)) {
             call_0xdac0(local_0x78 & 0xfffffffffffffffeULL);
           }
         }
@@ -60,8 +55,8 @@ Operação  : 0x2014963: mov/math reg, [flag] ; fn=0x2014850..0x2014b69
     
       this->f64_8 = v1;
       auto ret_0x2937f80_7 = call_0x2937f80();
-      this->s32_18 = ret_0x2937f80_7;
-      this->u8_1c = ret_0x2937f80_7;
+      this->f32_18 = ret_0x2937f80_7;
+      this->f32_1c = ret_0x2937f80_7;
       this->f64_28 = ret_0x2937f80_7;
       uint64_t local_0xb0;
       auto v2 = (*global_0x64394b8)(0, -1, &local_0xb0);
@@ -87,17 +82,19 @@ Operação  : 0x2014963: mov/math reg, [flag] ; fn=0x2014850..0x2014b69
           uint64_t v10 = (int64_t)(global_0x861f6f8 - global_0x861f6f0) >> 3 > 1 ? "Enabled/Known" : "Disabled/Unknown";
           local_0x40 = "[DFLog::PerformanceControlDisplayRefreshRate] getPrimaryDisplayRefreshRate SUCCESS: Found {} Hz, VRR: {}";
           uint64_t i_eax_2 = -1;
+          void* ptr_7;
           do { // L_0x20149c0
             i_eax_2++;
-          } while (local_0x78->ptr_0[i_eax_2] != 0); // loop -> L_0x20149c0
+            ptr_7 = "[DFLog::PerformanceControlDisplayRefreshRate] getPrimaryDisplayRefreshRate SUCCESS: Found {} Hz, VRR: {}";
+          } while (ptr_7[i_eax_2] != 0); // loop -> L_0x20149c0
     
           local_0x48 = i_eax_2;
           local_0x80 = v10;
           local_0x60 = (double)local_0x128;
           local_0x50 = 202;
-          uint64_t local_0x90;
+          double local_0x90;
           local_0x58 = &local_0x90;
-          float mem_7_7 = local_0x80;
+          float mem_9_9 = local_0x80;
           local_0x80 = local_0x50;
           local_0x60 = local_0x40;
           local_0x40 = DFLogPerformanceControlDisplayRefreshRate;
@@ -108,12 +105,19 @@ Operação  : 0x2014963: mov/math reg, [flag] ; fn=0x2014850..0x2014b69
           v6 = (double)local_0x128;
           uint64_t local_0x88;
           uint64_t local_0xa8 = local_0x88;
+          uint64_t local_0x64;
+          uint64_t local_0x94 = local_0x64;
           local_0x90 = (double)local_0x128;
           uint64_t local_0x68;
           uint64_t local_0x98 = local_0x68;
-          uint64_t local_0xa0 = mem_7_7;
-          uint64_t local_0x44 = *(uint32_t*)((uint8_t*)&DFLogPerformanceControlDisplayRefreshRate + 0x4);
-          uint64_t local_0x4c = *(uint32_t*)((uint8_t*)&DFLogPerformanceControlDisplayRefreshRate + 0xc);
+          uint64_t local_0x6c;
+          uint64_t local_0x9c = local_0x6c;
+          uint64_t local_0xa0 = mem_9_9;
+          uint64_t local_0x84;
+          uint64_t local_0xa4 = local_0x84;
+          uint64_t local_0xac;
+          uint64_t local_0x8c;
+          local_0xac = local_0x8c;
           call_0x4971cd0(v3, 4, v4, v5, 1);
           v7 = v6;
         } else {
@@ -123,9 +127,11 @@ Operação  : 0x2014963: mov/math reg, [flag] ; fn=0x2014850..0x2014b69
         local_0x78 = "[DFLog::PerformanceControlDisplayRefreshRate] getPrimaryDisplayRefreshRate FAILED: Could not retrieve screen info. Defaulting to {} Hz";
         local_0x50 = "[DFLog::PerformanceControlDisplayRefreshRate] getPrimaryDisplayRefreshRate FAILED: Could not retrieve screen info. Defaulting to {} Hz";
         uint64_t i_eax = -1;
+        void* ptr_1;
         do { // L_0x2014a90
           i_eax++;
-        } while (local_0x78->ptr_0[i_eax] != 0); // loop -> L_0x2014a90
+          ptr_1 = "[DFLog::PerformanceControlDisplayRefreshRate] getPrimaryDisplayRefreshRate FAILED: Could not retrieve screen info. Defaulting to {} Hz";
+        } while (ptr_1[i_eax] != 0); // loop -> L_0x2014a90
     
         local_0x58 = i_eax;
         local_0x80 = 60.0;
@@ -147,7 +153,7 @@ Operação  : 0x2014963: mov/math reg, [flag] ; fn=0x2014850..0x2014b69
       this->u8_48 = (int64_t)(global_0x861f6f8 - global_0x861f6f0) >> 3 > 1;
       call_0x2015560(this, std::max(60, (int32_t)v7));
       this->f64_30 = (double)std::max(60, (int32_t)v7);
-      this->u64_4e8.assign(FIntPerformanceControlComputePerfFrameBufferCapacity);
+      call_0x201a650(&this->u64_4e8, FIntPerformanceControlComputePerfFrameBufferCapacity);
     }
   
   === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===
@@ -325,7 +331,7 @@ Operação  : 0x2014963: mov/math reg, [flag] ; fn=0x2014850..0x2014b69
     0x2014b2b | f2 0f 11 47 30                     | movsd qword ptr [rdi + 0x30], xmm0
     0x2014b30 | 48 63 15 29 43 0e 06               | movsxd rdx, dword ptr [rip + 0x60e4329] ; FIntPerformanceControlComputePerfFrameBufferCapacity
     0x2014b37 | 48 8d 8f e8 04 00 00               | lea rcx, [rdi + 0x4e8]
-    0x2014b3e | e8 0d 5b 00 00                     | call 0x201a650 ; std::string::assign
+    0x2014b3e | e8 0d 5b 00 00                     | call 0x201a650
     0x2014b43 | 48 8b 4d 50                        | mov rcx, qword ptr [rbp + 0x50]
     0x2014b47 | 48 33 cc                           | xor rcx, rsp
     0x2014b4a | e8 51 fd dc 03                     | call 0x5de48a0 ; __security_check_cookie
@@ -345,7 +351,7 @@ Operação  : 0x2014963: mov/math reg, [flag] ; fn=0x2014850..0x2014b69
       /* +0x10 */ double  f64_10;
       /* +0x68 */ uint8_t u8_68;
       /* +0x480 */ uint64_t u64_480;
-      /* +0x488 */ void*   ptr_488;
+      /* +0x488 */ double  f64_488;
       /* +0x490 */ uint64_t u64_490;
       /* +0x498 */ uint8_t u8_498;
       /* +0x499 */ uint8_t u8_499;
@@ -354,7 +360,7 @@ Operação  : 0x2014963: mov/math reg, [flag] ; fn=0x2014850..0x2014b69
     };
     
     double SubObj_0x2015560::func_0x2015560(SubObj_0x2015560* this, int64_t param_2) {
-      this->ptr_488 = this->u64_480;
+      this->f64_488 = this->u64_480;
       uint64_t local_0x30;
       auto v1 = (double)FIntPerformanceControlTargetFrameTimeFloorHundredthsMs / 100.0; // *0
     
@@ -381,30 +387,25 @@ Operação  : 0x2014963: mov/math reg, [flag] ; fn=0x2014850..0x2014b69
               break;
             }
     
-            if (((this->ptr_488 - this->u64_480 ^ this->u64_490 - this->u64_480) & 0xfffffffffffffff8ULL) == 0) {
+            if (((this->f64_488 - this->u64_480 ^ this->u64_490 - this->u64_480) & 0xfffffffffffffff8ULL) == 0) {
               break;
             }
     
-            if (!isnan(v1)) {
-              if ((double)FIntPerformanceControlTargetFrameTimeFloorHundredthsMs / 100.0 != 0.0) { // *0
+            if (!isnan(v1) && (double)FIntPerformanceControlTargetFrameTimeFloorHundredthsMs / 100.0 == 0.0) { // *0
     
-                if (ret_0x5e1fe00_5 / 10000.0 >= v1) {
-                  L_0x201572b:
-                  if (this->ptr_488 != this->u64_490) {
-                    this->ptr_488->ptr_0 = ret_0x5e1fe00_5 / 10000.0;
-                    this->ptr_488 = &this->ptr_488->u64_8;
-                  } else {
-                    call_0x138bb10(&this->u64_478, this->ptr_488, &local_0x30);
-                  }
-                }
-              } else if (this->ptr_488 != this->u64_490) {
-                this->ptr_488->ptr_0 = ret_0x5e1fe00_5 / 10000.0;
-                this->ptr_488 = &this->ptr_488->u64_8;
+              if (this->f64_488 != this->u64_490) {
+                this->f64_488->ptr_0 = ret_0x5e1fe00_5 / 10000.0;
+                this->f64_488 = &this->f64_488->u64_8;
               } else {
-                call_0x138bb10(&this->u64_478, this->ptr_488, &local_0x30);
+                call_0x138bb10(&this->u64_478, this->f64_488, &local_0x30);
               }
             } else if (ret_0x5e1fe00_5 / 10000.0 >= v1) {
-              goto L_0x201572b;
+              if (this->f64_488 != this->u64_490) {
+                this->f64_488->ptr_0 = ret_0x5e1fe00_5 / 10000.0;
+                this->f64_488 = &this->f64_488->u64_8;
+              } else {
+                call_0x138bb10(&this->u64_478, this->f64_488, &local_0x30);
+              }
             }
     
             i_edi++;
@@ -419,30 +420,25 @@ Operação  : 0x2014963: mov/math reg, [flag] ; fn=0x2014850..0x2014b69
           double xmm0_val = ret_0x5e1fe00_1 / 10000.0;
           double xmm1_val = ret_0x5e1fe00_1 / 10000.0;
           do { // L_0x20157a0
-            if (((this->ptr_488 - this->u64_480 ^ this->u64_490 - this->u64_480) & 0xfffffffffffffff8ULL) == 0) {
+            if (((this->f64_488 - this->u64_480 ^ this->u64_490 - this->u64_480) & 0xfffffffffffffff8ULL) == 0) {
               break;
             }
     
-            if (!isnan(v1)) {
-              if ((double)FIntPerformanceControlTargetFrameTimeFloorHundredthsMs / 100.0 != 0.0) { // *0
+            if (!isnan(v1) && (double)FIntPerformanceControlTargetFrameTimeFloorHundredthsMs / 100.0 == 0.0) { // *0
     
-                if (xmm1_val >= v1) {
-                  L_0x20157d5:
-                  if (this->ptr_488 != this->u64_490) {
-                    this->ptr_488->ptr_0 = xmm0_val;
-                    this->ptr_488 = &this->ptr_488->u64_8;
-                  } else {
-                    call_0x138bb10(&this->u64_478, this->ptr_488, &local_0x30);
-                  }
-                }
-              } else if (this->ptr_488 != this->u64_490) {
-                this->ptr_488->ptr_0 = xmm0_val;
-                this->ptr_488 = &this->ptr_488->u64_8;
+              if (this->f64_488 != this->u64_490) {
+                this->f64_488->ptr_0 = xmm0_val;
+                this->f64_488 = &this->f64_488->u64_8;
               } else {
-                call_0x138bb10(&this->u64_478, this->ptr_488, &local_0x30);
+                call_0x138bb10(&this->u64_478, this->f64_488, &local_0x30);
               }
             } else if (xmm1_val >= v1) {
-              goto L_0x20157d5;
+              if (this->f64_488 != this->u64_490) {
+                this->f64_488->ptr_0 = xmm0_val;
+                this->f64_488 = &this->f64_488->u64_8;
+              } else {
+                call_0x138bb10(&this->u64_478, this->f64_488, &local_0x30);
+              }
             }
     
             i_r14d++;
@@ -457,7 +453,7 @@ Operação  : 0x2014963: mov/math reg, [flag] ; fn=0x2014850..0x2014b69
       uint64_t local_0x20;
       auto v4 = (uint64_t)DFLogPerformanceControlHarmonyComputeCoordinator >> 8;
     
-      if (this->u64_480 == this->ptr_488) {
+      if (this->u64_480 == this->f64_488) {
         uint64_t local_0x40;
     
         if ((uint8_t)DFLogPerformanceControlHarmonyComputeCoordinator >= 6 && (uint8_t)v4 >= 4) {
@@ -470,19 +466,19 @@ Operação  : 0x2014963: mov/math reg, [flag] ; fn=0x2014850..0x2014b69
         auto ret_0x5e1fe00_7 = call_0x5e1fe00(1000.0 / (double)ret_0x2936b10_6 * 10000.0);
         local_0x40 = ret_0x5e1fe00_7 / 10000.0;
     
-        if (this->ptr_488 != this->u64_490) {
-          this->ptr_488->ptr_0 = ret_0x5e1fe00_7 / 10000.0;
-          this->ptr_488 = &this->ptr_488->u64_8;
+        if (this->f64_488 != this->u64_490) {
+          this->f64_488->ptr_0 = ret_0x5e1fe00_7 / 10000.0;
+          this->f64_488 = &this->f64_488->u64_8;
         } else {
-          call_0x138bb10(&this->u64_478, this->ptr_488, &local_0x40);
+          call_0x138bb10(&this->u64_478, this->f64_488, &local_0x40);
         }
       }
     
       uint8_t v5;
-      void* local_0x50;
+      uint64_t local_0x50;
       uint64_t i_eax_2;
     
-      if ((int64_t)(this->ptr_488 - this->u64_480) >> 3 != 0) {
+      if ((int64_t)(this->f64_488 - this->u64_480) >> 3 != 0) {
         int32_t i_r9d = 255;
         int32_t i_ecx_3 = 0;
         int32_t i_edx = 0;
@@ -503,16 +499,18 @@ Operação  : 0x2014963: mov/math reg, [flag] ; fn=0x2014850..0x2014b69
           i_r9d = v7;
           i_edx = i_ecx_3;
           i_r15d = v6;
-        } while (i_edx < (int64_t)(this->ptr_488 - this->u64_480) >> 3); // loop -> L_0x20159a6
+        } while (i_edx < (int64_t)(this->f64_488 - this->u64_480) >> 3); // loop -> L_0x20159a6
     
         if (v6 == 0) {
           if ((uint8_t)DFLogPerformanceControlHarmonyComputeCoordinator >= 6 && (uint8_t)v4 >= 4) {
             local_0x50 = "[DFLog::PerformanceControlHarmonyComputeCoordinator] initFrameTimeTargetTable() falling back to invalid initial index case";
             i_eax_2 = -1;
             L_0x2015a30:
+            void* ptr_4;
             do { // L_0x2015a30
               i_eax_2++;
-            } while (local_0x50->ptr_0[i_eax_2] != 0); // loop -> L_0x2015a30
+              ptr_4 = "[DFLog::PerformanceControlHarmonyComputeCoordinator] initFrameTimeTargetTable() falling back to invalid initial index case";
+            } while (ptr_4[i_eax_2] != 0); // loop -> L_0x2015a30
     
             local_0x50 = 0;
             local_0x20 = 1;
@@ -537,7 +535,7 @@ Operação  : 0x2014963: mov/math reg, [flag] ; fn=0x2014850..0x2014b69
       }
     
       this->u8_498 = v5;
-      this->u8_53a = (uint8_t)((int64_t)(this->ptr_488 - this->u64_480) >> 3);
+      this->u8_53a = (uint8_t)((int64_t)(this->f64_488 - this->u64_480) >> 3);
       this->u8_539 = v5;
       auto ret_0x202c910_9 = call_0x202c910();
       this->u8_499 = (uint8_t)ret_0x202c910_9;
@@ -997,7 +995,7 @@ Operação  : 0x2014963: mov/math reg, [flag] ; fn=0x2014850..0x2014b69
             auto local_0x34 = this->ptr_8->ptr_0[idx_1 * 3 * 8];
             auto local_0x38 = this->ptr_8->ptr_0[idx_1 * 3 * 8];
             auto local_0x3c = this->ptr_8->ptr_0[idx_1 * 3 * 8];
-            local_0x48.append(&local_0x30);
+            call_0x201ade0(&local_0x48, &local_0x30);
           } while (this->u64_20 != 0); // loop -> L_0x201a6d0
     
           v3 = local_0x50;
@@ -1083,7 +1081,7 @@ Operação  : 0x2014963: mov/math reg, [flag] ; fn=0x2014850..0x2014b69
     0x201a710 | 48 ff 4f 20                        | dec qword ptr [rdi + 0x20]
     0x201a714 | 48 8d 54 24 30                     | lea rdx, [rsp + 0x30]
     0x201a719 | 48 8d 4c 24 48                     | lea rcx, [rsp + 0x48]
-    0x201a71e | e8 bd 06 00 00                     | call 0x201ade0 ; std::string::append
+    0x201a71e | e8 bd 06 00 00                     | call 0x201ade0
     0x201a723 | 48 8b 4f 20                        | mov rcx, qword ptr [rdi + 0x20]
     0x201a727 | 48 85 c9                           | test rcx, rcx
     0x201a72a | 75 a4                              | jne 0x201a6d0

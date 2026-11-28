@@ -24,7 +24,7 @@ Operação  : 0x5bb9418: movzx reg, byte [flag] ; fn=0x5bb9350..0x5bb96f6
       /* +0x18 */ int32_t s32_18;
     };
     
-    void RBX::ISRPriorityUse::func_0x5bb9350(RBX::ISRPriorityUse* this, void* param_2, void* param_3, void* param_4) {
+    void RBX::ISRPriorityUse::func_0x5bb9350(RBX::ISRPriorityUse* this, void* param_2, void* param_3, void* param_4, int64_t param_5) {
       if (this->s32_18 != 0) {
         auto v1 = param_3->ptr_0 * 37 & this->s32_18 - 1;
         int64_t idx_1 = v1 * 5;
@@ -36,7 +36,6 @@ Operação  : 0x5bb9418: movzx reg, byte [flag] ; fn=0x5bb9350..0x5bb96f6
         if (param_3->ptr_0 != this->ptr_8->ptr_0[v1 * 5 * 8]) {
           do { // L_0x5bb9395
             if (i_eax == -1) {
-              L_0x5bb93c9:
               param_2->ptr_0 = (float)DFIntISRFallbackPriorityValueHundredths / 100.0f; // *5000
               return;
             }
@@ -50,90 +49,78 @@ Operação  : 0x5bb9418: movzx reg, byte [flag] ; fn=0x5bb9350..0x5bb96f6
           v2 = this->ptr_8 + i_r10d * 5 * 8;
         }
     
-        if (v2 != this->ptr_8 + this->s32_18 * 5 * 8) {
-          if (v2->u64_8 != 0) {
-            param_2->ptr_0 = (float)DFIntISRFallbackPriorityValueHundredths / 100.0f; // *5000
-            return;
+        if (v2 == this->ptr_8 + this->s32_18 * 5 * 8 || v2->u64_8 != 0) {
+          param_2->ptr_0 = (float)DFIntISRFallbackPriorityValueHundredths / 100.0f; // *5000
+          return;
+        }
+    
+        float v3;
+        auto v4 = (float)DFIntDistanceWeightTuneInNewAlgosHundredths;
+        auto v5 = DFIntISRMinVelocityPriorityComponentHundredth;
+    
+        if (DFFlagISRPriorityUseConfigurableDistanceAndSize) { // current: true
+          int32_t v6 = std::clamp(DFIntISRPriorityMinDistanceHundredths, 0, 1000000);
+          float v7 = v4;
+    
+          if (!isnan(v4) && (float)DFIntDistanceWeightTuneInNewAlgosHundredths == 0.0) {
+            v7 = 100.0f;
           }
     
-          float v3;
-          uint64_t local_0x80;
-          auto v4 = (float)DFIntDistanceWeightTuneInNewAlgosHundredths;
-          auto v5 = DFIntISRMinVelocityPriorityComponentHundredth;
+          float v8 = param_4->s32_4 - v2->u64_20;
+          float v9 = param_4->ptr_0 - v2->s32_1c;
+          float v10 = param_4->u64_8 - v2->s32_24;
+          float v11 = v8 * v8 + v9 * v9;
     
-          if (DFFlagISRPriorityUseConfigurableDistanceAndSize) { // current: true
-            int32_t v6 = std::clamp(DFIntISRPriorityMinDistanceHundredths, 0, 1000000);
-            float v7 = v4;
+          if (FFlagSupportISRSubChannels && FFlagISRIgnoreObjectsTooFarAway && param_5 >= 1 && param_5 <= 2 && param_4->u64_10 != 0) { // current: FFlagSupportISRSubChannels=true, FFlagISRIgnoreObjectsTooFarAway=false
+            float v12 = (float)(param_4->s32_c * DFIntISRIgnoreFarAwayObjectsMultiplier * param_4->s32_c * DFIntISRIgnoreFarAwayObjectsMultiplier);
     
-            if (!isnan(v4) && (float)DFIntDistanceWeightTuneInNewAlgosHundredths == 0.0) {
-              v7 = 100.0f;
-            }
+            if (v11 + v10 * v10 <= v12) {
+              L_0x5bb94ed:
+              auto ret_0x5bb92b0_2 = call_0x5bb92b0(std::max(1e-06f, v11 + v10 * v10) * (v7 / 100.0f), v2->u64_10);
+              param_2->s32_4 = (uint8_t)ret_0x5bb92b0_2;
+              float v13 = std::max(0.001f, (float)v6 / 100.0f);
+              auto v14 = std::max(v13 * v13, v11 + v10 * v10);
+              float v15 = v14;
     
-            float v8 = param_4->s32_4 - v2->u64_20;
-            float v9 = param_4->ptr_0 - v2->s32_1c;
-            float v10 = param_4->u64_8 - v2->s32_24;
-            float v11 = v8 * v8 + v9 * v9;
+              if (DFFlagISRPriorityUseLinearDistance) { // current: false
+                float v16 = v14;
     
-            if (FFlagSupportISRSubChannels && FFlagISRIgnoreObjectsTooFarAway && local_0x80 >= 1 && local_0x80 <= 2 && param_4->u64_10 != 0) { // current: FFlagSupportISRSubChannels=true, FFlagISRIgnoreObjectsTooFarAway=false
-              float v12 = (float)(param_4->s32_c * DFIntISRIgnoreFarAwayObjectsMultiplier * param_4->s32_c * DFIntISRIgnoreFarAwayObjectsMultiplier);
-    
-              if (v11 + v10 * v10 <= v12) {
-                L_0x5bb94ed:
-                auto ret_0x5bb92b0_2 = call_0x5bb92b0(std::max(1e-06f, v11 + v10 * v10) * (v7 / 100.0f), v2->u64_10);
-                param_2->s32_4 = (uint8_t)ret_0x5bb92b0_2;
-                float v13 = std::max(0.001f, (float)v6 / 100.0f);
-                auto v14 = std::max(v13 * v13, v11 + v10 * v10);
-                float v15 = v14;
-    
-                if (DFFlagISRPriorityUseLinearDistance) { // current: false
-                  float v16 = v14;
-    
-                  if (v16 >= 0.0) {
-                    v15 = sqrtf(v16);
-                  } else {
-                    v15 = call_0x609e228(v16);
-                  }
+                if (v16 >= 0.0) {
+                  v15 = sqrtf(v16);
+                } else {
+                  v15 = call_0x609e228(v16);
                 }
-    
-                float v17 = std::max((float)std::clamp(v5, 100, 100000) / 100.0f, v2->u64_18);
-                v3 = v17 * (DFFlagISRPriorityUseLinearNOURadius ? v2->s32_14 : v2->u64_10) * v2->s32_c / (v15 * (v7 / 100.0f));
-                L_0x5bb96ca:
-                param_2->ptr_0 = v3;
               }
-            } else {
-              goto L_0x5bb94ed;
+    
+              float v17 = std::max((float)std::clamp(v5, 100, 100000) / 100.0f, v2->u64_18);
+              v3 = v17 * (DFFlagISRPriorityUseLinearNOURadius ? v2->s32_14 : v2->u64_10) * v2->s32_c / (v15 * (v7 / 100.0f));
+              L_0x5bb96ca:
+              param_2->ptr_0 = v3;
             }
           } else {
-            float v18 = v4;
+            goto L_0x5bb94ed;
+          }
+        } else {
+          float v18 = v4;
     
-            if (!isnan(v4) && (float)DFIntDistanceWeightTuneInNewAlgosHundredths == 0.0) {
-              v18 = 100.0f;
-            }
+          if (!isnan(v4) && (float)DFIntDistanceWeightTuneInNewAlgosHundredths == 0.0) {
+            v18 = 100.0f;
+          }
     
-            float v19 = param_4->s32_4 - v2->u64_20;
-            float v20 = param_4->ptr_0 - v2->s32_1c;
-            float v21 = param_4->u64_8 - v2->s32_24;
-            float v22 = v19 * v19 + v20 * v20;
-            float v23;
-            float v24;
-            int32_t v25;
-            float ret_0x5bb92b0_1;
-            float v26;
+          float v19 = param_4->s32_4 - v2->u64_20;
+          float v20 = param_4->ptr_0 - v2->s32_1c;
+          float v21 = param_4->u64_8 - v2->s32_24;
+          float v22 = v19 * v19 + v20 * v20;
+          float v23;
+          float v24;
+          int32_t v25;
+          float ret_0x5bb92b0_1;
+          float v26;
     
-            if (FFlagSupportISRSubChannels && FFlagISRIgnoreObjectsTooFarAway && local_0x80 >= 1 && local_0x80 <= 2 && param_4->u64_10 != 0) { // current: FFlagSupportISRSubChannels=true, FFlagISRIgnoreObjectsTooFarAway=false
-              float v27 = (float)(param_4->s32_c * DFIntISRIgnoreFarAwayObjectsMultiplier * param_4->s32_c * DFIntISRIgnoreFarAwayObjectsMultiplier);
+          if (FFlagSupportISRSubChannels && FFlagISRIgnoreObjectsTooFarAway && param_5 >= 1 && param_5 <= 2 && param_4->u64_10 != 0) { // current: FFlagSupportISRSubChannels=true, FFlagISRIgnoreObjectsTooFarAway=false
+            float v27 = (float)(param_4->s32_c * DFIntISRIgnoreFarAwayObjectsMultiplier * param_4->s32_c * DFIntISRIgnoreFarAwayObjectsMultiplier);
     
-              if (v22 + v21 * v21 <= v27) {
-                v26 = std::max(1e-06f, v22 + v21 * v21);
-                ret_0x5bb92b0_1 = call_0x5bb92b0(v26 * (v18 / 100.0f), v2->u64_10);
-                param_2->s32_4 = (uint8_t)ret_0x5bb92b0_1;
-                v25 = std::clamp(v5, 100, 100000);
-                v24 = std::max((float)v25 / 100.0f, v2->u64_18);
-                v23 = v24 * v2->u64_10 * v2->s32_c;
-                v3 = v23 / (v26 * (v18 / 100.0f));
-                param_2->ptr_0 = v3;
-              }
-            } else {
+            if (v22 + v21 * v21 <= v27) {
               v26 = std::max(1e-06f, v22 + v21 * v21);
               ret_0x5bb92b0_1 = call_0x5bb92b0(v26 * (v18 / 100.0f), v2->u64_10);
               param_2->s32_4 = (uint8_t)ret_0x5bb92b0_1;
@@ -141,15 +128,24 @@ Operação  : 0x5bb9418: movzx reg, byte [flag] ; fn=0x5bb9350..0x5bb96f6
               v24 = std::max((float)v25 / 100.0f, v2->u64_18);
               v23 = v24 * v2->u64_10 * v2->s32_c;
               v3 = v23 / (v26 * (v18 / 100.0f));
-              goto L_0x5bb96ca;
+              param_2->ptr_0 = v3;
             }
+          } else {
+            v26 = std::max(1e-06f, v22 + v21 * v21);
+            ret_0x5bb92b0_1 = call_0x5bb92b0(v26 * (v18 / 100.0f), v2->u64_10);
+            param_2->s32_4 = (uint8_t)ret_0x5bb92b0_1;
+            v25 = std::clamp(v5, 100, 100000);
+            v24 = std::max((float)v25 / 100.0f, v2->u64_18);
+            v23 = v24 * v2->u64_10 * v2->s32_c;
+            v3 = v23 / (v26 * (v18 / 100.0f));
+            goto L_0x5bb96ca;
           }
-    
-          return;
         }
+    
+        return;
       }
     
-      goto L_0x5bb93c9;
+      param_2->ptr_0 = (float)DFIntISRFallbackPriorityValueHundredths / 100.0f; // *5000
     }
   
   === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===

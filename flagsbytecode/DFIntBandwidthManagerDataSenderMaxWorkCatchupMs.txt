@@ -10,7 +10,7 @@ Operação  : 0x472c50e: mov/math reg, [flag] ; fn=0x472c460..0x472c768
     Padrão  : DFIntBandwidthManagerDataSenderMaxWorkCatchupMs = 1000 (default) [int, mode=2]
     Papel   : Parâmetro de configuração lido diretamente pela rotina
     Fórmula : std::clamp(param_2 - prev_f64_50, 1.0 / (double)DFIntDataSenderRate, (double)DFIntBandwidthManagerDataSenderMaxWorkCatchupMs / 1000.0)
-    Altera  : this->s32_48, this->largeDataSenderMinBandwidthBps_0x78, this->largeDataSenderMaxBandwidthBps_0x7c, this->f64_50
+    Altera  : this->f64_48, this->largeDataSenderMinBandwidthBps_0x78, this->largeDataSenderMaxBandwidthBps_0x7c, this->f64_50
   
   === [Contexto do Chamador (Parent Caller Stack Trace & RCX/RDX)] ===
     Caller @0x472c28e (in fn_0x472bc70): call 0x472c460  [rcx = rcx (this), arg2 = rdx/xmm1 (param_2)]
@@ -32,18 +32,18 @@ Operação  : 0x472c50e: mov/math reg, [flag] ; fn=0x472c460..0x472c768
     struct RBX::DataSender {
       /* +0x0 */ void*   ptr_0;
       /* +0x8 */ float   f32_8;
-      /* +0x48 */ int32_t s32_48;
+      /* +0x48 */ double  f64_48;
       /* +0x50 */ double  f64_50;
       /* +0x78 */ int32_t largeDataSenderMinBandwidthBps_0x78;
       /* +0x7c */ int32_t largeDataSenderMaxBandwidthBps_0x7c;
     };
     
     void RBX::DataSender::func_0x472c460(RBX::DataSender* this, double param_2) {
-      this->s32_48 = 0;
+      this->f64_48 = 0;
     
       if (DFFlagTrackNetworkSenderStall) { // current: true
         auto* v1 = this->ptr_0;
-        v1->u64_2cf0.assign(v1->ptr_3b28->u64_870 - v1->u64_3fc0 + v1->u64_3be8 + v1->u64_3bb8);
+        call_0x47e6fa0(&v1->u64_2cf0, v1->ptr_3b28->u64_870 - v1->u64_3fc0 + v1->u64_3be8 + v1->u64_3bb8);
       }
     
       double prev_f64_50 = this->f64_50;
@@ -52,7 +52,7 @@ Operação  : 0x472c50e: mov/math reg, [flag] ; fn=0x472c460..0x472c768
       bool v4 = this->ptr_0->vfunc_0x2e0();
       int32_t v5 = v4 ? DFIntDataSenderMaxBandwidthBpsMultiplier : DFIntDataSenderMaxJoinBandwidthBpsMultiplier;
       auto v6 = std::clamp(param_2 - prev_f64_50, 1.0 / (double)DFIntDataSenderRate, (double)DFIntBandwidthManagerDataSenderMaxWorkCatchupMs / 1000.0); // 0.0042, 1
-      this->s32_48 = std::min(v3 / DFIntDataSenderRate * v5, (int32_t)((double)v3 * v6));
+      this->f64_48 = std::min(v3 / DFIntDataSenderRate * v5, (int32_t)((double)v3 * v6));
       auto v7 = (double)DFIntLargeDataSenderMinBandwidthBps * v6;
       this->largeDataSenderMinBandwidthBps_0x78 = (int32_t)v7;
       auto* v8 = this->ptr_0;
@@ -76,7 +76,7 @@ Operação  : 0x472c50e: mov/math reg, [flag] ; fn=0x472c460..0x472c768
       this->f64_50 = param_2;
     
       if (this->f32_8 < 1.0f) {
-        this->s32_48 = (int32_t)((float)this->s32_48 * this->f32_8);
+        this->f64_48 = (int32_t)((float)this->f64_48 * this->f32_8);
       }
     }
   
@@ -101,7 +101,7 @@ Operação  : 0x472c50e: mov/math reg, [flag] ; fn=0x472c460..0x472c768
     0x472c4b2 | 48 03 91 e8 3b 00 00               | add rdx, qword ptr [rcx + 0x3be8]
     0x472c4b9 | 48 03 91 b8 3b 00 00               | add rdx, qword ptr [rcx + 0x3bb8]
     0x472c4c0 | 48 81 c1 f0 2c 00 00               | add rcx, 0x2cf0
-    0x472c4c7 | e8 d4 aa 0b 00                     | call 0x47e6fa0 ; std::string::assign
+    0x472c4c7 | e8 d4 aa 0b 00                     | call 0x47e6fa0
     L_0x472c4cc:
     0x472c4cc | 48 8b 0f                           | mov rcx, qword ptr [rdi]
     0x472c4cf | f2 0f 10 77 50                     | movsd xmm6, qword ptr [rdi + 0x50]
@@ -303,7 +303,7 @@ Operação  : 0x472c50e: mov/math reg, [flag] ; fn=0x472c460..0x472c768
             local_0x30 = this->s32_0;
             float mem_2_2 = local_0x30;
             local_0x30 = 716;
-            FLog::Log("[DFLog::PPJProgressHalt] {}: {} queue has been empty for {} frames", "hSA] Rollback: No node found for attribute {}, skipping", f_8->u64_18, mem_2_2);
+            FLog::Log("[DFLog::PPJProgressHalt] {}: {} queue has been empty for {} frames", "QueueEmpty", f_8->u64_18, mem_2_2);
           }
     
           bool ret_0x295e5e0_1 = call_0x295e5e0(this->ptr_8->u64_10);
@@ -312,18 +312,24 @@ Operação  : 0x472c50e: mov/math reg, [flag] ; fn=0x472c460..0x472c768
             uint64_t local_0xf0;
             call_0x746610(&local_0xf0, this->ptr_8->u64_8);
             uint64_t local_0x3d0;
-            local_0x3d0.assign();
+            call_0x2dc1640(&local_0x3d0);
             auto ret_0x4954e70_4 = call_0x4954e70(global_0x84bc6dc);
             local_0x40 = ret_0x4954e70_4;
             local_0x30 = "Reason";
+            uint64_t local_0x94;
+            auto local_0x34 = local_0x94;
             auto local_0x38 = 6;
-            auto local_0xa0 = "hSA] Rollback: No node found for attribute {}, skipping";
-            auto local_0xa8 = 10;
+            uint64_t local_0x9c;
+            auto local_0x3c = local_0x9c;
             void* local_0x160;
-            (*(((uint8_t*)&local_0x160 + local_0x160->s32_4)->u64_0)->u64_10)(((uint8_t*)&local_0x160 + local_0x160->s32_4), &local_0x30, &local_0xa0, 1);
+            (*(((uint8_t*)&local_0x160 + local_0x160->s32_4)->u64_0)->u64_10)(((uint8_t*)&local_0x160 + local_0x160->s32_4), &local_0x30, std::string_view("QueueEmpty", 10), 1);
             call_0x4954e70(ret_0x4954e70_4);
             local_0x30 = "NumFramesStuck";
+            uint64_t local_0xb4;
+            local_0x34 = local_0xb4;
             local_0x38 = 14;
+            uint64_t local_0xbc;
+            local_0x3c = local_0xbc;
             call_0x2dbd340(&local_0x3d0, &local_0x30, this->s32_0);
             uint64_t local_0x418;
             call_0x2db2c00(&local_0x418);
@@ -364,7 +370,7 @@ Operação  : 0x472c50e: mov/math reg, [flag] ; fn=0x472c460..0x472c768
     0x47e6ff3 | 48 8b 47 08                        | mov rax, qword ptr [rdi + 0x8]
     0x47e6ff7 | 3b 08                              | cmp ecx, dword ptr [rax]
     0x47e6ff9 | 0f 86 f5 01 00 00                  | jbe 0x47e71f4
-    0x47e6fff | 48 8d 35 42 a5 c9 02               | lea rsi, [rip + 0x2c9a542] ; "hSA] Rollback: No node found for attribute {}, skipping"
+    0x47e6fff | 48 8d 35 42 a5 c9 02               | lea rsi, [rip + 0x2c9a542] ; "QueueEmpty"
     0x47e7006 | 80 3d ab be 94 03 00               | cmp byte ptr [rip + 0x394beab], 0x0 ; DFFlagTrackDPJProgress
     0x47e700d | 0f 84 cc 00 00 00                  | je 0x47e70df
     0x47e7013 | 48 8b 05 66 05 95 03               | mov rax, qword ptr [rip + 0x3950566] ; DFLogPPJProgressHalt
@@ -423,7 +429,7 @@ Operação  : 0x472c50e: mov/math reg, [flag] ; fn=0x472c460..0x472c768
     0x47e70ff | e8 0c f5 f5 fb                     | call 0x746610
     0x47e7104 | 90                                 | nop
     0x47e7105 | 48 8d 8d d0 02 00 00               | lea rcx, [rbp + 0x2d0]
-    0x47e710c | e8 2f a5 5d fe                     | call 0x2dc1640 ; std::string::assign
+    0x47e710c | e8 2f a5 5d fe                     | call 0x2dc1640
     0x47e7111 | 48 8d 05 b0 73 a0 02               | lea rax, [rip + 0x2a073b0] ; "Reason"
     0x47e7118 | 48 89 45 90                        | mov qword ptr [rbp - 0x70], rax
     0x47e711c | 48 c7 45 98 06 00 00 00            | mov qword ptr [rbp - 0x68], 0x6
@@ -502,66 +508,63 @@ Operação  : 0x472c50e: mov/math reg, [flag] ; fn=0x472c460..0x472c768
       auto* v2 = this->u64_0;
     
       if (!FFlagDebugHashTableMetrics && ((uint8_t)v2->ptr_3b28->u64_510 >> 3 & 0x1) == 0) { // current: false
+        int32_t i_edx_3;
+        void* i_ecx_2;
     
-        if (!FFlagNextGenReplicatorEnabledWrite4) { // current: true
-          int32_t i_edx_3;
-          void* i_ecx_2;
+        if (FFlagNextGenReplicatorEnabledWrite4 || ((uint8_t)v2->ptr_3b28->u64_510 & 0x1) != 0) { // current: true
+          int32_t i_edx;
+          void* i_ecx;
+          int64_t v3;
+          void* prev_ptr_1c0;
     
-          if (((uint8_t)v2->ptr_3b28->u64_510 & 0x1) != 0) {
-            int32_t i_edx;
-            void* i_ecx;
-            int64_t v3;
-            void* prev_ptr_1c0;
+          if (!FFlagDebugNextGenRepUsePropBlacklist) { // current: true
+            uint8_t* i_esi;
+            int32_t i_ebp;
+            int32_t i_edx_2;
+            uint64_t local_0xe0;
+            uint64_t local_0xf0;
+            auto v4 = (double)DFIntBandwidthManagerDataSenderMaxWorkCatchupMs / 1000.0; // 1
     
-            if (!FFlagDebugNextGenRepUsePropBlacklist) { // current: true
-              L_0x472c80b:
-              uint8_t* i_esi;
-              int32_t i_ebp;
-              int32_t i_edx_2;
-              uint64_t local_0xe0;
-              uint64_t local_0xf0;
-              auto v4 = (double)DFIntBandwidthManagerDataSenderMaxWorkCatchupMs / 1000.0; // 1
+            if (((uint8_t)v2->ptr_3b28->u64_510 >> 2 & 0x1) == 0) {
+              if (this->s32_18 == 0) {
+                i_ecx_2 = &this->u64_1c8;
+                i_edx_3 = 0;
+                L_0x472c830:
+                do { // L_0x472c830
+                  i_edx_3 += 3;
+                  i_ecx_2->field_m0x8->u64_8 = 0;
+                  ((i_ecx_2 + 0x18)->field_m0x18)->u64_8 = 0;
+                  ((i_ecx_2 + 0x18)->field_m0x10)->u64_8 = 0;
+                  i_ecx_2 = i_ecx_2 + 0x18;
+                } while (i_edx_3 < 3); // loop -> L_0x472c830
+              } else {
+                L_0x472c856:
+                void* prev_0x1c0_4 = this->ptr_1c0;
+                auto v5 = prev_0x1c0_4->vfunc_0x10(prev_0x1c0_4);
+                local_0xf0 = this->s32_18;
+                double v6 = std::min(v4, param_2 - prev_0x1c0_4->u64_10);
+                auto prev_s32_18 = this->s32_18;
+                auto v7 = this->ptr_1c0->vfunc_0x10(prev_0x1c0_4);
+                int32_t v8 = std::min((int64_t)(std::max(1.0 / (double)v5, v6) * (double)DFIntIsrSubChannelsMaxBandwidthBps), DFIntIsrSubChannelsMaxBandwidthBps / v7 * DFIntIsrSubChannelsMaxBandwidthMultiplier);
     
-              if (((uint8_t)v2->ptr_3b28->u64_510 >> 2 & 0x1) == 0) {
-                if (this->s32_18 == 0) {
-                  i_ecx_2 = &this->u64_1c8;
-                  i_edx_3 = 0;
-                  L_0x472c830:
-                  do { // L_0x472c830
-                    i_edx_3 += 3;
-                    i_ecx_2->field_m0x8->u64_8 = 0;
-                    ((i_ecx_2 + 0x18)->field_m0x18)->u64_8 = 0;
-                    ((i_ecx_2 + 0x18)->field_m0x10)->u64_8 = 0;
-                    i_ecx_2 = i_ecx_2 + 0x18;
-                  } while (i_edx_3 < 3); // loop -> L_0x472c830
+                if (this->f32_8 < 1.0f) {
+                  v1 = (int32_t)((float)std::min<uint32_t>(std::max(v8, 1), prev_s32_18) * this->f32_8);
                 } else {
-                  L_0x472c856:
-                  void* prev_0x1c0_4 = this->ptr_1c0;
-                  auto v5 = prev_0x1c0_4->vfunc_0x10(prev_0x1c0_4);
-                  local_0xf0 = this->s32_18;
-                  double v6 = std::min(v4, param_2 - prev_0x1c0_4->u64_10);
-                  auto prev_s32_18 = this->s32_18;
-                  auto v7 = this->ptr_1c0->vfunc_0x10(prev_0x1c0_4);
-                  int32_t v8 = std::min((int64_t)(std::max(1.0 / (double)v5, v6) * (double)DFIntIsrSubChannelsMaxBandwidthBps), DFIntIsrSubChannelsMaxBandwidthBps / v7 * DFIntIsrSubChannelsMaxBandwidthMultiplier);
+                  v1 = std::min<uint32_t>(std::max(v8, 1), prev_s32_18);
+                }
     
-                  if (this->f32_8 < 1.0f) {
-                    v1 = (int32_t)((float)std::min<uint32_t>(std::max(v8, 1), prev_s32_18) * this->f32_8);
-                  } else {
-                    v1 = std::min<uint32_t>(std::max(v8, 1), prev_s32_18);
-                  }
+                local_0xe0 = 0;
+                i_edx_2 = 0;
+                i_ebp = 1;
+                i_esi = this->u64_0->ptr_3b28->u64_3c8 + 0x3b8;
+                L_0x472cb60:
+                int32_t v9;
+                do { // L_0x472cb60
+                  void* ptr_7 = (this - (this->u64_0->ptr_3b28->u64_3c8 + 0x3b0))->ptr_1c0[i_esi];
+                  ptr_7->u64_8 = 0;
+                  v9 = i_edx_2;
     
-                  local_0xe0 = 0;
-                  i_edx_2 = 0;
-                  i_ebp = 1;
-                  i_esi = this->u64_0->ptr_3b28->u64_3c8 + 0x3b8;
-                  L_0x472cb60:
-                  int32_t v9;
-                  do { // L_0x472cb60
-                    void* ptr_7 = (this - (this->u64_0->ptr_3b28->u64_3c8 + 0x3b0))->ptr_1c0[i_esi];
-                    ptr_7->u64_8 = 0;
-                    v9 = i_edx_2;
-    
-                    if (!FFlagNoBandwidthForUnusedChannels || i_esi->u64_0 != 0) { // current: false
+                  if (!FFlagNoBandwidthForUnusedChannels || i_esi->u64_0 != 0) { // current: false
                     auto v10 = ptr_7->vfunc_0x18(ptr_7, i_edx_2);
     
                     if (v10 > 0) {
@@ -584,106 +587,101 @@ Operação  : 0x472c50e: mov/math reg, [flag] ; fn=0x472c460..0x472c768
                     } else {
                     goto L_0x472cbca;
                     }
-                    }
+                  }
     
-                    i_ebp++;
-                    i_esi += 8;
-                    i_edx_2 = v9;
-                  } while (i_ebp < 3); // loop -> L_0x472cb60
+                  i_ebp++;
+                  i_esi += 8;
+                  i_edx_2 = v9;
+                } while (i_ebp < 3); // loop -> L_0x472cb60
     
-                  local_0xf8->u64_8 = v9 < local_0xf0 ? local_0xf0 - v9 : 1;
-                  local_0xf8->u64_10 = param_2;
-                }
-              } else {
-                L_0x472c93e:
-                prev_ptr_1c0 = this->ptr_1c0;
-                v3 = prev_ptr_1c0->vfunc_0x18(prev_ptr_1c0);
+                local_0xf8->u64_8 = v9 < local_0xf0 ? local_0xf0 - v9 : 1;
+                local_0xf8->u64_10 = param_2;
+              }
+            } else {
+              L_0x472c93e:
+              prev_ptr_1c0 = this->ptr_1c0;
+              v3 = prev_ptr_1c0->vfunc_0x18(prev_ptr_1c0);
     
-                if (v3 > 0) {
-                  if (1.0 / (double)(v3 > 240 ? 240 : std::max(v3, 5)) >= param_2 - prev_ptr_1c0->u64_10) {
-                    i_ecx = &this->u64_1c8;
-                    i_edx = 0;
-                    L_0x472c9a0:
-                    do { // L_0x472c9a0
+              if (v3 > 0) {
+                if (1.0 / (double)(v3 > 240 ? 240 : std::max(v3, 5)) >= param_2 - prev_ptr_1c0->u64_10) {
+                  i_ecx = &this->u64_1c8;
+                  i_edx = 0;
+                  L_0x472c9a0:
+                  do { // L_0x472c9a0
                     i_edx += 3;
                     i_ecx->field_m0x8->u64_8 = 0;
                     ((i_ecx + 0x18)->field_m0x18)->u64_8 = 0;
                     ((i_ecx + 0x18)->field_m0x10)->u64_8 = 0;
                     i_ecx = i_ecx + 0x18;
-                    } while (i_edx < 3); // loop -> L_0x472c9a0
-                  } else {
-                    L_0x472c9c6:
-                    auto v15 = this->ptr_1c0->vfunc_0x10(prev_ptr_1c0);
-                    double v16 = std::min(v4, param_2 - prev_ptr_1c0->u64_10);
-                    auto v17 = this->ptr_1c0->vfunc_0x0(prev_ptr_1c0);
-                    auto v18 = this->ptr_1c0->vfunc_0x10(prev_ptr_1c0);
-                    auto v19 = this->ptr_1c0->vfunc_0x0(prev_ptr_1c0);
-                    local_0xf0 = std::clamp((int64_t)((double)v17 * std::max(1.0 / (double)v15, v16)), 1, v19 / v18 * DFIntISRSenderMaxBandwidthBpsMultiplier);
-                    auto v20 = this->ptr_1c0->vfunc_0x10(prev_ptr_1c0);
-                    int32_t v21 = std::min((int64_t)((double)DFIntIsrSubChannelsMaxBandwidthBps * std::max(1.0 / (double)v15, v16)), DFIntIsrSubChannelsMaxBandwidthBps / v20 * DFIntIsrSubChannelsMaxBandwidthMultiplier);
-                    int32_t v22 = std::min<uint32_t>(std::max(v21, 1), std::clamp((int64_t)((double)v17 * std::max(1.0 / (double)v15, v16)), 1, v19 / v18 * DFIntISRSenderMaxBandwidthBpsMultiplier));
+                  } while (i_edx < 3); // loop -> L_0x472c9a0
+                } else {
+                  L_0x472c9c6:
+                  auto v15 = this->ptr_1c0->vfunc_0x10(prev_ptr_1c0);
+                  double v16 = std::min(v4, param_2 - prev_ptr_1c0->u64_10);
+                  auto v17 = this->ptr_1c0->vfunc_0x0(prev_ptr_1c0);
+                  auto v18 = this->ptr_1c0->vfunc_0x10(prev_ptr_1c0);
+                  auto v19 = this->ptr_1c0->vfunc_0x0(prev_ptr_1c0);
+                  local_0xf0 = std::clamp((int64_t)((double)v17 * std::max(1.0 / (double)v15, v16)), 1, v19 / v18 * DFIntISRSenderMaxBandwidthBpsMultiplier);
+                  auto v20 = this->ptr_1c0->vfunc_0x10(prev_ptr_1c0);
+                  int32_t v21 = std::min((int64_t)((double)DFIntIsrSubChannelsMaxBandwidthBps * std::max(1.0 / (double)v15, v16)), DFIntIsrSubChannelsMaxBandwidthBps / v20 * DFIntIsrSubChannelsMaxBandwidthMultiplier);
+                  int32_t v22 = std::min<uint32_t>(std::max(v21, 1), std::clamp((int64_t)((double)v17 * std::max(1.0 / (double)v15, v16)), 1, v19 / v18 * DFIntISRSenderMaxBandwidthBpsMultiplier));
     
-                    if (this->f32_8 < 1.0f) {
+                  if (this->f32_8 < 1.0f) {
                     float v23 = (float)std::clamp((int64_t)((double)v17 * std::max(1.0 / (double)v15, v16)), 1, v19 / v18 * DFIntISRSenderMaxBandwidthBpsMultiplier);
                     local_0xf0 = (int32_t)(v23 * this->f32_8);
                     v1 = (int32_t)((float)v22 * this->f32_8);
-                    } else {
+                  } else {
                     v1 = v22;
-                    }
-    
-                    local_0xe0 = 0;
-                    i_edx_2 = 0;
-                    i_ebp = 1;
-                    i_esi = this->u64_0->ptr_3b28->u64_3c8 + 0x3b8;
-                    goto L_0x472cb60;
                   }
     
-                  L_0x472cce5:
-                  return;
+                  local_0xe0 = 0;
+                  i_edx_2 = 0;
+                  i_ebp = 1;
+                  i_esi = this->u64_0->ptr_3b28->u64_3c8 + 0x3b8;
+                  goto L_0x472cb60;
                 }
     
-                goto L_0x472c9c6;
+                L_0x472cce5:
+                return;
               }
     
-              return;
+              goto L_0x472c9c6;
             }
     
-            prev_ptr_1c0 = this->ptr_1c0;
-            v3 = prev_ptr_1c0->vfunc_0x18(prev_ptr_1c0);
-    
-            if (v3 > 0) {
-              if (1.0 / (double)(v3 > 240 ? 240 : std::max(v3, 5)) >= param_2 - prev_ptr_1c0->u64_10) {
-                i_ecx = &this->u64_1c8;
-                i_edx = 0;
-                goto L_0x472c9a0;
-              } else {
-                goto L_0x472c9c6;
-              }
-    
-              goto L_0x472cce5;
-            }
-    
-            goto L_0x472c9c6;
+            return;
           }
     
-          if (((uint8_t)this->u64_0->ptr_3b28->u64_510 >> 2 & 0x1) == 0) {
-            if (this->s32_18 == 0) {
-              i_ecx_2 = &this->u64_1c8;
-              i_edx_3 = 0;
-              goto L_0x472c830;
+          prev_ptr_1c0 = this->ptr_1c0;
+          v3 = prev_ptr_1c0->vfunc_0x18(prev_ptr_1c0);
+    
+          if (v3 > 0) {
+            if (1.0 / (double)(v3 > 240 ? 240 : std::max(v3, 5)) >= param_2 - prev_ptr_1c0->u64_10) {
+              i_ecx = &this->u64_1c8;
+              i_edx = 0;
+              goto L_0x472c9a0;
             } else {
-              goto L_0x472c856;
+              goto L_0x472c9c6;
             }
-          } else {
-            goto L_0x472c93e;
+    
+            goto L_0x472cce5;
           }
     
-          goto L_0x472cce5;
+          goto L_0x472c9c6;
         }
     
-        if (!FFlagDebugNextGenRepUsePropBlacklist) { // current: true
-          goto L_0x472c80b;
+        if (((uint8_t)this->u64_0->ptr_3b28->u64_510 >> 2 & 0x1) == 0) {
+          if (this->s32_18 == 0) {
+            i_ecx_2 = &this->u64_1c8;
+            i_edx_3 = 0;
+            goto L_0x472c830;
+          } else {
+            goto L_0x472c856;
+          }
+        } else {
+          goto L_0x472c93e;
         }
+    
+        goto L_0x472cce5;
       }
     
       goto L_0x472c93e;
@@ -1072,66 +1070,63 @@ Operação  : 0x472c50e: mov/math reg, [flag] ; fn=0x472c460..0x472c768
       auto* v2 = this->u64_0;
     
       if (!FFlagDebugHashTableMetrics && ((uint8_t)v2->ptr_3b28->u64_510 >> 3 & 0x1) == 0) { // current: false
+        int32_t i_edx_3;
+        void* i_ecx_2;
     
-        if (!FFlagNextGenReplicatorEnabledWrite4) { // current: true
-          int32_t i_edx_3;
-          void* i_ecx_2;
+        if (FFlagNextGenReplicatorEnabledWrite4 || ((uint8_t)v2->ptr_3b28->u64_510 & 0x1) != 0) { // current: true
+          int32_t i_edx;
+          void* i_ecx;
+          int64_t v3;
+          void* prev_ptr_1c0;
     
-          if (((uint8_t)v2->ptr_3b28->u64_510 & 0x1) != 0) {
-            int32_t i_edx;
-            void* i_ecx;
-            int64_t v3;
-            void* prev_ptr_1c0;
+          if (!FFlagDebugNextGenRepUsePropBlacklist) { // current: true
+            uint8_t* i_esi;
+            int32_t i_ebp;
+            int32_t i_edx_2;
+            uint64_t local_0xe0;
+            uint64_t local_0xf0;
+            auto v4 = (double)DFIntBandwidthManagerDataSenderMaxWorkCatchupMs / 1000.0; // 1
     
-            if (!FFlagDebugNextGenRepUsePropBlacklist) { // current: true
-              L_0x472c80b:
-              uint8_t* i_esi;
-              int32_t i_ebp;
-              int32_t i_edx_2;
-              uint64_t local_0xe0;
-              uint64_t local_0xf0;
-              auto v4 = (double)DFIntBandwidthManagerDataSenderMaxWorkCatchupMs / 1000.0; // 1
+            if (((uint8_t)v2->ptr_3b28->u64_510 >> 2 & 0x1) == 0) {
+              if (this->s32_18 == 0) {
+                i_ecx_2 = &this->u64_1c8;
+                i_edx_3 = 0;
+                L_0x472c830:
+                do { // L_0x472c830
+                  i_edx_3 += 3;
+                  i_ecx_2->field_m0x8->u64_8 = 0;
+                  ((i_ecx_2 + 0x18)->field_m0x18)->u64_8 = 0;
+                  ((i_ecx_2 + 0x18)->field_m0x10)->u64_8 = 0;
+                  i_ecx_2 = i_ecx_2 + 0x18;
+                } while (i_edx_3 < 3); // loop -> L_0x472c830
+              } else {
+                L_0x472c856:
+                void* prev_0x1c0_4 = this->ptr_1c0;
+                auto v5 = prev_0x1c0_4->vfunc_0x10(prev_0x1c0_4);
+                local_0xf0 = this->s32_18;
+                double v6 = std::min(v4, param_2 - prev_0x1c0_4->u64_10);
+                auto prev_s32_18 = this->s32_18;
+                auto v7 = this->ptr_1c0->vfunc_0x10(prev_0x1c0_4);
+                int32_t v8 = std::min((int64_t)(std::max(1.0 / (double)v5, v6) * (double)DFIntIsrSubChannelsMaxBandwidthBps), DFIntIsrSubChannelsMaxBandwidthBps / v7 * DFIntIsrSubChannelsMaxBandwidthMultiplier);
     
-              if (((uint8_t)v2->ptr_3b28->u64_510 >> 2 & 0x1) == 0) {
-                if (this->s32_18 == 0) {
-                  i_ecx_2 = &this->u64_1c8;
-                  i_edx_3 = 0;
-                  L_0x472c830:
-                  do { // L_0x472c830
-                    i_edx_3 += 3;
-                    i_ecx_2->field_m0x8->u64_8 = 0;
-                    ((i_ecx_2 + 0x18)->field_m0x18)->u64_8 = 0;
-                    ((i_ecx_2 + 0x18)->field_m0x10)->u64_8 = 0;
-                    i_ecx_2 = i_ecx_2 + 0x18;
-                  } while (i_edx_3 < 3); // loop -> L_0x472c830
+                if (this->f32_8 < 1.0f) {
+                  v1 = (int32_t)((float)std::min<uint32_t>(std::max(v8, 1), prev_s32_18) * this->f32_8);
                 } else {
-                  L_0x472c856:
-                  void* prev_0x1c0_4 = this->ptr_1c0;
-                  auto v5 = prev_0x1c0_4->vfunc_0x10(prev_0x1c0_4);
-                  local_0xf0 = this->s32_18;
-                  double v6 = std::min(v4, param_2 - prev_0x1c0_4->u64_10);
-                  auto prev_s32_18 = this->s32_18;
-                  auto v7 = this->ptr_1c0->vfunc_0x10(prev_0x1c0_4);
-                  int32_t v8 = std::min((int64_t)(std::max(1.0 / (double)v5, v6) * (double)DFIntIsrSubChannelsMaxBandwidthBps), DFIntIsrSubChannelsMaxBandwidthBps / v7 * DFIntIsrSubChannelsMaxBandwidthMultiplier);
+                  v1 = std::min<uint32_t>(std::max(v8, 1), prev_s32_18);
+                }
     
-                  if (this->f32_8 < 1.0f) {
-                    v1 = (int32_t)((float)std::min<uint32_t>(std::max(v8, 1), prev_s32_18) * this->f32_8);
-                  } else {
-                    v1 = std::min<uint32_t>(std::max(v8, 1), prev_s32_18);
-                  }
+                local_0xe0 = 0;
+                i_edx_2 = 0;
+                i_ebp = 1;
+                i_esi = this->u64_0->ptr_3b28->u64_3c8 + 0x3b8;
+                L_0x472cb60:
+                int32_t v9;
+                do { // L_0x472cb60
+                  void* ptr_7 = (this - (this->u64_0->ptr_3b28->u64_3c8 + 0x3b0))->ptr_1c0[i_esi];
+                  ptr_7->u64_8 = 0;
+                  v9 = i_edx_2;
     
-                  local_0xe0 = 0;
-                  i_edx_2 = 0;
-                  i_ebp = 1;
-                  i_esi = this->u64_0->ptr_3b28->u64_3c8 + 0x3b8;
-                  L_0x472cb60:
-                  int32_t v9;
-                  do { // L_0x472cb60
-                    void* ptr_7 = (this - (this->u64_0->ptr_3b28->u64_3c8 + 0x3b0))->ptr_1c0[i_esi];
-                    ptr_7->u64_8 = 0;
-                    v9 = i_edx_2;
-    
-                    if (!FFlagNoBandwidthForUnusedChannels || i_esi->u64_0 != 0) { // current: false
+                  if (!FFlagNoBandwidthForUnusedChannels || i_esi->u64_0 != 0) { // current: false
                     auto v10 = ptr_7->vfunc_0x18(ptr_7, i_edx_2);
     
                     if (v10 > 0) {
@@ -1154,106 +1149,101 @@ Operação  : 0x472c50e: mov/math reg, [flag] ; fn=0x472c460..0x472c768
                     } else {
                     goto L_0x472cbca;
                     }
-                    }
+                  }
     
-                    i_ebp++;
-                    i_esi += 8;
-                    i_edx_2 = v9;
-                  } while (i_ebp < 3); // loop -> L_0x472cb60
+                  i_ebp++;
+                  i_esi += 8;
+                  i_edx_2 = v9;
+                } while (i_ebp < 3); // loop -> L_0x472cb60
     
-                  local_0xf8->u64_8 = v9 < local_0xf0 ? local_0xf0 - v9 : 1;
-                  local_0xf8->u64_10 = param_2;
-                }
-              } else {
-                L_0x472c93e:
-                prev_ptr_1c0 = this->ptr_1c0;
-                v3 = prev_ptr_1c0->vfunc_0x18(prev_ptr_1c0);
+                local_0xf8->u64_8 = v9 < local_0xf0 ? local_0xf0 - v9 : 1;
+                local_0xf8->u64_10 = param_2;
+              }
+            } else {
+              L_0x472c93e:
+              prev_ptr_1c0 = this->ptr_1c0;
+              v3 = prev_ptr_1c0->vfunc_0x18(prev_ptr_1c0);
     
-                if (v3 > 0) {
-                  if (1.0 / (double)(v3 > 240 ? 240 : std::max(v3, 5)) >= param_2 - prev_ptr_1c0->u64_10) {
-                    i_ecx = &this->u64_1c8;
-                    i_edx = 0;
-                    L_0x472c9a0:
-                    do { // L_0x472c9a0
+              if (v3 > 0) {
+                if (1.0 / (double)(v3 > 240 ? 240 : std::max(v3, 5)) >= param_2 - prev_ptr_1c0->u64_10) {
+                  i_ecx = &this->u64_1c8;
+                  i_edx = 0;
+                  L_0x472c9a0:
+                  do { // L_0x472c9a0
                     i_edx += 3;
                     i_ecx->field_m0x8->u64_8 = 0;
                     ((i_ecx + 0x18)->field_m0x18)->u64_8 = 0;
                     ((i_ecx + 0x18)->field_m0x10)->u64_8 = 0;
                     i_ecx = i_ecx + 0x18;
-                    } while (i_edx < 3); // loop -> L_0x472c9a0
-                  } else {
-                    L_0x472c9c6:
-                    auto v15 = this->ptr_1c0->vfunc_0x10(prev_ptr_1c0);
-                    double v16 = std::min(v4, param_2 - prev_ptr_1c0->u64_10);
-                    auto v17 = this->ptr_1c0->vfunc_0x0(prev_ptr_1c0);
-                    auto v18 = this->ptr_1c0->vfunc_0x10(prev_ptr_1c0);
-                    auto v19 = this->ptr_1c0->vfunc_0x0(prev_ptr_1c0);
-                    local_0xf0 = std::clamp((int64_t)((double)v17 * std::max(1.0 / (double)v15, v16)), 1, v19 / v18 * DFIntISRSenderMaxBandwidthBpsMultiplier);
-                    auto v20 = this->ptr_1c0->vfunc_0x10(prev_ptr_1c0);
-                    int32_t v21 = std::min((int64_t)((double)DFIntIsrSubChannelsMaxBandwidthBps * std::max(1.0 / (double)v15, v16)), DFIntIsrSubChannelsMaxBandwidthBps / v20 * DFIntIsrSubChannelsMaxBandwidthMultiplier);
-                    int32_t v22 = std::min<uint32_t>(std::max(v21, 1), std::clamp((int64_t)((double)v17 * std::max(1.0 / (double)v15, v16)), 1, v19 / v18 * DFIntISRSenderMaxBandwidthBpsMultiplier));
+                  } while (i_edx < 3); // loop -> L_0x472c9a0
+                } else {
+                  L_0x472c9c6:
+                  auto v15 = this->ptr_1c0->vfunc_0x10(prev_ptr_1c0);
+                  double v16 = std::min(v4, param_2 - prev_ptr_1c0->u64_10);
+                  auto v17 = this->ptr_1c0->vfunc_0x0(prev_ptr_1c0);
+                  auto v18 = this->ptr_1c0->vfunc_0x10(prev_ptr_1c0);
+                  auto v19 = this->ptr_1c0->vfunc_0x0(prev_ptr_1c0);
+                  local_0xf0 = std::clamp((int64_t)((double)v17 * std::max(1.0 / (double)v15, v16)), 1, v19 / v18 * DFIntISRSenderMaxBandwidthBpsMultiplier);
+                  auto v20 = this->ptr_1c0->vfunc_0x10(prev_ptr_1c0);
+                  int32_t v21 = std::min((int64_t)((double)DFIntIsrSubChannelsMaxBandwidthBps * std::max(1.0 / (double)v15, v16)), DFIntIsrSubChannelsMaxBandwidthBps / v20 * DFIntIsrSubChannelsMaxBandwidthMultiplier);
+                  int32_t v22 = std::min<uint32_t>(std::max(v21, 1), std::clamp((int64_t)((double)v17 * std::max(1.0 / (double)v15, v16)), 1, v19 / v18 * DFIntISRSenderMaxBandwidthBpsMultiplier));
     
-                    if (this->f32_8 < 1.0f) {
+                  if (this->f32_8 < 1.0f) {
                     float v23 = (float)std::clamp((int64_t)((double)v17 * std::max(1.0 / (double)v15, v16)), 1, v19 / v18 * DFIntISRSenderMaxBandwidthBpsMultiplier);
                     local_0xf0 = (int32_t)(v23 * this->f32_8);
                     v1 = (int32_t)((float)v22 * this->f32_8);
-                    } else {
+                  } else {
                     v1 = v22;
-                    }
-    
-                    local_0xe0 = 0;
-                    i_edx_2 = 0;
-                    i_ebp = 1;
-                    i_esi = this->u64_0->ptr_3b28->u64_3c8 + 0x3b8;
-                    goto L_0x472cb60;
                   }
     
-                  L_0x472cce5:
-                  return;
+                  local_0xe0 = 0;
+                  i_edx_2 = 0;
+                  i_ebp = 1;
+                  i_esi = this->u64_0->ptr_3b28->u64_3c8 + 0x3b8;
+                  goto L_0x472cb60;
                 }
     
-                goto L_0x472c9c6;
+                L_0x472cce5:
+                return;
               }
     
-              return;
+              goto L_0x472c9c6;
             }
     
-            prev_ptr_1c0 = this->ptr_1c0;
-            v3 = prev_ptr_1c0->vfunc_0x18(prev_ptr_1c0);
-    
-            if (v3 > 0) {
-              if (1.0 / (double)(v3 > 240 ? 240 : std::max(v3, 5)) >= param_2 - prev_ptr_1c0->u64_10) {
-                i_ecx = &this->u64_1c8;
-                i_edx = 0;
-                goto L_0x472c9a0;
-              } else {
-                goto L_0x472c9c6;
-              }
-    
-              goto L_0x472cce5;
-            }
-    
-            goto L_0x472c9c6;
+            return;
           }
     
-          if (((uint8_t)this->u64_0->ptr_3b28->u64_510 >> 2 & 0x1) == 0) {
-            if (this->s32_18 == 0) {
-              i_ecx_2 = &this->u64_1c8;
-              i_edx_3 = 0;
-              goto L_0x472c830;
+          prev_ptr_1c0 = this->ptr_1c0;
+          v3 = prev_ptr_1c0->vfunc_0x18(prev_ptr_1c0);
+    
+          if (v3 > 0) {
+            if (1.0 / (double)(v3 > 240 ? 240 : std::max(v3, 5)) >= param_2 - prev_ptr_1c0->u64_10) {
+              i_ecx = &this->u64_1c8;
+              i_edx = 0;
+              goto L_0x472c9a0;
             } else {
-              goto L_0x472c856;
+              goto L_0x472c9c6;
             }
-          } else {
-            goto L_0x472c93e;
+    
+            goto L_0x472cce5;
           }
     
-          goto L_0x472cce5;
+          goto L_0x472c9c6;
         }
     
-        if (!FFlagDebugNextGenRepUsePropBlacklist) { // current: true
-          goto L_0x472c80b;
+        if (((uint8_t)this->u64_0->ptr_3b28->u64_510 >> 2 & 0x1) == 0) {
+          if (this->s32_18 == 0) {
+            i_ecx_2 = &this->u64_1c8;
+            i_edx_3 = 0;
+            goto L_0x472c830;
+          } else {
+            goto L_0x472c856;
+          }
+        } else {
+          goto L_0x472c93e;
         }
+    
+        goto L_0x472cce5;
       }
     
       goto L_0x472c93e;
