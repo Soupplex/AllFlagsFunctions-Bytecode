@@ -607,12 +607,12 @@ Operação  : 0x380e032: cmp byte [flag], imm8 ; fn=0x380e032..0x380e415
   (Nenhuma string literal direta neste bloco)
 
 [Co-Flags na mesma função]
-  * DFFlagMicroProfilerMemoryScope = false (default)
-  * FIntSSAOMipLevels = 1 (default) [vizinha em .data]
-  * FFlagRenderSSAOFrameIndexWrapFix = true (default) [vizinha em .data]
-  * FIntViewportFrameMaxSize = 1024 (default) [vizinha em .data]
-  * FFlagSkipVJMVoxelDataCopyWithoutVT = true (default) [vizinha em .data]
-  * DFFlagDebugDisableSmoothClusterCullStaleUpdates = false (default) [vizinha em .data]
-  * FFlagSmoothClusterMeshTaskHeuristic = false (default) [vizinha em .data]
-  * FFlagVJMAsyncMeshUpload = true (default) [vizinha em .data]
-  * FFlagSmoothClusterDisableAsyncUpload = false (default) [vizinha em .data]
+  * DFFlagMicroProfilerMemoryScope = false (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagMicroProfilerMemoryScope.txt
+  * FIntSSAOMipLevels = 1 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntSSAOMipLevels.txt
+  * FFlagRenderSSAOFrameIndexWrapFix = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagRenderSSAOFrameIndexWrapFix.txt
+  * FIntViewportFrameMaxSize = 1024 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntViewportFrameMaxSize.txt
+  * FFlagSkipVJMVoxelDataCopyWithoutVT = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagSkipVJMVoxelDataCopyWithoutVT.txt
+  * DFFlagDebugDisableSmoothClusterCullStaleUpdates = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagDebugDisableSmoothClusterCullStaleUpdates.txt
+  * FFlagSmoothClusterMeshTaskHeuristic = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagSmoothClusterMeshTaskHeuristic.txt
+  * FFlagVJMAsyncMeshUpload = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagVJMAsyncMeshUpload.txt
+  * FFlagSmoothClusterDisableAsyncUpload = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagSmoothClusterDisableAsyncUpload.txt
