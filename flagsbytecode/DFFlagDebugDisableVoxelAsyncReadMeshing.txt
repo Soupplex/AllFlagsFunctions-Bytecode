@@ -33,7 +33,7 @@ Operação  : 0x380e032: cmp byte [flag], imm8 ; fn=0x380e032..0x380e415
           uint64_t frame_0x420;
     
           if (frame_0x420 != 0) {
-            call_0x6daf40(frame_0x420);
+            std::shared_ptr::_Decref(frame_0x420);
           }
     
           uint64_t frame_0x3e0;
@@ -176,11 +176,11 @@ Operação  : 0x380e032: cmp byte [flag], imm8 ; fn=0x380e032..0x380e415
       void* local_0x38;
     
       if (local_0x38->ptr_8 != 0) {
-        call_0x6daf40(local_0x38->ptr_8);
+        std::shared_ptr::_Decref(local_0x38->ptr_8);
       }
     
       if (r12->ptr_8 != 0) {
-        call_0x6daf40(r12->ptr_8);
+        std::shared_ptr::_Decref(r12->ptr_8);
       }
     
       void* local_0x30;
@@ -194,13 +194,13 @@ Operação  : 0x380e032: cmp byte [flag], imm8 ; fn=0x380e032..0x380e415
       }
     
       if (r13->ptr_8 != 0) {
-        call_0x6daf40(r13->ptr_8);
+        std::shared_ptr::_Decref(r13->ptr_8);
       }
     
       void* frame_m0x38;
     
       if (frame_m0x38->ptr_8 != 0) {
-        call_0x6daf40(frame_m0x38->ptr_8);
+        std::shared_ptr::_Decref(frame_m0x38->ptr_8);
       }
     }
   
@@ -240,7 +240,7 @@ Operação  : 0x380e032: cmp byte [flag], imm8 ; fn=0x380e032..0x380e415
     0x380e0b9 | 48 8b 8d 20 04 00 00               | mov rcx, qword ptr [rbp + 0x420]
     0x380e0c0 | 48 85 c9                           | test rcx, rcx
     0x380e0c3 | 74 05                              | je 0x380e0ca
-    0x380e0c5 | e8 76 ce ec fc                     | call 0x6daf40
+    0x380e0c5 | e8 76 ce ec fc                     | call 0x6daf40 ; std::shared_ptr::_Decref
     L_0x380e0ca:
     0x380e0ca | 48 8d 85 e0 03 00 00               | lea rax, [rbp + 0x3e0]
     0x380e0d1 | 48 8b 8d d0 03 00 00               | mov rcx, qword ptr [rbp + 0x3d0]
@@ -442,13 +442,13 @@ Operação  : 0x380e032: cmp byte [flag], imm8 ; fn=0x380e032..0x380e415
     0x380e38f | 48 8b 4e 08                        | mov rcx, qword ptr [rsi + 0x8]
     0x380e393 | 48 85 c9                           | test rcx, rcx
     0x380e396 | 74 06                              | je 0x380e39e
-    0x380e398 | e8 a3 cb ec fc                     | call 0x6daf40
+    0x380e398 | e8 a3 cb ec fc                     | call 0x6daf40 ; std::shared_ptr::_Decref
     0x380e39d | 90                                 | nop
     L_0x380e39e:
     0x380e39e | 49 8b 4c 24 08                     | mov rcx, qword ptr [r12 + 0x8]
     0x380e3a3 | 48 85 c9                           | test rcx, rcx
     0x380e3a6 | 74 06                              | je 0x380e3ae
-    0x380e3a8 | e8 93 cb ec fc                     | call 0x6daf40
+    0x380e3a8 | e8 93 cb ec fc                     | call 0x6daf40 ; std::shared_ptr::_Decref
     0x380e3ad | 90                                 | nop
     L_0x380e3ae:
     0x380e3ae | 48 8b 4f 08                        | mov rcx, qword ptr [rdi + 0x8]
@@ -465,14 +465,14 @@ Operação  : 0x380e032: cmp byte [flag], imm8 ; fn=0x380e032..0x380e415
     0x380e3d1 | 49 8b 4d 08                        | mov rcx, qword ptr [r13 + 0x8]
     0x380e3d5 | 48 85 c9                           | test rcx, rcx
     0x380e3d8 | 74 06                              | je 0x380e3e0
-    0x380e3da | e8 61 cb ec fc                     | call 0x6daf40
+    0x380e3da | e8 61 cb ec fc                     | call 0x6daf40 ; std::shared_ptr::_Decref
     0x380e3df | 90                                 | nop
     L_0x380e3e0:
     0x380e3e0 | 48 8b 4d c8                        | mov rcx, qword ptr [rbp - 0x38]
     0x380e3e4 | 48 8b 49 08                        | mov rcx, qword ptr [rcx + 0x8]
     0x380e3e8 | 48 85 c9                           | test rcx, rcx
     0x380e3eb | 74 05                              | je 0x380e3f2
-    0x380e3ed | e8 4e cb ec fc                     | call 0x6daf40
+    0x380e3ed | e8 4e cb ec fc                     | call 0x6daf40 ; std::shared_ptr::_Decref
     L_0x380e3f2:
     0x380e3f2 | 48 8b 8d f0 05 00 00               | mov rcx, qword ptr [rbp + 0x5f0]
     0x380e3f9 | 48 33 cc                           | xor rcx, rsp
