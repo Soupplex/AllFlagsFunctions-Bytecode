@@ -9,53 +9,64 @@ Operação  : 0x380e032: cmp byte [flag], imm8 ; fn=0x380e032..0x380e415
     Classe  : RBX::EngineSubsystem (Inferido)
     Padrão  : DFFlagDebugDisableVoxelAsyncReadMeshing = false (default) [bool, mode=2]
     Papel   : Chave condicional (if/else gate) que ativa ou desativa este bloco de execução
-    Fórmula : !DebugDisableVoxelAsyncReadMeshing
+    Fórmula : DebugDisableVoxelAsyncReadMeshing
   
   === [Decompilacao C++ da Funcao 0x380e032..0x380e415] ===
-    // Flag defaults: DebugDisableVoxelAsyncReadMeshing = false, MicroProfilerMemoryScope = false
+    // FFlag: DFFlagDebugDisableVoxelAsyncReadMeshing(false)
+    // Co-flags: DFFlagMicroProfilerMemoryScope(false)
     void func_0x380e032() {
-      if (!DebugDisableVoxelAsyncReadMeshing) {
+      if (!DFFlagDebugDisableVoxelAsyncReadMeshing) { // current: false
         call_0x38056a0(r15, r12, r13, rbx);
       } else {
         uint64_t frame_0x40;
         call_0x3804c60(&frame_0x40, r15);
         uint64_t frame_0x288;
+    
         if (frame_0x288 != 0) {
           uint64_t frame_0x2a0;
           call_0x374efe0(&frame_0x2a0, r15);
           uint64_t frame_0x3a0;
           call_0x374f270(&frame_0x3a0, &frame_0x40);
-          call_0x3812630(r13->field_0x0, &frame_0x2a0);
+          call_0x3812630(r13->ptr_0, &frame_0x2a0);
           uint64_t frame_0x460;
           call_0x5de4970(&frame_0x460, 128, 3, &sym_0x3747110);
           uint64_t frame_0x420;
+    
           if (frame_0x420 != 0) {
             call_0x6daf40(frame_0x420);
           }
+    
           uint64_t frame_0x3e0;
           uint64_t frame_0x3d0;
+    
           if (frame_0x3d0 != &frame_0x3e0) {
             call_0x4955ac0(frame_0x3d0);
           }
+    
           call_0x371d9e0(&frame_0x2a0);
         } else {
-          auto frame_0x0 = r15->field_0x0;
-          auto frame_0x8 = r15->field_0x8;
-          auto frame_0xc = r15->field_0xc;
-          call_0x38126e0(r12->field_0x0, &frame_0x0);
+          auto frame_0x0 = r15->ptr_0;
+          auto frame_0x8 = r15->ptr_8;
+          auto frame_0xc = r15->s32_c;
+          call_0x38126e0(r12->ptr_0, &frame_0x0);
         }
+    
         if (frame_0x288 != 0) {
           call_0x3813920(&frame_0x40);
         }
-        rbx->field_0x0--;
+    
+        rbx->ptr_0--;
       }
+    
       uint64_t local_0x50;
       uint64_t local_0x68;
       void* local_0x48;
+    
       if (local_0x68 != -1) {
         uint64_t local_0x20;
         uint64_t local_0x28;
         uint64_t frame_m0x58;
+    
         if (frame_m0x58 != 0) {
           int64_t frame_m0x18;
           local_0x28 = &frame_m0x18;
@@ -64,30 +75,37 @@ Operação  : 0x380e032: cmp byte [flag], imm8 ; fn=0x380e032..0x380e415
           uint64_t frame_m0x50;
           call_0x29a42e0(33, ((frame_m0x50 == 1) + 2) << 48 | frame_m0x58 & 0xffffffffffff, 0, 0, 0, &frame_m0x18);
         }
-        if (global_0x84a44d6 != 0 && MicroProfilerMemoryScope) {
+    
+        if (global_0x84a44d6 != 0 && DFFlagMicroProfilerMemoryScope) { // current: false
           auto ret_0x497fea0_13 = call_0x497fea0();
-          void* v_rcx_5 = ret_0x497fea0_13->field_0x0;
-          if (ret_0x497fea0_13->field_0x0 == 0) {
-            v_rcx_5 = ret_0x497fea0_13 + 8;
+          void* v1 = ret_0x497fea0_13->ptr_0;
+    
+          if (ret_0x497fea0_13->ptr_0 == 0) {
+            v1 = ret_0x497fea0_13 + 8;
           }
+    
           uint64_t local_0x78;
           uint64_t local_0x70;
           uint64_t frame_m0x64;
           uint64_t frame_m0x70;
           uint64_t frame_m0x78;
           uint64_t frame_m0x68;
-          if (frame_m0x68 != 0 && v_rcx_5->field_0x8 >= frame_m0x78 && v_rcx_5->field_0x10 >= frame_m0x70 && v_rcx_5->field_0x0 >= frame_m0x68 && v_rcx_5->field_0x4 >= frame_m0x64) {
-            local_0x70 = local_0x70 + (v_rcx_5->field_0x8 - frame_m0x78);
-            local_0x78 = local_0x78 + (v_rcx_5->field_0x10 - frame_m0x70);
+    
+          if (frame_m0x68 != 0 && v1->ptr_8 >= frame_m0x78 && v1->u64_10 >= frame_m0x70 && v1->ptr_0 >= frame_m0x68 && v1->s32_4 >= frame_m0x64) {
+            local_0x70 = local_0x70 + (v1->ptr_8 - frame_m0x78);
+            local_0x78 = local_0x78 + (v1->u64_10 - frame_m0x70);
           }
+    
           if (local_0x48 != 0) {
-            local_0x48->field_0x48 = v_rcx_5->field_0x8;
-            local_0x48->field_0x50 = v_rcx_5->field_0x10;
-            local_0x48->field_0x58 = v_rcx_5->field_0x0;
-            local_0x48->field_0x5c = v_rcx_5->field_0x4;
+            local_0x48->u64_48 = v1->ptr_8;
+            local_0x48->u64_50 = v1->u64_10;
+            local_0x48->u64_58 = v1->ptr_0;
+            local_0x48->s32_5c = v1->s32_4;
           }
+    
           uint64_t frame_m0x80;
           uint64_t frame_m0x7c;
+    
           if (((frame_m0x80 & 0xffffff) << 24 | frame_m0x7c & 0xffffff) == 0) {
             if ((local_0x70 << 32 | local_0x78) != 0) {
               L_0x380e25e:
@@ -102,70 +120,87 @@ Operação  : 0x380e032: cmp byte [flag], imm8 ; fn=0x380e032..0x380e415
             goto L_0x380e25e;
           }
         }
+    
         if (local_0x68 != -1) {
           auto ret_0x29a1bc0_15 = call_0x29a1bc0();
-          if (ret_0x29a1bc0_15->field_0x0 != 0) {
+    
+          if (ret_0x29a1bc0_15->ptr_0 != 0) {
             uint64_t tsc_0x380e2aa = rdtsc();
-            void* v_rcx_9;
-            int32_t v_r8_10;
-            void* v_r9_11;
-            if ((global_0x816d648->field_0xb8 & (uint64_t)local_0x50 >> 14) != 0) {
-              if (ret_0x29a1bc0_15->field_0x0->field_0x565 != 0) {
-                int64_t v_rax_7;
-                void* v_rbx_8 = ret_0x29a1bc0_15->field_0x0;
-                if (global_0x816d648->field_0x26d5a0 == 0) {
-                  v_rax_7 = -1;
+            void* v2;
+            int32_t v3;
+            void* v4;
+    
+            if ((global_0x816d648->u64_b8 & (uint64_t)local_0x50 >> 14) != 0) {
+              if (ret_0x29a1bc0_15->ptr_0->u8_565 != 0) {
+                int64_t v5;
+                void* v6 = ret_0x29a1bc0_15->ptr_0;
+    
+                if (global_0x816d648->u64_26d5a0 == 0) {
+                  v5 = -1;
                 } else {
-                  void* prev_0x0_2 = ret_0x29a1bc0_15->field_0x0;
-                  auto vret_16 = (*global_0x816d648->field_0x26d5a0)(prev_0x0_2->field_0x30);
-                  v_rax_7 = vret_16;
-                  v_rbx_8 = prev_0x0_2;
+                  void* prev_0 = ret_0x29a1bc0_15->ptr_0;
+                  auto v7 = (*global_0x816d648->u64_26d5a0)(prev_0->u64_30);
+                  v5 = v7;
+                  v6 = prev_0;
                 }
-                call_0x29a3900(local_0x50, v_rax_7, 0, global_0x8479b18);
-                v_rcx_9 = v_rbx_8->field_0x44;
-                v_r8_10 = 4;
-                v_r9_11 = global_0x8479b18;
-                call_0x29a3900(v_rcx_9, tsc_0x380e2aa - global_0x8cda630, v_r8_10, v_r9_11);
+    
+                call_0x29a3900(local_0x50, v5, 0, global_0x8479b18);
+                v2 = v6->s32_44;
+                v3 = 4;
+                v4 = global_0x8479b18;
+                call_0x29a3900(v2, tsc_0x380e2aa - global_0x8cda630, v3, v4);
               }
             } else {
-              v_rcx_9 = local_0x50;
-              v_r8_10 = 0;
-              v_r9_11 = ret_0x29a1bc0_15->field_0x0;
-              call_0x29a3900(v_rcx_9, tsc_0x380e2aa - global_0x8cda630, v_r8_10, v_r9_11);
+              v2 = local_0x50;
+              v3 = 0;
+              v4 = ret_0x29a1bc0_15->ptr_0;
+              call_0x29a3900(v2, tsc_0x380e2aa - global_0x8cda630, v3, v4);
             }
           }
         }
+    
         if ((global_0x8629678 & (uint64_t)local_0x50 >> 14 & global_0x86295f8) != 0 && global_0x84dcf68 != 0) {
           (*global_0x84dcf68)();
         }
       }
+    
       auto ret_0x29243d0_20 = call_0x29243d0();
-      ret_0x29243d0_20->field_0x0 = local_0x48;
+      ret_0x29243d0_20->ptr_0 = local_0x48;
+    
       if (local_0x48 != 0) {
-        local_0x48->field_0x0 = 0;
+        local_0x48->ptr_0 = 0;
       }
+    
       local_0x50 = 0;
       call_0x371d9e0(r15);
       void* local_0x38;
-      if (local_0x38->field_0x8 != 0) {
-        call_0x6daf40(local_0x38->field_0x8);
+    
+      if (local_0x38->ptr_8 != 0) {
+        call_0x6daf40(local_0x38->ptr_8);
       }
-      if (r12->field_0x8 != 0) {
-        call_0x6daf40(r12->field_0x8);
+    
+      if (r12->ptr_8 != 0) {
+        call_0x6daf40(r12->ptr_8);
       }
+    
       void* local_0x30;
-      if (local_0x30->field_0x8 != 0) {
-        int32_t atomic_24 = atomic_fetch_add(&local_0x30->field_0x8->field_0xc, r14);
+    
+      if (local_0x30->ptr_8 != 0) {
+        int32_t atomic_24 = atomic_fetch_add(&local_0x30->ptr_8->s32_c, r14);
+    
         if (atomic_24 == 1) {
-          local_0x30->field_0x8->vfunc_0x8();
+          local_0x30->ptr_8->vfunc_0x8();
         }
       }
-      if (r13->field_0x8 != 0) {
-        call_0x6daf40(r13->field_0x8);
+    
+      if (r13->ptr_8 != 0) {
+        call_0x6daf40(r13->ptr_8);
       }
+    
       void* frame_m0x38;
-      if (frame_m0x38->field_0x8 != 0) {
-        call_0x6daf40(frame_m0x38->field_0x8);
+    
+      if (frame_m0x38->ptr_8 != 0) {
+        call_0x6daf40(frame_m0x38->ptr_8);
       }
     }
   

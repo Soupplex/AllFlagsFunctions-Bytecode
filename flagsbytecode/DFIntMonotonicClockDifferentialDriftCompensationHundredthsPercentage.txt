@@ -9,7 +9,8 @@ Operação  : 0x592c679: mov/math reg, [flag] ; fn=0x592c600..0x592c775
     Classe  : RBX::MonotonicClock (Inferido)
     Padrão  : DFIntMonotonicClockDifferentialDriftCompensationHundredthsPercentage = 10000 (default) [int, mode=2]
     Papel   : Parâmetro de configuração lido diretamente pela rotina
-    Fórmula : (double)MonotonicClockDifferentialDriftCompensationHundredthsPercentage / 10000.0
+    Fórmula : max((double)param_3 * (1.0 - (double)MonotonicClockDifferentialDriftCompensationHundredthsPercentage / 10000.0) + fxmm5_2, (double)this->field_0x0 + fxmm4_1)
+    Fórmula : min((double)param_3 * ((double)MonotonicClockDifferentialDriftCompensationHundredthsPercentage / 10000.0 + 1.0) + fxmm5_2, (double)this->field_0x0 + fxmm4_1)
   
   === [Contexto do Chamador (Parent Caller Stack Trace & RCX/RDX)] ===
     Caller @0x592c4ac (in fn_0x592c3f0): call 0x592c600  [rcx = rcx (this), arg2 = rdx/xmm1 (param_2)]
@@ -23,42 +24,46 @@ Operação  : 0x592c679: mov/math reg, [flag] ; fn=0x592c600..0x592c775
     [Wasm]  : w2c_WebClient_f153235((local_1 - 602179), (*(local_4 + 0x90) - "DFFlagHttpWrapperPropagateEngineContext"), -1, 255)
   
   === [Decompilacao C++ da Funcao 0x592c600..0x592c775] ===
+    // FFlag: DFIntMonotonicClockDifferentialDriftCompensationHundredthsPercentage(10000)
     struct RBX::MonotonicClock {
-      /* +0x0 */ uint64_t field_0x0;
-      /* +0x20 */ uint64_t field_0x20;
+      /* +0x0 */ uint64_t u64_0;
+      /* +0x20 */ uint64_t u64_20;
     };
     
-    // Flag defaults: MonotonicClockDifferentialDriftCompensationHundredthsPercentage = 10000
     auto RBX::MonotonicClock::func_0x592c600(RBX::MonotonicClock* this, int64_t param_2, int64_t param_3) {
       if (param_3 <= 0) {
-        return this->field_0x20;
+        return this->u64_20;
       }
-      double fxmm4_1 = (double)(uint64_t)param_2;
-      double fxmm5_2 = (double)(uint64_t)this->field_0x20;
-      double ftmp_1 = (double)MonotonicClockDifferentialDriftCompensationHundredthsPercentage / 10000.0;
-      double ftmp_2 = fxmm4_1 - fxmm5_2 + (double)this->field_0x0;
-      if (ftmp_2 / (double)param_3 <= ftmp_1 + 1.0 && 1.0 - ftmp_1 <= ftmp_2 / (double)param_3) {
-        return this->field_0x0 + param_2;
+    
+      double v1 = (double)param_2;
+      double v2 = (double)this->u64_20;
+      double v3 = (double)DFIntMonotonicClockDifferentialDriftCompensationHundredthsPercentage / 10000.0; // 1
+      double v4 = v1 - v2 + (double)this->u64_0;
+    
+      if (v4 / (double)param_3 <= v3 + 1.0 && 1.0 - v3 <= v4 / (double)param_3) {
+        return this->u64_0 + param_2;
       }
-      double ftmp_3 = (double)param_3 * (1.0 - ftmp_1);
-      double ftmp_4 = (double)param_3 * (ftmp_1 + 1.0);
-      double fxmm1_3 = ftmp_4 + fxmm5_2;
-      double fxmm2_4 = ftmp_3 + fxmm5_2;
-      if (ftmp_2 / (double)param_3 > ftmp_1 + 1.0) {
-        fxmm1_3 = min(fxmm1_3, (double)this->field_0x0 + fxmm4_1);
-      } else if (1.0 - ftmp_1 > ftmp_2 / (double)param_3) {
-        fxmm2_4 = max(fxmm2_4, (double)this->field_0x0 + fxmm4_1);
+    
+      double v5 = (double)param_3 * (v3 + 1.0) + v2;
+      double v6 = (double)param_3 * (1.0 - v3) + v2;
+    
+      if (v4 / (double)param_3 > v3 + 1.0) {
+        v5 = min(v5, (double)this->u64_0 + v1);
+      } else if (1.0 - v3 > v4 / (double)param_3) {
+        v6 = max(v6, (double)this->u64_0 + v1);
       }
-      double fxmm1_5 = fxmm1_3;
-      if ((double)this->field_0x0 + fxmm4_1 <= fxmm1_3) {
-        if (fxmm2_4 > (double)this->field_0x0 + fxmm4_1) {
-          fxmm1_5 = fxmm2_4;
+    
+      double v7 = v5;
+    
+      if ((double)this->u64_0 + v1 <= v5) {
+        if (v6 > (double)this->u64_0 + v1) {
+          v7 = v6;
         } else {
-          double ftmp_5 = (double)this->field_0x0 + fxmm4_1;
-          fxmm1_5 = ftmp_5;
+          v7 = (double)this->u64_0 + v1;
         }
       }
-      return (uint64_t)fxmm1_5;
+    
+      return (uint64_t)v7;
     }
   
   === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===
@@ -185,61 +190,69 @@ Operação  : 0x592c679: mov/math reg, [flag] ; fn=0x592c600..0x592c775
   
   === [Decompilacao de Metodo da Classe Subsystem::PeerMonotonicClockManager::SubsystemHandleImplForT: 0x3335fc0..0x3336106 (vfunc_0x0)] ===
     struct Subsystem::PeerMonotonicClockManager::SubsystemHandleImplForT {
-      /* +0x8 */ uint64_t field_0x8;
-      /* +0x10 */ uint64_t field_0x10;
-      /* +0x18 */ uint64_t field_0x18;
-      /* +0x20 */ int32_t field_0x20;
+      /* +0x8 */ uint64_t u64_8;
+      /* +0x10 */ uint64_t u64_10;
+      /* +0x18 */ uint64_t u64_18;
+      /* +0x20 */ int32_t s32_20;
     };
     
     auto Subsystem::PeerMonotonicClockManager::SubsystemHandleImplForT::func_0x3335fc0(Subsystem::PeerMonotonicClockManager::SubsystemHandleImplForT* this) {
-      int32_t atomic_1 = atomic_fetch_add(&this->field_0x20, 1);
+      int32_t atomic_1 = atomic_fetch_add(&this->s32_20, 1);
+    
       if ((atomic_1 & 0x3fffffff) != 0x3fffffff) {
         if ((atomic_1 & 0xc0000000) != -2147483648) {
           void* local_0x30;
-          local_0x30 = &this->field_0x8;
+          local_0x30 = &this->u64_8;
           uint64_t i_ecx = this;
           int32_t i_edi = 0;
           uint8_t local_0x38 = 1;
           do { // L_0x3336010
-            void* prev_0x8_1 = this->field_0x8;
+            void* prev_u64_8 = this->u64_8;
             auto ret_0xc8a0_3 = call_0xc8a0(i_ecx, atomic_1 & 0xc0000000);
-            if (prev_0x8_1 == ret_0xc8a0_3) break;
-            void* v_rcx_1 = i_ecx;
-            void* v_rcx_2;
+    
+            if (prev_u64_8 == ret_0xc8a0_3) break;
+            void* v1 = i_ecx;
+            void* v2;
             int64_t ret_0xc880_7;
             uint64_t local_0x68;
-            if (prev_0x8_1 == 0) {
+    
+            if (prev_u64_8 == 0) {
               auto ret_0xc8a0_4 = call_0xc8a0();
-              if (atomic_cas(&this->field_0x8, 0, ret_0xc8a0_4)) break;
-              v_rcx_2 = v_rcx_1;
+    
+              if (atomic_cas(&this->u64_8, 0, ret_0xc8a0_4)) break;
+              v2 = v1;
+    
               if (i_edi >= 16) {
                 ret_0xc880_7 = call_0xc880(&local_0x68, 0, 0);
+    
                 if ((uint8_t)ret_0xc880_7 != 0) {
                   call_0xcb40(1);
                   i_edi++;
                   i_ecx = 1;
                   continue;
                 } else {
-                  v_rcx_2 = &local_0x68;
+                  v2 = &local_0x68;
                   L_0x3336058:
                   i_edi++;
-                  i_ecx = v_rcx_2;
+                  i_ecx = v2;
                 }
               } else {
                 i_edi++;
-                i_ecx = v_rcx_2;
+                i_ecx = v2;
               }
             } else {
-              v_rcx_2 = v_rcx_1;
+              v2 = v1;
+    
               if (i_edi >= 16) {
                 ret_0xc880_7 = call_0xc880(&local_0x68, 0, 0);
+    
                 if ((uint8_t)ret_0xc880_7 != 0) {
                   call_0xcb40(1);
                   i_edi++;
                   i_ecx = 1;
                   continue;
                 } else {
-                  v_rcx_2 = &local_0x68;
+                  v2 = &local_0x68;
                   goto L_0x3336058;
                 }
               } else {
@@ -247,85 +260,101 @@ Operação  : 0x592c679: mov/math reg, [flag] ; fn=0x592c600..0x592c775
               }
             }
           } while (true); // loop -> L_0x3336010
-          this->field_0x10++;
-          if (this->field_0x18 == 0) {
+    
+          this->u64_10++;
+    
+          if (this->u64_18 == 0) {
             call_0x4959930(global_0x84a4e50, this);
             auto ret_0x4956380_6 = call_0x4956380(64, 8);
-            ret_0x4956380_6->field_0x0 = "PeerMonotonicClockManager";
+            ret_0x4956380_6->u64_0 = "PeerMonotonicClockManager";
+    
             if (ret_0x4956380_6 != -16) {
-              (ret_0x4956380_6 + 0x10)->field_0x0 = 1;
+              (ret_0x4956380_6 + 0x10)->u64_0 = 1;
             }
-            ret_0x4956380_6->field_0x18 = 0;
-            ret_0x4956380_6->field_0x20 = 0;
-            ret_0x4956380_6->field_0x28 = 0;
-            this->field_0x18 = ret_0x4956380_6;
-            this->field_0x20 = this->field_0x20 | 0x80000000;
+    
+            ret_0x4956380_6->u64_18 = 0;
+            ret_0x4956380_6->u64_20 = 0;
+            ret_0x4956380_6->u64_28 = 0;
+            this->u64_18 = ret_0x4956380_6;
+            this->s32_20 = this->s32_20 | 0x80000000;
           }
-          local_0x30->field_0x8--;
-          if (local_0x30->field_0x8 == 1) {
-            local_0x30->field_0x0 = 0;
+    
+          local_0x30->u64_8--;
+    
+          if (local_0x30->u64_8 == 1) {
+            local_0x30->u64_0 = 0;
           }
         }
+    
         return this;
       }
+    
       call_0x4971090(0, "Reference count overflow");
       return; // noreturn
     }
   
   === [Decompilacao de Metodo da Classe Subsystem::PeerMonotonicClockManager::SubsystemHandleImplForT: 0x3336110..0x3336208 (vfunc_0x10)] ===
     struct Subsystem::PeerMonotonicClockManager::SubsystemHandleImplForT {
-      /* +0x8 */ uint64_t field_0x8;
-      /* +0x10 */ uint64_t field_0x10;
-      /* +0x18 */ uint64_t field_0x18;
-      /* +0x20 */ int32_t field_0x20;
+      /* +0x8 */ uint64_t u64_8;
+      /* +0x10 */ uint64_t u64_10;
+      /* +0x18 */ uint64_t u64_18;
+      /* +0x20 */ int32_t s32_20;
     };
     
     void Subsystem::PeerMonotonicClockManager::SubsystemHandleImplForT::func_0x3336110(Subsystem::PeerMonotonicClockManager::SubsystemHandleImplForT* this) {
-      int32_t atomic_1 = atomic_fetch_sub(&this->field_0x20, 1);
+      int32_t atomic_1 = atomic_fetch_sub(&this->s32_20, 1);
+    
       if ((atomic_1 & 0x3fffffff) != 0) {
         if ((atomic_1 & 0x3fffffff) <= 1) {
           uint64_t i_ecx = this;
           int32_t i_esi = 0;
           do { // L_0x3336142
-            void* prev_0x8_1 = this->field_0x8;
+            void* prev_u64_8 = this->u64_8;
             auto ret_0xc8a0_3 = call_0xc8a0();
-            if (prev_0x8_1 == ret_0xc8a0_3) break;
-            void* v_rcx_2 = i_ecx;
+    
+            if (prev_u64_8 == ret_0xc8a0_3) break;
+            void* v1 = i_ecx;
             uint64_t local_0x38;
-            void* v_rcx_3;
+            void* v2;
             int64_t ret_0xc880_7;
-            if (prev_0x8_1 == 0) {
+    
+            if (prev_u64_8 == 0) {
               auto ret_0xc8a0_4 = call_0xc8a0();
-              if (atomic_cas(&this->field_0x8, 0, ret_0xc8a0_4)) break;
-              v_rcx_3 = v_rcx_2;
+    
+              if (atomic_cas(&this->u64_8, 0, ret_0xc8a0_4)) break;
+              v2 = v1;
+    
               if (i_esi >= 16) {
                 ret_0xc880_7 = call_0xc880(&local_0x38, 0, 0);
+    
                 if ((uint8_t)ret_0xc880_7 != 0) {
                   call_0xcb40(1);
                   i_esi++;
                   i_ecx = 1;
                   continue;
                 } else {
-                  v_rcx_3 = &local_0x38;
+                  v2 = &local_0x38;
                   L_0x333618c:
                   i_esi++;
-                  i_ecx = v_rcx_3;
+                  i_ecx = v2;
                 }
               } else {
                 i_esi++;
-                i_ecx = v_rcx_3;
+                i_ecx = v2;
               }
             } else {
-              v_rcx_3 = v_rcx_2;
+              v2 = v1;
+    
               if (i_esi >= 16) {
                 ret_0xc880_7 = call_0xc880(&local_0x38, 0, 0);
+    
                 if ((uint8_t)ret_0xc880_7 != 0) {
                   call_0xcb40(1);
                   i_esi++;
                   i_ecx = 1;
                   continue;
                 } else {
-                  v_rcx_3 = &local_0x38;
+                  v2 = &local_0x38;
                   goto L_0x333618c;
                 }
               } else {
@@ -333,39 +362,49 @@ Operação  : 0x592c679: mov/math reg, [flag] ; fn=0x592c600..0x592c775
               }
             }
           } while (true); // loop -> L_0x3336142
-          this->field_0x10++;
-          if (atomic_cas(&this->field_0x20, 0x80000000ULL, 0xc0000000ULL)) {
-            if (this->field_0x18 != 0) {
-              void* v_rdi_1 = this->field_0x18;
-              if (((uint8_t)this->field_0x18->field_0x10 & 0x1) == 0) {
-                void* prev_0x18_2 = this->field_0x18;
-                call_0xcca0(&prev_0x18_2->field_0x10);
-                v_rdi_1 = prev_0x18_2;
+    
+          this->u64_10++;
+    
+          if (atomic_cas(&this->s32_20, 0x80000000ULL, 0xc0000000ULL)) {
+            if (this->u64_18 != 0) {
+              void* v3 = this->u64_18;
+    
+              if (((uint8_t)this->u64_18->u64_10 & 0x1) == 0) {
+                void* prev_u64_18 = this->u64_18;
+                call_0xcca0(&this->u64_18->u64_10);
+                v3 = prev_u64_18;
               }
-              call_0x4955ac0(v_rdi_1);
+    
+              call_0x4955ac0(v3);
             }
-            this->field_0x18 = 0;
-            this->field_0x20 = this->field_0x20 & 0x3fffffff;
+    
+            this->u64_18 = 0;
+            this->s32_20 = this->s32_20 & 0x3fffffff;
           }
-          this->field_0x10--;
-          if (this->field_0x10 == 1) {
-            this->field_0x8 = 0;
+    
+          this->u64_10--;
+    
+          if (this->u64_10 == 1) {
+            this->u64_8 = 0;
             return;
           }
+    
           return;
         }
+    
         return;
       }
+    
       call_0x4971090(0, "Reference count corrupt or negative");
       return; // noreturn
     }
   
   === [Decompilacao de Metodo da Classe Subsystem::PeerMonotonicClockManager::SubsystemHandleImplForT: 0x3338160..0x3338191 (vfunc_0x30)] ===
     struct Subsystem::PeerMonotonicClockManager::SubsystemHandleImplForT {
-      /* +0x0 */ uint64_t field_0x0;
-      /* +0x8 */ int32_t field_0x8;
-      /* +0xc */ int32_t field_0xc;
-      /* +0x10 */ uint64_t field_0x10;
+      /* +0x0 */ uint64_t u64_0;
+      /* +0x8 */ int32_t s32_8;
+      /* +0xc */ int32_t s32_c;
+      /* +0x10 */ uint64_t u64_10;
     };
     
     void Subsystem::PeerMonotonicClockManager::SubsystemHandleImplForT::func_0x3338160(Subsystem::PeerMonotonicClockManager::SubsystemHandleImplForT* this) {

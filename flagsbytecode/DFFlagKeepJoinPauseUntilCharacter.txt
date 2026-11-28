@@ -10,8 +10,10 @@ Operação  : 0x13c4fa4: mov/math reg, [flag] ; fn=0x13c4ef0..0x13c50d2 [via DFL
     Classe  : RBX::DisplayWake (Inferido)
     Padrão  : DFFlagKeepJoinPauseUntilCharacter = true (default) [bool, mode=2] (0 XREFs diretos; rotina via DFLogDisplayWakeLockGuard)
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
-    Fórmula : (uint8_t)DisplayWakeLockGuard >= 6 && (uint8_t)((uint64_t)DisplayWakeLockGuard >> 8) >= 5
-    Altera  : this->field_0x10, this->field_0x18, this->field_0x20, this->field_0x8
+    Fórmula : (uint8_t)DisplayWakeLockGuard < 6
+    Fórmula : (uint8_t)((uint64_t)DisplayWakeLockGuard >> 8) < 5
+    Fórmula : "[DFLog::DisplayWakeLockGuard] DisplayWakeLockGuard Subsystem shutting down"
+    Altera  : this->u64_10, this->u64_18, this->s32_20, this->u64_8
   
   === [Contexto do Chamador (Parent Caller Stack Trace & RCX/RDX)] ===
     Caller @0x13c4ece (in fn_0x13c4eb0): jmp 0x13c4ef0  [rcx = rcx (this), arg2 = rdx/xmm1 (param_2)]
@@ -19,57 +21,65 @@ Operação  : 0x13c4fa4: mov/math reg, [flag] ; fn=0x13c4ef0..0x13c50d2 [via DFL
     [Wasm]  : ((local_5 & 1) ? "DFFlagOpportunisticGCIgnoreRecoveringRadius" : 350094)
   
   === [Decompilacao C++ da Funcao 0x13c4ef0..0x13c50d2] ===
+    // FFlag: DFLogDisplayWakeLockGuard(0)
+    // Co-flags: FFlagEnableDisplayWakeLock2(false)
     struct RBX::DisplayWake {
-      /* +0x8 */ uint64_t field_0x8;
-      /* +0x10 */ uint64_t field_0x10;
-      /* +0x18 */ uint64_t field_0x18;
-      /* +0x20 */ int32_t field_0x20;
+      /* +0x8 */ uint64_t u64_8;
+      /* +0x10 */ uint64_t u64_10;
+      /* +0x18 */ uint64_t u64_18;
+      /* +0x20 */ int32_t s32_20;
     };
     
-    // Flag defaults: DisplayWakeLockGuard = 0, EnableDisplayWakeLock2 = false
     void RBX::DisplayWake::func_0x13c4ef0(RBX::DisplayWake* this) {
       uint64_t i_ecx = this;
       int32_t i_edi = 0;
       do { // L_0x13c4f20
-        void* prev_0x8_1 = this->field_0x8;
+        void* prev_u64_8 = this->u64_8;
         auto ret_0xc8a0_1 = call_0xc8a0();
-        if (prev_0x8_1 == ret_0xc8a0_1) break;
-        void* v_rcx_4 = i_ecx;
+    
+        if (prev_u64_8 == ret_0xc8a0_1) break;
+        void* v1 = i_ecx;
         uint64_t local_0x60;
         int64_t ret_0xc880_6;
-        void* v_rcx_5;
-        if (prev_0x8_1 == 0) {
+        void* v2;
+    
+        if (prev_u64_8 == 0) {
           auto ret_0xc8a0_2 = call_0xc8a0();
-          if (atomic_cas(&this->field_0x8, 0, ret_0xc8a0_2)) break;
-          v_rcx_5 = v_rcx_4;
+    
+          if (atomic_cas(&this->u64_8, 0, ret_0xc8a0_2)) break;
+          v2 = v1;
+    
           if (i_edi >= 16) {
             ret_0xc880_6 = call_0xc880(&local_0x60, 0, 0);
+    
             if ((uint8_t)ret_0xc880_6 != 0) {
               call_0xcb40(1);
               i_edi++;
               i_ecx = 1;
               continue;
             } else {
-              v_rcx_5 = &local_0x60;
+              v2 = &local_0x60;
               L_0x13c4f6a:
               i_edi++;
-              i_ecx = v_rcx_5;
+              i_ecx = v2;
             }
           } else {
             i_edi++;
-            i_ecx = v_rcx_5;
+            i_ecx = v2;
           }
         } else {
-          v_rcx_5 = v_rcx_4;
+          v2 = v1;
+    
           if (i_edi >= 16) {
             ret_0xc880_6 = call_0xc880(&local_0x60, 0, 0);
+    
             if ((uint8_t)ret_0xc880_6 != 0) {
               call_0xcb40(1);
               i_edi++;
               i_ecx = 1;
               continue;
             } else {
-              v_rcx_5 = &local_0x60;
+              v2 = &local_0x60;
               goto L_0x13c4f6a;
             }
           } else {
@@ -77,35 +87,47 @@ Operação  : 0x13c4fa4: mov/math reg, [flag] ; fn=0x13c4ef0..0x13c50d2 [via DFL
           }
         }
       } while (true); // loop -> L_0x13c4f20
-      this->field_0x10++;
-      if (atomic_cas(&this->field_0x20, 0x80000000ULL, 0xc0000000ULL)) {
-        if (this->field_0x18 != 0) {
-          void* v_rdi_3 = this->field_0x18;
-          if (EnableDisplayWakeLock2) {
-            void* v_rdi_1 = this->field_0x18;
-            if ((uint8_t)DisplayWakeLockGuard >= 6 && (uint8_t)((uint64_t)DisplayWakeLockGuard >> 8) >= 5) {
-              void* prev_0x18_3 = this->field_0x18;
+    
+      this->u64_10++;
+    
+      if (atomic_cas(&this->s32_20, 0x80000000ULL, 0xc0000000ULL)) {
+        if (this->u64_18 != 0) {
+          void* v3 = this->u64_18;
+    
+          if (FFlagEnableDisplayWakeLock2) { // current: false
+            void* v4 = this->u64_18;
+    
+            if ((uint8_t)DFLogDisplayWakeLockGuard >= 6 && (uint8_t)((uint64_t)DFLogDisplayWakeLockGuard >> 8) >= 5) {
+              void* prev_u64_18 = this->u64_18;
               FLog::Log("[DFLog::DisplayWakeLockGuard] DisplayWakeLockGuard Subsystem shutting down");
-              v_rdi_1 = prev_0x18_3;
+              v4 = prev_u64_18;
             }
-            void* v_rcx_2 = v_rdi_1->field_0x10;
-            if (v_rdi_1->field_0x10 != 0) {
-              v_rcx_2 = v_rdi_1->field_0x10->field_0x18;
+    
+            void* v5 = v4->ptr_10;
+    
+            if (v4->ptr_10 != 0) {
+              v5 = v4->ptr_10->u64_18;
             }
-            v_rcx_2->vfunc_0x28(v_rcx_2, 0);
-            v_rdi_3 = v_rdi_1;
+    
+            v5->vfunc_0x28(v5, 0);
+            v3 = v4;
           }
-          if (v_rdi_3->field_0x10 != 0) {
-            v_rdi_3->field_0x10->vfunc_0x10();
+    
+          if (v3->ptr_10 != 0) {
+            v3->ptr_10->vfunc_0x10();
           }
-          call_0x4955ac0(v_rdi_3);
+    
+          call_0x4955ac0(v3);
         }
-        this->field_0x18 = 0;
-        this->field_0x20 = this->field_0x20 & 0x3fffffff;
+    
+        this->u64_18 = 0;
+        this->s32_20 = this->s32_20 & 0x3fffffff;
       }
-      this->field_0x10--;
-      if (this->field_0x10 == 1) {
-        this->field_0x8 = 0;
+    
+      this->u64_10--;
+    
+      if (this->u64_10 == 1) {
+        this->u64_8 = 0;
       }
     }
   
@@ -256,40 +278,49 @@ Operação  : 0x13c4fa4: mov/math reg, [flag] ; fn=0x13c4ef0..0x13c50d2 [via DFL
   
   === [Decompilacao de Metodo da Classe RBX::DisplayWakeLock: 0x30be380..0x30be3ce (vfunc_0x0)] ===
     struct RBX::DisplayWakeLock {
-      /* +0x98 */ void*   field_0x98;
+      /* +0x98 */ void*   ptr_98;
     };
     
     auto RBX::DisplayWakeLock::func_0x30be380(RBX::DisplayWakeLock* this, int64_t param_2) {
-      auto* f_98 = this->field_0x98;
+      auto* f_98 = this->ptr_98;
+    
       if (f_98 != 0) {
         f_98->vfunc_0x10();
       }
+    
       call_0x1c3e230(this);
+    
       if (((uint8_t)param_2 & 0x1) != 0) {
         call_0x4955ac0(this);
       }
+    
       return this;
     }
   
   === [Decompilacao de Metodo da Classe RBX::DisplayWakeLock: 0x1c44010..0x1c44138 (vfunc_0x18)] ===
+    // FFlag: DFLogDisplayWakeLockGuard(0)
+    // Co-flags: DFFlagCheckEngineContextOnInstanceAccess2(false)
     struct RBX::Instance {
-      /* +0x48 */ void*   field_0x48;
-      /* +0x60 */ uint64_t field_0x60;
+      /* +0x48 */ void*   ptr_48;
+      /* +0x60 */ uint64_t u64_60;
     };
     
-    // Flag defaults: CheckEngineContextOnInstanceAccess2 = false
     void RBX::Instance::func_0x1c44010(RBX::Instance* this, int64_t param_2, int64_t param_3, int64_t param_4) {
-      if (this->field_0x60 != 0) {
-        void* v_rax_1 = global_0x80f4c48;
-        if (!CheckEngineContextOnInstanceAccess2) {
-          v_rax_1 = global_0x80f4c50;
+      if (this->u64_60 != 0) {
+        void* v1 = global_0x80f4c48;
+    
+        if (!DFFlagCheckEngineContextOnInstanceAccess2) { // current: false
+          v1 = global_0x80f4c50;
         }
-        (*v_rax_1)(this);
+    
+        (*v1)(this);
       }
+    
       uint64_t local_0x30;
       local_0x30 = &sym_0x70375b0;
       auto ret_0x4956040_2 = call_0x4956040(24);
       uint64_t local_0x60;
+    
       if (ret_0x4956040_2 != 0) {
         uint64_t local_0x28;
         local_0x28 = ret_0x4956040_2;
@@ -299,12 +330,14 @@ Operação  : 0x13c4fa4: mov/math reg, [flag] ; fn=0x13c4ef0..0x13c50d2 [via DFL
         local_0x28 = &local_0x30;
         uint64_t local_0x20;
         local_0x20 = 3;
-        auto* f_48 = this->field_0x48;
-        if (f_48 != 0 && f_48->field_0x8 != 0) {
+        auto* f_48 = this->ptr_48;
+    
+        if (f_48 != 0 && f_48->u64_8 != 0) {
           auto ret_0xc700_5 = call_0xc700(global_0x84cf408, 1);
-          if (ret_0xc700_5->field_0x0 == 0) {
+    
+          if (ret_0xc700_5->u64_0 == 0) {
             auto local_0x38 = param_2;
-            call_0x7d7f00(this->field_0x48, &local_0x20, &local_0x28);
+            call_0x7d7f00(this->ptr_48, &local_0x20, &local_0x28);
           } else {
             call_0x49710d0("Attempted unsafe deferred signal invocation - this signal invocation isn't safe during parallel execution.", &sym_0x6647145);
             call_0x6ca7d0(&local_0x60);
@@ -312,13 +345,17 @@ Operação  : 0x13c4fa4: mov/math reg, [flag] ; fn=0x13c4ef0..0x13c50d2 [via DFL
             return; // noreturn
           }
         }
+    
         uint64_t local_0x48;
+    
         if (local_0x48 != 0) {
           call_0x6daf40(local_0x48);
           return;
         }
+    
         return;
       }
+    
       call_0x6ca7d0(&local_0x60);
       call_0x5e066f0(&local_0x60, &sym_0x80cbbc0);
       return; // noreturn
@@ -326,13 +363,14 @@ Operação  : 0x13c4fa4: mov/math reg, [flag] ; fn=0x13c4ef0..0x13c50d2 [via DFL
   
   === [Decompilacao de Metodo da Classe RBX::DisplayWakeLock: 0x1c3dbf0..0x1c3dc23 (vfunc_0x40)] ===
     struct RBX::Instance {
-      /* +0x0 */ uint64_t field_0x0;
+      /* +0x0 */ uint64_t u64_0;
     };
     
     void RBX::Instance::func_0x1c3dbf0(RBX::Instance* this) {
       auto ret_0x1c4d900_1 = call_0x1c4d900(this);
+    
       if (ret_0x1c4d900_1 != 0) {
-        ret_0x1c4d900_1->field_0x0 = 0;
+        ret_0x1c4d900_1->u64_0 = 0;
       }
     }
   
