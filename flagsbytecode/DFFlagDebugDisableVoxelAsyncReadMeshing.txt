@@ -77,7 +77,7 @@ Operação  : 0x380e032: cmp byte [flag], imm8 ; fn=0x380e032..0x380e415
         }
     
         if (global_0x84a44d6 != 0 && DFFlagMicroProfilerMemoryScope) { // current: false
-          auto ret_0x497fea0_13 = call_0x497fea0();
+          auto ret_0x497fea0_13 = std::string::append();
           void* v1 = ret_0x497fea0_13->ptr_0;
     
           if (ret_0x497fea0_13->ptr_0 == 0) {
@@ -299,7 +299,7 @@ Operação  : 0x380e032: cmp byte [flag], imm8 ; fn=0x380e032..0x380e415
     0x380e190 | 0f 84 eb 00 00 00                  | je 0x380e281
     0x380e196 | 80 3d 83 5d 8f 04 00               | cmp byte ptr [rip + 0x48f5d83], 0x0 ; DFFlagMicroProfilerMemoryScope
     0x380e19d | 0f 84 de 00 00 00                  | je 0x380e281
-    0x380e1a3 | e8 f8 1c 17 01                     | call 0x497fea0
+    0x380e1a3 | e8 f8 1c 17 01                     | call 0x497fea0 ; std::string::append
     0x380e1a8 | 48 8b 08                           | mov rcx, qword ptr [rax]
     0x380e1ab | 48 85 c9                           | test rcx, rcx
     0x380e1ae | 75 04                              | jne 0x380e1b4
@@ -487,6 +487,121 @@ Operação  : 0x380e032: cmp byte [flag], imm8 ; fn=0x380e032..0x380e415
     0x380e412 | 5b                                 | pop rbx
     0x380e413 | 5d                                 | pop rbp
     0x380e414 | c3                                 | ret
+  
+  === [Sub-Rotina Chamada: 0x374f270..0x374f368 via call @0x380e086 (Direct Engine Sub-Call)] ===
+    struct SubObj_0x374f270 {
+      /* +0x0 */ uint8_t u8_0;
+      /* +0x4 */ int32_t s32_4;
+      /* +0x8 */ uint8_t u8_8;
+      /* +0xc */ uint8_t u8_c;
+      /* +0x10 */ uint8_t u8_10;
+      /* +0x14 */ double  f64_14;
+      /* +0x78 */ uint64_t u64_78;
+      /* +0x80 */ uint64_t u64_80;
+      /* +0x88 */ int32_t s32_88;
+      /* +0x8c */ uint8_t u8_8c;
+      /* +0x90 */ uint8_t u8_90;
+      /* +0x94 */ uint8_t u8_94;
+      /* +0x98 */ double  f64_98;
+      /* +0xa0 */ int32_t s32_a0;
+      /* +0xa4 */ uint8_t u8_a4;
+      /* +0xa8 */ uint8_t u8_a8;
+      /* +0xac */ uint8_t u8_ac;
+      /* +0xb0 */ int32_t s32_b0;
+      /* +0xb4 */ uint8_t u8_b4;
+      /* +0xb8 */ uint8_t u8_b8;
+      /* +0xbc */ uint8_t u8_bc;
+      /* +0x240 */ uint64_t u64_240;
+    };
+    
+    auto SubObj_0x374f270::func_0x374f270(SubObj_0x374f270* this, void* param_2) {
+      this->u8_0 = param_2->u64_0;
+      this->s32_4 = param_2->s32_4;
+      this->u8_8 = param_2->u64_8;
+      this->u8_c = param_2->s32_c;
+      this->u8_10 = param_2->u64_10;
+      this->f64_14 = param_2->s32_14;
+      call_0x83b180(&this->u64_20, param_2 + 0x20);
+      this->u64_78 = 0;
+      this->u64_80 = 0;
+    
+      if (param_2->ptr_80 != 0) {
+        param_2->ptr_80->u64_8++;
+      }
+    
+      this->u64_78 = param_2->u64_78;
+      this->u64_80 = param_2->ptr_80;
+      this->s32_88 = param_2->u64_88;
+      this->u8_8c = param_2->s32_8c;
+      this->u8_90 = param_2->u64_90;
+      this->u8_94 = param_2->s32_94;
+      this->f64_98 = param_2->u64_98;
+      this->s32_a0 = param_2->u64_a0;
+      this->u8_a4 = param_2->s32_a4;
+      this->u8_a8 = param_2->u64_a8;
+      this->u8_ac = param_2->s32_ac;
+      this->s32_b0 = param_2->u64_b0;
+      this->u8_b4 = param_2->s32_b4;
+      this->u8_b8 = param_2->u64_b8;
+      this->u8_bc = param_2->s32_bc;
+      call_0x5de50d4(&this->u64_c0, param_2 + 0xc0, 128, 3, &sym_0x374f370, &sym_0x3747110);
+      this->u64_240 = param_2->u64_240;
+      return this;
+    }
+  
+  === [Instrucoes x86-64 da Sub-Rotina Chamada (0x374f270..0x374f368)] ===
+    0x374f270 | 48 89 5c 24 10                     | mov qword ptr [rsp + 0x10], rbx
+    0x374f275 | 48 89 4c 24 08                     | mov qword ptr [rsp + 0x8], rcx
+    0x374f27a | 57                                 | push rdi
+    0x374f27b | 48 83 ec 30                        | sub rsp, 0x30
+    0x374f27f | 48 8b fa                           | mov rdi, rdx
+    0x374f282 | 48 8b d9                           | mov rbx, rcx
+    0x374f285 | 0f b6 02                           | movzx eax, byte ptr [rdx]
+    0x374f288 | 88 01                              | mov byte ptr [rcx], al
+    0x374f28a | 0f 10 42 04                        | movups xmm0, xmmword ptr [rdx + 0x4]
+    0x374f28e | 0f 11 41 04                        | movups xmmword ptr [rcx + 0x4], xmm0
+    0x374f292 | f2 0f 10 4a 14                     | movsd xmm1, qword ptr [rdx + 0x14]
+    0x374f297 | f2 0f 11 49 14                     | movsd qword ptr [rcx + 0x14], xmm1
+    0x374f29c | 48 83 c1 20                        | add rcx, 0x20
+    0x374f2a0 | 48 83 c2 20                        | add rdx, 0x20
+    0x374f2a4 | e8 d7 be 0e fd                     | call 0x83b180
+    0x374f2a9 | 90                                 | nop
+    0x374f2aa | 33 c0                              | xor eax, eax
+    0x374f2ac | 48 89 43 78                        | mov qword ptr [rbx + 0x78], rax
+    0x374f2b0 | 48 89 83 80 00 00 00               | mov qword ptr [rbx + 0x80], rax
+    0x374f2b7 | 48 8b 87 80 00 00 00               | mov rax, qword ptr [rdi + 0x80]
+    0x374f2be | 48 85 c0                           | test rax, rax
+    0x374f2c1 | 74 04                              | je 0x374f2c7
+    0x374f2c3 | f0 ff 40 08                        | lock inc dword ptr [rax + 0x8]
+    L_0x374f2c7:
+    0x374f2c7 | 48 8b 47 78                        | mov rax, qword ptr [rdi + 0x78]
+    0x374f2cb | 48 89 43 78                        | mov qword ptr [rbx + 0x78], rax
+    0x374f2cf | 48 8b 87 80 00 00 00               | mov rax, qword ptr [rdi + 0x80]
+    0x374f2d6 | 48 89 83 80 00 00 00               | mov qword ptr [rbx + 0x80], rax
+    0x374f2dd | 0f 10 87 88 00 00 00               | movups xmm0, xmmword ptr [rdi + 0x88]
+    0x374f2e4 | 0f 11 83 88 00 00 00               | movups xmmword ptr [rbx + 0x88], xmm0
+    0x374f2eb | f2 0f 10 8f 98 00 00 00            | movsd xmm1, qword ptr [rdi + 0x98]
+    0x374f2f3 | f2 0f 11 8b 98 00 00 00            | movsd qword ptr [rbx + 0x98], xmm1
+    0x374f2fb | 0f 10 87 a0 00 00 00               | movups xmm0, xmmword ptr [rdi + 0xa0]
+    0x374f302 | 0f 11 83 a0 00 00 00               | movups xmmword ptr [rbx + 0xa0], xmm0
+    0x374f309 | 0f 10 8f b0 00 00 00               | movups xmm1, xmmword ptr [rdi + 0xb0]
+    0x374f310 | 0f 11 8b b0 00 00 00               | movups xmmword ptr [rbx + 0xb0], xmm1
+    0x374f317 | 48 8d 97 c0 00 00 00               | lea rdx, [rdi + 0xc0]
+    0x374f31e | 48 8d 8b c0 00 00 00               | lea rcx, [rbx + 0xc0]
+    0x374f325 | 48 8d 05 e4 7d ff ff               | lea rax, [rip - 0x821c] ; [0x3747110]
+    0x374f32c | 48 89 44 24 28                     | mov qword ptr [rsp + 0x28], rax
+    0x374f331 | 48 8d 05 38 00 00 00               | lea rax, [rip + 0x38] ; [0x374f370]
+    0x374f338 | 48 89 44 24 20                     | mov qword ptr [rsp + 0x20], rax
+    0x374f33d | 41 b9 03 00 00 00                  | mov r9d, 0x3
+    0x374f343 | 45 8d 41 7d                        | lea r8d, [r9 + 0x7d]
+    0x374f347 | e8 88 5d 69 02                     | call 0x5de50d4
+    0x374f34c | 48 8b 87 40 02 00 00               | mov rax, qword ptr [rdi + 0x240]
+    0x374f353 | 48 89 83 40 02 00 00               | mov qword ptr [rbx + 0x240], rax
+    0x374f35a | 48 8b c3                           | mov rax, rbx
+    0x374f35d | 48 8b 5c 24 48                     | mov rbx, qword ptr [rsp + 0x48]
+    0x374f362 | 48 83 c4 30                        | add rsp, 0x30
+    0x374f366 | 5f                                 | pop rdi
+    0x374f367 | c3                                 | ret
 
 [Strings .rdata na função]
   (Nenhuma string literal direta neste bloco)
