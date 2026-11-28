@@ -126,7 +126,7 @@ Operação  : 0x44a93a6: mov/math reg, [flag] ; fn=0x44a9320..0x44a9705
               v20 = v15;
             }
     
-            auto ret_0x5e39498_2 = call_0x5e39498(-(param_3 - this->f64_8) / (double)std::max(DFIntPerformanceControlSoundCacheIdealAdjustmentHalfLifeSeconds, 1), std::min(v10 + prev_f64_20, v11) > 0.0);
+            auto ret_0x5e39498_2 = call_0x5e39498(-(param_3 - this->f64_8) / (double)std::max(DFIntPerformanceControlSoundCacheIdealAdjustmentHalfLifeSeconds, 1));
             this->f64_28 = (this->f64_28 - v20) * ret_0x5e39498_2 + v20;
           }
     
@@ -532,25 +532,58 @@ Operação  : 0x44a93a6: mov/math reg, [flag] ; fn=0x44a9320..0x44a9705
     0x44a7621 | 48 8b 4c 24 28                     | mov rcx, qword ptr [rsp + 0x28]
     0x44a7626 | eb aa                              | jmp 0x44a75d2
   
-  === [Sub-Rotina Chamada: 0x44a9260..0x44a9275 via call @0x44a967a (Direct Engine Sub-Call)] ===
+  === [Sub-Rotina Chamada: 0x44a9260..0x44a92c2 via call @0x44a967a (Direct Engine Sub-Call)] ===
     // FFlag: DFIntProjectedMaxBytesUsedForSoundsMB(128)
-    // Co-flags: FFlagSoundJoinMemoryFixes(true)
-    float func_0x44a9260() {
-      if (FFlagSoundJoinMemoryFixes) { // current: true
+    // Co-flags: FFlagSoundJoinMemoryFixes(true), DFIntMinSoundTunableCacheSize(1024), FIntSoundLowMemoryCacheFloorMB(8), FIntSoundCacheMinBudgetMB(8)
+    double SubObj_0x44a9260::func_0x44a9260(SubObj_0x44a9260* this) {
+      if (!FFlagSoundJoinMemoryFixes) { // current: true
         return 0.0;
       }
     
-      return;
+      bool ret_0x44a7590_1 = call_0x44a7590();
+      int32_t v1 = DFIntMinSoundTunableCacheSize;
+    
+      if (ret_0x44a7590_1 && DFIntMinSoundTunableCacheSize >= FIntSoundLowMemoryCacheFloorMB) {
+        v1 = std::max(FIntSoundLowMemoryCacheFloorMB, 0);
+      }
+    
+      return (double)std::clamp(FIntSoundCacheMinBudgetMB, 0, std::max(v1, 0)) * 1048576.0;
     }
   
-  === [Instrucoes x86-64 da Sub-Rotina Chamada (0x44a9260..0x44a9275)] ===
+  === [Instrucoes x86-64 da Sub-Rotina Chamada (0x44a9260..0x44a92c2)] ===
     0x44a9260 | 48 83 ec 28                        | sub rsp, 0x28
     0x44a9264 | 80 3d 45 64 c8 03 00               | cmp byte ptr [rip + 0x3c86445], 0x0 ; FFlagSoundJoinMemoryFixes
-    0x44a926b | 74 03                              | je 0x44a9270 ; [Nanomite Reconstructed: je +0x3 via cfg_epilogue_exit_resolver]
+    0x44a926b | 75 08                              | jne 0x44a9275
     0x44a926d | 0f 57 c0                           | xorps xmm0, xmm0
-    L_0x44a9270:
     0x44a9270 | 48 83 c4 28                        | add rsp, 0x28
     0x44a9274 | c3                                 | ret
+    L_0x44a9275:
+    0x44a9275 | e8 16 e3 ff ff                     | call 0x44a7590
+    0x44a927a | 33 d2                              | xor edx, edx
+    0x44a927c | 84 c0                              | test al, al
+    0x44a927e | 8b 05 5c 64 c8 03                  | mov eax, dword ptr [rip + 0x3c8645c] ; DFIntMinSoundTunableCacheSize
+    0x44a9284 | 74 11                              | je 0x44a9297
+    0x44a9286 | 8b 0d 9c 64 c8 03                  | mov ecx, dword ptr [rip + 0x3c8649c] ; FIntSoundLowMemoryCacheFloorMB
+    0x44a928c | 3b c1                              | cmp eax, ecx
+    0x44a928e | 7c 07                              | jl 0x44a9297
+    0x44a9290 | 85 c9                              | test ecx, ecx
+    0x44a9292 | 8b c1                              | mov eax, ecx
+    0x44a9294 | 0f 48 c2                           | cmovs eax, edx
+    L_0x44a9297:
+    0x44a9297 | 8b 0d 73 64 c8 03                  | mov ecx, dword ptr [rip + 0x3c86473] ; FIntSoundCacheMinBudgetMB
+    0x44a929d | 85 c0                              | test eax, eax
+    0x44a929f | 0f 48 c2                           | cmovs eax, edx
+    0x44a92a2 | 3b c1                              | cmp eax, ecx
+    0x44a92a4 | 7c 07                              | jl 0x44a92ad
+    0x44a92a6 | 85 c9                              | test ecx, ecx
+    0x44a92a8 | 8b c1                              | mov eax, ecx
+    0x44a92aa | 0f 48 c2                           | cmovs eax, edx
+    L_0x44a92ad:
+    0x44a92ad | 66 0f 6e c0                        | movd xmm0, eax
+    0x44a92b1 | f3 0f e6 c0                        | cvtdq2pd xmm0, xmm0
+    0x44a92b5 | f2 0f 59 05 03 75 0f 03            | mulsd xmm0, qword ptr [rip + 0x30f7503] ; 1048576.0
+    0x44a92bd | 48 83 c4 28                        | add rsp, 0x28
+    0x44a92c1 | c3                                 | ret
   
   === [Decompilacao C++ do XREF Runtime #2: 0x44a98e0..0x44a9e42 (insn @0x44a9c3a: mov/math reg, [flag])] ===
     // FFlag: DFIntProjectedMaxBytesUsedForSoundsMB(128)
@@ -837,7 +870,7 @@ Operação  : 0x44a93a6: mov/math reg, [flag] ; fn=0x44a9320..0x44a9705
     
                     L_0x44a9cae:
                     local_0x140 = 1.0f - v5;
-                    int64_t local_0x148;
+                    uint64_t local_0x148;
                     void* v16 = 1e-09f <= 1.0f - v5 ? &local_0x140 : &local_0x148;
                     local_0x140 = v16->ptr_0;
                     double v17 = (double)(DFIntProjectedMaxBytesUsedForSoundsMB * DFIntMaxSoundProjectionForHarmony) * 1048576.0;
@@ -857,8 +890,7 @@ Operação  : 0x44a93a6: mov/math reg, [flag] ; fn=0x44a9320..0x44a9705
                     v19 = (double)v2 * 1048576.0;
                     }
     
-                    local_0x148 = 814313567;
-                    auto ret_0x44a9260_12 = call_0x44a9260(v2, &local_0x140, 0.0);
+                    auto ret_0x44a9260_12 = call_0x44a9260();
                     auto ret_0x5989950_13 = call_0x5989950(prev_0 != 0 ? ret_0x44c67e0_5->ptr_0->ptr_18 : 0);
                     double v20 = (double)ret_0x5989950_13;
     
@@ -1456,4 +1488,4 @@ Operação  : 0x44a93a6: mov/math reg, [flag] ; fn=0x44a9320..0x44a9705
   * FFlagSoundCacheBudgetOverrideExperiment = false (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagSoundCacheBudgetOverrideExperiment.txt
   * FIntSoundLowMemoryDeviceMB = 4096 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntSoundLowMemoryDeviceMB.txt
   * FIntDebugFakeTotalMemoryAvailableMB = 0 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntDebugFakeTotalMemoryAvailableMB.txt
-  * DFFlagRccSoundLengthStoreResponseStatus = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagRccSoundLengthStoreResponseStatus.txt
+  * FIntSoundCacheMinBudgetMB = 8 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntSoundCacheMinBudgetMB.txt
