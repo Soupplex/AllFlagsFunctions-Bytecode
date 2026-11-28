@@ -1,6 +1,6 @@
 FFlag     : FFlagRemoteDebuggingImprovedLogging
 RVA .data : 0x8154578
-XREFs     : 1 total (1 em runtime)
+XREFs     : 2 total (2 em runtime)
 Insn RVA  : 0x5cfb9ef
 Operação  : 0x5cfb9ef: cmp byte [flag], imm8 ; fn=0x5cfb960..0x5cfbb22
 
@@ -11,6 +11,9 @@ Operação  : 0x5cfb9ef: cmp byte [flag], imm8 ; fn=0x5cfb960..0x5cfbb22
     Papel   : Chave condicional (if/else gate) que ativa ou desativa este bloco de execução
     Fórmula : !RemoteDebuggingImprovedLogging
     Altera  : this->u64_90
+    [XREF #2 @0x5cfce39] Classe  : RBX::RemoteDebugging (Inferido)
+    [XREF #2 @0x5cfce39] Fórmula : !RemoteDebuggingImprovedLogging
+    [XREF #2 @0x5cfce39] Altera  : this->u8_81
   
   === [Decompilacao C++ da Funcao 0x5cfb960..0x5cfbb22] ===
     // FFlag: FFlagRemoteDebuggingImprovedLogging(true)
@@ -150,16 +153,178 @@ Operação  : 0x5cfb9ef: cmp byte [flag], imm8 ; fn=0x5cfb960..0x5cfbb22
     0x5cfbb1f | 5f                                 | pop rdi
     0x5cfbb20 | 5e                                 | pop rsi
     0x5cfbb21 | c3                                 | ret
+  
+  === [Decompilacao C++ do XREF Runtime #2: 0x5cfbdb0..0x5cfcfdd (insn @0x5cfce39: cmp byte [flag], imm8)] ===
+    // FFlag: FFlagRemoteDebuggingImprovedLogging(true)
+    // Co-flags: DFLogRbxTransportClientLog(6)
+    struct RBX::RemoteDebugging {
+      /* +0x81 */ uint8_t u8_81;
+      /* +0x82 */ uint8_t u8_82;
+      /* +0x88 */ uint64_t u64_88;
+      /* +0x90 */ uint64_t u64_90;
+    };
+    
+    void RBX::RemoteDebugging::func_0x5cfcdf0(RBX::RemoteDebugging* this) {
+      call_0x2e12fd0(&this->u64_50);
+      this->u8_81 = 1;
+    
+      if (FFlagRemoteDebuggingImprovedLogging && this->u64_88 != this->u64_90 && (uint8_t)DFLogRbxTransportClientLog >= 6 && (uint8_t)((uint64_t)DFLogRbxTransportClientLog >> 8) >= 4) { // current: true
+        uint64_t local_0xa0 = (int64_t)(this->u64_90 - this->u64_88) >> 5;
+        FLog::Log("[DFLog::RbxTransportClientLog] Flushing {} queued messages after receive channel opened", local_0xa0);
+      }
+    
+      void* local_0x38;
+    
+      if (this->u64_88 != this->u64_90) {
+        uint64_t i_ebx = this->u64_88;
+        local_0x38 = &this->u64_50;
+        uint8_t local_0x40 = 1;
+        void* prev_u64_90;
+        do { // L_0x5cfcf50
+          prev_u64_90 = this->u64_90;
+          call_0x5cfbb30(this, i_ebx);
+          i_ebx += 0x20;
+        } while (i_ebx != prev_u64_90); // loop -> L_0x5cfcf50
+      }
+    
+      call_0x13549c0(&this->u64_88);
+      uint8_t v1 = this->u8_82;
+    
+      if (this->u64_50 != 3 || !atomic_cas(&local_0x38->u64_0, this->u64_50, 1)) {
+        auto prev_u8_82 = this->u8_82;
+        call_0xdac0(local_0x38);
+        v1 = prev_u8_82;
+      }
+    
+      if (v1 != 0) {
+        auto local_0x30 = 1;
+        call_0x737b70(&this->u64_18, &local_0x30);
+      }
+    }
+  
+  === [Instrucoes x86-64 do XREF Runtime #2 (0x5cfbdb0..0x5cfcfdd)] ===
+    0x5cfcdf0 | 48 89 5c 24 10                     | mov qword ptr [rsp + 0x10], rbx
+    0x5cfcdf5 | 48 89 74 24 18                     | mov qword ptr [rsp + 0x18], rsi
+    0x5cfcdfa | 57                                 | push rdi
+    0x5cfcdfb | 41 56                              | push r14
+    0x5cfcdfd | 41 57                              | push r15
+    0x5cfcdff | 48 81 ec c0 00 00 00               | sub rsp, 0xc0
+    0x5cfce06 | 48 8b 05 d3 b8 3d 02               | mov rax, qword ptr [rip + 0x23db8d3] ; __security_cookie (0x80d86e0)
+    0x5cfce0d | 48 33 c4                           | xor rax, rsp
+    0x5cfce10 | 48 89 84 24 b0 00 00 00            | mov qword ptr [rsp + 0xb0], rax
+    0x5cfce18 | 48 8b f9                           | mov rdi, rcx
+    0x5cfce1b | 4c 8d 71 50                        | lea r14, [rcx + 0x50]
+    0x5cfce1f | 4c 89 74 24 38                     | mov qword ptr [rsp + 0x38], r14
+    0x5cfce24 | c6 44 24 40 01                     | mov byte ptr [rsp + 0x40], 0x1
+    0x5cfce29 | 49 8b ce                           | mov rcx, r14
+    0x5cfce2c | e8 9f 61 11 fd                     | call 0x2e12fd0
+    0x5cfce31 | 90                                 | nop
+    0x5cfce32 | c6 87 81 00 00 00 01               | mov byte ptr [rdi + 0x81], 0x1
+    0x5cfce39 | 80 3d 38 77 45 02 00               | cmp byte ptr [rip + 0x2457738], 0x0 ; FFlagRemoteDebuggingImprovedLogging
+    0x5cfce40 | 0f 84 f6 00 00 00                  | je 0x5cfcf3c
+    0x5cfce46 | 48 8b 87 90 00 00 00               | mov rax, qword ptr [rdi + 0x90]
+    0x5cfce4d | 48 39 87 88 00 00 00               | cmp qword ptr [rdi + 0x88], rax
+    0x5cfce54 | 0f 84 e2 00 00 00                  | je 0x5cfcf3c
+    0x5cfce5a | 48 8b 05 bf 76 45 02               | mov rax, qword ptr [rip + 0x24576bf] ; DFLogRbxTransportClientLog
+    0x5cfce61 | 3c 06                              | cmp al, 0x6
+    0x5cfce63 | 0f 82 d3 00 00 00                  | jb 0x5cfcf3c
+    0x5cfce69 | 48 c1 e8 08                        | shr rax, 0x8
+    0x5cfce6d | 3c 04                              | cmp al, 0x4
+    0x5cfce6f | 0f 82 c7 00 00 00                  | jb 0x5cfcf3c
+    0x5cfce75 | 48 8d 05 cd 58 ce 01               | lea rax, [rip + 0x1ce58cd] ; "[DFLog::RbxTransportClientLog] Flushing {} queued messages after receive channel opened"
+    0x5cfce7c | 48 89 84 24 a0 00 00 00            | mov qword ptr [rsp + 0xa0], rax
+    0x5cfce84 | 48 8b 8c 24 a0 00 00 00            | mov rcx, qword ptr [rsp + 0xa0]
+    0x5cfce8c | 48 81 c1 d7 1e bb ff               | add rcx, 0xffbb1ed7
+    0x5cfce93 | 48 8b 97 90 00 00 00               | mov rdx, qword ptr [rdi + 0x90]
+    0x5cfce9a | 48 2b 97 88 00 00 00               | sub rdx, qword ptr [rdi + 0x88]
+    0x5cfcea1 | 48 c1 fa 05                        | sar rdx, 0x5
+    0x5cfcea5 | 48 89 4c 24 60                     | mov qword ptr [rsp + 0x60], rcx
+    0x5cfceaa | 48 c7 c0 ff ff ff ff               | mov rax, -0x1
+    L_0x5cfceb1:
+    0x5cfceb1 | 48 ff c0                           | inc rax
+    0x5cfceb4 | 80 3c 01 00                        | cmp byte ptr [rcx + rax], 0x0
+    0x5cfceb8 | 75 f7                              | jne 0x5cfceb1
+    0x5cfceba | 48 89 44 24 68                     | mov qword ptr [rsp + 0x68], rax
+    0x5cfcebf | 48 89 94 24 a0 00 00 00            | mov qword ptr [rsp + 0xa0], rdx
+    0x5cfcec7 | 0f 28 84 24 a0 00 00 00            | movaps xmm0, xmmword ptr [rsp + 0xa0]
+    0x5cfcecf | 66 0f 7f 84 24 a0 00 00 00         | movdqa xmmword ptr [rsp + 0xa0], xmm0
+    0x5cfced8 | 48 c7 44 24 50 04 00 00 00         | mov qword ptr [rsp + 0x50], 0x4
+    0x5cfcee1 | 48 8d 84 24 a0 00 00 00            | lea rax, [rsp + 0xa0]
+    0x5cfcee9 | 48 89 44 24 58                     | mov qword ptr [rsp + 0x58], rax
+    0x5cfceee | 0f 28 44 24 50                     | movaps xmm0, xmmword ptr [rsp + 0x50]
+    0x5cfcef3 | 66 0f 7f 44 24 70                  | movdqa xmmword ptr [rsp + 0x70], xmm0
+    0x5cfcef9 | 0f 28 4c 24 60                     | movaps xmm1, xmmword ptr [rsp + 0x60]
+    0x5cfcefe | 66 0f 7f 8c 24 80 00 00 00         | movdqa xmmword ptr [rsp + 0x80], xmm1
+    0x5cfcf07 | 0f 10 05 12 76 45 02               | movups xmm0, xmmword ptr [rip + 0x2457612] ; DFLogRbxTransportClientLog
+    0x5cfcf0e | 0f 29 84 24 90 00 00 00            | movaps xmmword ptr [rsp + 0x90], xmm0
+    0x5cfcf16 | c6 44 24 20 01                     | mov byte ptr [rsp + 0x20], 0x1
+    0x5cfcf1b | 4c 8d 4c 24 70                     | lea r9, [rsp + 0x70]
+    0x5cfcf20 | 4c 8d 84 24 80 00 00 00            | lea r8, [rsp + 0x80]
+    0x5cfcf28 | b2 04                              | mov dl, 0x4
+    0x5cfcf2a | 48 8d 8c 24 90 00 00 00            | lea rcx, [rsp + 0x90]
+    0x5cfcf32 | e8 99 4d c7 fe                     | call 0x4971cd0
+    0x5cfcf37 | 4c 8b 74 24 38                     | mov r14, qword ptr [rsp + 0x38]
+    L_0x5cfcf3c:
+    0x5cfcf3c | 48 8b b7 90 00 00 00               | mov rsi, qword ptr [rdi + 0x90]
+    0x5cfcf43 | 48 8b 9f 88 00 00 00               | mov rbx, qword ptr [rdi + 0x88]
+    0x5cfcf4a | 48 3b de                           | cmp rbx, rsi
+    0x5cfcf4d | 74 15                              | je 0x5cfcf64
+    0x5cfcf4f | 90                                 | nop
+    L_0x5cfcf50:
+    0x5cfcf50 | 48 8b d3                           | mov rdx, rbx
+    0x5cfcf53 | 48 8b cf                           | mov rcx, rdi
+    0x5cfcf56 | e8 d5 eb ff ff                     | call 0x5cfbb30
+    0x5cfcf5b | 48 83 c3 20                        | add rbx, 0x20
+    0x5cfcf5f | 48 3b de                           | cmp rbx, rsi
+    0x5cfcf62 | 75 ec                              | jne 0x5cfcf50
+    L_0x5cfcf64:
+    0x5cfcf64 | 48 8d 8f 88 00 00 00               | lea rcx, [rdi + 0x88]
+    0x5cfcf6b | e8 50 7a 65 fb                     | call 0x13549c0
+    0x5cfcf70 | 0f b6 9f 82 00 00 00               | movzx ebx, byte ptr [rdi + 0x82]
+    0x5cfcf77 | 49 8b 06                           | mov rax, qword ptr [r14]
+    0x5cfcf7a | 90                                 | nop
+    0x5cfcf7b | 48 83 f8 03                        | cmp rax, 0x3
+    0x5cfcf7f | 75 11                              | jne 0x5cfcf92
+    0x5cfcf81 | ba 01 00 00 00                     | mov edx, 0x1
+    0x5cfcf86 | 48 8b 4c 24 38                     | mov rcx, qword ptr [rsp + 0x38]
+    0x5cfcf8b | f0 48 0f b1 11                     | lock cmpxchg qword ptr [rcx], rdx
+    0x5cfcf90 | 74 0b                              | je 0x5cfcf9d
+    L_0x5cfcf92:
+    0x5cfcf92 | 48 8b 4c 24 38                     | mov rcx, qword ptr [rsp + 0x38]
+    0x5cfcf97 | e8 24 0b 31 fa                     | call 0xdac0
+    0x5cfcf9c | 90                                 | nop
+    L_0x5cfcf9d:
+    0x5cfcf9d | 84 db                              | test bl, bl
+    0x5cfcf9f | 74 13                              | je 0x5cfcfb4
+    0x5cfcfa1 | c6 44 24 30 01                     | mov byte ptr [rsp + 0x30], 0x1
+    0x5cfcfa6 | 48 8d 4f 18                        | lea rcx, [rdi + 0x18]
+    0x5cfcfaa | 48 8d 54 24 30                     | lea rdx, [rsp + 0x30]
+    0x5cfcfaf | e8 bc ab a3 fa                     | call 0x737b70
+    L_0x5cfcfb4:
+    0x5cfcfb4 | 48 8b 8c 24 b0 00 00 00            | mov rcx, qword ptr [rsp + 0xb0]
+    0x5cfcfbc | 48 33 cc                           | xor rcx, rsp
+    0x5cfcfbf | e8 dc 78 0e 00                     | call 0x5de48a0 ; __security_check_cookie
+    0x5cfcfc4 | 4c 8d 9c 24 c0 00 00 00            | lea r11, [rsp + 0xc0]
+    0x5cfcfcc | 49 8b 5b 28                        | mov rbx, qword ptr [r11 + 0x28]
+    0x5cfcfd0 | 49 8b 73 30                        | mov rsi, qword ptr [r11 + 0x30]
+    0x5cfcfd4 | 49 8b e3                           | mov rsp, r11
+    0x5cfcfd7 | 41 5f                              | pop r15
+    0x5cfcfd9 | 41 5e                              | pop r14
+    0x5cfcfdb | 5f                                 | pop rdi
+    0x5cfcfdc | c3                                 | ret
 
 [Strings .rdata na função]
   * "[DFLog::RbxTransportClientLog] Message queued (channel not yet open), queueSize={}"  [@rdata 0x7594850, ref @0x5cfba2e, FLog format]
+  * "[DFLog::RbxTransportClientLog] RbxTransportClient Unhandled event type: {}"  [@rdata 0x7594740, ref @0x5cfc17c, FLog format]
+  * "[DFLog::RbxTransportClientLog] RbxTransportClient Received data on unknown channel: {}"  [@rdata 0x7594790, ref @0x5cfc68a, FLog format]
+  * "[DFLog::RbxTransportClientLog] RbxTransportClient message received: {}"  [@rdata 0x75945d0, ref @0x5cfc7ee, FLog format]
 
 [Co-Flags na mesma função]
   * DFLogRbxTransportClientLog = 6 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFLogRbxTransportClientLog.txt
+  * FFlagRbxTransportBaseClientUseNewEventHooks = true (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagRbxTransportBaseClientUseNewEventHooks.txt
+  * FFlagBaseClientFireSignalOutsideLock = false (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagBaseClientFireSignalOutsideLock.txt
   * DFIntRbxTransportClientMaxConnectionAttempts = 100 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRbxTransportClientMaxConnectionAttempts.txt
-  * FFlagBaseClientFireSignalOutsideLock = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagBaseClientFireSignalOutsideLock.txt
   * DFIntRbxTransportClientConnectionWaitIntervalMs = 1000 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRbxTransportClientConnectionWaitIntervalMs.txt
   * FFlagBaseClientFireReadySignalOnConnectFailure = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagBaseClientFireReadySignalOnConnectFailure.txt
-  * FFlagRbxTransportBaseClientUseNewEventHooks = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagRbxTransportBaseClientUseNewEventHooks.txt
   * DFIntRbxTransportBaseClientEventWaitIntervalMs = 10 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRbxTransportBaseClientEventWaitIntervalMs.txt
   * DFFlagRbxTransportBaseClientBlockingEventWait = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagRbxTransportBaseClientBlockingEventWait.txt
