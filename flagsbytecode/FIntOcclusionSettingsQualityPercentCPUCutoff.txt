@@ -8,11 +8,11 @@ Operação  : 0x45401a7: mov/math reg, [flag] ; fn=0x45400c0..0x4540231
   === [Resumo do Efeito da FFlag no Engine (RBX::OcclusionSettings)] ===
     Classe  : RBX::OcclusionSettings (Inferido)
     Padrão  : FIntOcclusionSettingsQualityPercentCPUCutoff = 0 (default) [int, mode=1]
-    Papel   : Divisor / Taxa de frequência (Hz) usado em cálculos de intervalo e orçamento
+    Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
     Fórmula : OcclusionSettingsQualityPercentCPUSaturation <= OcclusionSettingsQualityPercentCPUCutoff
     Fórmula : OcclusionSettingsQualityPercentCPUCutoff <= 100
-    Fórmula : (float)(OcclusionSettingsQualityPercentCPUCutoff > 100 ? 100 : max(OcclusionSettingsQualityPercentCPUCutoff, 0)) <= fxmm6_3 * 100.0f
-    Fórmula : (fxmm6_5 - (float)(OcclusionSettingsQualityPercentCPUCutoff > 100 ? 100 : max(OcclusionSettingsQualityPercentCPUCutoff, 0))) * ftmp_1 / ((float)v_rcx_4 - (float)(OcclusionSettingsQualityPercentCPUCutoff > 100 ? 100 : max(OcclusionSettingsQualityPercentCPUCutoff, 0)))
+    Fórmula : (float)std::clamp(OcclusionSettingsQualityPercentCPUCutoff, 0, 100) <= fxmm6_4 * 100.0f
+    Fórmula : (fxmm6_6 - (float)std::clamp(OcclusionSettingsQualityPercentCPUCutoff, 0, 100) * fxmm0_3 - (float)v_rax_2 / 100.0f) / (float)v_rcx_5 - (float)std::clamp(OcclusionSettingsQualityPercentCPUCutoff, 0, 100) + (float)v_rax_2 / 100.0f
   
   === [Decompilacao C++ da Funcao 0x45400c0..0x4540231] ===
     // FFlag: FIntOcclusionSettingsQualityPercentCPUCutoff(0)
@@ -32,39 +32,37 @@ Operação  : 0x45401a7: mov/math reg, [flag] ; fn=0x45400c0..0x4540231
       }
     
       auto v3 = FIntOcclusionSettingsQualityPercentCPUMax;
-      auto v4 = std::max(v3, 0);
-      int32_t v5 = std::clamp(FIntOcclusionSettingsQualityPercentCPUMin, 0, v3 > 100 ? 100 : v4);
-      uint8_t v6 = v1->ptr_18->u64_180 > (float)(v3 > 100 ? 100 : v4) / 100.0f;
-      float v7 = v1->ptr_18->u64_180;
+      int32_t v4 = std::clamp(FIntOcclusionSettingsQualityPercentCPUMin, 0, std::clamp(v3, 0, 100));
+      float v5 = (float)std::clamp(v3, 0, 100) / 100.0f;
+      float v6 = v1->ptr_18->u64_180;
     
-      if (v6 != 0) {
-        v7 = (float)(v3 > 100 ? 100 : v4) / 100.0f;
-      } else if ((float)v5 / 100.0f > v1->ptr_18->u64_180) {
-        v7 = (float)v5 / 100.0f;
+      if (v1->ptr_18->u64_180 > (float)std::clamp(v3, 0, 100) / 100.0f) {
+        float v7 = (float)std::clamp(v3, 0, 100) / 100.0f;
+        v5 = v7;
+        v6 = v7;
+      } else if ((float)v4 / 100.0f > v1->ptr_18->u64_180) {
+        v6 = (float)v4 / 100.0f;
       }
     
-      float v8 = v7;
+      float v8 = v6;
       auto v9 = FIntOcclusionSettingsQualityPercentCPUCutoff;
     
       if (FIntOcclusionSettingsQualityPercentCPUSaturation > v9) {
         int32_t v10 = std::clamp(FIntOcclusionSettingsQualityPercentCPUSaturation, 0, 100);
-        float v11 = v7 * 100.0f;
-        auto v12 = std::max(v9, 0);
+        float v11 = v6 * 100.0f;
     
-        if (v7 * 100.0f > (float)v10) {
+        if (v6 * 100.0f > (float)v10) {
           v11 = (float)v10;
-        } else if ((float)(v9 > 100 ? 100 : v12) > v7 * 100.0f) {
-          v11 = (float)(v9 > 100 ? 100 : v12);
+        } else if ((float)std::clamp(v9, 0, 100) > v6 * 100.0f) {
+          v11 = (float)std::clamp(v9, 0, 100);
         }
     
-        float v13 = (float)(v3 > 100 ? 100 : v4) / 100.0f - (float)v5 / 100.0f;
-        float v14 = (v11 - (float)(v9 > 100 ? 100 : v12)) * v13 / ((float)v10 - (float)(v9 > 100 ? 100 : v12));
-        v8 = v14 + (float)v5 / 100.0f;
+        v8 = (v11 - (float)std::clamp(v9, 0, 100)) * (v5 - (float)v4 / 100.0f) / ((float)v10 - (float)std::clamp(v9, 0, 100)) + (float)v4 / 100.0f;
       }
     
-      float v15 = (float)FIntOcclusionSettingsMaxCpuNumerator / (float)FIntOcclusionSettingsMaxCpuDenominator;
+      float v12 = (float)FIntOcclusionSettingsMaxCpuNumerator / (float)FIntOcclusionSettingsMaxCpuDenominator;
       v1->vfunc_0x10(v1);
-      return v8 * v15;
+      return v8 * v12;
     }
   
   === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===
