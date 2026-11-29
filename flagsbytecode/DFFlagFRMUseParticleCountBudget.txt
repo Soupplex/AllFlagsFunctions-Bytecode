@@ -18,6 +18,7 @@ Operação  : 0x48f7ae5: cmp [flag], reg ; fn=0x48f7770..0x48f8206
     [XREF #2 @0x369b53e] Classe  : RBX::FRMUseParticle (Inferido)
     [XREF #2 @0x369b53e] Altera  : this->f32_80, this->f32_84, this->f32_88, this->f32_8c, this->f32_90, this->f32_94
     [XREF #3 @0x369b5e8] Classe  : RBX::EngineSubsystem (Inferido)
+    [XREF #3 @0x369b5e8] Fórmula : DFFlagFRMUseParticleCountBudget
   
   === [Decompilacao C++ da Funcao 0x48f7770..0x48f8206] ===
     // FFlag: DFFlagFRMUseParticleCountBudget(false)
@@ -4111,22 +4112,46 @@ Operação  : 0x48f7ae5: cmp [flag], reg ; fn=0x48f7770..0x48f8206
   
   === [Decompilacao C++ do XREF Runtime #3: 0x369b5d0..0x369b66d (insn @0x369b5e8: cmp byte [flag], imm8)] ===
     // FFlag: DFFlagFRMUseParticleCountBudget(false)
-    // Co-flags: FFlagDebugRenderingSetDeterministic(false)
-    float func_0x369b5d0(float param_2, float param_3, float param_4) {
+    // Co-flags: FFlagDebugRenderingSetDeterministic(false), DFIntFRMGlobalParticleBudgetMinThrottleHundredths(0)
+    struct RBX::EngineSubsystem {
+      /* +0x118 */ float   f32_118;
+      /* +0x11c */ float   f32_11c;
+    };
+    
+    float RBX::EngineSubsystem::func_0x369b5d0(RBX::EngineSubsystem* this, float param_2, float param_3, float param_4) {
       if (FFlagDebugRenderingSetDeterministic) { // current: false
         return 1.0f;
       }
     
-      return std::clamp(param_3, 0.1f, param_2);
+      float v1;
+    
+      if (DFFlagFRMUseParticleCountBudget) { // current: false
+    
+        if (param_3 < this->f32_11c * this->f32_118 && this->f32_11c * this->f32_118 > 0.0) {
+          v1 = param_3 / (this->f32_11c * this->f32_118);
+        } else {
+          v1 = 1.0f;
+        }
+      } else {
+        v1 = param_2;
+      }
+    
+      if (param_4 < 1.0f) {
+        float v2 = std::clamp(v1 * param_4, std::min((float)std::max(0, DFIntFRMGlobalParticleBudgetMinThrottleHundredths) / 100.0f, 1.0f), 1.0f);
+        return v2;
+      }
+    
+      return std::clamp(v1 * param_4, 0.1f, 1.0f);
     }
   
   === [Instrucoes x86-64 do XREF Runtime #3 (0x369b5d0..0x369b66d)] ===
     0x369b5d0 | 80 3d f1 3b aa 04 00               | cmp byte ptr [rip + 0x4aa3bf1], 0x0 ; FFlagDebugRenderingSetDeterministic
     0x369b5d7 | 0f 28 e3                           | movaps xmm4, xmm3
     0x369b5da | 0f 28 c1                           | movaps xmm0, xmm1
-    0x369b5dd | 74 7a                              | je 0x369b659 ; [Nanomite Reconstructed: je +0x7a via cfg_shared_epilogue_resolver]
+    0x369b5dd | 74 09                              | je 0x369b5e8
     0x369b5df | f3 0f 10 05 cd 40 f0 03            | movss xmm0, dword ptr [rip + 0x3f040cd] ; 1.0
     0x369b5e7 | c3                                 | ret
+    L_0x369b5e8:
     0x369b5e8 | 80 3d 21 e5 a9 04 00               | cmp byte ptr [rip + 0x4a9e521], 0x0 ; DFFlagFRMUseParticleCountBudget
     0x369b5ef | f3 0f 10 0d bd 40 f0 03            | movss xmm1, dword ptr [rip + 0x3f040bd] ; 1.0
     0x369b5f7 | 74 28                              | je 0x369b621

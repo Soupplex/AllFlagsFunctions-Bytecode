@@ -9,6 +9,7 @@ Operação  : 0x369b693: mov/math reg, [flag] ; fn=0x369b670..0x369b6dd
     Classe  : RBX::ParticlesFrames (Inferido)
     Padrão  : DFIntNonVisibleUpdateDtCompensationMaxFactor = 2 (default) [int, mode=2]
     Papel   : Parâmetro de configuração lido diretamente pela rotina
+    Fórmula : std::max(DFIntNonVisibleUpdateDtCompensationMaxFactor, 1)
   
   === [Contexto do Chamador (Parent Caller Stack Trace & RCX/RDX)] ===
     Caller @0x369bfa6 (in fn_0x3696b70): call 0x369b670  [rcx = rcx (this), arg2 = rdx/xmm1 (param_2)]
@@ -22,22 +23,27 @@ Operação  : 0x369b693: mov/math reg, [flag] ; fn=0x369b670..0x369b6dd
     };
     
     float RBX::ParticlesFrames::func_0x369b670(RBX::ParticlesFrames* this, int64_t param_2) {
-      int32_t v1;
+      if (FFlagRenderParticlesSimulateNonVisible11) { // current: false
+        int32_t v1;
+        auto v2 = std::max(DFIntNonVisibleUpdateDtCompensationMaxFactor, 1);
     
-      if (FFlagRenderParticlesSimulateNonVisible11 && param_2 == 1) { // current: false
-        v1 = DFIntParticlesFramesBetweenNonVisibleUpdates;
-      } else if (param_2 == 2) {
-        v1 = DFIntParticlesFramesBetweenNonVisibleUpdatesSlow;
-      } else {
-        return 1.0f;
+        if (param_2 == 1) {
+          v1 = DFIntParticlesFramesBetweenNonVisibleUpdates;
+          return (float)(std::clamp(this->s32_e0, 1, v2) * std::max(v1, 1));
+        }
+    
+        if (param_2 == 2) {
+          v1 = DFIntParticlesFramesBetweenNonVisibleUpdatesSlow;
+          return (float)(std::clamp(this->s32_e0, 1, v2) * std::max(v1, 1));
+        }
       }
     
-      return (float)(std::clamp(this->s32_e0, 1, std::max(DFIntNonVisibleUpdateDtCompensationMaxFactor, 1)) * std::max(v1, 1));
+      return 1.0f;
     }
   
   === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===
     0x369b670 | 80 3d 81 ec a7 04 00               | cmp byte ptr [rip + 0x4a7ec81], 0x0 ; FFlagRenderParticlesSimulateNonVisible11
-    0x369b677 | 74 0e                              | je 0x369b687 ; [Nanomite Reconstructed: je +0xe via xref_short_circuit_and_resolver]
+    0x369b677 | 74 5b                              | je 0x369b6d4
     0x369b679 | 83 fa 01                           | cmp edx, 0x1
     0x369b67c | 75 09                              | jne 0x369b687
     0x369b67e | 44 8b 05 9b eb a7 04               | mov r8d, dword ptr [rip + 0x4a7eb9b] ; DFIntParticlesFramesBetweenNonVisibleUpdates
@@ -215,7 +221,7 @@ Operação  : 0x369b693: mov/math reg, [flag] ; fn=0x369b670..0x369b6dd
                 call_0x12e0(&sym_0x8ddba38);
     
                 if (global_0x8ddba38 == -1) {
-                  global_0x8ddba40 = 0;
+                  memset(&global_0x8ddba40, 0, 16);
                   call_0x5de4c80(&sym_0x6404e40);
                   call_0x14f0(&sym_0x8ddba38);
                 }
