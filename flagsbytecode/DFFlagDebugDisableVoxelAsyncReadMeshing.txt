@@ -13,7 +13,7 @@ Operação  : 0x380e032: cmp byte [flag], imm8 ; fn=0x380e032..0x380e415
   
   === [Decompilacao C++ da Funcao 0x380e032..0x380e415] ===
     // FFlag: DFFlagDebugDisableVoxelAsyncReadMeshing(false)
-    // Co-flags: DFFlagMicroProfilerMemoryScope(false)
+    // Co-flags: DFFlagMicroProfilerMemoryScope(true)
     void func_0x380e032(int64_t param_5, int64_t param_6, int64_t param_7, int64_t param_8, int64_t param_9, int64_t param_10, int64_t param_11, int64_t param_12, int64_t param_13, int64_t param_14, int64_t param_15) {
       if (!DFFlagDebugDisableVoxelAsyncReadMeshing) { // current: false
         call_0x38056a0(r15, r12, r13, rbx);
@@ -27,7 +27,7 @@ Operação  : 0x380e032: cmp byte [flag], imm8 ; fn=0x380e032..0x380e415
           call_0x374efe0(&frame_0x2a0, r15);
           uint64_t frame_0x3a0;
           call_0x374f270(&frame_0x3a0, &frame_0x40);
-          call_0x3812630(r13->ptr_0, &frame_0x2a0);
+          call_0x3812630(r13->u64_0, &frame_0x2a0);
           uint64_t frame_0x460;
           call_0x5de4970(&frame_0x460, 128, 3, &sym_0x3747110);
           uint64_t frame_0x420;
@@ -45,17 +45,17 @@ Operação  : 0x380e032: cmp byte [flag], imm8 ; fn=0x380e032..0x380e415
     
           call_0x371d9e0(&frame_0x2a0);
         } else {
-          auto frame_0x0 = r15->ptr_0;
-          auto frame_0x8 = r15->ptr_8;
-          auto frame_0xc = r15->s32_c;
-          call_0x38126e0(r12->ptr_0, &frame_0x0);
+          auto frame_0x0 = r15->f64_0;
+          auto frame_0x8 = r15->s32_8;
+          auto frame_0xc = r15->u8_c;
+          call_0x38126e0(r12->u64_0, &frame_0x0);
         }
     
         if (frame_0x288 != 0) {
           call_0x3813920(&frame_0x40);
         }
     
-        rbx->ptr_0--;
+        rbx->s32_0--;
       }
     
       if (param_13 != -1) {
@@ -72,11 +72,11 @@ Operação  : 0x380e032: cmp byte [flag], imm8 ; fn=0x380e032..0x380e415
           call_0x29a42e0(33, ((frame_m0x50 == 1) + 2) << 48 | frame_m0x58 & 0xffffffffffff, 0, 0, 0, &frame_m0x18);
         }
     
-        if (global_0x84a44d6 != 0 && DFFlagMicroProfilerMemoryScope) { // current: false
+        if (global_0x84a44d6 != 0 && DFFlagMicroProfilerMemoryScope) { // current: true
           auto ret_0x497fea0_13 = call_0x497fea0();
-          void* v1 = ret_0x497fea0_13->ptr_0;
+          void* v1 = ret_0x497fea0_13->u64_0;
     
-          if (ret_0x497fea0_13->ptr_0 == 0) {
+          if (ret_0x497fea0_13->u64_0 == 0) {
             v1 = ret_0x497fea0_13 + 8;
           }
     
@@ -85,18 +85,18 @@ Operação  : 0x380e032: cmp byte [flag], imm8 ; fn=0x380e032..0x380e415
           uint64_t frame_m0x78;
           uint64_t frame_m0x68;
     
-          if (frame_m0x68 != 0 && v1->ptr_8 >= frame_m0x78 && v1->u64_10 >= frame_m0x70 && v1->ptr_0 >= frame_m0x68 && v1->s32_4 >= frame_m0x64) {
+          if (frame_m0x68 != 0 && v1->_8 >= frame_m0x78 && v1->_10 >= frame_m0x70 && v1->_0 >= frame_m0x68 && v1->_4 >= frame_m0x64) {
             uint64_t local_0x70;
-            local_0x70 = local_0x70 + (v1->ptr_8 - frame_m0x78);
+            local_0x70 = local_0x70 + (v1->_8 - frame_m0x78);
             uint64_t local_0x78;
-            local_0x78 = local_0x78 + (v1->u64_10 - frame_m0x70);
+            local_0x78 = local_0x78 + (v1->_10 - frame_m0x70);
           }
     
           if (param_9 != 0) {
-            param_9->u64_48 = v1->ptr_8;
-            param_9->u64_50 = v1->u64_10;
-            param_9->u64_58 = v1->ptr_0;
-            param_9->s32_5c = v1->s32_4;
+            param_9->_48 = v1->_8;
+            param_9->_50 = v1->_10;
+            param_9->_58 = v1->_0;
+            param_9->_5c = v1->_4;
           }
     
           uint64_t frame_m0x80;
@@ -121,22 +121,22 @@ Operação  : 0x380e032: cmp byte [flag], imm8 ; fn=0x380e032..0x380e415
             int32_t v3;
             void* v4;
     
-            if ((global_0x816d648->u64_b8 & (uint64_t)param_10 >> 14) != 0) {
+            if ((global_0x816d648->_b8 & (uint64_t)param_10 >> 14) != 0) {
               if (ret_0x29a1bc0_15->ptr_0->u8_565 != 0) {
                 int64_t v5;
                 void* v6 = ret_0x29a1bc0_15->ptr_0;
     
-                if (global_0x816d648->u64_26d5a0 == 0) {
+                if (global_0x816d648->_26d5a0 == 0) {
                   v5 = -1;
                 } else {
                   void* prev_0 = ret_0x29a1bc0_15->ptr_0;
-                  auto v7 = (*global_0x816d648->u64_26d5a0)(prev_0->u64_30);
+                  auto v7 = (*global_0x816d648->_26d5a0)(prev_0->_30);
                   v5 = v7;
                   v6 = prev_0;
                 }
     
                 call_0x29a3900(param_10, v5, 0, global_0x8479b18);
-                v2 = v6->s32_44;
+                v2 = v6->_44;
                 v3 = 4;
                 v4 = global_0x8479b18;
                 call_0x29a3900(v2, tsc_0x380e2aa - global_0x8cda630, v3, v4);
@@ -156,21 +156,21 @@ Operação  : 0x380e032: cmp byte [flag], imm8 ; fn=0x380e032..0x380e415
       }
     
       auto ret_0x29243d0_20 = call_0x29243d0();
-      ret_0x29243d0_20->ptr_0 = param_9;
+      ret_0x29243d0_20->u64_0 = param_9;
     
       if (param_9 != 0) {
-        param_9->ptr_0 = 0;
+        param_9->_0 = 0;
       }
     
       uint64_t local_0x50 = 0;
       call_0x371d9e0(r15);
     
-      if (param_7->ptr_8 != 0) {
-        std::shared_ptr::_Decref(param_7->ptr_8);
+      if (param_7->u64_8 != 0) {
+        std::shared_ptr::_Decref(param_7->u64_8);
       }
     
-      if (r12->ptr_8 != 0) {
-        std::shared_ptr::_Decref(r12->ptr_8);
+      if (r12->u64_8 != 0) {
+        std::shared_ptr::_Decref(r12->u64_8);
       }
     
       if (param_6->ptr_8 != 0) {
@@ -181,14 +181,14 @@ Operação  : 0x380e032: cmp byte [flag], imm8 ; fn=0x380e032..0x380e415
         }
       }
     
-      if (r13->ptr_8 != 0) {
-        std::shared_ptr::_Decref(r13->ptr_8);
+      if (r13->u64_8 != 0) {
+        std::shared_ptr::_Decref(r13->u64_8);
       }
     
       void* frame_m0x38;
     
-      if (frame_m0x38->ptr_8 != 0) {
-        std::shared_ptr::_Decref(frame_m0x38->ptr_8);
+      if (frame_m0x38->_8 != 0) {
+        std::shared_ptr::_Decref(frame_m0x38->_8);
       }
     }
   
@@ -475,13 +475,128 @@ Operação  : 0x380e032: cmp byte [flag], imm8 ; fn=0x380e032..0x380e415
     0x380e412 | 5b                                 | pop rbx
     0x380e413 | 5d                                 | pop rbp
     0x380e414 | c3                                 | ret
+  
+  === [Sub-Rotina Chamada: 0x374f270..0x374f368 via call @0x380e086 (Direct Engine Sub-Call)] ===
+    struct SubObj_0x374f270 {
+      /* +0x0 */ uint8_t u8_0;
+      /* +0x4 */ float   f32_4;
+      /* +0x8 */ float   f32_8;
+      /* +0xc */ float   f32_c;
+      /* +0x10 */ float   f32_10;
+      /* +0x14 */ double  f64_14;
+      /* +0x78 */ uint64_t u64_78;
+      /* +0x80 */ uint64_t u64_80;
+      /* +0x88 */ float   f32_88;
+      /* +0x8c */ float   f32_8c;
+      /* +0x90 */ float   f32_90;
+      /* +0x94 */ float   f32_94;
+      /* +0x98 */ double  f64_98;
+      /* +0xa0 */ float   f32_a0;
+      /* +0xa4 */ float   f32_a4;
+      /* +0xa8 */ float   f32_a8;
+      /* +0xac */ float   f32_ac;
+      /* +0xb0 */ float   f32_b0;
+      /* +0xb4 */ float   f32_b4;
+      /* +0xb8 */ float   f32_b8;
+      /* +0xbc */ float   f32_bc;
+      /* +0x240 */ uint64_t u64_240;
+    };
+    
+    auto SubObj_0x374f270::func_0x374f270(SubObj_0x374f270* this, void* param_2) {
+      this->u8_0 = param_2->u8_0;
+      this->f32_4 = param_2->_4;
+      this->f32_8 = param_2->_8;
+      this->f32_c = param_2->_c;
+      this->f32_10 = param_2->_10;
+      this->f64_14 = param_2->f64_14;
+      call_0x83b180(&this->_20, param_2 + 0x20);
+      this->u64_78 = 0;
+      this->u64_80 = 0;
+    
+      if (param_2->ptr_80 != 0) {
+        param_2->ptr_80->u64_8++;
+      }
+    
+      this->u64_78 = param_2->u64_78;
+      this->u64_80 = param_2->ptr_80;
+      this->f32_88 = param_2->_88;
+      this->f32_8c = param_2->_8c;
+      this->f32_90 = param_2->_90;
+      this->f32_94 = param_2->_94;
+      this->f64_98 = param_2->f64_98;
+      this->f32_a0 = param_2->_a0;
+      this->f32_a4 = param_2->_a4;
+      this->f32_a8 = param_2->_a8;
+      this->f32_ac = param_2->_ac;
+      this->f32_b0 = param_2->_b0;
+      this->f32_b4 = param_2->_b4;
+      this->f32_b8 = param_2->_b8;
+      this->f32_bc = param_2->_bc;
+      call_0x5de50d4(&this->_c0, param_2 + 0xc0, 128, 3, &sym_0x374f370, &sym_0x3747110);
+      this->u64_240 = param_2->u64_240;
+      return this;
+    }
+  
+  === [Instrucoes x86-64 da Sub-Rotina Chamada (0x374f270..0x374f368)] ===
+    0x374f270 | 48 89 5c 24 10                     | mov qword ptr [rsp + 0x10], rbx
+    0x374f275 | 48 89 4c 24 08                     | mov qword ptr [rsp + 0x8], rcx
+    0x374f27a | 57                                 | push rdi
+    0x374f27b | 48 83 ec 30                        | sub rsp, 0x30
+    0x374f27f | 48 8b fa                           | mov rdi, rdx
+    0x374f282 | 48 8b d9                           | mov rbx, rcx
+    0x374f285 | 0f b6 02                           | movzx eax, byte ptr [rdx]
+    0x374f288 | 88 01                              | mov byte ptr [rcx], al
+    0x374f28a | 0f 10 42 04                        | movups xmm0, xmmword ptr [rdx + 0x4]
+    0x374f28e | 0f 11 41 04                        | movups xmmword ptr [rcx + 0x4], xmm0
+    0x374f292 | f2 0f 10 4a 14                     | movsd xmm1, qword ptr [rdx + 0x14]
+    0x374f297 | f2 0f 11 49 14                     | movsd qword ptr [rcx + 0x14], xmm1
+    0x374f29c | 48 83 c1 20                        | add rcx, 0x20
+    0x374f2a0 | 48 83 c2 20                        | add rdx, 0x20
+    0x374f2a4 | e8 d7 be 0e fd                     | call 0x83b180
+    0x374f2a9 | 90                                 | nop
+    0x374f2aa | 33 c0                              | xor eax, eax
+    0x374f2ac | 48 89 43 78                        | mov qword ptr [rbx + 0x78], rax
+    0x374f2b0 | 48 89 83 80 00 00 00               | mov qword ptr [rbx + 0x80], rax
+    0x374f2b7 | 48 8b 87 80 00 00 00               | mov rax, qword ptr [rdi + 0x80]
+    0x374f2be | 48 85 c0                           | test rax, rax
+    0x374f2c1 | 74 04                              | je 0x374f2c7
+    0x374f2c3 | f0 ff 40 08                        | lock inc dword ptr [rax + 0x8]
+    L_0x374f2c7:
+    0x374f2c7 | 48 8b 47 78                        | mov rax, qword ptr [rdi + 0x78]
+    0x374f2cb | 48 89 43 78                        | mov qword ptr [rbx + 0x78], rax
+    0x374f2cf | 48 8b 87 80 00 00 00               | mov rax, qword ptr [rdi + 0x80]
+    0x374f2d6 | 48 89 83 80 00 00 00               | mov qword ptr [rbx + 0x80], rax
+    0x374f2dd | 0f 10 87 88 00 00 00               | movups xmm0, xmmword ptr [rdi + 0x88]
+    0x374f2e4 | 0f 11 83 88 00 00 00               | movups xmmword ptr [rbx + 0x88], xmm0
+    0x374f2eb | f2 0f 10 8f 98 00 00 00            | movsd xmm1, qword ptr [rdi + 0x98]
+    0x374f2f3 | f2 0f 11 8b 98 00 00 00            | movsd qword ptr [rbx + 0x98], xmm1
+    0x374f2fb | 0f 10 87 a0 00 00 00               | movups xmm0, xmmword ptr [rdi + 0xa0]
+    0x374f302 | 0f 11 83 a0 00 00 00               | movups xmmword ptr [rbx + 0xa0], xmm0
+    0x374f309 | 0f 10 8f b0 00 00 00               | movups xmm1, xmmword ptr [rdi + 0xb0]
+    0x374f310 | 0f 11 8b b0 00 00 00               | movups xmmword ptr [rbx + 0xb0], xmm1
+    0x374f317 | 48 8d 97 c0 00 00 00               | lea rdx, [rdi + 0xc0]
+    0x374f31e | 48 8d 8b c0 00 00 00               | lea rcx, [rbx + 0xc0]
+    0x374f325 | 48 8d 05 e4 7d ff ff               | lea rax, [rip - 0x821c] ; [0x3747110]
+    0x374f32c | 48 89 44 24 28                     | mov qword ptr [rsp + 0x28], rax
+    0x374f331 | 48 8d 05 38 00 00 00               | lea rax, [rip + 0x38] ; [0x374f370]
+    0x374f338 | 48 89 44 24 20                     | mov qword ptr [rsp + 0x20], rax
+    0x374f33d | 41 b9 03 00 00 00                  | mov r9d, 0x3
+    0x374f343 | 45 8d 41 7d                        | lea r8d, [r9 + 0x7d]
+    0x374f347 | e8 88 5d 69 02                     | call 0x5de50d4
+    0x374f34c | 48 8b 87 40 02 00 00               | mov rax, qword ptr [rdi + 0x240]
+    0x374f353 | 48 89 83 40 02 00 00               | mov qword ptr [rbx + 0x240], rax
+    0x374f35a | 48 8b c3                           | mov rax, rbx
+    0x374f35d | 48 8b 5c 24 48                     | mov rbx, qword ptr [rsp + 0x48]
+    0x374f362 | 48 83 c4 30                        | add rsp, 0x30
+    0x374f366 | 5f                                 | pop rdi
+    0x374f367 | c3                                 | ret
 
 [Strings .rdata na função]
   (Nenhuma string literal direta neste bloco)
 
 [Co-Flags na mesma função]
-  * DFFlagMicroProfilerMemoryScope = false (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagMicroProfilerMemoryScope.txt
-  * FIntSSAOMipLevels = 1 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntSSAOMipLevels.txt
+  * DFFlagMicroProfilerMemoryScope = true (default, atual = false)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagMicroProfilerMemoryScope.txt
+  * FIntSSAOMipLevels = 4 (default, atual = 1) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntSSAOMipLevels.txt
   * FFlagRenderSSAOFrameIndexWrapFix = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagRenderSSAOFrameIndexWrapFix.txt
   * FIntViewportFrameMaxSize = 1024 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntViewportFrameMaxSize.txt
   * FFlagSkipVJMVoxelDataCopyWithoutVT = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagSkipVJMVoxelDataCopyWithoutVT.txt
