@@ -1,17 +1,249 @@
 FFlag     : DFIntVoiceChatMaxReportedRttMs
-RVA .data : 0x8144fc0
-XREFs     : 0 total (0 em runtime)
+RVA .data : 0xe0ffd90
+XREFs     : 2 total (2 em runtime)
+Insn RVA  : 0x8b10320
+Operação  : 0x8b10320: mov/math reg, [flag] ; fn=0x8b10310..0x8b10431
 
 [Disassembly .text]
-  === [Resumo do Efeito da FFlag no Engine (RBX::EngineSubsystem)] ===
-    Classe  : RBX::EngineSubsystem
-    Valor   : VoiceChatMaxReportedRttMs = 6000 (int, mode=2)
-    // Sem XREF runtime direto — veja o bytecode da flag relacionada (DFIntVoiceChatMaxReportedIncomingJitterMs):
-    // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntVoiceChatMaxReportedIncomingJitterMs.txt
+  === [Resumo do Efeito da FFlag no Engine (RBX::VoiceChat)] ===
+    Classe  : RBX::VoiceChat (Inferido)
+    Padrão  : DFIntVoiceChatMaxReportedRttMs = 6000 (default) [int, mode=2]
+    Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
+    Fórmula : param_2->f64_0 > 0.0 && (double)DFIntVoiceChatMaxReportedRttMs >= param_2->f64_0
+    Altera  : this->s32_b8, this->f64_b0, this->s32_c8, this->f64_c0, this->f64_d0
+    [XREF #2 @0x8b10451] Classe  : RBX::VoiceChat (Inferido)
+    [XREF #2 @0x8b10451] Fórmula : param_3->f64_0 > 0.0 && (double)DFIntVoiceChatMaxReportedRttMs >= param_3->f64_0
+    [XREF #2 @0x8b10451] Altera  : this->s32_b8, this->f64_b0, this->s32_c8, this->f64_c0, this->f64_d0
   
+  === [Decompilacao C++ da Funcao 0x8b10310..0x8b10431] ===
+    // FFlag: DFIntVoiceChatMaxReportedRttMs(6000)
+    // Co-flags: DFIntVoiceChatMinIncomingPacketsForPacketLoss(10), DFIntVoiceChatMaxReportedIncomingJitterMs(500), DFIntVoiceChatMaxReportedIncomingPacketLoss(50)
+    struct RBX::VoiceChat {
+      /* +0xb0 */ double  f64_b0;
+      /* +0xb8 */ int32_t s32_b8;
+      /* +0xc0 */ double  f64_c0;
+      /* +0xc8 */ int32_t s32_c8;
+      /* +0xd0 */ double  f64_d0;
+    };
+    
+    void RBX::VoiceChat::func_0x8b10310(RBX::VoiceChat* this, void* param_2) {
+      if (param_2->f64_0 > 0.0 && (double)DFIntVoiceChatMaxReportedRttMs >= param_2->f64_0) {
+        this->s32_b8++;
+        double prev_f64_b0 = this->f64_b0;
+        this->f64_b0 = (param_2->f64_0 - this->f64_b0) / (double)this->s32_b8 + prev_f64_b0;
+      }
+    
+      if (param_2->f64_48 > 0.0 && (double)DFIntVoiceChatMaxReportedIncomingJitterMs >= param_2->f64_48) {
+        this->s32_c8++;
+        double prev_f64_c0 = this->f64_c0;
+        this->f64_c0 = (param_2->f64_48 - this->f64_c0) / (double)this->s32_c8 + prev_f64_c0;
+      }
+    
+      if (param_2->u64_20 != 0 && param_2->u64_20 > DFIntVoiceChatMinIncomingPacketsForPacketLoss) {
+        double v1 = (double)param_2->u64_20;
+        double local_0x10 = (double)param_2->s32_30 / v1;
+    
+        if ((double)DFIntVoiceChatMaxReportedIncomingPacketLoss > (double)param_2->s32_30 / v1) {
+          this->f64_d0 = std::max((double)param_2->s32_30 / v1, this->f64_d0);
+          return;
+        }
+      }
+    }
+  
+  === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===
+    0x8b10310 | f2 0f 10 0a                        | movsd xmm1, qword ptr [rdx]
+    0x8b10314 | 0f 57 db                           | xorps xmm3, xmm3
+    0x8b10317 | 66 0f 2f cb                        | comisd xmm1, xmm3
+    0x8b1031b | 4c 8b c1                           | mov r8, rcx
+    0x8b1031e | 76 46                              | jbe 0x8b10366
+    0x8b10320 | 66 0f 6e 05 68 fa 5e 05            | movd xmm0, dword ptr [rip + 0x55efa68] ; DFIntVoiceChatMaxReportedRttMs
+    0x8b10328 | f3 0f e6 c0                        | cvtdq2pd xmm0, xmm0
+    0x8b1032c | 66 0f 2f c1                        | comisd xmm0, xmm1
+    0x8b10330 | 72 34                              | jb 0x8b10366
+    0x8b10332 | f2 0f 10 89 b0 00 00 00            | movsd xmm1, qword ptr [rcx + 0xb0]
+    0x8b1033a | 0f 57 c0                           | xorps xmm0, xmm0
+    0x8b1033d | ff 81 b8 00 00 00                  | inc dword ptr [rcx + 0xb8]
+    0x8b10343 | f2 0f 10 12                        | movsd xmm2, qword ptr [rdx]
+    0x8b10347 | 8b 81 b8 00 00 00                  | mov eax, dword ptr [rcx + 0xb8]
+    0x8b1034d | f2 0f 5c d1                        | subsd xmm2, xmm1
+    0x8b10351 | f2 48 0f 2a c0                     | cvtsi2sd xmm0, rax
+    0x8b10356 | f2 0f 5e d0                        | divsd xmm2, xmm0
+    0x8b1035a | f2 0f 58 d1                        | addsd xmm2, xmm1
+    0x8b1035e | f2 0f 11 91 b0 00 00 00            | movsd qword ptr [rcx + 0xb0], xmm2
+    L_0x8b10366:
+    0x8b10366 | f2 0f 10 4a 48                     | movsd xmm1, qword ptr [rdx + 0x48]
+    0x8b1036b | 66 0f 2f cb                        | comisd xmm1, xmm3
+    0x8b1036f | 76 47                              | jbe 0x8b103b8
+    0x8b10371 | 66 0f 6e 05 2f fa 5e 05            | movd xmm0, dword ptr [rip + 0x55efa2f] ; DFIntVoiceChatMaxReportedIncomingJitterMs
+    0x8b10379 | f3 0f e6 c0                        | cvtdq2pd xmm0, xmm0
+    0x8b1037d | 66 0f 2f c1                        | comisd xmm0, xmm1
+    0x8b10381 | 72 35                              | jb 0x8b103b8
+    0x8b10383 | f2 0f 10 89 c0 00 00 00            | movsd xmm1, qword ptr [rcx + 0xc0]
+    0x8b1038b | 0f 57 c0                           | xorps xmm0, xmm0
+    0x8b1038e | ff 81 c8 00 00 00                  | inc dword ptr [rcx + 0xc8]
+    0x8b10394 | f2 0f 10 52 48                     | movsd xmm2, qword ptr [rdx + 0x48]
+    0x8b10399 | 8b 81 c8 00 00 00                  | mov eax, dword ptr [rcx + 0xc8]
+    0x8b1039f | f2 0f 5c d1                        | subsd xmm2, xmm1
+    0x8b103a3 | f2 48 0f 2a c0                     | cvtsi2sd xmm0, rax
+    0x8b103a8 | f2 0f 5e d0                        | divsd xmm2, xmm0
+    0x8b103ac | f2 0f 58 d1                        | addsd xmm2, xmm1
+    0x8b103b0 | f2 0f 11 91 c0 00 00 00            | movsd qword ptr [rcx + 0xc0], xmm2
+    L_0x8b103b8:
+    0x8b103b8 | 48 8b 4a 20                        | mov rcx, qword ptr [rdx + 0x20]
+    0x8b103bc | 48 85 c9                           | test rcx, rcx
+    0x8b103bf | 74 6f                              | je 0x8b10430
+    0x8b103c1 | 48 63 05 10 fa 5e 05               | movsxd rax, dword ptr [rip + 0x55efa10] ; DFIntVoiceChatMinIncomingPacketsForPacketLoss
+    0x8b103c8 | 48 3b c8                           | cmp rcx, rax
+    0x8b103cb | 76 63                              | jbe 0x8b10430
+    0x8b103cd | 66 0f 6e 4a 30                     | movd xmm1, dword ptr [rdx + 0x30]
+    0x8b103d2 | 0f 57 c0                           | xorps xmm0, xmm0
+    0x8b103d5 | f3 0f e6 c9                        | cvtdq2pd xmm1, xmm1
+    0x8b103d9 | 48 85 c9                           | test rcx, rcx
+    0x8b103dc | 78 07                              | js 0x8b103e5
+    0x8b103de | f2 48 0f 2a c1                     | cvtsi2sd xmm0, rcx
+    0x8b103e3 | eb 15                              | jmp 0x8b103fa
+    L_0x8b103e5:
+    0x8b103e5 | 48 8b c1                           | mov rax, rcx
+    0x8b103e8 | 83 e1 01                           | and ecx, 0x1
+    0x8b103eb | 48 d1 e8                           | shr rax, 0x1
+    0x8b103ee | 48 0b c1                           | or rax, rcx
+    0x8b103f1 | f2 48 0f 2a c0                     | cvtsi2sd xmm0, rax
+    0x8b103f6 | f2 0f 58 c0                        | addsd xmm0, xmm0
+    L_0x8b103fa:
+    0x8b103fa | f2 0f 5e c8                        | divsd xmm1, xmm0
+    0x8b103fe | 66 0f 6e 05 ba f9 5e 05            | movd xmm0, dword ptr [rip + 0x55ef9ba] ; DFIntVoiceChatMaxReportedIncomingPacketLoss
+    0x8b10406 | f3 0f e6 c0                        | cvtdq2pd xmm0, xmm0
+    0x8b1040a | f2 0f 11 4c 24 10                  | movsd qword ptr [rsp + 0x10], xmm1
+    0x8b10410 | 66 0f 2f c1                        | comisd xmm0, xmm1
+    0x8b10414 | 76 1a                              | jbe 0x8b10430
+    0x8b10416 | 49 8d 88 d0 00 00 00               | lea rcx, [r8 + 0xd0]
+    0x8b1041d | 66 0f 2f 09                        | comisd xmm1, qword ptr [rcx]
+    0x8b10421 | 48 8d 44 24 10                     | lea rax, [rsp + 0x10]
+    0x8b10426 | 48 0f 46 c1                        | cmovbe rax, rcx
+    0x8b1042a | 48 8b 00                           | mov rax, qword ptr [rax]
+    0x8b1042d | 48 89 01                           | mov qword ptr [rcx], rax
+    L_0x8b10430:
+    0x8b10430 | c3                                 | ret
+  
+  === [Decompilacao C++ do XREF Runtime #2: 0x8b10440..0x8b10565 (insn @0x8b10451: mov/math reg, [flag])] ===
+    // FFlag: DFIntVoiceChatMaxReportedRttMs(6000)
+    // Co-flags: DFIntVoiceChatMinIncomingPacketsForPacketLoss(10), DFIntVoiceChatMaxReportedIncomingJitterMs(500), DFIntVoiceChatMaxReportedIncomingPacketLoss(50)
+    struct RBX::VoiceChat {
+      /* +0xb0 */ double  f64_b0;
+      /* +0xb8 */ int32_t s32_b8;
+      /* +0xc0 */ double  f64_c0;
+      /* +0xc8 */ int32_t s32_c8;
+      /* +0xd0 */ double  f64_d0;
+    };
+    
+    void RBX::VoiceChat::func_0x8b10440(RBX::VoiceChat* this, void* param_2, void* param_3) {
+      if (param_3->f64_0 > 0.0 && (double)DFIntVoiceChatMaxReportedRttMs >= param_3->f64_0) {
+        this->s32_b8++;
+        double prev_f64_b0 = this->f64_b0;
+        this->f64_b0 = (param_3->f64_0 - this->f64_b0) / (double)this->s32_b8 + prev_f64_b0;
+      }
+    
+      if (param_3->f64_48 > 0.0 && (double)DFIntVoiceChatMaxReportedIncomingJitterMs >= param_3->f64_48) {
+        this->s32_c8++;
+        double prev_f64_c0 = this->f64_c0;
+        this->f64_c0 = (param_3->f64_48 - this->f64_c0) / (double)this->s32_c8 + prev_f64_c0;
+      }
+    
+      if (param_2->u64_8 != 0 && param_2->u64_8 > DFIntVoiceChatMinIncomingPacketsForPacketLoss) {
+        double v1 = (double)param_2->u64_8;
+        double local_0x10 = (double)param_2->s32_10 / v1;
+    
+        if ((double)DFIntVoiceChatMaxReportedIncomingPacketLoss > (double)param_2->s32_10 / v1) {
+          this->f64_d0 = std::max((double)param_2->s32_10 / v1, this->f64_d0);
+          return;
+        }
+      }
+    }
+  
+  === [Instrucoes x86-64 do XREF Runtime #2 (0x8b10440..0x8b10565)] ===
+    0x8b10440 | f2 41 0f 10 08                     | movsd xmm1, qword ptr [r8]
+    0x8b10445 | 0f 57 db                           | xorps xmm3, xmm3
+    0x8b10448 | 66 0f 2f cb                        | comisd xmm1, xmm3
+    0x8b1044c | 4c 8b c9                           | mov r9, rcx
+    0x8b1044f | 76 47                              | jbe 0x8b10498
+    0x8b10451 | 66 0f 6e 05 37 f9 5e 05            | movd xmm0, dword ptr [rip + 0x55ef937] ; DFIntVoiceChatMaxReportedRttMs
+    0x8b10459 | f3 0f e6 c0                        | cvtdq2pd xmm0, xmm0
+    0x8b1045d | 66 0f 2f c1                        | comisd xmm0, xmm1
+    0x8b10461 | 72 35                              | jb 0x8b10498
+    0x8b10463 | f2 0f 10 89 b0 00 00 00            | movsd xmm1, qword ptr [rcx + 0xb0]
+    0x8b1046b | 0f 57 c0                           | xorps xmm0, xmm0
+    0x8b1046e | ff 81 b8 00 00 00                  | inc dword ptr [rcx + 0xb8]
+    0x8b10474 | f2 41 0f 10 10                     | movsd xmm2, qword ptr [r8]
+    0x8b10479 | 8b 81 b8 00 00 00                  | mov eax, dword ptr [rcx + 0xb8]
+    0x8b1047f | f2 0f 5c d1                        | subsd xmm2, xmm1
+    0x8b10483 | f2 48 0f 2a c0                     | cvtsi2sd xmm0, rax
+    0x8b10488 | f2 0f 5e d0                        | divsd xmm2, xmm0
+    0x8b1048c | f2 0f 58 d1                        | addsd xmm2, xmm1
+    0x8b10490 | f2 0f 11 91 b0 00 00 00            | movsd qword ptr [rcx + 0xb0], xmm2
+    L_0x8b10498:
+    0x8b10498 | f2 41 0f 10 48 48                  | movsd xmm1, qword ptr [r8 + 0x48]
+    0x8b1049e | 66 0f 2f cb                        | comisd xmm1, xmm3
+    0x8b104a2 | 76 48                              | jbe 0x8b104ec
+    0x8b104a4 | 66 0f 6e 05 fc f8 5e 05            | movd xmm0, dword ptr [rip + 0x55ef8fc] ; DFIntVoiceChatMaxReportedIncomingJitterMs
+    0x8b104ac | f3 0f e6 c0                        | cvtdq2pd xmm0, xmm0
+    0x8b104b0 | 66 0f 2f c1                        | comisd xmm0, xmm1
+    0x8b104b4 | 72 36                              | jb 0x8b104ec
+    0x8b104b6 | f2 0f 10 89 c0 00 00 00            | movsd xmm1, qword ptr [rcx + 0xc0]
+    0x8b104be | 0f 57 c0                           | xorps xmm0, xmm0
+    0x8b104c1 | ff 81 c8 00 00 00                  | inc dword ptr [rcx + 0xc8]
+    0x8b104c7 | f2 41 0f 10 50 48                  | movsd xmm2, qword ptr [r8 + 0x48]
+    0x8b104cd | 8b 81 c8 00 00 00                  | mov eax, dword ptr [rcx + 0xc8]
+    0x8b104d3 | f2 0f 5c d1                        | subsd xmm2, xmm1
+    0x8b104d7 | f2 48 0f 2a c0                     | cvtsi2sd xmm0, rax
+    0x8b104dc | f2 0f 5e d0                        | divsd xmm2, xmm0
+    0x8b104e0 | f2 0f 58 d1                        | addsd xmm2, xmm1
+    0x8b104e4 | f2 0f 11 91 c0 00 00 00            | movsd qword ptr [rcx + 0xc0], xmm2
+    L_0x8b104ec:
+    0x8b104ec | 48 8b 4a 08                        | mov rcx, qword ptr [rdx + 0x8]
+    0x8b104f0 | 48 85 c9                           | test rcx, rcx
+    0x8b104f3 | 74 6f                              | je 0x8b10564
+    0x8b104f5 | 48 63 05 dc f8 5e 05               | movsxd rax, dword ptr [rip + 0x55ef8dc] ; DFIntVoiceChatMinIncomingPacketsForPacketLoss
+    0x8b104fc | 48 3b c8                           | cmp rcx, rax
+    0x8b104ff | 76 63                              | jbe 0x8b10564
+    0x8b10501 | 66 0f 6e 4a 10                     | movd xmm1, dword ptr [rdx + 0x10]
+    0x8b10506 | 0f 57 c0                           | xorps xmm0, xmm0
+    0x8b10509 | f3 0f e6 c9                        | cvtdq2pd xmm1, xmm1
+    0x8b1050d | 48 85 c9                           | test rcx, rcx
+    0x8b10510 | 78 07                              | js 0x8b10519
+    0x8b10512 | f2 48 0f 2a c1                     | cvtsi2sd xmm0, rcx
+    0x8b10517 | eb 15                              | jmp 0x8b1052e
+    L_0x8b10519:
+    0x8b10519 | 48 8b c1                           | mov rax, rcx
+    0x8b1051c | 83 e1 01                           | and ecx, 0x1
+    0x8b1051f | 48 d1 e8                           | shr rax, 0x1
+    0x8b10522 | 48 0b c1                           | or rax, rcx
+    0x8b10525 | f2 48 0f 2a c0                     | cvtsi2sd xmm0, rax
+    0x8b1052a | f2 0f 58 c0                        | addsd xmm0, xmm0
+    L_0x8b1052e:
+    0x8b1052e | f2 0f 5e c8                        | divsd xmm1, xmm0
+    0x8b10532 | 66 0f 6e 05 86 f8 5e 05            | movd xmm0, dword ptr [rip + 0x55ef886] ; DFIntVoiceChatMaxReportedIncomingPacketLoss
+    0x8b1053a | f3 0f e6 c0                        | cvtdq2pd xmm0, xmm0
+    0x8b1053e | f2 0f 11 4c 24 10                  | movsd qword ptr [rsp + 0x10], xmm1
+    0x8b10544 | 66 0f 2f c1                        | comisd xmm0, xmm1
+    0x8b10548 | 76 1a                              | jbe 0x8b10564
+    0x8b1054a | 49 8d 89 d0 00 00 00               | lea rcx, [r9 + 0xd0]
+    0x8b10551 | 66 0f 2f 09                        | comisd xmm1, qword ptr [rcx]
+    0x8b10555 | 48 8d 44 24 10                     | lea rax, [rsp + 0x10]
+    0x8b1055a | 48 0f 46 c1                        | cmovbe rax, rcx
+    0x8b1055e | 48 8b 00                           | mov rax, qword ptr [rax]
+    0x8b10561 | 48 89 01                           | mov qword ptr [rcx], rax
+    L_0x8b10564:
+    0x8b10564 | c3                                 | ret
 
 [Strings .rdata na função]
   (Nenhuma string literal direta neste bloco)
 
 [Co-Flags na mesma função]
-  (Nenhuma outra FFlag neste bloco)
+  * DFIntVoiceChatMaxReportedIncomingJitterMs = 500 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntVoiceChatMaxReportedIncomingJitterMs.txt
+  * DFIntVoiceChatMinIncomingPacketsForPacketLoss = 10 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntVoiceChatMinIncomingPacketsForPacketLoss.txt
+  * DFIntVoiceChatMaxReportedIncomingPacketLoss = 50 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntVoiceChatMaxReportedIncomingPacketLoss.txt
+  * FStringEngineVoiceWebrtcRobloxAudioJitterBufferSizeDecreaseIxpVariable = "EnableNewFeatureTest" (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FStringEngineVoiceWebrtcRobloxAudioJitterBufferSizeDecreaseIxpVariable.txt
+  * FStringEngineVoiceWebrtcRobloxNeteqDynamicMemoryIxpVariable = "webrtcRobloxNeteqDynamicMemoryIxpVariable" (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FStringEngineVoiceWebrtcRobloxNeteqDynamicMemoryIxpVariable.txt
+  * DFIntVoiceConnectionInterruptionSlaMs = 2000 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntVoiceConnectionInterruptionSlaMs.txt
+  * DFIntVoiceChatCallEndTelemetryHundredthsPercentage = 10000 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntVoiceChatCallEndTelemetryHundredthsPercentage.txt
+  * DFIntVoiceSdpCompressionZstdCompressLevel = 3 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntVoiceSdpCompressionZstdCompressLevel.txt

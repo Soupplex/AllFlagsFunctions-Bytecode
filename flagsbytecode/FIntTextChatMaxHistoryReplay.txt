@@ -1,17 +1,2057 @@
 FFlag     : FIntTextChatMaxHistoryReplay
-RVA .data : 0x813dee8
-XREFs     : 0 total (0 em runtime)
+RVA .data : 0xe0cee80
+XREFs     : 1 total (1 em runtime)
+Insn RVA  : 0x7760a3d
+Operação  : 0x7760a3d: mov/math reg, [flag] ; fn=0x77608e0..0x776103c
 
 [Disassembly .text]
-  === [Resumo do Efeito da FFlag no Engine (RBX::EngineSubsystem)] ===
-    Classe  : RBX::EngineSubsystem
-    Valor   : TextChatMaxHistoryReplay = 10 (int, mode=1)
-    // Sem XREF runtime direto — veja o bytecode da flag relacionada (DFFlagTextChatHistoryReplayUsesSenderVngText):
-    // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagTextChatHistoryReplayUsesSenderVngText.txt
+  === [Resumo do Efeito da FFlag no Engine (RBX::TextChat)] ===
+    Classe  : RBX::TextChat (Inferido)
+    Padrão  : FIntTextChatMaxHistoryReplay = 10 (default) [int, mode=1]
+    Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
+    Fórmula : TextChatMaxHistoryReplay <= 0
+    Fórmula : TextChatMaxHistoryReplayAgeSeconds <= 0
+    Fórmula : ret_0x15ac970_44 >= ret_0x15ac970_43 - TextChatMaxHistoryReplayAgeSeconds * 1000
   
+  === [Contexto do Chamador (Parent Caller Stack Trace & RCX/RDX)] ===
+    Caller @0x776080a (in fn_0x7760440): call 0x77608e0  [rcx = rcx (this), arg2 = rdx/xmm1 (param_2)]
+  
+  === [Decompilacao C++ da Funcao 0x77608e0..0x776103c] ===
+    // FFlag: FIntTextChatMaxHistoryReplay(10)
+    // Co-flags: FFlagEnableTextChannelHistory(false), SFFlagEnableTextChatHistoryReplay2(false), DFFlagTextChatDeliverHistoryReplay(false), FIntTextChatMaxHistoryReplayAgeSeconds(1800), DFFlagTextChatHistoryReplayTelemetryPerExperience(false)
+    void RBX::TextChat::func_0x77608e0(RBX::TextChat* this, void* param_2, void* param_3) {
+      uint64_t local_0x1f8 = 0;
+    
+      if (FFlagEnableTextChannelHistory && SFFlagEnableTextChatHistoryReplay2 && DFFlagTextChatDeliverHistoryReplay && param_2 != 0 && param_3->ptr_0 != 0) { // current: FFlagEnableTextChannelHistory=false, SFFlagEnableTextChatHistoryReplay2=false, DFFlagTextChatDeliverHistoryReplay=false
+        void* v1 = this;
+    
+        if (param_2->ptr_10 != 0 && param_2->ptr_10->u64_8 != 0) {
+          int32_t i_eax_2 = param_2->ptr_10->u64_8;
+    
+          while (!atomic_cas(&param_2->ptr_10->u64_8, i_eax_2, i_eax_2 + 1)) {
+            if (i_eax_2 == 0) {
+              v1 = i_eax_2 + 1;
+              call_0x83ed50(v1, param_2->ptr_10, param_3, param_2);
+              return; // noreturn
+            }
+          }
+    
+          void* v2 = param_2->ptr_10;
+    
+          if (param_2->ptr_8 != 0) {
+            void* prev_8 = param_2->ptr_8;
+            void* prev_10 = param_2->ptr_10;
+            auto ret_0x7783100_1 = call_0x7783100(prev_8);
+            void* local_0xe8;
+            void* local_0xe0;
+    
+            if ((uint8_t)ret_0x7783100_1 == 0) {
+              if (DFFlagTextChatHistoryReplayTelemetryPerExperience != (uint8_t)ret_0x7783100_1) { // current: false
+                bool ret_0x77830c0_54 = call_0x77830c0(prev_8);
+    
+                if (ret_0x77830c0_54) {
+                  bool ret_0x774a660_55 = call_0x774a660();
+    
+                  if (ret_0x774a660_55) {
+                    call_0x7764f60(std::string_view("general_not_default", 19));
+                    v2 = prev_10;
+                    local_0xe0 = prev_8;
+                    local_0xe8 = prev_10;
+                  } else {
+                    v2 = prev_10;
+                    local_0xe0 = prev_8;
+                    local_0xe8 = prev_10;
+                  }
+                } else {
+                  v2 = prev_10;
+                  local_0xe0 = prev_8;
+                  local_0xe8 = prev_10;
+                }
+              } else {
+                v2 = prev_10;
+                local_0xe0 = prev_8;
+                local_0xe8 = prev_10;
+              }
+            } else if ((param_2->ptr_8->u64_178 & 0xfffffffffffffff8ULL) != 0) {
+              call_0x7764d80(std::string_view("deliver_callback", 16));
+              v2 = prev_10;
+              local_0xe0 = prev_8;
+              local_0xe8 = prev_10;
+            } else {
+              local_0x1f8 = FIntTextChatMaxHistoryReplay;
+    
+              if (FIntTextChatMaxHistoryReplay > 0) {
+                void* local_0x30;
+                call_0x7722fe0(&local_0x30);
+                void* v3 = 0;
+                void* v4 = 0;
+    
+                if (prev_10 != 0) {
+                  param_2->ptr_10->s32_c++;
+                  v3 = prev_8;
+                  v4 = prev_10;
+                }
+    
+                local_0x30->u64_0 = v3;
+                void* prev_0x8_3 = local_0x30->ptr_8;
+                local_0x30->ptr_8 = v4;
+    
+                if (prev_0x8_3 != 0) {
+                  int32_t atomic_3 = atomic_fetch_sub(&local_0x30->ptr_8->s32_c, 1);
+    
+                  if (atomic_3 == 1) {
+                    local_0x30->ptr_8->vfunc_0x8();
+                  }
+                }
+    
+                auto ret_0x48d7d20_5 = call_0x48d7d20(this);
+                uint64_t local_0x110;
+                auto ret_0x890c90_6 = call_0x890c90(&local_0x110, ret_0x48d7d20_5);
+                void* prev_0 = ret_0x890c90_6->u64_0;
+                ret_0x890c90_6->u64_0 = 0;
+                void* prev_0x8_5 = ret_0x890c90_6->u64_8;
+                ret_0x890c90_6->u64_8 = 0;
+                local_0x30->u64_10 = prev_0;
+                void* prev_18 = local_0x30->ptr_18;
+                local_0x30->ptr_18 = prev_0x8_5;
+    
+                if (prev_18 != 0) {
+                  int32_t atomic_7 = atomic_fetch_sub(&local_0x30->ptr_18->s32_c, 1);
+    
+                  if (atomic_7 == 1) {
+                    local_0x30->ptr_18->vfunc_0x8();
+                  }
+                }
+    
+                void* local_0x118;
+    
+                if (local_0x118 != 0) {
+                  int32_t atomic_9 = atomic_fetch_sub(&local_0x118->s32_c, 1);
+    
+                  if (atomic_9 == 1) {
+                    local_0x118->vfunc_0x8();
+                  }
+                }
+    
+                local_0x30->u64_78 = call_0xfcab60(&param_3->ptr_0->u64_b8);
+                auto ret_0x13aa910_12 = call_0x13aa910(this);
+                void* v5;
+                int32_t v6;
+                void* v7;
+    
+                if (ret_0x13aa910_12 != 0) {
+                  uint64_t local_0x120;
+                  auto ret_0x5b6c1e0_13 = call_0x5b6c1e0(ret_0x13aa910_12, &local_0x120, local_0x30->u64_78);
+                  v5 = ret_0x5b6c1e0_13;
+                  v6 = 97;
+                  v7 = ret_0x5b6c1e0_13->u64_0;
+                } else {
+                  uint64_t local_0x50;
+                  v5 = &local_0x50;
+                  v6 = 98;
+                  v7 = 0;
+                }
+    
+                v5->u64_0 = 0;
+                void* prev_0x8_7 = v5->u64_8;
+                v5->u64_8 = 0;
+                local_0x30->u64_80 = v7;
+                void* prev_88 = local_0x30->ptr_88;
+                local_0x30->ptr_88 = prev_0x8_7;
+    
+                if (prev_88 != 0) {
+                  int32_t atomic_14 = atomic_fetch_sub(&local_0x30->ptr_88->u64_8, 1);
+    
+                  if (atomic_14 == 1) {
+                    local_0x30->ptr_88->vfunc_0x0(prev_88);
+                    int32_t atomic_16 = atomic_fetch_sub(&local_0x30->ptr_88->s32_c, 1);
+    
+                    if (atomic_16 == 1) {
+                    local_0x30->ptr_88->vfunc_0x8(prev_88);
+                    }
+                  }
+                }
+    
+                int32_t v8 = v6;
+    
+                if (((uint8_t)v6 & 0x2) != 0) {
+                  void* local_0x58;
+    
+                  if (local_0x58 != 0) {
+                    int32_t atomic_18 = atomic_fetch_sub(&local_0x58->u64_8, 1);
+    
+                    if (atomic_18 == 1) {
+                    local_0x58->vfunc_0x0(local_0x58);
+                    int32_t atomic_20 = atomic_fetch_sub(&local_0x58->s32_c, 1);
+    
+                    if (atomic_20 == 1) {
+                    local_0x58->vfunc_0x8();
+                    v8 = v6 & 0xfffffffd;
+                    } else {
+                    v8 = v6 & 0xfffffffd;
+                    }
+                    } else {
+                    v8 = v6 & 0xfffffffd;
+                    }
+                  } else {
+                    v8 = v6 & 0xfffffffd;
+                  }
+                }
+    
+                void* local_0x128;
+    
+                if (((uint8_t)v8 & 0x1) != 0 && local_0x128 != 0) {
+                  int32_t atomic_22 = atomic_fetch_sub(&local_0x128->u64_8, 1);
+    
+                  if (atomic_22 == 1) {
+                    local_0x128->vfunc_0x0(local_0x128);
+                    int32_t atomic_24 = atomic_fetch_sub(&local_0x128->s32_c, 1);
+    
+                    if (atomic_24 == 1) {
+                    local_0x128->vfunc_0x8(local_0x128);
+                    }
+                  }
+                }
+    
+                uint64_t local_0x60 = local_0x30->u64_78;
+                void* local_0x48;
+                uint64_t local_0x40;
+    
+                if (param_2->ptr_8->u64_70 != 0) {
+                  void* v9 = param_2->ptr_8->u64_78;
+                  void* v10;
+                  int32_t atomic_31;
+                  uint8_t* i_r14d;
+                  void* prev_0x8;
+                  int32_t atomic_33;
+                  void* prev_0x78;
+    
+                  if (param_2->ptr_8->u64_78 != 0) {
+                    param_2->ptr_8->u64_78->u64_8++;
+    
+                    if (param_2->ptr_8->u64_70 == 0) {
+                    local_0x40 = 0;
+                    local_0x48 = 0;
+                    v10 = v9;
+                    } else {
+                    i_r14d = param_2->ptr_8->u64_70->u64_0;
+                    void* local_0x8 = this;
+                    local_0xe8 = prev_10;
+                    local_0xe0 = prev_8;
+                    prev_0x78 = param_2->ptr_8->u64_78;
+                    prev_0x8 = param_2->ptr_8->u64_70->u64_8;
+                    L_0x7760cad:
+                    do { // L_0x7760cad
+                    if (i_r14d == prev_0x8) {
+                    v9 = prev_0x78;
+                    break;
+                    }
+    
+                    uint64_t local_0x20 = 0;
+                    auto ret_0x8b26650_26 = VCRUNTIME140!__RTDynamicCast(i_r14d->u64_0, 0, &sym_0xe127a60, &sym_0xe130c98, 0);
+                    void* v11;
+    
+                    if (ret_0x8b26650_26 != 0) {
+                    if (i_r14d->ptr_8 != 0) {
+                    i_r14d->ptr_8->u64_8++;
+                    v11 = i_r14d->ptr_8;
+                    } else {
+                    v11 = i_r14d->ptr_8;
+                    }
+                    } else {
+                    v11 = 0;
+                    }
+    
+                    int32_t atomic_27;
+                    int32_t atomic_29;
+    
+                    if (ret_0x8b26650_26 != 0) {
+                    if (ret_0x8b26650_26->u64_f8 == local_0x60) {
+                    local_0x40 = ret_0x8b26650_26;
+                    local_0x48 = v11;
+                    v10 = prev_0x78;
+                    break;
+                    }
+    
+                    if (v11 != 0) {
+                    atomic_27 = atomic_fetch_sub(&v11->u64_8, 1);
+    
+                    if (atomic_27 == 1) {
+                    v11->vfunc_0x0(v11);
+                    atomic_29 = atomic_fetch_sub(&v11->s32_c, 1);
+    
+                    if (atomic_29 == 1) {
+                    v11->vfunc_0x8(v11);
+                    }
+                    }
+                    }
+    
+                    i_r14d += 0x10;
+                    } else {
+                    if (v11 != 0) {
+                    atomic_27 = atomic_fetch_sub(&v11->u64_8, 1);
+    
+                    if (atomic_27 == 1) {
+                    v11->vfunc_0x0(v11);
+                    atomic_29 = atomic_fetch_sub(&v11->s32_c, 1);
+    
+                    if (atomic_29 == 1) {
+                    v11->vfunc_0x8(v11);
+                    }
+                    }
+                    }
+    
+                    i_r14d += 0x10;
+                    }
+    
+                    int32_t atomic_59;
+                    int32_t atomic_51;
+                    int32_t atomic_49;
+                    void* local_0x38;
+                    uint64_t local_0x1e0;
+                    uint64_t local_0x160;
+                    uint64_t local_0x154;
+                    uint64_t local_0xa4;
+                    int32_t atomic_36;
+                    int32_t atomic_38;
+                    void* v12;
+                    void* i_r8d;
+                    uint64_t local_0xac;
+                    void* v13;
+                    uint64_t local_0x15c;
+                    uint64_t local_0xa8;
+                    void* v14;
+                    void* prev_40;
+                    int32_t atomic_57;
+                    int64_t ret_0x3448530_42;
+                    uint64_t local_0x190;
+                    int64_t ret_0x15ac970_43;
+                    int64_t prev_0x40_11;
+                    uint64_t local_0x150;
+                    uint64_t local_0x158;
+                    uint64_t local_0x170;
+                    uint64_t local_0xa0;
+                    void* v15;
+    
+                    if (v10 == 0) {
+                    L_0x7760d4e:
+                    call_0x856330(&local_0x30->ptr_90, &local_0x40);
+    
+                    if (local_0x48 != 0) {
+                    atomic_36 = atomic_fetch_sub(&local_0x48->u64_8, 1);
+    
+                    if (atomic_36 == 1) {
+                    local_0x48->vfunc_0x0(local_0x48);
+                    atomic_38 = atomic_fetch_sub(&local_0x48->s32_c, 1);
+    
+                    if (atomic_38 == 1) {
+                    local_0x48->vfunc_0x8();
+                    }
+                    }
+                    }
+    
+                    if (local_0x30->u64_80 != 0) {
+                    void* v16;
+                    uint64_t i_eax;
+    
+                    if (local_0x30->ptr_90 != 0) {
+                    if (param_2->ptr_8->u64_190 != 0 && local_0x30->ptr_90->u64_120 == 0) {
+                    L_0x7760f68:
+                    v16 = local_0x30->ptr_90 == 0 ? "no_joining_text_source" : "cannot_direct_chat";
+                    v14 = v16;
+                    L_0x7760f8b:
+                    i_eax = -1;
+                    L_0x7760f90:
+                    do { // L_0x7760f90
+                    i_eax++;
+                    } while (v14->ptr_0[i_eax] != 0); // loop -> L_0x7760f90
+    
+                    void* local_0xd0 = v14;
+                    int64_t local_0xd8 = i_eax;
+                    auto local_0x180 = local_0xd0;
+                    uint64_t local_0xd4;
+                    auto local_0x184 = local_0xd4;
+                    auto local_0x188 = local_0xd8;
+                    uint64_t local_0xdc;
+                    auto local_0x18c = local_0xdc;
+                    call_0x7764d80(&local_0x180);
+                    } else {
+                    local_0x30->u64_48 = local_0x1f8;
+                    call_0x7780fc0(prev_8, &local_0x30->u64_20);
+                    v15 = local_0x30->u64_40;
+    
+                    if (FIntTextChatMaxHistoryReplayAgeSeconds > 0) {
+                    prev_40 = local_0x30->u64_40;
+                    ret_0x3448530_42 = call_0x3448530(&local_0x190);
+                    ret_0x15ac970_43 = call_0x15ac970(ret_0x3448530_42);
+    
+                    if (local_0x30->u64_40 != 0) {
+                    i_r8d = local_0x30;
+                    L_0x7760e40:
+                    do { // L_0x7760e40
+                    void* ptr_10 = ((uint64_t)(i_r8d->u64_38 + (i_r8d->u64_40 - 1)) % (uint64_t)i_r8d->u64_30 << 4) + i_r8d->u64_28;
+                    void* v17 = i_r8d;
+    
+                    if (ptr_10->ptr_0 != 0 && ptr_10->ptr_0->u64_0 != 0) {
+                    uint64_t local_0x130 = ptr_10->ptr_0->u64_0->u64_2c0;
+                    auto local_0x134 = ptr_10->ptr_0->u64_0->s32_2c4;
+                    auto local_0x138 = ptr_10->ptr_0->u64_0->u64_2c8;
+                    auto local_0x13c = ptr_10->ptr_0->u64_0->s32_2cc;
+                    auto ret_0x15ac970_44 = call_0x15ac970(&local_0x130);
+    
+                    if (ret_0x15ac970_44 >= ret_0x15ac970_43 - FIntTextChatMaxHistoryReplayAgeSeconds * 1000) { // 1800000
+                    v15 = prev_40;
+                    break;
+                    }
+    
+                    std::shared_ptr::_Decref(&v17->u64_20);
+                    i_r8d = local_0x30;
+                    } else {
+                    std::shared_ptr::_Decref(&v17->u64_20);
+                    i_r8d = local_0x30;
+                    }
+                    } while (i_r8d->u64_40 != 0); // loop -> L_0x7760e40
+    
+                    v15 = prev_40;
+                    } else {
+                    v15 = prev_40;
+                    }
+                    }
+    
+                    v13 = local_0x30->u64_40;
+    
+                    if (v15 > local_0x30->u64_40) {
+                    prev_0x40_11 = local_0x30->u64_40;
+                    call_0x7764c50(std::string_view("outside_age_window", 18), v15 - prev_0x40_11);
+                    v13 = prev_0x40_11;
+                    }
+    
+                    if (v15 == 0) {
+                    v12 = &local_0x150;
+                    local_0x158 = 10;
+                    local_0xa0 = "ring_empty";
+                    local_0xa8 = 10;
+                    local_0x150 = "ring_empty";
+                    local_0x154 = local_0xa4;
+                    local_0x15c = local_0xac;
+                    } else if (v13 == 0) {
+                    v12 = &local_0x160;
+                    } else {
+                    v12 = &local_0x170;
+                    }
+    
+                    call_0x7764d80(v12);
+    
+                    if (local_0x30->u64_40 != 0) {
+                    call_0x7761040(local_0x1e0, &local_0x30, 0);
+                    }
+                    }
+                    } else {
+                    v16 = local_0x30->ptr_90 == 0 ? "no_joining_text_source" : "cannot_direct_chat";
+                    v14 = v16;
+                    i_eax = -1;
+                    goto L_0x7760f90;
+                    }
+                    } else {
+                    v14 = "no_joining_player";
+                    goto L_0x7760f8b;
+                    }
+    
+                    if (local_0x38 != 0) {
+                    atomic_49 = atomic_fetch_sub(&local_0x38->u64_8, 1);
+    
+                    if (atomic_49 == 1) {
+                    local_0x38->vfunc_0x0(local_0x38);
+                    atomic_51 = atomic_fetch_sub(&local_0x38->s32_c, 1);
+    
+                    if (atomic_51 == 1) {
+                    local_0x38->vfunc_0x8(local_0x38);
+                    v2 = prev_10;
+                    } else {
+                    v2 = prev_10;
+                    }
+                    } else {
+                    v2 = prev_10;
+                    }
+                    } else {
+                    v2 = prev_10;
+                    }
+    
+                    L_0x7760fee:
+                    if (v2 != 0) {
+                    atomic_57 = atomic_fetch_sub(&v2->u64_8, 1);
+    
+                    if (atomic_57 == 1) {
+                    v2->vfunc_0x0(v2);
+                    atomic_59 = atomic_fetch_sub(&v2->s32_c, 1);
+    
+                    if (atomic_59 == 1) {
+                    v2->vfunc_0x8(v2);
+                    return;
+                    }
+    
+                    return;
+                    }
+    
+                    return;
+                    }
+    
+                    return;
+                    }
+    
+                    atomic_31 = atomic_fetch_sub(&v10->u64_8, 1);
+    
+                    if (atomic_31 != 1) {
+                    call_0x856330(&local_0x30->ptr_90, &local_0x40);
+    
+                    if (local_0x48 != 0) {
+                    atomic_36 = atomic_fetch_sub(&local_0x48->u64_8, 1);
+    
+                    if (atomic_36 == 1) {
+                    local_0x48->vfunc_0x0(local_0x48);
+                    atomic_38 = atomic_fetch_sub(&local_0x48->s32_c, 1);
+    
+                    if (atomic_38 == 1) {
+                    local_0x48->vfunc_0x8();
+                    }
+                    }
+                    }
+    
+                    if (local_0x30->u64_80 != 0) {
+                    if (local_0x30->ptr_90 != 0) {
+                    if (param_2->ptr_8->u64_190 != 0 && local_0x30->ptr_90->u64_120 == 0) {
+                    goto L_0x7760f68;
+                    } else {
+                    local_0x30->u64_48 = local_0x1f8;
+                    call_0x7780fc0(prev_8, &local_0x30->u64_20);
+                    v15 = local_0x30->u64_40;
+    
+                    if (FIntTextChatMaxHistoryReplayAgeSeconds > 0) {
+                    prev_40 = local_0x30->u64_40;
+                    ret_0x3448530_42 = call_0x3448530(&local_0x190);
+                    ret_0x15ac970_43 = call_0x15ac970(ret_0x3448530_42);
+    
+                    if (local_0x30->u64_40 != 0) {
+                    i_r8d = local_0x30;
+                    goto L_0x7760e40;
+                    } else {
+                    v15 = prev_40;
+                    }
+                    }
+    
+                    v13 = local_0x30->u64_40;
+    
+                    if (v15 > local_0x30->u64_40) {
+                    prev_0x40_11 = local_0x30->u64_40;
+                    call_0x7764c50(std::string_view("outside_age_window", 18), v15 - prev_0x40_11);
+                    v13 = prev_0x40_11;
+                    }
+    
+                    if (v15 == 0) {
+                    v12 = &local_0x150;
+                    local_0x158 = 10;
+                    local_0xa0 = "ring_empty";
+                    local_0xa8 = 10;
+                    local_0x150 = "ring_empty";
+                    local_0x154 = local_0xa4;
+                    local_0x15c = local_0xac;
+                    } else if (v13 == 0) {
+                    v12 = &local_0x160;
+                    } else {
+                    v12 = &local_0x170;
+                    }
+    
+                    call_0x7764d80(v12);
+    
+                    if (local_0x30->u64_40 != 0) {
+                    call_0x7761040(local_0x1e0, &local_0x30, 0);
+                    }
+                    }
+                    } else {
+                    goto L_0x7760f68;
+                    }
+                    } else {
+                    v14 = "no_joining_player";
+                    goto L_0x7760f8b;
+                    }
+    
+                    if (local_0x38 != 0) {
+                    atomic_49 = atomic_fetch_sub(&local_0x38->u64_8, 1);
+    
+                    if (atomic_49 == 1) {
+                    local_0x38->vfunc_0x0(local_0x38);
+                    atomic_51 = atomic_fetch_sub(&local_0x38->s32_c, 1);
+    
+                    if (atomic_51 == 1) {
+                    local_0x38->vfunc_0x8(local_0x38);
+                    v2 = prev_10;
+                    } else {
+                    v2 = prev_10;
+                    }
+                    } else {
+                    v2 = prev_10;
+                    }
+                    } else {
+                    v2 = prev_10;
+                    }
+    
+                    if (v2 != 0) {
+                    atomic_57 = atomic_fetch_sub(&v2->u64_8, 1);
+    
+                    if (atomic_57 == 1) {
+                    v2->vfunc_0x0(v2);
+                    atomic_59 = atomic_fetch_sub(&v2->s32_c, 1);
+    
+                    if (atomic_59 == 1) {
+                    v2->vfunc_0x8(v2);
+                    return;
+                    }
+    
+                    return;
+                    }
+    
+                    return;
+                    }
+    
+                    return;
+                    }
+    
+                    v10->vfunc_0x0(v10);
+                    atomic_33 = atomic_fetch_sub(&v10->s32_c, 1);
+    
+                    if (atomic_33 != 1) {
+                    goto L_0x7760d4e;
+                    }
+    
+                    v10->vfunc_0x8(v10);
+                    break;
+                    } while (true); // loop -> L_0x7760cad
+    
+                    local_0x40 = 0;
+                    local_0x48 = 0;
+                    v10 = v9;
+                    }
+                  } else {
+                    i_r14d = param_2->ptr_8->u64_70->u64_0;
+                    void* local_0x8 = this;
+                    local_0xe8 = prev_10;
+                    local_0xe0 = prev_8;
+                    prev_0x78 = param_2->ptr_8->u64_78;
+                    prev_0x8 = param_2->ptr_8->u64_70->u64_8;
+                    goto L_0x7760cad;
+                  }
+    
+                  if (v10 != 0) {
+                    atomic_31 = atomic_fetch_sub(&v10->u64_8, 1);
+    
+                    if (atomic_31 == 1) {
+                    v10->vfunc_0x0(v10);
+                    atomic_33 = atomic_fetch_sub(&v10->s32_c, 1);
+    
+                    if (atomic_33 == 1) {
+                    v10->vfunc_0x8(v10);
+                    }
+                    }
+                  }
+                } else {
+                  local_0x40 = 0;
+                  local_0x48 = 0;
+                }
+    
+                goto L_0x7760d4e;
+              } else {
+                v2 = prev_10;
+                local_0xe0 = prev_8;
+                local_0xe8 = prev_10;
+              }
+            }
+          }
+    
+          goto L_0x7760fee;
+        }
+    
+        call_0x83ed50(v1, param_2->ptr_10, param_3, param_2);
+        return; // noreturn
+      }
+    }
+  
+  === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===
+    0x77608e0 | 48 89 5c 24 10                     | mov qword ptr [rsp + 0x10], rbx
+    0x77608e5 | 48 89 4c 24 08                     | mov qword ptr [rsp + 0x8], rcx
+    0x77608ea | 55                                 | push rbp
+    0x77608eb | 56                                 | push rsi
+    0x77608ec | 57                                 | push rdi
+    0x77608ed | 41 54                              | push r12
+    0x77608ef | 41 55                              | push r13
+    0x77608f1 | 41 56                              | push r14
+    0x77608f3 | 41 57                              | push r15
+    0x77608f5 | 48 8d ac 24 60 ff ff ff            | lea rbp, [rsp - 0xa0]
+    0x77608fd | 48 81 ec a0 01 00 00               | sub rsp, 0x1a0
+    0x7760904 | 49 8b d8                           | mov rbx, r8
+    0x7760907 | 4c 8b ca                           | mov r9, rdx
+    0x776090a | 48 8b f9                           | mov rdi, rcx
+    0x776090d | 45 33 f6                           | xor r14d, r14d
+    0x7760910 | 44 89 b5 f8 00 00 00               | mov dword ptr [rbp + 0xf8], r14d
+    0x7760917 | 44 38 35 02 e5 96 06               | cmp byte ptr [rip + 0x696e502], r14b ; FFlagEnableTextChannelHistory
+    0x776091e | 0f 84 f8 06 00 00                  | je 0x776101c
+    0x7760924 | 44 38 35 62 76 7e 07               | cmp byte ptr [rip + 0x77e7662], r14b ; SFFlagEnableTextChatHistoryReplay2
+    0x776092b | 0f 84 eb 06 00 00                  | je 0x776101c
+    0x7760931 | 44 38 35 00 e5 96 06               | cmp byte ptr [rip + 0x696e500], r14b ; DFFlagTextChatDeliverHistoryReplay
+    0x7760938 | 0f 84 de 06 00 00                  | je 0x776101c
+    0x776093e | 48 85 d2                           | test rdx, rdx
+    0x7760941 | 0f 84 d5 06 00 00                  | je 0x776101c
+    0x7760947 | 4d 39 30                           | cmp qword ptr [r8], r14
+    0x776094a | 0f 84 cc 06 00 00                  | je 0x776101c
+    0x7760950 | 48 8b 52 10                        | mov rdx, qword ptr [rdx + 0x10]
+    0x7760954 | 48 85 d2                           | test rdx, rdx
+    0x7760957 | 0f 84 da 06 00 00                  | je 0x7761037
+    0x776095d | 8b 42 08                           | mov eax, dword ptr [rdx + 0x8]
+    0x7760960 | 85 c0                              | test eax, eax
+    0x7760962 | 0f 84 cf 06 00 00                  | je 0x7761037
+    0x7760968 | 0f 1f 84 00 00 00 00 00            | nop
+    L_0x7760970:
+    0x7760970 | 8d 48 01                           | lea ecx, [rax + 0x1]
+    0x7760973 | f0 0f b1 4a 08                     | lock cmpxchg dword ptr [rdx + 0x8], ecx
+    0x7760978 | 74 0a                              | je 0x7760984
+    0x776097a | 85 c0                              | test eax, eax
+    0x776097c | 0f 84 b5 06 00 00                  | je 0x7761037
+    0x7760982 | eb ec                              | jmp 0x7760970
+    L_0x7760984:
+    0x7760984 | 4d 8b 69 08                        | mov r13, qword ptr [r9 + 0x8]
+    0x7760988 | 4d 8b 79 10                        | mov r15, qword ptr [r9 + 0x10]
+    0x776098c | 4c 89 6d e0                        | mov qword ptr [rbp - 0x20], r13
+    0x7760990 | 4c 89 7d e8                        | mov qword ptr [rbp - 0x18], r15
+    0x7760994 | 48 c7 c6 ff ff ff ff               | mov rsi, -0x1
+    0x776099b | 4d 85 ed                           | test r13, r13
+    0x776099e | 0f 84 4a 06 00 00                  | je 0x7760fee
+    0x77609a4 | 49 8b cd                           | mov rcx, r13
+    0x77609a7 | e8 54 27 02 00                     | call 0x7783100
+    0x77609ac | 84 c0                              | test al, al
+    0x77609ae | 75 56                              | jne 0x7760a06
+    0x77609b0 | 38 05 c2 ec 96 06                  | cmp byte ptr [rip + 0x696ecc2], al ; DFFlagTextChatHistoryReplayTelemetryPerExperience
+    0x77609b6 | 0f 84 32 06 00 00                  | je 0x7760fee
+    0x77609bc | 49 8b cd                           | mov rcx, r13
+    0x77609bf | e8 fc 26 02 00                     | call 0x77830c0
+    0x77609c4 | 84 c0                              | test al, al
+    0x77609c6 | 0f 84 22 06 00 00                  | je 0x7760fee
+    0x77609cc | e8 8f 9c fe ff                     | call 0x774a660
+    0x77609d1 | 84 c0                              | test al, al
+    0x77609d3 | 0f 84 15 06 00 00                  | je 0x7760fee
+    0x77609d9 | 48 8d 05 f0 3e 33 03               | lea rax, [rip + 0x3333ef0] ; "general_not_default"
+    0x77609e0 | 48 89 44 24 70                     | mov qword ptr [rsp + 0x70], rax
+    0x77609e5 | 48 c7 44 24 78 13 00 00 00         | mov qword ptr [rsp + 0x78], 0x13
+    0x77609ee | 0f 28 44 24 70                     | movaps xmm0, xmmword ptr [rsp + 0x70]
+    0x77609f3 | 66 0f 7f 45 f0                     | movdqa xmmword ptr [rbp - 0x10], xmm0
+    0x77609f8 | 48 8d 4d f0                        | lea rcx, [rbp - 0x10]
+    0x77609fc | e8 5f 45 00 00                     | call 0x7764f60
+    0x7760a01 | e9 e8 05 00 00                     | jmp 0x7760fee ; std::shared_ptr::_Decref
+    L_0x7760a06:
+    0x7760a06 | 49 f7 85 78 01 00 00 f8 ff ff ff   | test qword ptr [r13 + 0x178], 0xfffffff8
+    0x7760a11 | 74 2a                              | je 0x7760a3d
+    0x7760a13 | 48 8d 05 ce 3e 33 03               | lea rax, [rip + 0x3333ece] ; "deliver_callback"
+    0x7760a1a | 48 89 45 80                        | mov qword ptr [rbp - 0x80], rax
+    0x7760a1e | 48 c7 45 88 10 00 00 00            | mov qword ptr [rbp - 0x78], 0x10
+    0x7760a26 | 0f 28 45 80                        | movaps xmm0, xmmword ptr [rbp - 0x80]
+    0x7760a2a | 66 0f 7f 45 00                     | movdqa xmmword ptr [rbp], xmm0
+    0x7760a2f | 48 8d 4d 00                        | lea rcx, [rbp]
+    0x7760a33 | e8 48 43 00 00                     | call 0x7764d80
+    0x7760a38 | e9 b1 05 00 00                     | jmp 0x7760fee ; std::shared_ptr::_Decref
+    L_0x7760a3d:
+    0x7760a3d | 8b 05 3d e4 96 06                  | mov eax, dword ptr [rip + 0x696e43d] ; FIntTextChatMaxHistoryReplay
+    0x7760a43 | 89 85 f8 00 00 00                  | mov dword ptr [rbp + 0xf8], eax
+    0x7760a49 | 85 c0                              | test eax, eax
+    0x7760a4b | 0f 8e 9d 05 00 00                  | jle 0x7760fee
+    0x7760a51 | 48 8d 4c 24 30                     | lea rcx, [rsp + 0x30]
+    0x7760a56 | e8 85 25 fc ff                     | call 0x7722fe0
+    0x7760a5b | 90                                 | nop
+    0x7760a5c | 48 8b 44 24 30                     | mov rax, qword ptr [rsp + 0x30]
+    0x7760a61 | 49 8b ce                           | mov rcx, r14
+    0x7760a64 | 49 8b d6                           | mov rdx, r14
+    0x7760a67 | 4d 85 ff                           | test r15, r15
+    0x7760a6a | 74 0b                              | je 0x7760a77
+    0x7760a6c | 49 8b cd                           | mov rcx, r13
+    0x7760a6f | 49 8b d7                           | mov rdx, r15
+    0x7760a72 | f0 41 ff 47 0c                     | lock inc dword ptr [r15 + 0xc]
+    L_0x7760a77:
+    0x7760a77 | 48 89 08                           | mov qword ptr [rax], rcx
+    0x7760a7a | 48 8b 48 08                        | mov rcx, qword ptr [rax + 0x8]
+    0x7760a7e | 48 89 50 08                        | mov qword ptr [rax + 0x8], rdx
+    0x7760a82 | 48 85 c9                           | test rcx, rcx
+    0x7760a85 | 74 12                              | je 0x7760a99
+    0x7760a87 | 8b c6                              | mov eax, esi
+    0x7760a89 | f0 0f c1 41 0c                     | lock xadd dword ptr [rcx + 0xc], eax
+    0x7760a8e | 83 f8 01                           | cmp eax, 0x1
+    0x7760a91 | 75 06                              | jne 0x7760a99
+    0x7760a93 | 48 8b 01                           | mov rax, qword ptr [rcx]
+    0x7760a96 | ff 50 08                           | call qword ptr [rax + 0x8]
+    L_0x7760a99:
+    0x7760a99 | 48 8b cf                           | mov rcx, rdi
+    0x7760a9c | e8 7f 72 17 fd                     | call 0x48d7d20
+    0x7760aa1 | 48 8b d0                           | mov rdx, rax
+    0x7760aa4 | 48 8d 4d 10                        | lea rcx, [rbp + 0x10]
+    0x7760aa8 | e8 e3 01 13 f9                     | call 0x890c90
+    0x7760aad | 4c 8b 44 24 30                     | mov r8, qword ptr [rsp + 0x30]
+    0x7760ab2 | 48 8b 08                           | mov rcx, qword ptr [rax]
+    0x7760ab5 | 48 8b 50 08                        | mov rdx, qword ptr [rax + 0x8]
+    0x7760ab9 | 4c 89 30                           | mov qword ptr [rax], r14
+    0x7760abc | 4c 89 70 08                        | mov qword ptr [rax + 0x8], r14
+    0x7760ac0 | 49 89 48 10                        | mov qword ptr [r8 + 0x10], rcx
+    0x7760ac4 | 49 8b 48 18                        | mov rcx, qword ptr [r8 + 0x18]
+    0x7760ac8 | 49 89 50 18                        | mov qword ptr [r8 + 0x18], rdx
+    0x7760acc | 48 85 c9                           | test rcx, rcx
+    0x7760acf | 74 12                              | je 0x7760ae3
+    0x7760ad1 | 8b c6                              | mov eax, esi
+    0x7760ad3 | f0 0f c1 41 0c                     | lock xadd dword ptr [rcx + 0xc], eax
+    0x7760ad8 | 83 f8 01                           | cmp eax, 0x1
+    0x7760adb | 75 06                              | jne 0x7760ae3
+    0x7760add | 48 8b 01                           | mov rax, qword ptr [rcx]
+    0x7760ae0 | ff 50 08                           | call qword ptr [rax + 0x8]
+    L_0x7760ae3:
+    0x7760ae3 | 48 8b 4d 18                        | mov rcx, qword ptr [rbp + 0x18]
+    0x7760ae7 | 48 85 c9                           | test rcx, rcx
+    0x7760aea | 74 12                              | je 0x7760afe
+    0x7760aec | 8b c6                              | mov eax, esi
+    0x7760aee | f0 0f c1 41 0c                     | lock xadd dword ptr [rcx + 0xc], eax
+    0x7760af3 | 83 f8 01                           | cmp eax, 0x1
+    0x7760af6 | 75 06                              | jne 0x7760afe
+    0x7760af8 | 48 8b 01                           | mov rax, qword ptr [rcx]
+    0x7760afb | ff 50 08                           | call qword ptr [rax + 0x8]
+    L_0x7760afe:
+    0x7760afe | 48 8b 0b                           | mov rcx, qword ptr [rbx]
+    0x7760b01 | 48 81 c1 b8 00 00 00               | add rcx, 0xb8
+    0x7760b08 | e8 53 a0 86 f9                     | call 0xfcab60
+    0x7760b0d | 48 8b 4c 24 30                     | mov rcx, qword ptr [rsp + 0x30]
+    0x7760b12 | 48 89 41 78                        | mov qword ptr [rcx + 0x78], rax
+    0x7760b16 | 48 8b cf                           | mov rcx, rdi
+    0x7760b19 | e8 f2 9d c4 f9                     | call 0x13aa910
+    0x7760b1e | 48 85 c0                           | test rax, rax
+    0x7760b21 | 74 22                              | je 0x7760b45
+    0x7760b23 | 4c 8b 44 24 30                     | mov r8, qword ptr [rsp + 0x30]
+    0x7760b28 | 4d 8b 40 78                        | mov r8, qword ptr [r8 + 0x78]
+    0x7760b2c | 48 8d 55 20                        | lea rdx, [rbp + 0x20]
+    0x7760b30 | 48 8b c8                           | mov rcx, rax
+    0x7760b33 | e8 a8 b6 40 fe                     | call 0x5b6c1e0
+    0x7760b38 | 48 8b d0                           | mov rdx, rax
+    0x7760b3b | 4c 8b 00                           | mov r8, qword ptr [rax]
+    0x7760b3e | bf 61 00 00 00                     | mov edi, 0x61
+    0x7760b43 | eb 16                              | jmp 0x7760b5b
+    L_0x7760b45:
+    0x7760b45 | 0f 57 c0                           | xorps xmm0, xmm0
+    0x7760b48 | f3 0f 7f 44 24 50                  | movdqu xmmword ptr [rsp + 0x50], xmm0
+    0x7760b4e | 48 8d 54 24 50                     | lea rdx, [rsp + 0x50]
+    0x7760b53 | 4d 8b c6                           | mov r8, r14
+    0x7760b56 | bf 62 00 00 00                     | mov edi, 0x62
+    L_0x7760b5b:
+    0x7760b5b | 48 8b 4c 24 30                     | mov rcx, qword ptr [rsp + 0x30]
+    0x7760b60 | 48 8b 42 08                        | mov rax, qword ptr [rdx + 0x8]
+    0x7760b64 | 4c 89 32                           | mov qword ptr [rdx], r14
+    0x7760b67 | 4c 89 72 08                        | mov qword ptr [rdx + 0x8], r14
+    0x7760b6b | 4c 89 81 80 00 00 00               | mov qword ptr [rcx + 0x80], r8
+    0x7760b72 | 48 8b 99 88 00 00 00               | mov rbx, qword ptr [rcx + 0x88]
+    0x7760b79 | 48 89 81 88 00 00 00               | mov qword ptr [rcx + 0x88], rax
+    0x7760b80 | 48 85 db                           | test rbx, rbx
+    0x7760b83 | 74 29                              | je 0x7760bae
+    0x7760b85 | 8b c6                              | mov eax, esi
+    0x7760b87 | f0 0f c1 43 08                     | lock xadd dword ptr [rbx + 0x8], eax
+    0x7760b8c | 83 f8 01                           | cmp eax, 0x1
+    0x7760b8f | 75 1d                              | jne 0x7760bae
+    0x7760b91 | 48 8b 03                           | mov rax, qword ptr [rbx]
+    0x7760b94 | 48 8b cb                           | mov rcx, rbx
+    0x7760b97 | ff 10                              | call qword ptr [rax]
+    0x7760b99 | 8b c6                              | mov eax, esi
+    0x7760b9b | f0 0f c1 43 0c                     | lock xadd dword ptr [rbx + 0xc], eax
+    0x7760ba0 | 83 f8 01                           | cmp eax, 0x1
+    0x7760ba3 | 75 09                              | jne 0x7760bae
+    0x7760ba5 | 48 8b 03                           | mov rax, qword ptr [rbx]
+    0x7760ba8 | 48 8b cb                           | mov rcx, rbx
+    0x7760bab | ff 50 08                           | call qword ptr [rax + 0x8]
+    L_0x7760bae:
+    0x7760bae | 40 f6 c7 02                        | test dil, 0x2
+    0x7760bb2 | 74 3d                              | je 0x7760bf1
+    0x7760bb4 | 83 e7 fd                           | and edi, -0x3
+    0x7760bb7 | 48 8b 4c 24 58                     | mov rcx, qword ptr [rsp + 0x58]
+    0x7760bbc | 48 85 c9                           | test rcx, rcx
+    0x7760bbf | 74 30                              | je 0x7760bf1
+    0x7760bc1 | 8b c6                              | mov eax, esi
+    0x7760bc3 | f0 0f c1 41 08                     | lock xadd dword ptr [rcx + 0x8], eax
+    0x7760bc8 | 83 f8 01                           | cmp eax, 0x1
+    0x7760bcb | 75 24                              | jne 0x7760bf1
+    0x7760bcd | 48 8b 5c 24 58                     | mov rbx, qword ptr [rsp + 0x58]
+    0x7760bd2 | 48 8b 03                           | mov rax, qword ptr [rbx]
+    0x7760bd5 | 48 8b cb                           | mov rcx, rbx
+    0x7760bd8 | ff 10                              | call qword ptr [rax]
+    0x7760bda | 8b c6                              | mov eax, esi
+    0x7760bdc | f0 0f c1 43 0c                     | lock xadd dword ptr [rbx + 0xc], eax
+    0x7760be1 | 83 f8 01                           | cmp eax, 0x1
+    0x7760be4 | 75 0b                              | jne 0x7760bf1
+    0x7760be6 | 48 8b 4c 24 58                     | mov rcx, qword ptr [rsp + 0x58]
+    0x7760beb | 48 8b 01                           | mov rax, qword ptr [rcx]
+    0x7760bee | ff 50 08                           | call qword ptr [rax + 0x8]
+    L_0x7760bf1:
+    0x7760bf1 | 40 f6 c7 01                        | test dil, 0x1
+    0x7760bf5 | 74 32                              | je 0x7760c29
+    0x7760bf7 | 48 8b 5d 28                        | mov rbx, qword ptr [rbp + 0x28]
+    0x7760bfb | 48 85 db                           | test rbx, rbx
+    0x7760bfe | 74 29                              | je 0x7760c29
+    0x7760c00 | 8b c6                              | mov eax, esi
+    0x7760c02 | f0 0f c1 43 08                     | lock xadd dword ptr [rbx + 0x8], eax
+    0x7760c07 | 83 f8 01                           | cmp eax, 0x1
+    0x7760c0a | 75 1d                              | jne 0x7760c29
+    0x7760c0c | 48 8b 03                           | mov rax, qword ptr [rbx]
+    0x7760c0f | 48 8b cb                           | mov rcx, rbx
+    0x7760c12 | ff 10                              | call qword ptr [rax]
+    0x7760c14 | 8b c6                              | mov eax, esi
+    0x7760c16 | f0 0f c1 43 0c                     | lock xadd dword ptr [rbx + 0xc], eax
+    0x7760c1b | 83 f8 01                           | cmp eax, 0x1
+    0x7760c1e | 75 09                              | jne 0x7760c29
+    0x7760c20 | 48 8b 03                           | mov rax, qword ptr [rbx]
+    0x7760c23 | 48 8b cb                           | mov rcx, rbx
+    0x7760c26 | ff 50 08                           | call qword ptr [rax + 0x8]
+    L_0x7760c29:
+    0x7760c29 | 48 8b 44 24 30                     | mov rax, qword ptr [rsp + 0x30]
+    0x7760c2e | 48 8b 40 78                        | mov rax, qword ptr [rax + 0x78]
+    0x7760c32 | 48 89 44 24 60                     | mov qword ptr [rsp + 0x60], rax
+    0x7760c37 | 49 8b 45 70                        | mov rax, qword ptr [r13 + 0x70]
+    0x7760c3b | 48 85 c0                           | test rax, rax
+    0x7760c3e | 0f 84 01 01 00 00                  | je 0x7760d45
+    0x7760c44 | 49 8b 7d 78                        | mov rdi, qword ptr [r13 + 0x78]
+    0x7760c48 | 48 85 ff                           | test rdi, rdi
+    0x7760c4b | 74 59                              | je 0x7760ca6
+    0x7760c4d | f0 ff 47 08                        | lock inc dword ptr [rdi + 0x8]
+    0x7760c51 | 49 8b 45 70                        | mov rax, qword ptr [r13 + 0x70]
+    0x7760c55 | 49 8b 7d 78                        | mov rdi, qword ptr [r13 + 0x78]
+    0x7760c59 | 48 85 c0                           | test rax, rax
+    0x7760c5c | 75 48                              | jne 0x7760ca6
+    L_0x7760c5e:
+    0x7760c5e | 0f 57 c0                           | xorps xmm0, xmm0
+    0x7760c61 | f3 0f 7f 44 24 40                  | movdqu xmmword ptr [rsp + 0x40], xmm0
+    L_0x7760c67:
+    0x7760c67 | 48 85 ff                           | test rdi, rdi
+    0x7760c6a | 0f 84 de 00 00 00                  | je 0x7760d4e
+    0x7760c70 | 8b c6                              | mov eax, esi
+    0x7760c72 | f0 0f c1 47 08                     | lock xadd dword ptr [rdi + 0x8], eax
+    0x7760c77 | 83 f8 01                           | cmp eax, 0x1
+    0x7760c7a | 0f 85 ce 00 00 00                  | jne 0x7760d4e
+    0x7760c80 | 48 8b 07                           | mov rax, qword ptr [rdi]
+    0x7760c83 | 48 8b cf                           | mov rcx, rdi
+    0x7760c86 | ff 10                              | call qword ptr [rax]
+    0x7760c88 | 8b c6                              | mov eax, esi
+    0x7760c8a | f0 0f c1 47 0c                     | lock xadd dword ptr [rdi + 0xc], eax
+    0x7760c8f | 83 f8 01                           | cmp eax, 0x1
+    0x7760c92 | 0f 85 b6 00 00 00                  | jne 0x7760d4e
+    0x7760c98 | 48 8b 07                           | mov rax, qword ptr [rdi]
+    0x7760c9b | 48 8b cf                           | mov rcx, rdi
+    0x7760c9e | ff 50 08                           | call qword ptr [rax + 0x8]
+    0x7760ca1 | e9 a8 00 00 00                     | jmp 0x7760d4e
+    L_0x7760ca6:
+    0x7760ca6 | 4c 8b 30                           | mov r14, qword ptr [rax]
+    0x7760ca9 | 4c 8b 60 08                        | mov r12, qword ptr [rax + 0x8]
+    L_0x7760cad:
+    0x7760cad | 4d 3b f4                           | cmp r14, r12
+    0x7760cb0 | 74 ac                              | je 0x7760c5e
+    0x7760cb2 | c7 44 24 20 00 00 00 00            | mov dword ptr [rsp + 0x20], 0x0
+    0x7760cba | 4c 8d 0d d7 ff 9c 06               | lea r9, [rip + 0x69cffd7] ; [0xe130c98]
+    0x7760cc1 | 4c 8d 05 98 6d 9c 06               | lea r8, [rip + 0x69c6d98] ; [0xe127a60]
+    0x7760cc8 | 33 d2                              | xor edx, edx
+    0x7760cca | 49 8b 0e                           | mov rcx, qword ptr [r14]
+    0x7760ccd | e8 7e 59 3c 01                     | call 0x8b26650 ; VCRUNTIME140!__RTDynamicCast
+    0x7760cd2 | 48 85 c0                           | test rax, rax
+    0x7760cd5 | 74 13                              | je 0x7760cea
+    0x7760cd7 | 49 8b 5e 08                        | mov rbx, qword ptr [r14 + 0x8]
+    0x7760cdb | 48 85 db                           | test rbx, rbx
+    0x7760cde | 74 0c                              | je 0x7760cec
+    0x7760ce0 | f0 ff 43 08                        | lock inc dword ptr [rbx + 0x8]
+    0x7760ce4 | 49 8b 5e 08                        | mov rbx, qword ptr [r14 + 0x8]
+    0x7760ce8 | eb 02                              | jmp 0x7760cec
+    L_0x7760cea:
+    0x7760cea | 33 db                              | xor ebx, ebx
+    L_0x7760cec:
+    0x7760cec | 48 85 c0                           | test rax, rax
+    0x7760cef | 74 0e                              | je 0x7760cff
+    0x7760cf1 | 48 8b 4c 24 60                     | mov rcx, qword ptr [rsp + 0x60]
+    0x7760cf6 | 48 39 88 f8 00 00 00               | cmp qword ptr [rax + 0xf8], rcx
+    0x7760cfd | 74 37                              | je 0x7760d36
+    L_0x7760cff:
+    0x7760cff | 48 85 db                           | test rbx, rbx
+    0x7760d02 | 74 29                              | je 0x7760d2d
+    0x7760d04 | 8b c6                              | mov eax, esi
+    0x7760d06 | f0 0f c1 43 08                     | lock xadd dword ptr [rbx + 0x8], eax
+    0x7760d0b | 83 f8 01                           | cmp eax, 0x1
+    0x7760d0e | 75 1d                              | jne 0x7760d2d
+    0x7760d10 | 48 8b 03                           | mov rax, qword ptr [rbx]
+    0x7760d13 | 48 8b cb                           | mov rcx, rbx
+    0x7760d16 | ff 10                              | call qword ptr [rax]
+    0x7760d18 | 8b c6                              | mov eax, esi
+    0x7760d1a | f0 0f c1 43 0c                     | lock xadd dword ptr [rbx + 0xc], eax
+    0x7760d1f | 83 f8 01                           | cmp eax, 0x1
+    0x7760d22 | 75 09                              | jne 0x7760d2d
+    0x7760d24 | 48 8b 03                           | mov rax, qword ptr [rbx]
+    0x7760d27 | 48 8b cb                           | mov rcx, rbx
+    0x7760d2a | ff 50 08                           | call qword ptr [rax + 0x8]
+    L_0x7760d2d:
+    0x7760d2d | 49 83 c6 10                        | add r14, 0x10
+    0x7760d31 | e9 77 ff ff ff                     | jmp 0x7760cad
+    L_0x7760d36:
+    0x7760d36 | 48 89 44 24 40                     | mov qword ptr [rsp + 0x40], rax
+    0x7760d3b | 48 89 5c 24 48                     | mov qword ptr [rsp + 0x48], rbx
+    0x7760d40 | e9 22 ff ff ff                     | jmp 0x7760c67
+    L_0x7760d45:
+    0x7760d45 | 0f 57 c0                           | xorps xmm0, xmm0
+    0x7760d48 | f3 0f 7f 44 24 40                  | movdqu xmmword ptr [rsp + 0x40], xmm0
+    L_0x7760d4e:
+    0x7760d4e | 48 8b 4c 24 30                     | mov rcx, qword ptr [rsp + 0x30]
+    0x7760d53 | 48 81 c1 90 00 00 00               | add rcx, 0x90
+    0x7760d5a | 48 8d 54 24 40                     | lea rdx, [rsp + 0x40]
+    0x7760d5f | e8 cc 55 0f f9                     | call 0x856330 ; std::shared_ptr::_Decref
+    0x7760d64 | 48 8b 4c 24 48                     | mov rcx, qword ptr [rsp + 0x48]
+    0x7760d69 | 48 85 c9                           | test rcx, rcx
+    0x7760d6c | 74 30                              | je 0x7760d9e
+    0x7760d6e | 8b c6                              | mov eax, esi
+    0x7760d70 | f0 0f c1 41 08                     | lock xadd dword ptr [rcx + 0x8], eax
+    0x7760d75 | 83 f8 01                           | cmp eax, 0x1
+    0x7760d78 | 75 24                              | jne 0x7760d9e
+    0x7760d7a | 48 8b 5c 24 48                     | mov rbx, qword ptr [rsp + 0x48]
+    0x7760d7f | 48 8b 03                           | mov rax, qword ptr [rbx]
+    0x7760d82 | 48 8b cb                           | mov rcx, rbx
+    0x7760d85 | ff 10                              | call qword ptr [rax]
+    0x7760d87 | 8b c6                              | mov eax, esi
+    0x7760d89 | f0 0f c1 43 0c                     | lock xadd dword ptr [rbx + 0xc], eax
+    0x7760d8e | 83 f8 01                           | cmp eax, 0x1
+    0x7760d91 | 75 0b                              | jne 0x7760d9e
+    0x7760d93 | 48 8b 4c 24 48                     | mov rcx, qword ptr [rsp + 0x48]
+    0x7760d98 | 48 8b 01                           | mov rax, qword ptr [rcx]
+    0x7760d9b | ff 50 08                           | call qword ptr [rax + 0x8]
+    L_0x7760d9e:
+    0x7760d9e | 48 8b 54 24 30                     | mov rdx, qword ptr [rsp + 0x30]
+    0x7760da3 | 48 83 ba 80 00 00 00 00            | cmp qword ptr [rdx + 0x80], 0x0
+    0x7760dab | 0f 84 d3 01 00 00                  | je 0x7760f84
+    0x7760db1 | 48 8b 82 90 00 00 00               | mov rax, qword ptr [rdx + 0x90]
+    0x7760db8 | 48 85 c0                           | test rax, rax
+    0x7760dbb | 0f 84 a7 01 00 00                  | je 0x7760f68
+    0x7760dc1 | 49 83 bd 90 01 00 00 00            | cmp qword ptr [r13 + 0x190], 0x0
+    0x7760dc9 | 74 0d                              | je 0x7760dd8
+    0x7760dcb | 80 b8 20 01 00 00 00               | cmp byte ptr [rax + 0x120], 0x0
+    0x7760dd2 | 0f 84 90 01 00 00                  | je 0x7760f68
+    L_0x7760dd8:
+    0x7760dd8 | 48 63 85 f8 00 00 00               | movsxd rax, dword ptr [rbp + 0xf8]
+    0x7760ddf | 48 89 42 48                        | mov qword ptr [rdx + 0x48], rax
+    0x7760de3 | 48 8b 54 24 30                     | mov rdx, qword ptr [rsp + 0x30]
+    0x7760de8 | 48 83 c2 20                        | add rdx, 0x20
+    0x7760dec | 49 8b cd                           | mov rcx, r13
+    0x7760def | e8 cc 01 02 00                     | call 0x7780fc0
+    0x7760df4 | 4c 8b 44 24 30                     | mov r8, qword ptr [rsp + 0x30]
+    0x7760df9 | 49 8b 78 40                        | mov rdi, qword ptr [r8 + 0x40]
+    0x7760dfd | 4c 63 35 94 e0 96 06               | movsxd r14, dword ptr [rip + 0x696e094] ; FIntTextChatMaxHistoryReplayAgeSeconds
+    0x7760e04 | 45 85 f6                           | test r14d, r14d
+    0x7760e07 | 0f 8e 92 00 00 00                  | jle 0x7760e9f
+    0x7760e0d | 48 8d 8d 90 00 00 00               | lea rcx, [rbp + 0x90]
+    0x7760e14 | e8 17 77 ce fb                     | call 0x3448530
+    0x7760e19 | 48 8b c8                           | mov rcx, rax
+    0x7760e1c | e8 4f bb e4 f9                     | call 0x15ac970
+    0x7760e21 | 48 8b d8                           | mov rbx, rax
+    0x7760e24 | 49 69 d6 e8 03 00 00               | imul rdx, r14, 0x3e8
+    0x7760e2b | 48 2b da                           | sub rbx, rdx
+    0x7760e2e | 4c 8b 44 24 30                     | mov r8, qword ptr [rsp + 0x30]
+    0x7760e33 | 49 83 78 40 00                     | cmp qword ptr [r8 + 0x40], 0x0
+    0x7760e38 | 74 65                              | je 0x7760e9f
+    0x7760e3a | 66 0f 1f 44 00 00                  | nop
+    L_0x7760e40:
+    0x7760e40 | 49 8b 50 40                        | mov rdx, qword ptr [r8 + 0x40]
+    0x7760e44 | 49 8b 40 38                        | mov rax, qword ptr [r8 + 0x38]
+    0x7760e48 | 48 ff ca                           | dec rdx
+    0x7760e4b | 48 03 c2                           | add rax, rdx
+    0x7760e4e | 33 d2                              | xor edx, edx
+    0x7760e50 | 49 f7 70 30                        | div qword ptr [r8 + 0x30]
+    0x7760e54 | 48 c1 e2 04                        | shl rdx, 0x4
+    0x7760e58 | 49 03 50 28                        | add rdx, qword ptr [r8 + 0x28]
+    0x7760e5c | 48 8b 02                           | mov rax, qword ptr [rdx]
+    0x7760e5f | 48 85 c0                           | test rax, rax
+    0x7760e62 | 74 26                              | je 0x7760e8a
+    0x7760e64 | 48 8b 00                           | mov rax, qword ptr [rax]
+    0x7760e67 | 48 85 c0                           | test rax, rax
+    0x7760e6a | 74 1e                              | je 0x7760e8a
+    0x7760e6c | 0f 10 80 c0 02 00 00               | movups xmm0, xmmword ptr [rax + 0x2c0]
+    0x7760e73 | 0f 11 45 30                        | movups xmmword ptr [rbp + 0x30], xmm0
+    0x7760e77 | 48 8d 4d 30                        | lea rcx, [rbp + 0x30]
+    0x7760e7b | e8 f0 ba e4 f9                     | call 0x15ac970
+    0x7760e80 | 4c 8b 44 24 30                     | mov r8, qword ptr [rsp + 0x30]
+    0x7760e85 | 48 3b c3                           | cmp rax, rbx
+    0x7760e88 | 7d 15                              | jge 0x7760e9f
+    L_0x7760e8a:
+    0x7760e8a | 49 8d 48 20                        | lea rcx, [r8 + 0x20]
+    0x7760e8e | e8 6d 2d ab fc                     | call 0x4213c00 ; std::shared_ptr::_Decref
+    0x7760e93 | 4c 8b 44 24 30                     | mov r8, qword ptr [rsp + 0x30]
+    0x7760e98 | 49 83 78 40 00                     | cmp qword ptr [r8 + 0x40], 0x0
+    0x7760e9d | 75 a1                              | jne 0x7760e40
+    L_0x7760e9f:
+    0x7760e9f | 49 8b 58 40                        | mov rbx, qword ptr [r8 + 0x40]
+    0x7760ea3 | 48 3b fb                           | cmp rdi, rbx
+    0x7760ea6 | 76 2b                              | jbe 0x7760ed3
+    0x7760ea8 | 48 8d 05 99 3a 33 03               | lea rax, [rip + 0x3333a99] ; "outside_age_window"
+    0x7760eaf | 48 89 45 90                        | mov qword ptr [rbp - 0x70], rax
+    0x7760eb3 | 48 c7 45 98 12 00 00 00            | mov qword ptr [rbp - 0x68], 0x12
+    0x7760ebb | 0f 28 45 90                        | movaps xmm0, xmmword ptr [rbp - 0x70]
+    0x7760ebf | 66 0f 7f 45 40                     | movdqa xmmword ptr [rbp + 0x40], xmm0
+    0x7760ec4 | 48 8b d7                           | mov rdx, rdi
+    0x7760ec7 | 48 2b d3                           | sub rdx, rbx
+    0x7760eca | 48 8d 4d 40                        | lea rcx, [rbp + 0x40]
+    0x7760ece | e8 7d 3d 00 00                     | call 0x7764c50
+    L_0x7760ed3:
+    0x7760ed3 | 48 85 ff                           | test rdi, rdi
+    0x7760ed6 | 75 22                              | jne 0x7760efa
+    0x7760ed8 | 48 8d 05 81 3a 33 03               | lea rax, [rip + 0x3333a81] ; "ring_empty"
+    0x7760edf | 48 89 45 a0                        | mov qword ptr [rbp - 0x60], rax
+    0x7760ee3 | 48 c7 45 a8 0a 00 00 00            | mov qword ptr [rbp - 0x58], 0xa
+    0x7760eeb | 0f 28 45 a0                        | movaps xmm0, xmmword ptr [rbp - 0x60]
+    0x7760eef | 66 0f 7f 45 50                     | movdqa xmmword ptr [rbp + 0x50], xmm0
+    0x7760ef4 | 48 8d 4d 50                        | lea rcx, [rbp + 0x50]
+    0x7760ef8 | eb 47                              | jmp 0x7760f41
+    L_0x7760efa:
+    0x7760efa | 48 85 db                           | test rbx, rbx
+    0x7760efd | 75 22                              | jne 0x7760f21
+    0x7760eff | 48 8d 05 6a 3a 33 03               | lea rax, [rip + 0x3333a6a] ; "all_outside_age_window"
+    0x7760f06 | 48 89 45 b0                        | mov qword ptr [rbp - 0x50], rax
+    0x7760f0a | 48 c7 45 b8 16 00 00 00            | mov qword ptr [rbp - 0x48], 0x16
+    0x7760f12 | 0f 28 45 b0                        | movaps xmm0, xmmword ptr [rbp - 0x50]
+    0x7760f16 | 66 0f 7f 45 60                     | movdqa xmmword ptr [rbp + 0x60], xmm0
+    0x7760f1b | 48 8d 4d 60                        | lea rcx, [rbp + 0x60]
+    0x7760f1f | eb 20                              | jmp 0x7760f41
+    L_0x7760f21:
+    0x7760f21 | 48 8d 05 18 6a 75 02               | lea rax, [rip + 0x2756a18] ; "started"
+    0x7760f28 | 48 89 45 c0                        | mov qword ptr [rbp - 0x40], rax
+    0x7760f2c | 48 c7 45 c8 07 00 00 00            | mov qword ptr [rbp - 0x38], 0x7
+    0x7760f34 | 0f 28 45 c0                        | movaps xmm0, xmmword ptr [rbp - 0x40]
+    0x7760f38 | 66 0f 7f 45 70                     | movdqa xmmword ptr [rbp + 0x70], xmm0
+    0x7760f3d | 48 8d 4d 70                        | lea rcx, [rbp + 0x70]
+    L_0x7760f41:
+    0x7760f41 | e8 3a 3e 00 00                     | call 0x7764d80
+    0x7760f46 | 48 8b 44 24 30                     | mov rax, qword ptr [rsp + 0x30]
+    0x7760f4b | 48 83 78 40 00                     | cmp qword ptr [rax + 0x40], 0x0
+    0x7760f50 | 74 68                              | je 0x7760fba
+    0x7760f52 | 45 33 c0                           | xor r8d, r8d
+    0x7760f55 | 48 8d 54 24 30                     | lea rdx, [rsp + 0x30]
+    0x7760f5a | 48 8b 8d e0 00 00 00               | mov rcx, qword ptr [rbp + 0xe0]
+    0x7760f61 | e8 da 00 00 00                     | call 0x7761040
+    0x7760f66 | eb 52                              | jmp 0x7760fba
+    L_0x7760f68:
+    0x7760f68 | 48 8d 05 a9 39 33 03               | lea rax, [rip + 0x33339a9] ; "no_joining_text_source"
+    0x7760f6f | 48 8d 0d ba 39 33 03               | lea rcx, [rip + 0x33339ba] ; "cannot_direct_chat"
+    0x7760f76 | 48 83 ba 90 00 00 00 00            | cmp qword ptr [rdx + 0x90], 0x0
+    0x7760f7e | 48 0f 44 c8                        | cmovz rcx, rax
+    0x7760f82 | eb 07                              | jmp 0x7760f8b
+    L_0x7760f84:
+    0x7760f84 | 48 8d 0d 75 39 33 03               | lea rcx, [rip + 0x3333975] ; "no_joining_player"
+    L_0x7760f8b:
+    0x7760f8b | 48 8b c6                           | mov rax, rsi
+    0x7760f8e | 66 90                              | nop
+    L_0x7760f90:
+    0x7760f90 | 48 ff c0                           | inc rax
+    0x7760f93 | 80 3c 01 00                        | cmp byte ptr [rcx + rax], 0x0
+    0x7760f97 | 75 f7                              | jne 0x7760f90
+    0x7760f99 | 48 89 4d d0                        | mov qword ptr [rbp - 0x30], rcx
+    0x7760f9d | 48 89 45 d8                        | mov qword ptr [rbp - 0x28], rax
+    0x7760fa1 | 0f 28 45 d0                        | movaps xmm0, xmmword ptr [rbp - 0x30]
+    0x7760fa5 | 66 0f 7f 85 80 00 00 00            | movdqa xmmword ptr [rbp + 0x80], xmm0
+    0x7760fad | 48 8d 8d 80 00 00 00               | lea rcx, [rbp + 0x80]
+    0x7760fb4 | e8 c7 3d 00 00                     | call 0x7764d80
+    0x7760fb9 | 90                                 | nop
+    L_0x7760fba:
+    0x7760fba | 48 8b 5c 24 38                     | mov rbx, qword ptr [rsp + 0x38]
+    0x7760fbf | 48 85 db                           | test rbx, rbx
+    0x7760fc2 | 74 2a                              | je 0x7760fee
+    0x7760fc4 | 8b c6                              | mov eax, esi
+    0x7760fc6 | f0 0f c1 43 08                     | lock xadd dword ptr [rbx + 0x8], eax
+    0x7760fcb | 83 f8 01                           | cmp eax, 0x1
+    0x7760fce | 75 1e                              | jne 0x7760fee
+    0x7760fd0 | 48 8b 03                           | mov rax, qword ptr [rbx]
+    0x7760fd3 | 48 8b cb                           | mov rcx, rbx
+    0x7760fd6 | ff 10                              | call qword ptr [rax]
+    0x7760fd8 | 8b c6                              | mov eax, esi
+    0x7760fda | f0 0f c1 43 0c                     | lock xadd dword ptr [rbx + 0xc], eax
+    0x7760fdf | 83 f8 01                           | cmp eax, 0x1
+    0x7760fe2 | 75 0a                              | jne 0x7760fee
+    0x7760fe4 | 48 8b 03                           | mov rax, qword ptr [rbx]
+    0x7760fe7 | 48 8b cb                           | mov rcx, rbx
+    0x7760fea | ff 50 08                           | call qword ptr [rax + 0x8]
+    0x7760fed | 90                                 | nop
+    L_0x7760fee:
+    0x7760fee | 4d 85 ff                           | test r15, r15
+    0x7760ff1 | 74 29                              | je 0x776101c
+    0x7760ff3 | 8b c6                              | mov eax, esi
+    0x7760ff5 | f0 41 0f c1 47 08                  | lock xadd dword ptr [r15 + 0x8], eax
+    0x7760ffb | 83 f8 01                           | cmp eax, 0x1
+    0x7760ffe | 75 1c                              | jne 0x776101c
+    0x7761000 | 49 8b 07                           | mov rax, qword ptr [r15]
+    0x7761003 | 49 8b cf                           | mov rcx, r15
+    0x7761006 | ff 10                              | call qword ptr [rax]
+    0x7761008 | f0 41 0f c1 77 0c                  | lock xadd dword ptr [r15 + 0xc], esi
+    0x776100e | 83 fe 01                           | cmp esi, 0x1
+    0x7761011 | 75 09                              | jne 0x776101c
+    0x7761013 | 49 8b 07                           | mov rax, qword ptr [r15]
+    0x7761016 | 49 8b cf                           | mov rcx, r15
+    0x7761019 | ff 50 08                           | call qword ptr [rax + 0x8]
+    L_0x776101c:
+    0x776101c | 48 8b 9c 24 e8 01 00 00            | mov rbx, qword ptr [rsp + 0x1e8]
+    0x7761024 | 48 81 c4 a0 01 00 00               | add rsp, 0x1a0
+    0x776102b | 41 5f                              | pop r15
+    0x776102d | 41 5e                              | pop r14
+    0x776102f | 41 5d                              | pop r13
+    0x7761031 | 41 5c                              | pop r12
+    0x7761033 | 5f                                 | pop rdi
+    0x7761034 | 5e                                 | pop rsi
+    0x7761035 | 5d                                 | pop rbp
+    0x7761036 | c3                                 | ret
+    L_0x7761037:
+    0x7761037 | e8 14 dd 0d f9                     | call 0x83ed50
+  
+  === [Sub-Rotina Chamada: 0x7783100..0x7783146 via call @0x77609a7 (Direct Engine Sub-Call)] ===
+    struct SubObj_0x7783100 {
+      /* +0x68 */ void*   ptr_68;
+      /* +0xc9 */ uint8_t u8_c9;
+    };
+    
+    bool SubObj_0x7783100::func_0x7783100(SubObj_0x7783100* this) {
+      if (this->u8_c9 != 0) {
+        auto* f_68 = this->ptr_68;
+        void* v1 = f_68;
+    
+        if (f_68->u64_18 >= 16) {
+          v1 = f_68->u64_0;
+        }
+    
+        if (f_68->u64_10 == 10) {
+          auto ret_0x8b26614_1 = VCRUNTIME140!memcmp(v1, global_0xaa9ae58, f_68->u64_10);
+    
+          if (ret_0x8b26614_1 == 0) {
+            return true;
+          }
+        }
+      }
+    
+      return false;
+    }
+  
+  === [Instrucoes x86-64 da Sub-Rotina Chamada (0x7783100..0x7783146)] ===
+    0x7783100 | 48 83 ec 28                        | sub rsp, 0x28
+    0x7783104 | 80 b9 c9 00 00 00 00               | cmp byte ptr [rcx + 0xc9], 0x0
+    0x778310b | 74 32                              | je 0x778313f
+    0x778310d | 48 8b 49 68                        | mov rcx, qword ptr [rcx + 0x68]
+    0x7783111 | 48 83 79 18 10                     | cmp qword ptr [rcx + 0x18], 0x10
+    0x7783116 | 48 8b 41 10                        | mov rax, qword ptr [rcx + 0x10]
+    0x778311a | 72 03                              | jb 0x778311f
+    0x778311c | 48 8b 09                           | mov rcx, qword ptr [rcx]
+    L_0x778311f:
+    0x778311f | 48 83 f8 0a                        | cmp rax, 0xa
+    0x7783123 | 75 1a                              | jne 0x778313f
+    0x7783125 | 48 8b 15 2c 7d 31 03               | mov rdx, qword ptr [rip + 0x3317d2c] ; [0xaa9ae58]
+    0x778312c | 4c 8b c0                           | mov r8, rax
+    0x778312f | e8 e0 34 3a 01                     | call 0x8b26614 ; VCRUNTIME140!memcmp
+    0x7783134 | 85 c0                              | test eax, eax
+    0x7783136 | 75 07                              | jne 0x778313f
+    0x7783138 | b0 01                              | mov al, 0x1
+    0x778313a | 48 83 c4 28                        | add rsp, 0x28
+    0x778313e | c3                                 | ret
+    L_0x778313f:
+    0x778313f | 32 c0                              | xor al, al
+    0x7783141 | 48 83 c4 28                        | add rsp, 0x28
+    0x7783145 | c3                                 | ret
+  
+  === [Sub-Rotina Chamada: 0x77830c0..0x77830fd via call @0x77609bf (Direct Engine Sub-Call)] ===
+    struct SubObj_0x77830c0 {
+      /* +0x68 */ void*   ptr_68;
+    };
+    
+    bool SubObj_0x77830c0::func_0x77830c0(SubObj_0x77830c0* this) {
+      auto* f_68 = this->ptr_68;
+      void* v1 = f_68;
+    
+      if (f_68->u64_18 >= 16) {
+        v1 = f_68->u64_0;
+      }
+    
+      if (f_68->u64_10 == 10) {
+        auto ret_0x8b26614_1 = VCRUNTIME140!memcmp(v1, global_0xaa9ae58, f_68->u64_10);
+        return ret_0x8b26614_1 == 0;
+      }
+    
+      return false;
+    }
+  
+  === [Instrucoes x86-64 da Sub-Rotina Chamada (0x77830c0..0x77830fd)] ===
+    0x77830c0 | 48 83 ec 28                        | sub rsp, 0x28
+    0x77830c4 | 48 8b 49 68                        | mov rcx, qword ptr [rcx + 0x68]
+    0x77830c8 | 48 83 79 18 10                     | cmp qword ptr [rcx + 0x18], 0x10
+    0x77830cd | 48 8b 41 10                        | mov rax, qword ptr [rcx + 0x10]
+    0x77830d1 | 72 03                              | jb 0x77830d6
+    0x77830d3 | 48 8b 09                           | mov rcx, qword ptr [rcx]
+    L_0x77830d6:
+    0x77830d6 | 48 83 f8 0a                        | cmp rax, 0xa
+    0x77830da | 75 1a                              | jne 0x77830f6
+    0x77830dc | 48 8b 15 75 7d 31 03               | mov rdx, qword ptr [rip + 0x3317d75] ; [0xaa9ae58]
+    0x77830e3 | 4c 8b c0                           | mov r8, rax
+    0x77830e6 | e8 29 35 3a 01                     | call 0x8b26614 ; VCRUNTIME140!memcmp
+    0x77830eb | 85 c0                              | test eax, eax
+    0x77830ed | 75 07                              | jne 0x77830f6
+    0x77830ef | b0 01                              | mov al, 0x1
+    0x77830f1 | 48 83 c4 28                        | add rsp, 0x28
+    0x77830f5 | c3                                 | ret
+    L_0x77830f6:
+    0x77830f6 | 32 c0                              | xor al, al
+    0x77830f8 | 48 83 c4 28                        | add rsp, 0x28
+    0x77830fc | c3                                 | ret
+  
+  === [Sub-Rotina Chamada: 0x774a660..0x774ab52 via call @0x77609cc (Direct Engine Sub-Call)] ===
+    auto func_0x774a660() {
+      uint64_t local_0x50 = 0;
+      uint64_t local_0x60 = 0;
+      uint64_t local_0x68 = 15;
+      local_0x50 = 0;
+      uint64_t local_0x20 = &local_0x50;
+      uint64_t local_0x30 = &sym_0x77205e0;
+      void* local_0x38 = &local_0x20;
+      call_0x42c0630(&local_0x30);
+      uint8_t v1;
+    
+      if (local_0x60 == 0) {
+        v1 = 0;
+      } else {
+        uint64_t local_0x70;
+        call_0x3512ba0(&local_0x70, 2);
+        uint8_t v2;
+        int32_t v3 = 0;
+        uint64_t local_0x80;
+    
+        if (local_0x80 == 0) {
+          v2 = 0;
+        } else {
+          if (global_0xef48318 > (__readgsqword(0x58)->ptr_0[global_0xefa2978 * 8])[40]) {
+            call_0x12e0(&sym_0xef48318);
+    
+            if (global_0xef48318 == -1) {
+              memset(&global_0xef482c0, 0, 16);
+              memset(&global_0xef482d0, 0, 16);
+              memset(&global_0xef482e0, 0, 16);
+              memset(&global_0xef482f0, 0, 16);
+              memset(&global_0xef48300, 0, 16);
+              call_0x33e5970(&sym_0xef482c0);
+              global_0xef482c8 = 0;
+              global_0xef482d8 = 0;
+              global_0xef482e0 = 15;
+              global_0xef482f8 = call_0x33e53e0();
+              global_0xef48308 = 0;
+              global_0xef482e8 = 0;
+              global_0xef48300 = 0;
+              global_0xef482f0 = 0;
+              global_0xef48310 = &sym_0xef482c0;
+              call_0x13b0(&sym_0xef48318);
+            }
+          }
+    
+          local_0x20 = global_0xef48310;
+          call_0x33e5a20(global_0xef48310);
+          void* v4 = global_0xef48310 + 8;
+    
+          if ((global_0xef48310 + 8)->u64_18 >= 16) {
+            v4 = (global_0xef48310 + 8)->ptr_0;
+          }
+    
+          void* v5 = global_0xef48310;
+          int32_t v6 = 0;
+          void* v7;
+          uint8_t v8;
+          int32_t v9 = 0;
+          void* v10;
+          uint8_t* i_r8d;
+          int32_t i_esi;
+          void* ptr_1;
+          int64_t ret_0x8d3ee0_9;
+          void* v11;
+          int32_t v12;
+          void* v13;
+          int64_t v14;
+          void* v15;
+          int32_t i_edi;
+    
+          if ((global_0xef48310 + 8)->u64_10 == local_0x60) {
+            auto ret_0x8b26614_8 = VCRUNTIME140!memcmp(v4, local_0x50.c_str(), (global_0xef48310 + 8)->u64_10);
+    
+            if (ret_0x8b26614_8 != 0) {
+              v15 = global_0xef48310;
+              v12 = 0;
+              int64_t idx_4;
+              void* v16;
+    
+              if ((global_0xef48310 + 0x28)->ptr_0 != 0) {
+                ret_0x8d3ee0_9 = call_0x8d3ee0(global_0xef48310 + 0x28);
+                ptr_1 = (global_0xef48310 + 0x28)->u64_18 + (1 << (uint8_t)(global_0xef48310 + 0x28)->s32_c) * 4;
+                local_0x30 = ptr_1 + ptr_1->s32_10 * 8 + 0x18;
+                void* ret_0x12b1410_16;
+                auto v17 = *api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn;
+    
+                if (ret_0x8d3ee0_9 != 0) {
+                  i_esi = 0;
+                  i_edi = 0;
+                  i_r8d = ptr_1 + ptr_1->s32_10 * 8 + 0x18;
+                  void* local_0x40 = global_0xef48310;
+                  uint8_t local_0x48 = 1;
+                  L_0x774a7d0:
+                  do { // L_0x774a7d0
+                    void* v18 = i_r8d;
+    
+                    if ((i_r8d[((uint64_t)i_edi >> 6) * 8] & 1 << (uint8_t)(i_edi & 0x3f)) == 0) {
+                    void* v19 = i_r8d;
+    
+                    if (((global_0xef48310 + 0x28)->u64_20 + i_esi)->u64_18 >= 16) {
+                    void* v20 = ((global_0xef48310 + 0x28)->u64_20 + i_esi)->ptr_0;
+    
+                    if (((global_0xef48310 + 0x28)->u64_20 + i_esi)->u64_18 + 1 >= 4096) {
+                    if (((global_0xef48310 + 0x28)->u64_20 + i_esi)->ptr_0 - (((global_0xef48310 + 0x28)->u64_20 + i_esi)->ptr_0)->field_m0x8 < 8 || ((global_0xef48310 + 0x28)->u64_20 + i_esi)->ptr_0 - (((global_0xef48310 + 0x28)->u64_20 + i_esi)->ptr_0)->field_m0x8 > 39) {
+                    v14 = ((global_0xef48310 + 0x28)->u64_20 + i_esi)->ptr_0 - (((global_0xef48310 + 0x28)->u64_20 + i_esi)->ptr_0)->field_m0x8 - 8;
+                    v13 = ((global_0xef48310 + 0x28)->u64_20 + i_esi)->u64_18 + 0x28;
+                    v12 = i_esi;
+                    v11 = i_edi;
+                    L_0x774a9c0:
+                    v17(v14, v13);
+                    v6 = v12;
+                    v7 = v11;
+                    L_0x774a9c7:
+                    ret_0x12b1410_16 = call_0x12b1410(global_0xef48310 + 0x28, &local_0x30, &local_0x70, 0);
+                    v8 = ret_0x12b1410_16->u8_4 == 0;
+                    v9 = v6;
+                    v10 = v7;
+                    break;
+                    }
+    
+                    v20 = (((global_0xef48310 + 0x28)->u64_20 + i_esi)->ptr_0)->field_m0x8;
+                    call_0x42b4120(v20);
+                    v19 = local_0x30;
+                    L_0x774a82c:
+                    ((global_0xef48310 + 0x28)->u64_20 + i_esi)->u64_10 = 0;
+                    ((global_0xef48310 + 0x28)->u64_20 + i_esi)->u64_18 = 15;
+                    ((global_0xef48310 + 0x28)->u64_20 + i_esi)->ptr_0 = 0;
+                    v18 = v19;
+                    i_edi++;
+                    i_esi += 0x20;
+                    i_r8d = v18;
+                    L_0x774a846:
+                    break;
+                    } else {
+                    call_0x42b4120(v20);
+                    v19 = local_0x30;
+                    goto L_0x774a82c;
+                    }
+                    } else {
+                    goto L_0x774a82c;
+                    }
+                    } else {
+                    i_edi++;
+                    i_esi += 0x20;
+                    i_r8d = v18;
+                    break;
+                    }
+    
+                    call_0x33e5ac0(v10);
+                    v2 = v8;
+                    v3 = v9;
+                    break;
+                  } while (i_edi < ret_0x8d3ee0_9); // loop -> L_0x774a7d0
+    
+                  goto L_0x774a846;
+                } else {
+                  L_0x774a857:
+                  void* ptr_4 = (global_0xef48310 + 0x28)->u64_18 + (1 << (uint8_t)(global_0xef48310 + 0x28)->s32_c) * 4;
+                  ptr_4->u64_0 = 0;
+                  ptr_4->u64_8 = 0;
+                  int64_t idx_1 = (uint32_t)((global_0xef48310 + 0x28)->s32_4 + 0x3f) >> 6;
+                  auto v21 = (uint32_t)(idx_1 + 0x3f) >> 6;
+                  int64_t idx_2 = (uint32_t)(v21 + 0x3f) >> 6;
+                  VCRUNTIME140!memset(&ptr_4->u64_18, 255, (idx_2 + v21 + idx_1) << 3);
+                  (ptr_4 + ((idx_2 - 1) * 8))->u64_18 = (ptr_4 + ((idx_2 - 1) * 8))->u64_18 & (uint64_t)-1 >> (uint8_t)((-v21) & 0x3f);
+                  int64_t idx_3 = v21 - 1 + ptr_4->s32_c;
+                  (ptr_4 + (idx_3 * 8))->u64_18 = (ptr_4 + (idx_3 * 8))->u64_18 & (uint64_t)-1 >> (uint8_t)((-idx_1) & 0x3f);
+                  (ptr_4 + (((idx_1 - 1) + ptr_4->u64_10) * 8))->u64_18 = (ptr_4 + (((idx_1 - 1) + ptr_4->u64_10) * 8))->u64_18 & (uint64_t)-1 >> (uint8_t)((-((global_0xef48310 + 0x28)->s32_4)) & 0x3f);
+                  (global_0xef48310 + 0x28)->ptr_0 = 0;
+    
+                  if ((global_0xef48310 + 0x28)->u64_18 != 0 && 4 << (uint8_t)(global_0xef48310 + 0x28)->s32_c != 0) {
+                    VCRUNTIME140!memset((global_0xef48310 + 0x28)->u64_18, -1, 4 << (uint8_t)(global_0xef48310 + 0x28)->s32_c);
+                  }
+    
+                  v15 = local_0x20;
+                  L_0x774a927:
+                  call_0x7756f80(&local_0x50, global_0xef48310 + 0x28);
+    
+                  if (global_0xef48310 + 8 != &local_0x50) {
+                    if ((global_0xef48310 + 8)->u64_18 >= 16) {
+                    v16 = (global_0xef48310 + 8)->ptr_0;
+    
+                    if ((global_0xef48310 + 8)->u64_18 + 1 >= 4096) {
+                    idx_4 = (global_0xef48310 + 8)->ptr_0 - ((global_0xef48310 + 8)->ptr_0)->field_m0x8;
+    
+                    if (idx_4 >= 8 && idx_4 <= 39) {
+                    v16 = ((global_0xef48310 + 8)->ptr_0)->field_m0x8;
+                    L_0x774a979:
+                    call_0x42b4120(v16);
+                    L_0x774a985:
+                    (global_0xef48310 + 8)->u64_10 = 0;
+                    (global_0xef48310 + 8)->u64_18 = 15;
+                    (global_0xef48310 + 8)->ptr_0 = 0;
+                    memcpy(&(global_0xef48310 + 8)->ptr_0, &local_0x50, 16);
+                    memcpy(&(global_0xef48310 + 8)->u64_10, &local_0x60, 16);
+                    local_0x60 = 0;
+                    local_0x68 = 15;
+                    local_0x50 = 0;
+                    v5 = v15;
+                    L_0x774a9b3:
+                    if ((global_0xef48310 + 0x28)->ptr_0 == 0) {
+                    v8 = 0;
+                    v10 = v5;
+                    } else {
+                    v7 = v5;
+                    ret_0x12b1410_16 = call_0x12b1410(global_0xef48310 + 0x28, &local_0x30, &local_0x70, 0);
+                    v8 = ret_0x12b1410_16->u8_4 == 0;
+                    v9 = v6;
+                    v10 = v7;
+                    }
+                    } else {
+                    v14 = idx_4;
+                    v13 = (global_0xef48310 + 8)->u64_18 + 0x28;
+                    v11 = v15;
+                    v17(v14, v13);
+                    v6 = v12;
+                    v7 = v11;
+                    goto L_0x774a9c7;
+                    }
+                    } else {
+                    call_0x42b4120(v16);
+                    goto L_0x774a985;
+                    }
+                    } else {
+                    goto L_0x774a985;
+                    }
+                  } else {
+                    v5 = v15;
+    
+                    if ((global_0xef48310 + 0x28)->ptr_0 == 0) {
+                    v8 = 0;
+                    v10 = v5;
+                    } else {
+                    v7 = v5;
+                    goto L_0x774a9c7;
+                    }
+                  }
+                }
+              } else {
+                call_0x7756f80(&local_0x50, global_0xef48310 + 0x28);
+    
+                if (global_0xef48310 + 8 != &local_0x50) {
+                  if ((global_0xef48310 + 8)->u64_18 >= 16) {
+                    v16 = (global_0xef48310 + 8)->ptr_0;
+    
+                    if ((global_0xef48310 + 8)->u64_18 + 1 >= 4096) {
+                    idx_4 = (global_0xef48310 + 8)->ptr_0 - ((global_0xef48310 + 8)->ptr_0)->field_m0x8;
+    
+                    if (idx_4 >= 8 && idx_4 <= 39) {
+                    v16 = ((global_0xef48310 + 8)->ptr_0)->field_m0x8;
+                    goto L_0x774a979;
+                    } else {
+                    v14 = idx_4;
+                    v13 = (global_0xef48310 + 8)->u64_18 + 0x28;
+                    v11 = v15;
+                    goto L_0x774a9c0;
+                    }
+                    } else {
+                    goto L_0x774a979;
+                    }
+                  } else {
+                    goto L_0x774a985;
+                  }
+                } else {
+                  v5 = v15;
+                  goto L_0x774a9b3;
+                }
+              }
+            } else {
+              goto L_0x774a9b3;
+            }
+          } else {
+            v15 = global_0xef48310;
+            v12 = 0;
+    
+            if ((global_0xef48310 + 0x28)->ptr_0 != 0) {
+              ret_0x8d3ee0_9 = call_0x8d3ee0(global_0xef48310 + 0x28);
+              ptr_1 = (global_0xef48310 + 0x28)->u64_18 + (1 << (uint8_t)(global_0xef48310 + 0x28)->s32_c) * 4;
+              local_0x30 = ptr_1 + ptr_1->s32_10 * 8 + 0x18;
+    
+              if (ret_0x8d3ee0_9 != 0) {
+                i_esi = 0;
+                i_edi = 0;
+                i_r8d = ptr_1 + ptr_1->s32_10 * 8 + 0x18;
+                void* local_0x40 = global_0xef48310;
+                uint8_t local_0x48 = 1;
+                goto L_0x774a7d0;
+              } else {
+                goto L_0x774a857;
+              }
+            } else {
+              goto L_0x774a927;
+            }
+          }
+    
+          call_0x33e5ac0(v10);
+          v2 = v8;
+          v3 = v9;
+        }
+    
+        std::string::_Tidy_deallocate(local_0x70);
+        local_0x80 = v3;
+        uint64_t local_0x88 = 15;
+        local_0x70 = 0;
+        v1 = v2;
+      }
+    
+      std::string::_Tidy_deallocate(local_0x50);
+      return v1;
+    }
+  
+  === [Instrucoes x86-64 da Sub-Rotina Chamada (0x774a660..0x774ab52)] ===
+    0x774a660 | 48 89 5c 24 08                     | mov qword ptr [rsp + 0x8], rbx
+    0x774a665 | 48 89 74 24 10                     | mov qword ptr [rsp + 0x10], rsi
+    0x774a66a | 48 89 7c 24 18                     | mov qword ptr [rsp + 0x18], rdi
+    0x774a66f | 55                                 | push rbp
+    0x774a670 | 41 54                              | push r12
+    0x774a672 | 41 55                              | push r13
+    0x774a674 | 41 56                              | push r14
+    0x774a676 | 41 57                              | push r15
+    0x774a678 | 48 8d 6c 24 c9                     | lea rbp, [rsp - 0x37]
+    0x774a67d | 48 81 ec a0 00 00 00               | sub rsp, 0xa0
+    0x774a684 | 48 8b 05 1d 5c 9b 06               | mov rax, qword ptr [rip + 0x69b5c1d] ; __security_cookie (0xe1002a8)
+    0x774a68b | 48 33 c4                           | xor rax, rsp
+    0x774a68e | 48 89 45 2f                        | mov qword ptr [rbp + 0x2f], rax
+    0x774a692 | 33 f6                              | xor esi, esi
+    0x774a694 | 48 89 75 e7                        | mov qword ptr [rbp - 0x19], rsi
+    0x774a698 | 48 89 75 f7                        | mov qword ptr [rbp - 0x9], rsi
+    0x774a69c | 48 c7 45 ff 0f 00 00 00            | mov qword ptr [rbp - 0x1], 0xf
+    0x774a6a4 | 40 88 75 e7                        | mov byte ptr [rbp - 0x19], sil
+    0x774a6a8 | 48 8d 45 e7                        | lea rax, [rbp - 0x19]
+    0x774a6ac | 48 89 45 b7                        | mov qword ptr [rbp - 0x49], rax
+    0x774a6b0 | 48 8d 05 29 5f fd ff               | lea rax, [rip - 0x2a0d7] ; [0x77205e0]
+    0x774a6b7 | 48 89 45 c7                        | mov qword ptr [rbp - 0x39], rax
+    0x774a6bb | 48 8d 45 b7                        | lea rax, [rbp - 0x49]
+    0x774a6bf | 48 89 45 cf                        | mov qword ptr [rbp - 0x31], rax
+    0x774a6c3 | 0f 28 45 c7                        | movaps xmm0, xmmword ptr [rbp - 0x39]
+    0x774a6c7 | 66 0f 7f 45 c7                     | movdqa xmmword ptr [rbp - 0x39], xmm0
+    0x774a6cc | 48 8d 4d c7                        | lea rcx, [rbp - 0x39]
+    0x774a6d0 | e8 5b 5f b7 fc                     | call 0x42c0630
+    0x774a6d5 | 48 39 75 f7                        | cmp qword ptr [rbp - 0x9], rsi
+    0x774a6d9 | 75 07                              | jne 0x774a6e2
+    0x774a6db | 32 db                              | xor bl, bl
+    0x774a6dd | e9 53 03 00 00                     | jmp 0x774aa35
+    L_0x774a6e2:
+    0x774a6e2 | ba 02 00 00 00                     | mov edx, 0x2
+    0x774a6e7 | 48 8d 4d 07                        | lea rcx, [rbp + 0x7]
+    0x774a6eb | e8 b0 84 dc fb                     | call 0x3512ba0
+    0x774a6f0 | 90                                 | nop
+    0x774a6f1 | 48 83 7d 17 00                     | cmp qword ptr [rbp + 0x17], 0x0
+    0x774a6f6 | 75 07                              | jne 0x774a6ff
+    0x774a6f8 | 32 db                              | xor bl, bl
+    0x774a6fa | e9 e8 02 00 00                     | jmp 0x774a9e7
+    L_0x774a6ff:
+    0x774a6ff | 65 48 8b 0c 25 58 00 00 00         | mov rcx, qword ptr gs:[0x58]
+    0x774a708 | 8b 05 6a 82 85 07                  | mov eax, dword ptr [rip + 0x785826a] ; [0xefa2978]
+    0x774a70e | ba 28 00 00 00                     | mov edx, 0x28
+    0x774a713 | 48 8b 0c c1                        | mov rcx, qword ptr [rcx + rax*8]
+    0x774a717 | 8b 04 0a                           | mov eax, dword ptr [rdx + rcx]
+    0x774a71a | 39 05 f8 db 7f 07                  | cmp dword ptr [rip + 0x77fdbf8], eax ; [0xef48318]
+    0x774a720 | 0f 8f 7d 03 00 00                  | jg 0x774aaa3
+    L_0x774a726:
+    0x774a726 | 48 8b 3d e3 db 7f 07               | mov rdi, qword ptr [rip + 0x77fdbe3] ; [0xef48310]
+    0x774a72d | 48 89 7d b7                        | mov qword ptr [rbp - 0x49], rdi
+    0x774a731 | 48 89 7d d7                        | mov qword ptr [rbp - 0x29], rdi
+    0x774a735 | c6 45 df 01                        | mov byte ptr [rbp - 0x21], 0x1
+    0x774a739 | 48 8b cf                           | mov rcx, rdi
+    0x774a73c | e8 df b2 c9 fb                     | call 0x33e5a20
+    0x774a741 | 90                                 | nop
+    0x774a742 | 4c 8b 2d c7 db 7f 07               | mov r13, qword ptr [rip + 0x77fdbc7] ; [0xef48310]
+    0x774a749 | 49 8d 4d 08                        | lea rcx, [r13 + 0x8]
+    0x774a74d | 48 8d 55 e7                        | lea rdx, [rbp - 0x19]
+    0x774a751 | 48 83 7d ff 10                     | cmp qword ptr [rbp - 0x1], 0x10
+    0x774a756 | 48 0f 43 55 e7                     | cmovae rdx, qword ptr [rbp - 0x19]
+    0x774a75b | 4c 8b 41 10                        | mov r8, qword ptr [rcx + 0x10]
+    0x774a75f | 48 83 79 18 10                     | cmp qword ptr [rcx + 0x18], 0x10
+    0x774a764 | 72 03                              | jb 0x774a769
+    0x774a766 | 48 8b 09                           | mov rcx, qword ptr [rcx]
+    L_0x774a769:
+    0x774a769 | 4c 3b 45 f7                        | cmp r8, qword ptr [rbp - 0x9]
+    0x774a76d | 75 0d                              | jne 0x774a77c
+    0x774a76f | e8 a0 be 3d 01                     | call 0x8b26614 ; VCRUNTIME140!memcmp
+    0x774a774 | 85 c0                              | test eax, eax
+    0x774a776 | 0f 84 37 02 00 00                  | je 0x774a9b3
+    L_0x774a77c:
+    0x774a77c | 4d 8d 7d 28                        | lea r15, [r13 + 0x28]
+    0x774a780 | 41 83 3f 00                        | cmp dword ptr [r15], 0x0
+    0x774a784 | 0f 84 9d 01 00 00                  | je 0x774a927
+    0x774a78a | 49 8b cf                           | mov rcx, r15
+    0x774a78d | e8 4e 97 18 f9                     | call 0x8d3ee0
+    0x774a792 | 44 8b f0                           | mov r14d, eax
+    0x774a795 | 41 8b 47 0c                        | mov eax, dword ptr [r15 + 0xc]
+    0x774a799 | 4d 8b 4f 18                        | mov r9, qword ptr [r15 + 0x18]
+    0x774a79d | 8b c8                              | mov ecx, eax
+    0x774a79f | 41 bc 01 00 00 00                  | mov r12d, 0x1
+    0x774a7a5 | 41 8b d4                           | mov edx, r12d
+    0x774a7a8 | 48 d3 e2                           | shl rdx, cl
+    0x774a7ab | 4d 8d 04 91                        | lea r8, [r9 + rdx*4]
+    0x774a7af | 41 8b 48 10                        | mov ecx, dword ptr [r8 + 0x10]
+    0x774a7b3 | 4d 8d 04 c8                        | lea r8, [r8 + rcx*8]
+    0x774a7b7 | 49 83 c0 18                        | add r8, 0x18
+    0x774a7bb | 4c 89 45 c7                        | mov qword ptr [rbp - 0x39], r8
+    0x774a7bf | 8b fe                              | mov edi, esi
+    0x774a7c1 | 45 85 f6                           | test r14d, r14d
+    0x774a7c4 | 0f 84 8d 00 00 00                  | je 0x774a857
+    0x774a7ca | 45 33 ed                           | xor r13d, r13d
+    0x774a7cd | 0f 1f 00                           | nop
+    L_0x774a7d0:
+    0x774a7d0 | 8b cf                              | mov ecx, edi
+    0x774a7d2 | 83 e1 3f                           | and ecx, 0x3f
+    0x774a7d5 | 49 8b d4                           | mov rdx, r12
+    0x774a7d8 | 48 d3 e2                           | shl rdx, cl
+    0x774a7db | 8b c7                              | mov eax, edi
+    0x774a7dd | 48 c1 e8 06                        | shr rax, 0x6
+    0x774a7e1 | 49 85 14 c0                        | test qword ptr [r8 + rax*8], rdx
+    0x774a7e5 | 75 54                              | jne 0x774a83b
+    0x774a7e7 | 49 8b 5f 20                        | mov rbx, qword ptr [r15 + 0x20]
+    0x774a7eb | 48 03 de                           | add rbx, rsi
+    0x774a7ee | 48 8b 53 18                        | mov rdx, qword ptr [rbx + 0x18]
+    0x774a7f2 | 48 83 fa 10                        | cmp rdx, 0x10
+    0x774a7f6 | 72 34                              | jb 0x774a82c
+    0x774a7f8 | 48 8b 0b                           | mov rcx, qword ptr [rbx]
+    0x774a7fb | 48 ff c2                           | inc rdx
+    0x774a7fe | 48 81 fa 00 10 00 00               | cmp rdx, 0x1000
+    0x774a805 | 72 1c                              | jb 0x774a823
+    0x774a807 | 48 83 c2 27                        | add rdx, 0x27
+    0x774a80b | 48 8b 41 f8                        | mov rax, qword ptr [rcx - 0x8]
+    0x774a80f | 48 2b c8                           | sub rcx, rax
+    0x774a812 | 48 83 c1 f8                        | add rcx, -0x8
+    0x774a816 | 48 83 f9 1f                        | cmp rcx, 0x1f
+    0x774a81a | 0f 87 a0 01 00 00                  | ja 0x774a9c0
+    0x774a820 | 48 8b c8                           | mov rcx, rax
+    L_0x774a823:
+    0x774a823 | e8 f8 98 b6 fc                     | call 0x42b4120
+    0x774a828 | 4c 8b 45 c7                        | mov r8, qword ptr [rbp - 0x39]
+    L_0x774a82c:
+    0x774a82c | 4c 89 6b 10                        | mov qword ptr [rbx + 0x10], r13
+    0x774a830 | 48 c7 43 18 0f 00 00 00            | mov qword ptr [rbx + 0x18], 0xf
+    0x774a838 | 44 88 2b                           | mov byte ptr [rbx], r13b
+    L_0x774a83b:
+    0x774a83b | ff c7                              | inc edi
+    0x774a83d | 48 83 c6 20                        | add rsi, 0x20
+    0x774a841 | 41 3b fe                           | cmp edi, r14d
+    0x774a844 | 72 8a                              | jb 0x774a7d0
+    0x774a846 | 41 8b 47 0c                        | mov eax, dword ptr [r15 + 0xc]
+    0x774a84a | 4d 8b 4f 18                        | mov r9, qword ptr [r15 + 0x18]
+    0x774a84e | 4c 8b 2d bb da 7f 07               | mov r13, qword ptr [rip + 0x77fdabb] ; [0xef48310]
+    0x774a855 | 33 f6                              | xor esi, esi
+    L_0x774a857:
+    0x774a857 | 8b c8                              | mov ecx, eax
+    0x774a859 | 49 d3 e4                           | shl r12, cl
+    0x774a85c | 4f 8d 34 a1                        | lea r14, [r9 + r12*4]
+    0x774a860 | 49 c7 06 00 00 00 00               | mov qword ptr [r14], 0x0
+    0x774a867 | 41 89 76 08                        | mov dword ptr [r14 + 0x8], esi
+    0x774a86b | 41 8b 77 04                        | mov esi, dword ptr [r15 + 0x4]
+    0x774a86f | 83 c6 3f                           | add esi, 0x3f
+    0x774a872 | c1 ee 06                           | shr esi, 0x6
+    0x774a875 | 8d 7e 3f                           | lea edi, [rsi + 0x3f]
+    0x774a878 | c1 ef 06                           | shr edi, 0x6
+    0x774a87b | 8d 5f 3f                           | lea ebx, [rdi + 0x3f]
+    0x774a87e | c1 eb 06                           | shr ebx, 0x6
+    0x774a881 | 44 8d 04 3b                        | lea r8d, [rbx + rdi]
+    0x774a885 | 44 03 c6                           | add r8d, esi
+    0x774a888 | 49 c1 e0 03                        | shl r8, 0x3
+    0x774a88c | 49 8d 4e 18                        | lea rcx, [r14 + 0x18]
+    0x774a890 | ba ff 00 00 00                     | mov edx, 0xff
+    0x774a895 | e8 8c bd 3d 01                     | call 0x8b26626 ; VCRUNTIME140!memset
+    0x774a89a | 8d 43 ff                           | lea eax, [rbx - 0x1]
+    0x774a89d | 49 8d 14 c6                        | lea rdx, [r14 + rax*8]
+    0x774a8a1 | 8b cf                              | mov ecx, edi
+    0x774a8a3 | f7 d9                              | neg ecx
+    0x774a8a5 | 83 e1 3f                           | and ecx, 0x3f
+    0x774a8a8 | 48 c7 c0 ff ff ff ff               | mov rax, -0x1
+    0x774a8af | 48 d3 e8                           | shr rax, cl
+    0x774a8b2 | 48 21 42 18                        | and qword ptr [rdx + 0x18], rax
+    0x774a8b6 | 8d 4f ff                           | lea ecx, [rdi - 0x1]
+    0x774a8b9 | 41 03 4e 0c                        | add ecx, dword ptr [r14 + 0xc]
+    0x774a8bd | 49 8d 14 ce                        | lea rdx, [r14 + rcx*8]
+    0x774a8c1 | 8b ce                              | mov ecx, esi
+    0x774a8c3 | f7 d9                              | neg ecx
+    0x774a8c5 | 83 e1 3f                           | and ecx, 0x3f
+    0x774a8c8 | 48 c7 c0 ff ff ff ff               | mov rax, -0x1
+    0x774a8cf | 48 d3 e8                           | shr rax, cl
+    0x774a8d2 | 48 21 42 18                        | and qword ptr [rdx + 0x18], rax
+    0x774a8d6 | 8d 4e ff                           | lea ecx, [rsi - 0x1]
+    0x774a8d9 | 41 03 4e 10                        | add ecx, dword ptr [r14 + 0x10]
+    0x774a8dd | 4d 8d 04 ce                        | lea r8, [r14 + rcx*8]
+    0x774a8e1 | 41 8b 4f 04                        | mov ecx, dword ptr [r15 + 0x4]
+    0x774a8e5 | f7 d9                              | neg ecx
+    0x774a8e7 | 83 e1 3f                           | and ecx, 0x3f
+    0x774a8ea | 48 c7 c0 ff ff ff ff               | mov rax, -0x1
+    0x774a8f1 | 48 d3 e8                           | shr rax, cl
+    0x774a8f4 | 49 21 40 18                        | and qword ptr [r8 + 0x18], rax
+    0x774a8f8 | 33 f6                              | xor esi, esi
+    0x774a8fa | 41 89 37                           | mov dword ptr [r15], esi
+    0x774a8fd | 49 8b 47 18                        | mov rax, qword ptr [r15 + 0x18]
+    0x774a901 | 48 85 c0                           | test rax, rax
+    0x774a904 | 74 1d                              | je 0x774a923
+    0x774a906 | 41 8b 4f 0c                        | mov ecx, dword ptr [r15 + 0xc]
+    0x774a90a | 41 b8 04 00 00 00                  | mov r8d, 0x4
+    0x774a910 | 49 d3 e0                           | shl r8, cl
+    0x774a913 | 4d 85 c0                           | test r8, r8
+    0x774a916 | 74 0b                              | je 0x774a923
+    0x774a918 | 8d 56 ff                           | lea edx, [rsi - 0x1]
+    0x774a91b | 48 8b c8                           | mov rcx, rax
+    0x774a91e | e8 03 bd 3d 01                     | call 0x8b26626 ; VCRUNTIME140!memset
+    L_0x774a923:
+    0x774a923 | 48 8b 7d b7                        | mov rdi, qword ptr [rbp - 0x49]
+    L_0x774a927:
+    0x774a927 | 49 8d 55 28                        | lea rdx, [r13 + 0x28]
+    0x774a92b | 48 8d 4d e7                        | lea rcx, [rbp - 0x19]
+    0x774a92f | e8 4c c6 00 00                     | call 0x7756f80
+    0x774a934 | 4c 8b 2d d5 d9 7f 07               | mov r13, qword ptr [rip + 0x77fd9d5] ; [0xef48310]
+    0x774a93b | 49 8d 5d 08                        | lea rbx, [r13 + 0x8]
+    0x774a93f | 48 8d 45 e7                        | lea rax, [rbp - 0x19]
+    0x774a943 | 48 3b d8                           | cmp rbx, rax
+    0x774a946 | 74 6b                              | je 0x774a9b3
+    0x774a948 | 48 8b 53 18                        | mov rdx, qword ptr [rbx + 0x18]
+    0x774a94c | 48 83 fa 10                        | cmp rdx, 0x10
+    0x774a950 | 72 33                              | jb 0x774a985
+    0x774a952 | 48 8b 0b                           | mov rcx, qword ptr [rbx]
+    0x774a955 | 48 ff c2                           | inc rdx
+    0x774a958 | 48 81 fa 00 10 00 00               | cmp rdx, 0x1000
+    0x774a95f | 72 18                              | jb 0x774a979
+    0x774a961 | 48 83 c2 27                        | add rdx, 0x27
+    0x774a965 | 4c 8b 41 f8                        | mov r8, qword ptr [rcx - 0x8]
+    0x774a969 | 49 2b c8                           | sub rcx, r8
+    0x774a96c | 48 8d 41 f8                        | lea rax, [rcx - 0x8]
+    0x774a970 | 48 83 f8 1f                        | cmp rax, 0x1f
+    0x774a974 | 77 4a                              | ja 0x774a9c0
+    0x774a976 | 49 8b c8                           | mov rcx, r8
+    L_0x774a979:
+    0x774a979 | e8 a2 97 b6 fc                     | call 0x42b4120
+    0x774a97e | 4c 8b 2d 8b d9 7f 07               | mov r13, qword ptr [rip + 0x77fd98b] ; [0xef48310]
+    L_0x774a985:
+    0x774a985 | 48 89 73 10                        | mov qword ptr [rbx + 0x10], rsi
+    0x774a989 | 48 c7 43 18 0f 00 00 00            | mov qword ptr [rbx + 0x18], 0xf
+    0x774a991 | c6 03 00                           | mov byte ptr [rbx], 0x0
+    0x774a994 | 0f 10 45 e7                        | movups xmm0, xmmword ptr [rbp - 0x19]
+    0x774a998 | 0f 11 03                           | movups xmmword ptr [rbx], xmm0
+    0x774a99b | 0f 10 4d f7                        | movups xmm1, xmmword ptr [rbp - 0x9]
+    0x774a99f | 0f 11 4b 10                        | movups xmmword ptr [rbx + 0x10], xmm1
+    0x774a9a3 | 48 89 75 f7                        | mov qword ptr [rbp - 0x9], rsi
+    0x774a9a7 | 48 c7 45 ff 0f 00 00 00            | mov qword ptr [rbp - 0x1], 0xf
+    0x774a9af | c6 45 e7 00                        | mov byte ptr [rbp - 0x19], 0x0
+    L_0x774a9b3:
+    0x774a9b3 | 49 8d 4d 28                        | lea rcx, [r13 + 0x28]
+    0x774a9b7 | 83 39 00                           | cmp dword ptr [rcx], 0x0
+    0x774a9ba | 75 0b                              | jne 0x774a9c7
+    0x774a9bc | 32 db                              | xor bl, bl
+    0x774a9be | eb 1e                              | jmp 0x774a9de
+    L_0x774a9c0:
+    0x774a9c0 | ff 15 f2 0a 67 02                  | call qword ptr [rip + 0x2670af2] ; api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn (0x9dbb4b8)
+    L_0x774a9c7:
+    0x774a9c7 | 45 33 c9                           | xor r9d, r9d
+    0x774a9ca | 4c 8d 45 07                        | lea r8, [rbp + 0x7]
+    0x774a9ce | 48 8d 55 c7                        | lea rdx, [rbp - 0x39]
+    0x774a9d2 | e8 39 6a b6 f9                     | call 0x12b1410
+    0x774a9d7 | 80 78 04 00                        | cmp byte ptr [rax + 0x4], 0x0
+    0x774a9db | 0f 94 c3                           | sete bl
+    L_0x774a9de:
+    0x774a9de | 48 8b cf                           | mov rcx, rdi
+    0x774a9e1 | e8 da b0 c9 fb                     | call 0x33e5ac0
+    0x774a9e6 | 90                                 | nop
+    L_0x774a9e7:
+    0x774a9e7 | 48 8b 55 1f                        | mov rdx, qword ptr [rbp + 0x1f]
+    0x774a9eb | 48 83 fa 10                        | cmp rdx, 0x10
+    0x774a9ef | 72 34                              | jb 0x774aa25
+    0x774a9f1 | 48 ff c2                           | inc rdx
+    0x774a9f4 | 48 8b 4d 07                        | mov rcx, qword ptr [rbp + 0x7]
+    0x774a9f8 | 48 8b c1                           | mov rax, rcx
+    0x774a9fb | 48 81 fa 00 10 00 00               | cmp rdx, 0x1000
+    0x774aa02 | 72 1c                              | jb 0x774aa20
+    0x774aa04 | 48 83 c2 27                        | add rdx, 0x27
+    0x774aa08 | 48 8b 49 f8                        | mov rcx, qword ptr [rcx - 0x8]
+    0x774aa0c | 48 2b c1                           | sub rax, rcx
+    0x774aa0f | 48 83 c0 f8                        | add rax, -0x8
+    0x774aa13 | 48 83 f8 1f                        | cmp rax, 0x1f
+    0x774aa17 | 76 07                              | jbe 0x774aa20
+    0x774aa19 | ff 15 99 0a 67 02                  | call qword ptr [rip + 0x2670a99] ; api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn (0x9dbb4b8)
+    L_0x774aa20:
+    0x774aa20 | e8 fb 96 b6 fc                     | call 0x42b4120
+    L_0x774aa25:
+    0x774aa25 | 48 89 75 17                        | mov qword ptr [rbp + 0x17], rsi
+    0x774aa29 | 48 c7 45 1f 0f 00 00 00            | mov qword ptr [rbp + 0x1f], 0xf
+    0x774aa31 | c6 45 07 00                        | mov byte ptr [rbp + 0x7], 0x0
+    L_0x774aa35:
+    0x774aa35 | 48 8b 55 ff                        | mov rdx, qword ptr [rbp - 0x1]
+    0x774aa39 | 48 83 fa 10                        | cmp rdx, 0x10
+    0x774aa3d | 72 34                              | jb 0x774aa73
+    0x774aa3f | 48 ff c2                           | inc rdx
+    0x774aa42 | 48 8b 4d e7                        | mov rcx, qword ptr [rbp - 0x19]
+    0x774aa46 | 48 8b c1                           | mov rax, rcx
+    0x774aa49 | 48 81 fa 00 10 00 00               | cmp rdx, 0x1000
+    0x774aa50 | 72 1c                              | jb 0x774aa6e
+    0x774aa52 | 48 83 c2 27                        | add rdx, 0x27
+    0x774aa56 | 48 8b 49 f8                        | mov rcx, qword ptr [rcx - 0x8]
+    0x774aa5a | 48 2b c1                           | sub rax, rcx
+    0x774aa5d | 48 83 c0 f8                        | add rax, -0x8
+    0x774aa61 | 48 83 f8 1f                        | cmp rax, 0x1f
+    0x774aa65 | 76 07                              | jbe 0x774aa6e
+    0x774aa67 | ff 15 4b 0a 67 02                  | call qword ptr [rip + 0x2670a4b] ; api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn (0x9dbb4b8)
+    L_0x774aa6e:
+    0x774aa6e | e8 ad 96 b6 fc                     | call 0x42b4120
+    L_0x774aa73:
+    0x774aa73 | 0f b6 c3                           | movzx eax, bl
+    0x774aa76 | 48 8b 4d 2f                        | mov rcx, qword ptr [rbp + 0x2f]
+    0x774aa7a | 48 33 cc                           | xor rcx, rsp
+    0x774aa7d | e8 0e a2 3d 01                     | call 0x8b24c90 ; __security_check_cookie
+    0x774aa82 | 4c 8d 9c 24 a0 00 00 00            | lea r11, [rsp + 0xa0]
+    0x774aa8a | 49 8b 5b 30                        | mov rbx, qword ptr [r11 + 0x30]
+    0x774aa8e | 49 8b 73 38                        | mov rsi, qword ptr [r11 + 0x38]
+    0x774aa92 | 49 8b 7b 40                        | mov rdi, qword ptr [r11 + 0x40]
+    0x774aa96 | 49 8b e3                           | mov rsp, r11
+    0x774aa99 | 41 5f                              | pop r15
+    0x774aa9b | 41 5e                              | pop r14
+    0x774aa9d | 41 5d                              | pop r13
+    0x774aa9f | 41 5c                              | pop r12
+    0x774aaa1 | 5d                                 | pop rbp
+    0x774aaa2 | c3                                 | ret
+    L_0x774aaa3:
+    0x774aaa3 | 48 8d 0d 6e d8 7f 07               | lea rcx, [rip + 0x77fd86e] ; [0xef48318]
+    0x774aaaa | e8 31 68 8b f8                     | call 0x12e0
+    0x774aaaf | 83 3d 62 d8 7f 07 ff               | cmp dword ptr [rip + 0x77fd862], -0x1 ; [0xef48318]
+    0x774aab6 | 0f 85 6a fc ff ff                  | jne 0x774a726
+    0x774aabc | 0f 57 c0                           | xorps xmm0, xmm0
+    0x774aabf | 0f 11 05 fa d7 7f 07               | movups xmmword ptr [rip + 0x77fd7fa], xmm0 ; [0xef482c0]
+    0x774aac6 | 0f 11 05 03 d8 7f 07               | movups xmmword ptr [rip + 0x77fd803], xmm0 ; [0xef482d0]
+    0x774aacd | 0f 11 05 0c d8 7f 07               | movups xmmword ptr [rip + 0x77fd80c], xmm0 ; [0xef482e0]
+    0x774aad4 | 0f 11 05 15 d8 7f 07               | movups xmmword ptr [rip + 0x77fd815], xmm0 ; [0xef482f0]
+    0x774aadb | 0f 11 05 1e d8 7f 07               | movups xmmword ptr [rip + 0x77fd81e], xmm0 ; [0xef48300]
+    0x774aae2 | 48 8d 15 af 8f 34 03               | lea rdx, [rip + 0x3348faf] ; "HistoryReplayUniverseAllowlist"
+    0x774aae9 | 48 8d 1d d0 d7 7f 07               | lea rbx, [rip + 0x77fd7d0] ; [0xef482c0]
+    0x774aaf0 | 48 8b cb                           | mov rcx, rbx
+    0x774aaf3 | e8 78 ae c9 fb                     | call 0x33e5970
+    0x774aaf8 | 90                                 | nop
+    0x774aaf9 | 48 89 35 c8 d7 7f 07               | mov qword ptr [rip + 0x77fd7c8], rsi ; [0xef482c8]
+    0x774ab00 | 48 89 35 d1 d7 7f 07               | mov qword ptr [rip + 0x77fd7d1], rsi ; [0xef482d8]
+    0x774ab07 | 48 c7 05 ce d7 7f 07 0f 00 00 00   | mov qword ptr [rip + 0x77fd7ce], 0xf ; [0xef482e0]
+    0x774ab12 | e8 c9 a8 c9 fb                     | call 0x33e53e0
+    0x774ab17 | 48 89 05 da d7 7f 07               | mov qword ptr [rip + 0x77fd7da], rax ; [0xef482f8]
+    0x774ab1e | 48 89 35 e3 d7 7f 07               | mov qword ptr [rip + 0x77fd7e3], rsi ; [0xef48308]
+    0x774ab25 | 48 89 35 bc d7 7f 07               | mov qword ptr [rip + 0x77fd7bc], rsi ; [0xef482e8]
+    0x774ab2c | 48 89 35 cd d7 7f 07               | mov qword ptr [rip + 0x77fd7cd], rsi ; [0xef48300]
+    0x774ab33 | 48 89 35 b6 d7 7f 07               | mov qword ptr [rip + 0x77fd7b6], rsi ; [0xef482f0]
+    0x774ab3a | 48 89 1d cf d7 7f 07               | mov qword ptr [rip + 0x77fd7cf], rbx ; [0xef48310]
+    0x774ab41 | 48 8d 0d d0 d7 7f 07               | lea rcx, [rip + 0x77fd7d0] ; [0xef48318]
+    0x774ab48 | e8 63 68 8b f8                     | call 0x13b0
+    0x774ab4d | e9 d4 fb ff ff                     | jmp 0x774a726
+  
+  === [Sub-Rotina Chamada: 0x7764f60..0x7765042 via call @0x77609fc (Direct Engine Sub-Call)] ===
+    struct SubObj_0x7764f60 {
+      /* +0x0 */ int32_t s32_0;
+    };
+    
+    void SubObj_0x7764f60::func_0x7764f60(SubObj_0x7764f60* this) {
+      uint64_t local_0x40;
+      call_0x885ab0(&local_0x40, &sym_0xaa90c48, 1);
+      auto local_0x30 = this->s32_0;
+      auto local_0x34 = this->s32_4;
+      auto local_0x38 = this->u64_8;
+      auto local_0x3c = this->s32_c;
+      uint64_t local_0x320;
+      call_0x3b28fc0(&local_0x320, std::string_view("reason", 6), &local_0x30, 1);
+      bool ret_0x774a660_3 = call_0x774a660();
+    
+      if (ret_0x774a660_3) {
+        void* local_0x48;
+        (*(((uint8_t*)&local_0x48 + local_0x48->u64_8)->u64_0)->u64_f0)(((uint8_t*)&local_0x48 + local_0x48->u64_8));
+      }
+    
+      uint64_t local_0x328;
+      call_0x3b3d470(&local_0x328);
+      call_0x881300(&local_0x320);
+      uint64_t local_0xb0;
+      call_0x8813b0(&local_0xb0);
+    }
+  
+  === [Instrucoes x86-64 da Sub-Rotina Chamada (0x7764f60..0x7765042)] ===
+    0x7764f60 | 40 53                              | push rbx
+    0x7764f62 | 48 81 ec 70 03 00 00               | sub rsp, 0x370
+    0x7764f69 | 48 8b 05 38 b3 99 06               | mov rax, qword ptr [rip + 0x699b338] ; __security_cookie (0xe1002a8)
+    0x7764f70 | 48 33 c4                           | xor rax, rsp
+    0x7764f73 | 48 89 84 24 60 03 00 00            | mov qword ptr [rsp + 0x360], rax
+    0x7764f7b | 48 8b d9                           | mov rbx, rcx
+    0x7764f7e | 41 b8 01 00 00 00                  | mov r8d, 0x1
+    0x7764f84 | 48 8d 15 bd bc 32 03               | lea rdx, [rip + 0x332bcbd] ; [0xaa90c48]
+    0x7764f8b | 48 8d 4c 24 40                     | lea rcx, [rsp + 0x40]
+    0x7764f90 | e8 1b 0b 12 f9                     | call 0x885ab0
+    0x7764f95 | 90                                 | nop
+    0x7764f96 | 48 8d 05 db 21 6c 02               | lea rax, [rip + 0x26c21db] ; "reason"
+    0x7764f9d | 48 89 44 24 20                     | mov qword ptr [rsp + 0x20], rax
+    0x7764fa2 | 48 c7 44 24 28 06 00 00 00         | mov qword ptr [rsp + 0x28], 0x6
+    0x7764fab | 0f 10 03                           | movups xmm0, xmmword ptr [rbx]
+    0x7764fae | 0f 29 44 24 30                     | movaps xmmword ptr [rsp + 0x30], xmm0
+    0x7764fb3 | 0f 28 4c 24 20                     | movaps xmm1, xmmword ptr [rsp + 0x20]
+    0x7764fb8 | 66 0f 7f 4c 24 20                  | movdqa xmmword ptr [rsp + 0x20], xmm1
+    0x7764fbe | 41 b9 01 00 00 00                  | mov r9d, 0x1
+    0x7764fc4 | 4c 8d 44 24 30                     | lea r8, [rsp + 0x30]
+    0x7764fc9 | 48 8d 54 24 20                     | lea rdx, [rsp + 0x20]
+    0x7764fce | 48 8d 8c 24 20 03 00 00            | lea rcx, [rsp + 0x320]
+    0x7764fd6 | e8 e5 3f 3c fc                     | call 0x3b28fc0
+    0x7764fdb | 48 8b 44 24 48                     | mov rax, qword ptr [rsp + 0x48]
+    0x7764fe0 | 48 63 48 08                        | movsxd rcx, dword ptr [rax + 0x8]
+    0x7764fe4 | 48 8d 5c 24 48                     | lea rbx, [rsp + 0x48]
+    0x7764fe9 | 48 03 d9                           | add rbx, rcx
+    0x7764fec | e8 6f 56 fe ff                     | call 0x774a660
+    0x7764ff1 | 84 c0                              | test al, al
+    0x7764ff3 | 74 0c                              | je 0x7765001
+    0x7764ff5 | 48 8b 03                           | mov rax, qword ptr [rbx]
+    0x7764ff8 | 48 8b cb                           | mov rcx, rbx
+    0x7764ffb | ff 90 f0 00 00 00                  | call qword ptr [rax + 0xf0]
+    L_0x7765001:
+    0x7765001 | 48 8d 8c 24 28 03 00 00            | lea rcx, [rsp + 0x328]
+    0x7765009 | e8 62 84 3d fc                     | call 0x3b3d470
+    0x776500e | 90                                 | nop
+    0x776500f | 48 8d 8c 24 20 03 00 00            | lea rcx, [rsp + 0x320]
+    0x7765017 | e8 e4 c2 11 f9                     | call 0x881300
+    0x776501c | 48 8d 8c 24 b0 00 00 00            | lea rcx, [rsp + 0xb0]
+    0x7765024 | e8 87 c3 11 f9                     | call 0x8813b0
+    0x7765029 | 48 8b 8c 24 60 03 00 00            | mov rcx, qword ptr [rsp + 0x360]
+    0x7765031 | 48 33 cc                           | xor rcx, rsp
+    0x7765034 | e8 57 fc 3b 01                     | call 0x8b24c90 ; __security_check_cookie
+    0x7765039 | 48 81 c4 70 03 00 00               | add rsp, 0x370
+    0x7765040 | 5b                                 | pop rbx
+    0x7765041 | c3                                 | ret
 
 [Strings .rdata na função]
-  (Nenhuma string literal direta neste bloco)
+  * "general_not_default"  [@rdata 0xaa948d0, ref @0x77609d9, string_view len=19]
+  * "deliver_callback"  [@rdata 0xaa948e8, ref @0x7760a13, string_view len=16]
+  * "AI Rewritten"  [@rdata 0xaa949a0, ref @0x7760b01, literal, 12B]
+  * "outside_age_window"  [@rdata 0xaa94948, ref @0x7760ea8, string_view len=18]
+  * "ring_empty"  [@rdata 0xaa94960, ref @0x7760ed8, string_view len=10]
+  * "all_outside_age_window"  [@rdata 0xaa94970, ref @0x7760eff, string_view len=22]
+  * "started"  [@rdata 0x9eb7940, ref @0x7760f21, string_view len=7]
+  * "no_joining_text_source"  [@rdata 0xaa94918, ref @0x7760f68, literal, 22B]
+  * "cannot_direct_chat"  [@rdata 0xaa94930, ref @0x7760f6f, literal, 18B]
+  * "no_joining_player"  [@rdata 0xaa94900, ref @0x7760f84, literal, 17B]
+  * "HistoryReplayUniverseAllowlist"  [@rdata 0xaa93a98, ref @0x774aae2, key/identifier]
+  * "reason"  [@rdata 0x9e27178, ref @0x7764f96, string_view len=6]
 
 [Co-Flags na mesma função]
-  (Nenhuma outra FFlag neste bloco)
+  * FFlagEnableTextChannelHistory = false (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagEnableTextChannelHistory.txt
+  * SFFlagEnableTextChatHistoryReplay2 = false (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/SFFlagEnableTextChatHistoryReplay2.txt
+  * SFFlagTextChatWindowEnabledPhase2 = false (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/SFFlagTextChatWindowEnabledPhase2.txt
+  * DFFlagTextChatDeliverHistoryReplay = false (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagTextChatDeliverHistoryReplay.txt
+  * DFFlagTextChatHistoryReplayTelemetryPerExperience = false (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagTextChatHistoryReplayTelemetryPerExperience.txt
+  * FIntTextChatMaxHistoryReplayAgeSeconds = 1800 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntTextChatMaxHistoryReplayAgeSeconds.txt
+  * DFFlagTextChatHistoryReplayUsesSenderVngText = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagTextChatHistoryReplayUsesSenderVngText.txt
+  * DFFlagTextChatHistoryReplayChecksSenderCanSend = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagTextChatHistoryReplayChecksSenderCanSend.txt
+  * FFlagExpChatTypingIndicatorEngineChangesEnabled = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagExpChatTypingIndicatorEngineChangesEnabled.txt
+  * FFlagAEGIS2ActivateEnableChatButtonTelemetry = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagAEGIS2ActivateEnableChatButtonTelemetry.txt
+  * DFFlagTextChatRequireVerifiedMessages = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagTextChatRequireVerifiedMessages.txt

@@ -1,15 +1,392 @@
 FFlag     : DFIntSlimReplicationHLPivotSmoothingThrottleIntervalMs
-RVA .data : 0x812dde0
-XREFs     : 0 total (0 em runtime)
+RVA .data : 0xe118f30
+XREFs     : 1 total (1 em runtime)
+Insn RVA  : 0x55680bb
+Operação  : 0x55680bb: mov/math reg, [flag] ; fn=0x5567fd0..0x5568149
 
 [Disassembly .text]
-  === [Resumo do Efeito da FFlag no Engine (RBX::EngineSubsystem)] ===
-    Classe  : RBX::EngineSubsystem
-    Valor   : SlimReplicationHLPivotSmoothingThrottleIntervalMs = 100 (int, mode=2)
+  === [Resumo do Efeito da FFlag no Engine (RBX::SlimThrottle)] ===
+    Classe  : RBX::SlimThrottle (Inferido)
+    Padrão  : DFIntSlimReplicationHLPivotSmoothingThrottleIntervalMs = 100 (default) [int, mode=2]
+    Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
+    Fórmula : !ret_0x55672f0_5 || (double)((float)DFIntSlimReplicationHLPivotSmoothingThrottleIntervalMs * 0.001f) <= ret_0x42c3720_1 - this->f64_90
+    Altera  : this->u8_98, this->f64_90
   
+  === [Decompilacao C++ da Funcao 0x5567fd0..0x5568149] ===
+    // FFlag: DFIntSlimReplicationHLPivotSmoothingThrottleIntervalMs(100)
+    // Co-flags: FFlagSlimThrottleHLPivotSmoothingUpdate(true), DFIntSlimMotionStreamInBlendTimeDurationMs(700), DFIntSlimMotionStreamInInitialBlendTimeMs(300)
+    struct RBX::SlimThrottle {
+      /* +0x18 */ uint64_t u64_18;
+      /* +0x80 */ uint64_t u64_80;
+      /* +0x90 */ double  f64_90;
+      /* +0x98 */ uint8_t u8_98;
+    };
+    
+    void RBX::SlimThrottle::func_0x5567fd0(RBX::SlimThrottle* this) {
+      if (FFlagSlimThrottleHLPivotSmoothingUpdate) { // current: true
+        auto ret_0x42c3720_1 = call_0x42c3720();
+        bool ret_0x5fa2210_2 = call_0x5fa2210(this->u64_80, (float)ret_0x42c3720_1);
+        bool ret_0x55672f0_3 = call_0x55672f0(this);
+        bool v1 = !ret_0x55672f0_3 && !ret_0x5fa2210_2;
+    
+        if (this->u8_98 != 0 && !v1 && !ret_0x5fa2210_2) {
+          call_0x5fa2840(this->u64_80, (float)ret_0x42c3720_1, (float)DFIntSlimMotionStreamInInitialBlendTimeMs * 0.001f, (float)DFIntSlimMotionStreamInBlendTimeDurationMs * 0.001f); // 0.7, 0.3
+        }
+    
+        this->u8_98 = v1;
+        bool ret_0x55672f0_5 = call_0x55672f0(this);
+    
+        if (!ret_0x55672f0_5 || (double)((float)DFIntSlimReplicationHLPivotSmoothingThrottleIntervalMs * 0.001f) <= ret_0x42c3720_1 - this->f64_90) { // 0.1
+          this->f64_90 = ret_0x42c3720_1;
+          L_0x55680ea:
+          uint64_t local_0x30;
+          call_0x4e2e070(this->u64_18, &local_0x30);
+          void* prev_u64_80 = this->u64_80;
+          auto ret_0x42c3720_7 = call_0x42c3720();
+          auto local_0x20 = &local_0x30;
+          auto local_0x28 = 1;
+          call_0x5fa2870(prev_u64_80, &local_0x20, (float)ret_0x42c3720_7);
+          return;
+        }
+    
+        return;
+      }
+    
+      goto L_0x55680ea;
+    }
+  
+  === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===
+    0x5567fd0 | 4c 8b dc                           | mov r11, rsp
+    0x5567fd3 | 53                                 | push rbx
+    0x5567fd4 | 48 81 ec 90 00 00 00               | sub rsp, 0x90
+    0x5567fdb | 41 0f 29 73 e8                     | movaps xmmword ptr [r11 - 0x18], xmm6
+    0x5567fe0 | 48 8b 05 c1 82 b9 08               | mov rax, qword ptr [rip + 0x8b982c1] ; __security_cookie (0xe1002a8)
+    0x5567fe7 | 48 33 c4                           | xor rax, rsp
+    0x5567fea | 48 89 44 24 60                     | mov qword ptr [rsp + 0x60], rax
+    0x5567fef | 80 3d 22 0f bb 08 00               | cmp byte ptr [rip + 0x8bb0f22], 0x0 ; FFlagSlimThrottleHLPivotSmoothingUpdate
+    0x5567ff6 | 48 8b d9                           | mov rbx, rcx
+    0x5567ff9 | 0f 84 eb 00 00 00                  | je 0x55680ea
+    0x5567fff | 49 89 73 10                        | mov qword ptr [r11 + 0x10], rsi
+    0x5568003 | 49 89 7b 18                        | mov qword ptr [r11 + 0x18], rdi
+    0x5568007 | 45 0f 29 43 d8                     | movaps xmmword ptr [r11 - 0x28], xmm8
+    0x556800c | e8 0f b7 d5 fe                     | call 0x42c3720
+    0x5568011 | 48 8b 8b 80 00 00 00               | mov rcx, qword ptr [rbx + 0x80]
+    0x5568018 | 45 0f 57 c0                        | xorps xmm8, xmm8
+    0x556801c | f2 44 0f 5a c0                     | cvtsd2ss xmm8, xmm0
+    0x5568021 | 0f 28 f0                           | movaps xmm6, xmm0
+    0x5568024 | 41 0f 28 c8                        | movaps xmm1, xmm8
+    0x5568028 | e8 e3 a1 a3 00                     | call 0x5fa2210
+    0x556802d | 48 8b cb                           | mov rcx, rbx
+    0x5568030 | 0f b6 f0                           | movzx esi, al
+    0x5568033 | e8 b8 f2 ff ff                     | call 0x55672f0
+    0x5568038 | 84 c0                              | test al, al
+    0x556803a | 75 0a                              | jne 0x5568046
+    0x556803c | 40 84 f6                           | test sil, sil
+    0x556803f | 75 05                              | jne 0x5568046
+    0x5568041 | 40 b7 01                           | mov dil, 0x1
+    0x5568044 | eb 03                              | jmp 0x5568049
+    L_0x5568046:
+    0x5568046 | 40 32 ff                           | xor dil, dil
+    L_0x5568049:
+    0x5568049 | 80 bb 98 00 00 00 00               | cmp byte ptr [rbx + 0x98], 0x0
+    0x5568050 | 74 40                              | je 0x5568092
+    0x5568052 | 40 84 ff                           | test dil, dil
+    0x5568055 | 75 3b                              | jne 0x5568092
+    0x5568057 | 40 84 f6                           | test sil, sil
+    0x556805a | 75 36                              | jne 0x5568092
+    0x556805c | 66 0f 6e 1d 84 0b bb 08            | movd xmm3, dword ptr [rip + 0x8bb0b84] ; DFIntSlimMotionStreamInBlendTimeDurationMs
+    0x5568064 | 41 0f 28 c8                        | movaps xmm1, xmm8
+    0x5568068 | 66 0f 6e 15 90 0b bb 08            | movd xmm2, dword ptr [rip + 0x8bb0b90] ; DFIntSlimMotionStreamInInitialBlendTimeMs
+    0x5568070 | 48 8b 8b 80 00 00 00               | mov rcx, qword ptr [rbx + 0x80]
+    0x5568077 | 0f 5b db                           | cvtdq2ps xmm3, xmm3
+    0x556807a | 0f 5b d2                           | cvtdq2ps xmm2, xmm2
+    0x556807d | f3 0f 59 1d db 60 8e 04            | mulss xmm3, dword ptr [rip + 0x48e60db] ; 0.001
+    0x5568085 | f3 0f 59 15 d3 60 8e 04            | mulss xmm2, dword ptr [rip + 0x48e60d3] ; 0.001
+    0x556808d | e8 ae a7 a3 00                     | call 0x5fa2840
+    L_0x5568092:
+    0x5568092 | 48 8b cb                           | mov rcx, rbx
+    0x5568095 | 40 88 bb 98 00 00 00               | mov byte ptr [rbx + 0x98], dil
+    0x556809c | e8 4f f2 ff ff                     | call 0x55672f0
+    0x55680a1 | 44 0f 28 44 24 70                  | movaps xmm8, xmmword ptr [rsp + 0x70]
+    0x55680a7 | 48 8b bc 24 b0 00 00 00            | mov rdi, qword ptr [rsp + 0xb0]
+    0x55680af | 48 8b b4 24 a8 00 00 00            | mov rsi, qword ptr [rsp + 0xa8]
+    0x55680b7 | 84 c0                              | test al, al
+    0x55680b9 | 74 27                              | je 0x55680e2
+    0x55680bb | 66 0f 6e 05 6d 0e bb 08            | movd xmm0, dword ptr [rip + 0x8bb0e6d] ; DFIntSlimReplicationHLPivotSmoothingThrottleIntervalMs
+    0x55680c3 | 0f 28 ce                           | movaps xmm1, xmm6
+    0x55680c6 | f2 0f 5c 8b 90 00 00 00            | subsd xmm1, qword ptr [rbx + 0x90]
+    0x55680ce | 0f 5b c0                           | cvtdq2ps xmm0, xmm0
+    0x55680d1 | f3 0f 59 05 87 60 8e 04            | mulss xmm0, dword ptr [rip + 0x48e6087] ; 0.001
+    0x55680d9 | 0f 5a c0                           | cvtps2pd xmm0, xmm0
+    0x55680dc | 66 0f 2f c1                        | comisd xmm0, xmm1
+    0x55680e0 | 77 49                              | ja 0x556812b
+    L_0x55680e2:
+    0x55680e2 | f2 0f 11 b3 90 00 00 00            | movsd qword ptr [rbx + 0x90], xmm6
+    L_0x55680ea:
+    0x55680ea | 48 8b 4b 18                        | mov rcx, qword ptr [rbx + 0x18]
+    0x55680ee | 48 8d 54 24 30                     | lea rdx, [rsp + 0x30]
+    0x55680f3 | e8 78 5f 8c ff                     | call 0x4e2e070
+    0x55680f8 | 48 8b 9b 80 00 00 00               | mov rbx, qword ptr [rbx + 0x80]
+    0x55680ff | e8 1c b6 d5 fe                     | call 0x42c3720
+    0x5568104 | 0f 57 d2                           | xorps xmm2, xmm2
+    0x5568107 | 48 c7 44 24 28 01 00 00 00         | mov qword ptr [rsp + 0x28], 0x1
+    0x5568110 | 48 8d 44 24 30                     | lea rax, [rsp + 0x30]
+    0x5568115 | 48 8b cb                           | mov rcx, rbx
+    0x5568118 | f2 0f 5a d0                        | cvtsd2ss xmm2, xmm0
+    0x556811c | 48 8d 54 24 20                     | lea rdx, [rsp + 0x20]
+    0x5568121 | 48 89 44 24 20                     | mov qword ptr [rsp + 0x20], rax
+    0x5568126 | e8 45 a7 a3 00                     | call 0x5fa2870
+    L_0x556812b:
+    0x556812b | 48 8b 4c 24 60                     | mov rcx, qword ptr [rsp + 0x60]
+    0x5568130 | 48 33 cc                           | xor rcx, rsp
+    0x5568133 | e8 58 cb 5b 03                     | call 0x8b24c90 ; __security_check_cookie
+    0x5568138 | 0f 28 b4 24 80 00 00 00            | movaps xmm6, xmmword ptr [rsp + 0x80]
+    0x5568140 | 48 81 c4 90 00 00 00               | add rsp, 0x90
+    0x5568147 | 5b                                 | pop rbx
+    0x5568148 | c3                                 | ret
+  
+  === [Sub-Rotina Chamada: 0x55672f0..0x5567454 via call @0x5568033 (Direct Engine Sub-Call)] ===
+    // Flags: FFlagSlimDisablePivotInterpolationWhenModelStreamedIn(true), FFlagSlimReplicationUseISRLodDataEntityPositionProperty(false), FFlagDebugHashTableMetrics(false), FFlagNextGenReplicatorEnabledWrite4(false)
+    struct SubObj_0x55672f0 {
+      /* +0x18 */ void*   ptr_18;
+      /* +0x80 */ uint64_t u64_80;
+    };
+    
+    bool SubObj_0x55672f0::func_0x55672f0(SubObj_0x55672f0* this) {
+      if (FFlagSlimDisablePivotInterpolationWhenModelStreamedIn && this->ptr_18 != 0 && this->ptr_18->u64_e8 != 0) { // current: true
+    
+        if (this->ptr_18->u64_e8->u64_8 != 0) {
+          int32_t i_eax = this->ptr_18->u64_e8->u64_8;
+          do { // L_0x5567330
+            if (atomic_cas(&this->ptr_18->u64_e8->u64_8, i_eax, i_eax + 1)) {
+              auto* v1 = this->ptr_18;
+              void* v2 = v1->u64_e0;
+    
+              if (v1->ptr_e8 != 0) {
+                int32_t atomic_1 = atomic_fetch_sub(&v1->ptr_e8->u64_8, 1);
+    
+                if (atomic_1 == 1) {
+                  auto* v3 = v1->ptr_e8;
+                  void* prev_e8 = v3;
+                  void* prev_e0 = v1->u64_e0;
+                  v3->vfunc_0x0(prev_e8);
+                  int32_t atomic_3 = atomic_fetch_sub(&this->ptr_18->u64_e8->s32_c, 1);
+    
+                  if (atomic_3 == 1) {
+                    this->ptr_18->u64_e8->vfunc_0x8(prev_e8);
+                    v2 = prev_e0;
+                  } else {
+                    v2 = prev_e0;
+                  }
+                } else {
+                  atomic_1;
+                }
+              }
+    
+              if (v2 != 0) {
+                auto ret_0xbb9ba0_5 = call_0xbb9ba0();
+                void* v4 = v2->ptr_18->u64_1c0 - ret_0xbb9ba0_5->u16_1c0 <= ret_0xbb9ba0_5->u16_1c2 ? v2 : 0;
+    
+                if (v4 != 0) {
+                  int64_t ret_0x5fa2210_8;
+                  int64_t ret_0x42c3720_7;
+    
+                  if (FFlagSlimReplicationUseISRLodDataEntityPositionProperty) { // current: false
+                    uint64_t local_0x38;
+                    auto ret_0x50d9c70_6 = call_0x50d9c70(&local_0x38, v4);
+                    int64_t ret_0xbbd2c0_9;
+                    int64_t ret_0x51e59b0_10;
+    
+                    if (!FFlagDebugHashTableMetrics && ((uint8_t)ret_0x50d9c70_6->u64_0 >> 3 & 0x1) == 0 && !FFlagNextGenReplicatorEnabledWrite4 && ((uint8_t)ret_0x50d9c70_6->u64_0 & 0x1) == 0) { // current: FFlagDebugHashTableMetrics=false, FFlagNextGenReplicatorEnabledWrite4=false
+    
+                    if (this->u64_80 != 0) {
+                    ret_0x42c3720_7 = call_0x42c3720();
+                    ret_0x5fa2210_8 = call_0x5fa2210(this->u64_80, (float)ret_0x42c3720_7);
+    
+                    if ((uint8_t)ret_0x5fa2210_8 == 0) {
+                    L_0x556742c:
+                    ret_0xbbd2c0_9 = call_0xbbd2c0(&v4->u64_c8);
+    
+                    if (ret_0xbbd2c0_9 == 0) {
+                    ret_0x51e59b0_10 = call_0x51e59b0(v4);
+    
+                    if ((uint8_t)ret_0x51e59b0_10 != 0) {
+                    L_0x556744d:
+                    return true;
+                    }
+    
+                    L_0x556733e:
+                    return false;
+                    }
+    
+                    return true;
+                    }
+    
+                    return false;
+                    }
+                    }
+    
+                    ret_0xbbd2c0_9 = call_0xbbd2c0(&v4->u64_c8);
+    
+                    if (ret_0xbbd2c0_9 == 0) {
+                    ret_0x51e59b0_10 = call_0x51e59b0(v4);
+    
+                    if ((uint8_t)ret_0x51e59b0_10 != 0) {
+                    goto L_0x556744d;
+                    } else {
+                    goto L_0x556733e;
+                    }
+                    }
+    
+                    goto L_0x556744d;
+                  }
+    
+                  if (this->u64_80 != 0) {
+                    ret_0x42c3720_7 = call_0x42c3720();
+                    ret_0x5fa2210_8 = call_0x5fa2210(this->u64_80, (float)ret_0x42c3720_7);
+    
+                    if ((uint8_t)ret_0x5fa2210_8 == 0) {
+                    goto L_0x556742c;
+                    }
+    
+                    goto L_0x556733e;
+                  }
+    
+                  goto L_0x556742c;
+                }
+              }
+    
+              break;
+            }
+          } while (i_eax != 0); // loop -> L_0x5567330
+        }
+      }
+    
+      goto L_0x556733e;
+    }
+  
+  === [Instrucoes x86-64 da Sub-Rotina Chamada (0x55672f0..0x5567454)] ===
+    0x55672f0 | 48 89 5c 24 08                     | mov qword ptr [rsp + 0x8], rbx
+    0x55672f5 | 48 89 6c 24 18                     | mov qword ptr [rsp + 0x18], rbp
+    0x55672fa | 48 89 74 24 20                     | mov qword ptr [rsp + 0x20], rsi
+    0x55672ff | 57                                 | push rdi
+    0x5567300 | 48 83 ec 20                        | sub rsp, 0x20
+    0x5567304 | 80 3d ed 1a bb 08 00               | cmp byte ptr [rip + 0x8bb1aed], 0x0 ; FFlagSlimDisablePivotInterpolationWhenModelStreamedIn
+    0x556730b | 48 8b e9                           | mov rbp, rcx
+    0x556730e | 74 2e                              | je 0x556733e
+    0x5567310 | 48 8b 59 18                        | mov rbx, qword ptr [rcx + 0x18]
+    0x5567314 | 48 85 db                           | test rbx, rbx
+    0x5567317 | 74 25                              | je 0x556733e
+    0x5567319 | 48 8b 93 e8 00 00 00               | mov rdx, qword ptr [rbx + 0xe8]
+    0x5567320 | 48 85 d2                           | test rdx, rdx
+    0x5567323 | 74 19                              | je 0x556733e
+    0x5567325 | 8b 42 08                           | mov eax, dword ptr [rdx + 0x8]
+    0x5567328 | 85 c0                              | test eax, eax
+    0x556732a | 74 12                              | je 0x556733e
+    0x556732c | 0f 1f 40 00                        | nop
+    L_0x5567330:
+    0x5567330 | 8d 48 01                           | lea ecx, [rax + 0x1]
+    0x5567333 | f0 0f b1 4a 08                     | lock cmpxchg dword ptr [rdx + 0x8], ecx
+    0x5567338 | 74 1b                              | je 0x5567355
+    0x556733a | 85 c0                              | test eax, eax
+    0x556733c | 75 f2                              | jne 0x5567330
+    L_0x556733e:
+    0x556733e | 32 c0                              | xor al, al
+    L_0x5567340:
+    0x5567340 | 48 8b 5c 24 30                     | mov rbx, qword ptr [rsp + 0x30]
+    0x5567345 | 48 8b 6c 24 40                     | mov rbp, qword ptr [rsp + 0x40]
+    0x556734a | 48 8b 74 24 48                     | mov rsi, qword ptr [rsp + 0x48]
+    0x556734f | 48 83 c4 20                        | add rsp, 0x20
+    0x5567353 | 5f                                 | pop rdi
+    0x5567354 | c3                                 | ret
+    L_0x5567355:
+    0x5567355 | 48 8b b3 e0 00 00 00               | mov rsi, qword ptr [rbx + 0xe0]
+    0x556735c | 48 8b 9b e8 00 00 00               | mov rbx, qword ptr [rbx + 0xe8]
+    0x5567363 | 48 85 db                           | test rbx, rbx
+    0x5567366 | 74 2c                              | je 0x5567394
+    0x5567368 | bf ff ff ff ff                     | mov edi, 0xffffffff
+    0x556736d | 8b c7                              | mov eax, edi
+    0x556736f | f0 0f c1 43 08                     | lock xadd dword ptr [rbx + 0x8], eax
+    0x5567374 | 83 f8 01                           | cmp eax, 0x1
+    0x5567377 | 75 1b                              | jne 0x5567394
+    0x5567379 | 48 8b 03                           | mov rax, qword ptr [rbx]
+    0x556737c | 48 8b cb                           | mov rcx, rbx
+    0x556737f | ff 10                              | call qword ptr [rax]
+    0x5567381 | f0 0f c1 7b 0c                     | lock xadd dword ptr [rbx + 0xc], edi
+    0x5567386 | 83 ff 01                           | cmp edi, 0x1
+    0x5567389 | 75 09                              | jne 0x5567394
+    0x556738b | 48 8b 03                           | mov rax, qword ptr [rbx]
+    0x556738e | 48 8b cb                           | mov rcx, rbx
+    0x5567391 | ff 50 08                           | call qword ptr [rax + 0x8]
+    L_0x5567394:
+    0x5567394 | 48 85 f6                           | test rsi, rsi
+    0x5567397 | 74 a5                              | je 0x556733e
+    0x5567399 | 48 8b 5e 18                        | mov rbx, qword ptr [rsi + 0x18]
+    0x556739d | e8 fe 27 65 fb                     | call 0xbb9ba0
+    0x55673a2 | 0f b7 93 c0 01 00 00               | movzx edx, word ptr [rbx + 0x1c0]
+    0x55673a9 | 33 db                              | xor ebx, ebx
+    0x55673ab | 0f b7 88 c0 01 00 00               | movzx ecx, word ptr [rax + 0x1c0]
+    0x55673b2 | 0f b7 80 c2 01 00 00               | movzx eax, word ptr [rax + 0x1c2]
+    0x55673b9 | 2b d1                              | sub edx, ecx
+    0x55673bb | 3b d0                              | cmp edx, eax
+    0x55673bd | 48 0f 46 de                        | cmovbe rbx, rsi
+    0x55673c1 | 48 85 db                           | test rbx, rbx
+    0x55673c4 | 0f 84 74 ff ff ff                  | je 0x556733e
+    0x55673ca | 80 3d 57 1a bb 08 00               | cmp byte ptr [rip + 0x8bb1a57], 0x0 ; FFlagSlimReplicationUseISRLodDataEntityPositionProperty
+    0x55673d1 | 74 31                              | je 0x5567404
+    0x55673d3 | 48 8b d3                           | mov rdx, rbx
+    0x55673d6 | 48 8d 4c 24 38                     | lea rcx, [rsp + 0x38]
+    0x55673db | e8 90 28 b7 ff                     | call 0x50d9c70
+    0x55673e0 | 80 3d c9 01 ac 08 00               | cmp byte ptr [rip + 0x8ac01c9], 0x0 ; FFlagDebugHashTableMetrics
+    0x55673e7 | 75 43                              | jne 0x556742c
+    0x55673e9 | 48 8b 08                           | mov rcx, qword ptr [rax]
+    0x55673ec | 0f b6 c1                           | movzx eax, cl
+    0x55673ef | c0 e8 03                           | shr al, 0x3
+    0x55673f2 | a8 01                              | test al, 0x1
+    0x55673f4 | 75 36                              | jne 0x556742c
+    0x55673f6 | 80 3d cb 01 ac 08 00               | cmp byte ptr [rip + 0x8ac01cb], 0x0 ; FFlagNextGenReplicatorEnabledWrite4
+    0x55673fd | 75 2d                              | jne 0x556742c
+    0x55673ff | f6 c1 01                           | test cl, 0x1
+    0x5567402 | 75 28                              | jne 0x556742c
+    L_0x5567404:
+    0x5567404 | 48 8b bd 80 00 00 00               | mov rdi, qword ptr [rbp + 0x80]
+    0x556740b | 48 85 ff                           | test rdi, rdi
+    0x556740e | 74 1c                              | je 0x556742c
+    0x5567410 | e8 0b c3 d5 fe                     | call 0x42c3720
+    0x5567415 | 0f 57 c9                           | xorps xmm1, xmm1
+    0x5567418 | 48 8b cf                           | mov rcx, rdi
+    0x556741b | f2 0f 5a c8                        | cvtsd2ss xmm1, xmm0
+    0x556741f | e8 ec ad a3 00                     | call 0x5fa2210
+    0x5567424 | 84 c0                              | test al, al
+    0x5567426 | 0f 85 12 ff ff ff                  | jne 0x556733e
+    L_0x556742c:
+    0x556742c | 48 8d 8b c8 00 00 00               | lea rcx, [rbx + 0xc8]
+    0x5567433 | e8 88 5e 65 fb                     | call 0xbbd2c0
+    0x5567438 | 48 85 c0                           | test rax, rax
+    0x556743b | 75 10                              | jne 0x556744d
+    0x556743d | 48 8b cb                           | mov rcx, rbx
+    0x5567440 | e8 6b e5 c7 ff                     | call 0x51e59b0
+    0x5567445 | 84 c0                              | test al, al
+    0x5567447 | 0f 84 f1 fe ff ff                  | je 0x556733e
+    L_0x556744d:
+    0x556744d | b0 01                              | mov al, 0x1
+    0x556744f | e9 ec fe ff ff                     | jmp 0x5567340
 
 [Strings .rdata na função]
   (Nenhuma string literal direta neste bloco)
 
 [Co-Flags na mesma função]
-  (Nenhuma outra FFlag neste bloco)
+  * FFlagSlimThrottleHLPivotSmoothingUpdate = true (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagSlimThrottleHLPivotSmoothingUpdate.txt
+  * DFIntSlimMotionStreamInBlendTimeDurationMs = 700 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntSlimMotionStreamInBlendTimeDurationMs.txt
+  * DFIntSlimMotionStreamInInitialBlendTimeMs = 300 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntSlimMotionStreamInInitialBlendTimeMs.txt
+  * FFlagSlimDisablePivotInterpolationWhenModelStreamedIn = true (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagSlimDisablePivotInterpolationWhenModelStreamedIn.txt
+  * FFlagSlimReplicationUseISRLodDataEntityPositionProperty = false (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagSlimReplicationUseISRLodDataEntityPositionProperty.txt
+  * FFlagDebugHashTableMetrics = false (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagDebugHashTableMetrics.txt
+  * FFlagNextGenReplicatorEnabledWrite4 = false (default, atual = true)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagNextGenReplicatorEnabledWrite4.txt
+  * FFlagSlimReplicationUseGlobalServerThrottle = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagSlimReplicationUseGlobalServerThrottle.txt
+  * DFIntSlimReplicationGlobalServerThrottleIntervalMs = 100 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntSlimReplicationGlobalServerThrottleIntervalMs.txt
+  * DFIntSlimReplicationHLAnimationSmoothingThrottleIntervalMs = 250 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntSlimReplicationHLAnimationSmoothingThrottleIntervalMs.txt
+  * FFlagSlimReplicationReleaseTaskQueueOnTeardown = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagSlimReplicationReleaseTaskQueueOnTeardown.txt
+  * FFlagSlimReplicationFixAnimationDataEntityDestruction = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagSlimReplicationFixAnimationDataEntityDestruction.txt
+  * FFlagSlimPreventTeleportDuringBlendTimeSmoothing = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagSlimPreventTeleportDuringBlendTimeSmoothing.txt
+  * FFlagSlimStreamFromLodMetadataInstanceHashes = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagSlimStreamFromLodMetadataInstanceHashes.txt
