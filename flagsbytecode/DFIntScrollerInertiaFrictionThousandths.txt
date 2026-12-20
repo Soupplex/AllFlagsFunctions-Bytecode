@@ -5,8 +5,8 @@ Insn RVA  : 0x663d25f
 Operação  : 0x663d25f: mov/math reg, [flag] ; fn=0x663cf80..0x663db39
 
 [Disassembly .text]
-  === [Resumo do Efeito da FFlag no Engine (RBX::ScrollerInertia)] ===
-    Classe  : RBX::ScrollerInertia (Inferido)
+  === [Resumo do Efeito da FFlag no Engine (RBX::ScrollingFrame)] ===
+    Classe  : RBX::ScrollingFrame (RTTI Resolvido)
     Padrão  : DFIntScrollerInertiaFrictionThousandths = 2350 (default) [int, mode=2]
     Papel   : Multiplicador / Escala aplicado sobre limites ou métricas da função
     Fórmula : this->field_0x8->field_0x30 - (float)ScrollerInertiaFrictionThousandths * 0.001f * this->field_0x8->field_0x30 * (float)ScrollerInertiaGranuleMicroseconds * 1e-06f
@@ -17,22 +17,30 @@ Operação  : 0x663d25f: mov/math reg, [flag] ; fn=0x663cf80..0x663db39
     Fórmula : this->field_0x8->field_0x34 - (this->field_0x8->field_0x34 * (float)ScrollerInertiaFrictionThousandths * 0.001f * (float)param_2->field_0x8 - ret_0x8b27132_8 * (float)ScrollerInertiaGranuleMicroseconds * 1e-06f)
     Altera  : this->field_0x8->field_0xb0, this->field_0x8->field_0x1, this->field_0x8->field_0x0, this->field_0x8->field_0x38, this->field_0x8->field_0x30, this->field_0x8->field_0x34
   
+  === [Contexto do Chamador (Parent Caller Stack Trace & RCX/RDX)] ===
+    Caller @0x65b1eeb (in RBX::ScrollingFrame::fn_0x65b1dd0): call 0x663cf80  [rcx = rcx (this), arg2 = rdx/xmm1 (param_2)]
+    Caller @0x6607493 (in fn_0x66072f0): call 0x663cf80  [rcx = rcx (this), arg2 = rdx/xmm1 (param_2)]
+  
+  === [Índice Completo de XREFs Runtime (2 sites)] ===
+    #1 @0x663d25f | fn=0x663cf80..0x663db39 | mov/math reg, [flag] | fn_0x663cf80 [primary]
+    #2 @0x663d787 | fn=0x663cf80..0x663db39 | mov/math reg, [flag] | fn_0x663cf80
+  
   === [Decompilacao C++ da Funcao 0x663cf80..0x663db39] ===
     // FFlag: DFIntScrollerInertiaFrictionThousandths(2350)
     // Co-flags: FFlagScrollerDeferTouchScrollToFrameEnd(false), FFlagDMCTMigrateScrollingFrame(true), DFIntScrollerInertiaGranuleMicroseconds(8500)
-    struct RBX::ScrollerInertia {
+    struct RBX::ScrollingFrame {
       /* +0x0 */ uint64_t u64_0;
       /* +0x8 */ float   f32_8;
     };
     
-    void RBX::ScrollerInertia::func_0x663cf80(RBX::ScrollerInertia* this, void* param_2) {
+    void RBX::ScrollingFrame::func_0x663cf80(RBX::ScrollingFrame* this, void* param_2) {
       uint64_t local_0x130 = 0;
       uint64_t local_0x28 = 0;
-      uint64_t local_0x13c;
       float local_0x138;
       uint64_t local_0x134;
       uint64_t local_0x38;
       uint64_t local_0x48;
+      uint64_t local_0x13c;
     
       if (FFlagScrollerDeferTouchScrollToFrameEnd) { // current: false
         auto* f_8 = this->f32_8;
@@ -41,7 +49,7 @@ Operação  : 0x663d25f: mov/math reg, [flag] ; fn=0x663cf80..0x663db39
           float prev_b0 = f_8->u64_b0;
           f_8->u64_b0 = 0;
           float prev_b4 = f_8->s32_b4;
-          this->vfunc_0x38(this, &local_0x138);
+          this->vfunc_0x38(this, &local_0x138); // -> RBX::ScrollingFrame::fn_0x65af9b0
           local_0x130 = local_0x138 - prev_b0;
           local_0x134 = local_0x13c - prev_b4;
           auto* f_8_2 = this->f32_8;
@@ -61,73 +69,74 @@ Operação  : 0x663d25f: mov/math reg, [flag] ; fn=0x663cf80..0x663db39
             }
           }
     
-          this->vfunc_0x40(this, &local_0x130);
-          auto v3 = this->vfunc_0x38(this, &local_0x48);
-          float v4 = local_0x138 - v3->f32_0;
-          float v5 = local_0x13c - v3->f32_4;
-          float v6 = v5 * v5 + v4 * v4;
-          float v7;
+          this->vfunc_0x40(this, &local_0x130); // -> RBX::ScrollingFrame::fn_0x34a0080
+          auto vret_4 = this->vfunc_0x38(this, &local_0x48); // -> RBX::ScrollingFrame::fn_0x65af9b0
+          float v3 = local_0x138 - vret_4->f32_0;
+          float v4 = local_0x13c - vret_4->f32_4;
+          float v5 = v4 * v4 + v3 * v3;
+          float v6;
     
-          if (v6 >= 0.0) {
-            v7 = sqrtf(v6);
+          if (v5 >= 0.0) {
+            v6 = sqrtf(v5);
           } else {
-            v7 = api-ms-win-crt-math-l1-1-0!sqrtf(v6);
+            ret_0x8b27120_5 = api-ms-win-crt-math-l1-1-0!sqrtf(v5);
+            v6 = ret_0x8b27120_5;
           }
     
-          if (v7 > 0.0) {
+          if (v6 > 0.0) {
             this->f32_8->u64_38 = 1;
           }
         }
       }
     
       uint64_t local_0x50;
-      auto v8 = (float)DFIntScrollerInertiaGranuleMicroseconds * 1e-06f; // 8500
+      auto v7 = (float)DFIntScrollerInertiaGranuleMicroseconds * 1e-06f; // 8500
     
       if (FFlagDMCTMigrateScrollingFrame) { // current: true
         uint64_t local_0x20;
-        this->vfunc_0x78(this, &local_0x20);
+        this->vfunc_0x78(this, &local_0x20); // -> RBX::ScrollingFrame::fn_0x34a2080
         local_0x50 = local_0x20;
         uint64_t local_0x24;
         uint64_t local_0x34 = local_0x24;
-        float v9 = local_0x20;
+        float v8 = local_0x20;
+        float v9 = local_0x24;
         float v10 = local_0x24;
-        float v11 = local_0x24;
-        float v12 = local_0x20;
+        float v11 = local_0x20;
         uint64_t local_0x40;
     
         if (this->f32_8->u8_1 != 0) {
           if (!isnan(local_0x20) && local_0x20 == 0.0 && !isnan(local_0x24) && local_0x24 == 0.0) {
-            auto v13 = this->vfunc_0x38(this, &local_0x40, local_0x24);
+            auto vret_17 = this->vfunc_0x38(this, &local_0x40, local_0x24); // -> RBX::ScrollingFrame::fn_0x65af9b0
             float mem_17_17 = local_0x20;
-            local_0x20 = v13->f32_0 * 5.0f;
+            local_0x20 = vret_17->f32_0 * 5.0f;
             float mem_18_18 = local_0x24;
-            local_0x24 = v13->f32_4 * 5.0f;
-            v9 = v13->f32_0 * 5.0f;
-            v10 = v13->f32_4 * 5.0f;
-            v11 = mem_18_18;
-            v12 = mem_17_17;
+            local_0x24 = vret_17->f32_4 * 5.0f;
+            v8 = vret_17->f32_0 * 5.0f;
+            v9 = vret_17->f32_4 * 5.0f;
+            v10 = mem_18_18;
+            v11 = mem_17_17;
           }
         }
     
-        int32_t v14 = 0;
-        void* v15 = 0;
-        float v16 = v11;
-        float v17 = v12;
+        int32_t v12 = 0;
+        void* v13 = 0;
+        float v14 = v10;
+        float v15 = v11;
         int32_t atomic_23;
         int32_t atomic_25;
     
-        if (!isnan(v9) && v9 == 0.0 && !isnan(v10) && v10 == 0.0) {
-          v15 = local_0x130;
+        if (!isnan(v8) && v8 == 0.0 && !isnan(v9) && v9 == 0.0) {
+          v13 = local_0x130;
     
-          if (((uint8_t)v14 & 0x1) != 0 && v15) {
-            atomic_23 = atomic_fetch_sub(&v15->s32_8, 1);
+          if (((uint8_t)v12 & 0x1) != 0 && v13) {
+            atomic_23 = atomic_fetch_sub(&v13->s32_8, 1);
     
             if (atomic_23 == 1) {
-              v15->vfunc_0x0(v15, v9, v10);
-              atomic_25 = atomic_fetch_sub(&v15->s32_c, 1);
+              v13->vfunc_0x0(v13, v8, v9);
+              atomic_25 = atomic_fetch_sub(&v13->s32_c, 1);
     
               if (atomic_25 == 1) {
-                v15->vfunc_0x8(v15);
+                v13->vfunc_0x8(v13);
               }
             }
           }
@@ -136,17 +145,17 @@ Operação  : 0x663d25f: mov/math reg, [flag] ; fn=0x663cf80..0x663db39
             this->f32_8->u64_38 = 0;
           }
         } else if (this->f32_8->u64_18 != 0) {
-          v14 = 1;
+          v12 = 1;
     
-          if (((uint8_t)v14 & 0x1) != 0 && v15) {
-            atomic_23 = atomic_fetch_sub(&v15->s32_8, 1);
+          if (((uint8_t)v12 & 0x1) != 0 && v13) {
+            atomic_23 = atomic_fetch_sub(&v13->s32_8, 1);
     
             if (atomic_23 == 1) {
-              v15->vfunc_0x0(v15, v9, v10);
-              atomic_25 = atomic_fetch_sub(&v15->s32_c, 1);
+              v13->vfunc_0x0(v13, v8, v9);
+              atomic_25 = atomic_fetch_sub(&v13->s32_c, 1);
     
               if (atomic_25 == 1) {
-                v15->vfunc_0x8(v15);
+                v13->vfunc_0x8(v13);
               }
             }
           }
@@ -157,24 +166,24 @@ Operação  : 0x663d25f: mov/math reg, [flag] ; fn=0x663cf80..0x663db39
             f_8_3->u64_38 = 0;
           }
         } else {
-          this->vfunc_0x38(this, &local_0x48, v10);
+          this->vfunc_0x38(this, &local_0x48, v9); // -> RBX::ScrollingFrame::fn_0x65af9b0
           uint64_t local_0x30 = 0;
           local_0x138 = (float)DFIntScrollerInertiaGranuleMicroseconds * 1e-06f; // 8500
           float local_0x2c = (float)DFIntScrollerInertiaFrictionThousandths * 0.001f; // 2.35
-          auto ret_0x8b27132_19 = api-ms-win-crt-math-l1-1-0!floorf();
+          ret_0x8b27132_19 = api-ms-win-crt-math-l1-1-0!floorf();
           local_0x38 = (float)param_2->f64_8 - ret_0x8b27132_19 * local_0x138;
-          int32_t v18 = (int32_t)((float)param_2->f64_8 / v8);
-          int32_t v19 = 0;
-          float v20 = local_0x24;
-          float v21 = local_0x20;
-          float v22 = (float)DFIntScrollerInertiaFrictionThousandths * 0.001f; // 2.35
-          float v23 = 0.0;
-          float v24 = (float)param_2->f64_8 - ret_0x8b27132_19 * local_0x138;
-          float v25 = v12;
-          float v26 = 0.0;
+          int32_t v16 = (int32_t)((float)param_2->f64_8 / v7);
+          int32_t v17 = 0;
+          float v18 = local_0x24;
+          float v19 = local_0x20;
+          float v20 = (float)DFIntScrollerInertiaFrictionThousandths * 0.001f; // 2.35
+          float v21 = 0.0;
+          float v22 = (float)param_2->f64_8 - ret_0x8b27132_19 * local_0x138;
+          float v23 = v11;
+          float v24 = 0.0;
     
-          if ((int32_t)((float)param_2->f64_8 / v8) >= 8) {
-            int64_t idx_4 = (int32_t)((float)param_2->f64_8 / v8);
+          if ((int32_t)((float)param_2->f64_8 / v7) >= 8) {
+            int64_t idx_4 = (int32_t)((float)param_2->f64_8 / v7);
             local_0x40 = local_0x24;
             local_0x130 = local_0x20;
             int32_t i_ecx_2 = ((uint32_t)(idx_4 - 8) >> 3) + 1;
@@ -182,6 +191,8 @@ Operação  : 0x663d25f: mov/math reg, [flag] ; fn=0x663cf80..0x663db39
             float xmm3_val_2 = local_0x24;
             float xmm4_val_2 = local_0x20;
             float xmm6_val = (float)DFIntScrollerInertiaFrictionThousandths * 0.001f; // 2.35
+            float v25;
+            float v26;
             float v27;
             float v28;
             float v29;
@@ -190,179 +201,177 @@ Operação  : 0x663d25f: mov/math reg, [flag] ; fn=0x663cf80..0x663db39
             float v32;
             float v33;
             float v34;
-            float v35;
-            float v36;
             do {
-              float v37 = xmm4_val_2 * xmm6_val * xmm2_val;
-              float v38 = xmm3_val_2 * xmm6_val * xmm2_val;
-              float v39 = xmm4_val_2 - v37 - (xmm4_val_2 - v37) * xmm6_val * xmm2_val;
-              float v40 = xmm3_val_2 - v38 - (xmm3_val_2 - v38) * xmm6_val * xmm2_val;
-              float v41 = v39 * xmm6_val * xmm2_val;
-              float v42 = v40 * xmm6_val * xmm2_val;
-              float v43 = v39 - v41 - (v39 - v41) * xmm6_val * xmm2_val;
-              float v44 = v40 - v42 - (v40 - v42) * xmm6_val * xmm2_val;
-              float v45 = v43 * xmm6_val * xmm2_val;
-              float v46 = v44 * xmm6_val * xmm2_val;
-              v35 = v43 - v45 - (v43 - v45) * xmm6_val * xmm2_val;
-              v34 = v44 - v46 - (v44 - v46) * xmm6_val * local_0x138;
-              v36 = v35 * xmm6_val * local_0x138;
-              v32 = v34 * local_0x2c * local_0x138;
+              float v35 = xmm4_val_2 * xmm6_val * xmm2_val;
+              float v36 = xmm3_val_2 * xmm6_val * xmm2_val;
+              float v37 = xmm4_val_2 - v35 - (xmm4_val_2 - v35) * xmm6_val * xmm2_val;
+              float v38 = xmm3_val_2 - v36 - (xmm3_val_2 - v36) * xmm6_val * xmm2_val;
+              float v39 = v37 * xmm6_val * xmm2_val;
+              float v40 = v38 * xmm6_val * xmm2_val;
+              float v41 = v37 - v39 - (v37 - v39) * xmm6_val * xmm2_val;
+              float v42 = v38 - v40 - (v38 - v40) * xmm6_val * xmm2_val;
+              float v43 = v41 * xmm6_val * xmm2_val;
+              float v44 = v42 * xmm6_val * xmm2_val;
+              v32 = v41 - v43 - (v41 - v43) * xmm6_val * xmm2_val;
+              v31 = v42 - v44 - (v42 - v44) * xmm6_val * local_0x138;
+              v33 = v32 * xmm6_val * local_0x138;
+              v29 = v31 * local_0x2c * local_0x138;
               local_0x130 = local_0x130 * local_0x138;
               local_0x130 = local_0x130 + local_0x28;
-              local_0x28 = local_0x130 + (xmm4_val_2 - v37) * local_0x138;
-              v31 = local_0x28 + v39 * local_0x138 + (v39 - v41) * local_0x138 + v43 * local_0x138 + (v43 - v45) * local_0x138 + v35 * local_0x138;
-              v30 = (v35 - v36) * local_0x138;
-              v29 = (v35 - v36) * local_0x2c;
-              local_0x28 = v31 + v30;
-              local_0x130 = v35 - v36 - v29 * local_0x138;
-              float v47 = local_0x40 * local_0x138 + local_0x30 + (xmm3_val_2 - v38) * local_0x138 + v40 * local_0x138;
-              v33 = v47 + (v40 - v42) * local_0x138 + v44 * local_0x138 + (v44 - v46) * local_0x138 + v34 * local_0x138;
-              v28 = (v34 - v32) * local_0x138;
-              v27 = (v34 - v32) * local_0x2c;
-              local_0x30 = v33 + v28;
-              local_0x40 = v34 - v32 - v27 * local_0x138;
+              local_0x28 = local_0x130 + (xmm4_val_2 - v35) * local_0x138;
+              v28 = local_0x28 + v37 * local_0x138 + (v37 - v39) * local_0x138 + v41 * local_0x138 + (v41 - v43) * local_0x138 + v32 * local_0x138;
+              v27 = (v32 - v33) * local_0x138;
+              v26 = (v32 - v33) * local_0x2c;
+              local_0x28 = v28 + v27;
+              local_0x130 = v32 - v33 - v26 * local_0x138;
+              float v45 = local_0x40 * local_0x138 + local_0x30 + (xmm3_val_2 - v36) * local_0x138 + v38 * local_0x138;
+              v30 = v45 + (v38 - v40) * local_0x138 + v42 * local_0x138 + (v42 - v44) * local_0x138 + v31 * local_0x138;
+              v25 = (v31 - v29) * local_0x138;
+              v34 = (v31 - v29) * local_0x2c;
+              local_0x30 = v30 + v25;
+              local_0x40 = v31 - v29 - v34 * local_0x138;
               i_ecx_2--;
               xmm2_val = local_0x138;
-              xmm3_val_2 = v34 - v32 - v27 * local_0x138;
-              xmm4_val_2 = v35 - v36 - v29 * local_0x138;
+              xmm3_val_2 = v31 - v29 - v34 * local_0x138;
+              xmm4_val_2 = v32 - v33 - v26 * local_0x138;
               xmm6_val = local_0x2c;
             } while (i_ecx_2 != 0);
     
-            v18 = idx_4;
-            v19 = (((uint32_t)(idx_4 - 8) >> 3) + 1) * 8;
-            v20 = v34 - v32 - v27 * local_0x138;
-            v21 = v35 - v36 - v29 * local_0x138;
-            v22 = local_0x2c;
-            v23 = v33 + v28;
-            v24 = local_0x38;
-            v25 = local_0x50;
-            v26 = v31 + v30;
+            v16 = idx_4;
+            v17 = (((uint32_t)(idx_4 - 8) >> 3) + 1) * 8;
+            v18 = v31 - v29 - v34 * local_0x138;
+            v19 = v32 - v33 - v26 * local_0x138;
+            v20 = local_0x2c;
+            v21 = v30 + v25;
+            v22 = local_0x38;
+            v23 = local_0x50;
+            v24 = v28 + v27;
           }
     
-          float v48 = v20;
-          float v49 = v21;
-          float v50 = v23;
-          float v51 = v26;
+          float v46 = v18;
+          float v47 = v19;
+          float v48 = v21;
+          float v49 = v24;
     
-          if (v19 < v18) {
-            int32_t i_eax = v18 - v19;
-            float xmm3_val = v20;
-            float xmm12_val_2 = v26;
-            float xmm4_val = v21;
-            float xmm8_val = v23;
+          if (v17 < v16) {
+            int32_t i_eax = v16 - v17;
+            float xmm3_val = v18;
+            float xmm12_val_2 = v24;
+            float xmm4_val = v19;
+            float xmm8_val = v21;
             do {
-              float v52 = xmm3_val * local_0x138 + xmm8_val;
+              float v50 = xmm3_val * local_0x138 + xmm8_val;
               i_eax--;
-              xmm3_val = xmm3_val - xmm3_val * v22 * local_0x138;
+              xmm3_val = xmm3_val - xmm3_val * v20 * local_0x138;
               xmm12_val_2 = xmm4_val * local_0x138 + xmm12_val_2;
-              xmm4_val = xmm4_val - xmm4_val * v22 * local_0x138;
-              xmm8_val = v52;
+              xmm4_val = xmm4_val - xmm4_val * v20 * local_0x138;
+              xmm8_val = v50;
             } while (i_eax != 0);
     
-            v48 = xmm3_val;
-            v49 = xmm4_val;
-            v50 = xmm8_val;
-            v51 = xmm12_val_2;
+            v46 = xmm3_val;
+            v47 = xmm4_val;
+            v48 = xmm8_val;
+            v49 = xmm12_val_2;
           }
     
-          float v53 = v49 * v22 * v24;
-          local_0x130 = v49 * v24 + v51;
-          local_0x20 = v49 - v53;
-          local_0x24 = v48 - v48 * v22 * v24;
-          local_0x134 = v48 * v24 + v50;
-          call_0x663c970(this, &local_0x130, 0, 0, v49 - v53);
-          auto v54 = this->vfunc_0x38(this, &local_0x130);
+          float v51 = v47 * v20 * v22;
+          local_0x130 = v47 * v22 + v49;
+          local_0x20 = v47 - v51;
+          local_0x24 = v46 - v46 * v20 * v22;
+          local_0x134 = v46 * v22 + v48;
+          call_0x663c970(this, &local_0x130, 0, 0, v47 - v51);
+          auto vret_21 = this->vfunc_0x38(this, &local_0x130); // -> RBX::ScrollingFrame::fn_0x65af9b0
           uint64_t local_0x4c;
           auto* f_8_4 = this->f32_8;
     
-          if (!isnan(local_0x48) && !isnan(v54->f32_0) && local_0x48 == v54->f32_0 && !isnan(local_0x4c) && !isnan(v54->f32_4) && local_0x4c == v54->f32_4) {
+          if (!isnan(local_0x48) && !isnan(vret_21->f32_0) && local_0x48 == vret_21->f32_0 && !isnan(local_0x4c) && !isnan(vret_21->f32_4) && local_0x4c == vret_21->f32_4) {
             local_0x20 = 0;
             f_8_4->u64_0 = 0;
           } else {
-            float v55 = v48 * v24 + v50;
-            float v56 = v49 * v24 + v51;
-            float v57 = v55 * v55 + v56 * v56;
-            float v58;
+            float v52 = v46 * v22 + v48;
+            float v53 = v47 * v22 + v49;
+            float v54 = v52 * v52 + v53 * v53;
+            float v55;
     
-            if (v57 >= 0.0) {
-              v58 = sqrtf(v57);
+            if (v54 >= 0.0) {
+              v55 = sqrtf(v54);
             } else {
-              v58 = api-ms-win-crt-math-l1-1-0!sqrtf(v57);
+              ret_0x8b27120_22 = api-ms-win-crt-math-l1-1-0!sqrtf(v54);
+              v55 = ret_0x8b27120_22;
             }
     
-            if (v58 < 0.3f) {
+            if (v55 < 0.3f) {
               local_0x20 = 0;
               f_8_4->u64_0 = 0;
             }
           }
     
-          v16 = local_0x34;
-          v17 = v25;
+          v14 = local_0x34;
+          v15 = v23;
         }
     
-        if (!isnan(local_0x20) && !isnan(v17) && local_0x20 == v17) {
-          if (isnan(local_0x24) || isnan(v16) || local_0x24 != v16) {
-            this->vfunc_0x80(this, &local_0x20);
+        if (!isnan(local_0x20) && !isnan(v15) && local_0x20 == v15) {
+          if (isnan(local_0x24) || isnan(v14) || local_0x24 != v14) {
+            this->vfunc_0x80(this, &local_0x20); // -> RBX::ScrollingFrame::fn_0x86a0f0
             L_0x663dad0:
-            this->vfunc_0x68(this);
+            this->vfunc_0x68(this); // -> RBX::ScrollingFrame::fn_0x86a0d0
           }
     
           return;
         }
     
-        this->vfunc_0x80(this, &local_0x20);
-        this->vfunc_0x68(this);
+        this->vfunc_0x80(this, &local_0x20); // -> RBX::ScrollingFrame::fn_0x86a0f0
+        this->vfunc_0x68(this); // -> RBX::ScrollingFrame::fn_0x86a0d0
       } else {
         auto* f_8_5 = this->f32_8;
-        float v59 = f_8_5->s32_34;
-        float v60 = f_8_5->u64_30;
+        float v56 = f_8_5->s32_34;
+        float v57 = f_8_5->u64_30;
     
         if (f_8_5->u8_1 != 0 && !isnan(f_8_5->u64_30) && f_8_5->u64_30 == 0.0 && !isnan(f_8_5->s32_34) && f_8_5->s32_34 == 0.0) {
           float prev_34 = f_8_5->s32_34;
           float prev_30 = f_8_5->u64_30;
-          auto v61 = this->vfunc_0x38(this, &local_0x50);
-          this->f32_8->u64_30 = v61->f32_0 * 5.0f;
-          this->f32_8->s32_34 = v61->f32_4 * 5.0f;
-          v59 = prev_34;
-          v60 = prev_30;
+          auto vret_6 = this->vfunc_0x38(this, &local_0x50); // -> RBX::ScrollingFrame::fn_0x65af9b0
+          this->f32_8->u64_30 = vret_6->f32_0 * 5.0f;
+          this->f32_8->s32_34 = vret_6->f32_4 * 5.0f;
+          v56 = prev_34;
+          v57 = prev_30;
         }
     
-        int32_t v62 = 0;
-        void* v63 = 0;
+        int32_t v58 = 0;
+        void* v59 = 0;
+        float v60;
+        int32_t v61;
+        float v62;
+        float v63;
         float v64;
-        int64_t ret_0x8b27132_8;
-        int32_t v65;
-        float v66;
-        float v67;
-        float v68;
         int64_t idx_3;
         int32_t i_edx;
-        int32_t v69;
         float xmm10_val;
+        int32_t v65;
+        float v66;
         float xmm12_val;
-        float v70;
-        float v71;
-        int32_t i_ecx;
+        float v67;
         float xmm10_val_2;
+        int32_t i_ecx;
         float xmm12_val_3;
     
         if (!isnan(this->f32_8->u64_30) && this->f32_8->u64_30 == 0.0) {
-          int32_t atomic_12;
           int32_t atomic_14;
+          int32_t atomic_12;
           auto* f_8_6 = this->f32_8;
     
           if (!isnan(f_8_6->s32_34) && f_8_6->s32_34 == 0.0) {
-            v63 = local_0x130;
+            v59 = local_0x130;
             L_0x663d718:
-            if (((uint8_t)v62 & 0x2) != 0 && v63) {
-              atomic_12 = atomic_fetch_sub(&v63->s32_8, 1);
+            if (((uint8_t)v58 & 0x2) != 0 && v59) {
+              atomic_12 = atomic_fetch_sub(&v59->s32_8, 1);
     
               if (atomic_12 == 1) {
-                v63->vfunc_0x0(v63);
-                atomic_14 = atomic_fetch_sub(&v63->s32_c, 1);
+                v59->vfunc_0x0(v59);
+                atomic_14 = atomic_fetch_sub(&v59->s32_c, 1);
     
                 if (atomic_14 == 1) {
-                  v63->vfunc_0x8(v63);
+                  v59->vfunc_0x8(v59);
                 }
               }
             }
@@ -372,17 +381,17 @@ Operação  : 0x663d25f: mov/math reg, [flag] ; fn=0x663cf80..0x663db39
             }
           } else {
             if (this->f32_8->u64_18 != 0) {
-              v62 = 2;
+              v58 = 2;
     
-              if (((uint8_t)v62 & 0x2) != 0 && v63) {
-                atomic_12 = atomic_fetch_sub(&v63->s32_8, 1);
+              if (((uint8_t)v58 & 0x2) != 0 && v59) {
+                atomic_12 = atomic_fetch_sub(&v59->s32_8, 1);
     
                 if (atomic_12 == 1) {
-                  v63->vfunc_0x0(v63);
-                  atomic_14 = atomic_fetch_sub(&v63->s32_c, 1);
+                  v59->vfunc_0x0(v59);
+                  atomic_14 = atomic_fetch_sub(&v59->s32_c, 1);
     
                   if (atomic_14 == 1) {
-                    v63->vfunc_0x8(v63);
+                    v59->vfunc_0x8(v59);
                   }
                 }
               }
@@ -393,107 +402,108 @@ Operação  : 0x663d25f: mov/math reg, [flag] ; fn=0x663cf80..0x663db39
                 f_8_7->u64_38 = 0;
               }
             } else {
-              this->vfunc_0x38(this, &local_0x138);
+              this->vfunc_0x38(this, &local_0x138); // -> RBX::ScrollingFrame::fn_0x65af9b0
               ret_0x8b27132_8 = api-ms-win-crt-math-l1-1-0!floorf();
-              v64 = ret_0x8b27132_8 * (float)DFIntScrollerInertiaGranuleMicroseconds * 1e-06f; // 8500
-              v69 = 0;
-              v65 = (int32_t)((float)param_2->f64_8 / v8);
-              v66 = (float)DFIntScrollerInertiaGranuleMicroseconds * 1e-06f; // 8500
-              v67 = 0.0;
-              v68 = 0.0;
+              v60 = ret_0x8b27132_8 * (float)DFIntScrollerInertiaGranuleMicroseconds * 1e-06f; // 8500
+              v65 = 0;
+              v61 = (int32_t)((float)param_2->f64_8 / v7);
+              v62 = (float)DFIntScrollerInertiaGranuleMicroseconds * 1e-06f; // 8500
+              v63 = 0.0;
+              v64 = 0.0;
     
-              if ((int32_t)((float)param_2->f64_8 / v8) >= 4) {
-                idx_3 = (int32_t)((float)param_2->f64_8 / v8);
+              if ((int32_t)((float)param_2->f64_8 / v7) >= 4) {
+                idx_3 = (int32_t)((float)param_2->f64_8 / v7);
                 i_edx = ((uint32_t)(idx_3 - 4) >> 2) + 1;
                 xmm10_val = 0.0;
                 xmm12_val = 0.0;
                 L_0x663d7f0:
-                float v72;
+                float v68;
                 do {
-                  v72 = (float)DFIntScrollerInertiaGranuleMicroseconds * 1e-06f; // 8500
-                  float v73 = (float)DFIntScrollerInertiaFrictionThousandths * 0.001f * this->f32_8->u64_30; // 2.35
-                  float v74 = v72 * this->f32_8->u64_30 + xmm12_val;
-                  this->f32_8->u64_30 = this->f32_8->u64_30 - v73 * v72;
-                  float v75 = this->f32_8->s32_34 * v72 + xmm10_val;
-                  float v76 = (float)DFIntScrollerInertiaFrictionThousandths * 0.001f * this->f32_8->s32_34; // 2.35
-                  this->f32_8->s32_34 = this->f32_8->s32_34 - v76 * v72;
+                  v68 = (float)DFIntScrollerInertiaGranuleMicroseconds * 1e-06f; // 8500
+                  float v69 = (float)DFIntScrollerInertiaFrictionThousandths * 0.001f * this->f32_8->u64_30; // 2.35
+                  float v70 = v68 * this->f32_8->u64_30 + xmm12_val;
+                  this->f32_8->u64_30 = this->f32_8->u64_30 - v69 * v68;
+                  float v71 = this->f32_8->s32_34 * v68 + xmm10_val;
+                  float v72 = (float)DFIntScrollerInertiaFrictionThousandths * 0.001f * this->f32_8->s32_34; // 2.35
+                  this->f32_8->s32_34 = this->f32_8->s32_34 - v72 * v68;
                   float prev_0x30_7 = this->f32_8->u64_30;
-                  this->f32_8->u64_30 = this->f32_8->u64_30 - v73 * v72;
+                  this->f32_8->u64_30 = this->f32_8->u64_30 - v69 * v68;
                   float prev_0x34_8 = this->f32_8->s32_34;
-                  this->f32_8->s32_34 = this->f32_8->s32_34 - v76 * v72;
-                  float v77 = v74 + v72 * prev_0x30_7;
-                  float v78 = v75 + prev_0x34_8 * v72;
+                  this->f32_8->s32_34 = this->f32_8->s32_34 - v72 * v68;
+                  float v73 = v70 + v68 * prev_0x30_7;
+                  float v74 = v71 + prev_0x34_8 * v68;
                   float prev_0x30_9 = this->f32_8->u64_30;
-                  this->f32_8->u64_30 = this->f32_8->u64_30 - v73 * v72;
+                  this->f32_8->u64_30 = this->f32_8->u64_30 - v69 * v68;
                   float prev_0x34_10 = this->f32_8->s32_34;
-                  this->f32_8->s32_34 = this->f32_8->s32_34 - v76 * v72;
-                  float v79 = v77 + v72 * prev_0x30_9;
-                  float v80 = v78 + prev_0x34_10 * v72;
+                  this->f32_8->s32_34 = this->f32_8->s32_34 - v72 * v68;
+                  float v75 = v73 + v68 * prev_0x30_9;
+                  float v76 = v74 + prev_0x34_10 * v68;
                   float prev_0x30_11 = this->f32_8->u64_30;
-                  this->f32_8->u64_30 = this->f32_8->u64_30 - v73 * v72;
+                  this->f32_8->u64_30 = this->f32_8->u64_30 - v69 * v68;
                   float prev_0x34_12 = this->f32_8->s32_34;
-                  this->f32_8->s32_34 = this->f32_8->s32_34 - v76 * v72;
+                  this->f32_8->s32_34 = this->f32_8->s32_34 - v72 * v68;
                   i_edx--;
-                  xmm10_val = v80 + v72 * prev_0x34_12;
-                  xmm12_val = v79 + v72 * prev_0x30_11;
+                  xmm10_val = v76 + v68 * prev_0x34_12;
+                  xmm12_val = v75 + v68 * prev_0x30_11;
                 } while (i_edx != 0);
     
-                v69 = (((uint32_t)(idx_3 - 4) >> 2) + 1) * 4;
-                v65 = idx_3;
-                v66 = v72;
-                v67 = xmm10_val;
-                v68 = xmm12_val;
+                v65 = (((uint32_t)(idx_3 - 4) >> 2) + 1) * 4;
+                v61 = idx_3;
+                v62 = v68;
+                v63 = xmm10_val;
+                v64 = xmm12_val;
               }
     
-              v70 = v67;
-              v71 = v68;
+              v66 = v63;
+              v67 = v64;
     
-              if (v69 < v65) {
-                i_ecx = v65 - v69;
-                xmm10_val_2 = v67;
-                xmm12_val_3 = v68;
+              if (v65 < v61) {
+                i_ecx = v61 - v65;
+                xmm10_val_2 = v63;
+                xmm12_val_3 = v64;
                 L_0x663d972:
                 do {
-                  float v81 = v66 * this->f32_8->s32_34 + xmm10_val_2;
-                  float v82 = v66 * this->f32_8->u64_30 + xmm12_val_3;
-                  this->f32_8->u64_30 = this->f32_8->u64_30 - (float)DFIntScrollerInertiaFrictionThousandths * 0.001f * this->f32_8->u64_30 * v66; // 2.35
-                  this->f32_8->s32_34 = this->f32_8->s32_34 - this->f32_8->s32_34 * (float)DFIntScrollerInertiaFrictionThousandths * 0.001f * v66; // 2.35
+                  float v77 = v62 * this->f32_8->s32_34 + xmm10_val_2;
+                  float v78 = v62 * this->f32_8->u64_30 + xmm12_val_3;
+                  this->f32_8->u64_30 = this->f32_8->u64_30 - (float)DFIntScrollerInertiaFrictionThousandths * 0.001f * this->f32_8->u64_30 * v62; // 2.35
+                  this->f32_8->s32_34 = this->f32_8->s32_34 - this->f32_8->s32_34 * (float)DFIntScrollerInertiaFrictionThousandths * 0.001f * v62; // 2.35
                   i_ecx--;
-                  xmm10_val_2 = v81;
-                  xmm12_val_3 = v82;
+                  xmm10_val_2 = v77;
+                  xmm12_val_3 = v78;
                 } while (i_ecx != 0);
     
-                v70 = xmm10_val_2;
-                v71 = xmm12_val_3;
+                v66 = xmm10_val_2;
+                v67 = xmm12_val_3;
               }
     
               L_0x663d9d9:
-              float v83 = (float)param_2->f64_8 - v64;
-              local_0x134 = v83 * this->f32_8->s32_34 + v70;
-              local_0x130 = this->f32_8->u64_30 * v83 + v71;
+              float v79 = (float)param_2->f64_8 - v60;
+              local_0x134 = v79 * this->f32_8->s32_34 + v66;
+              local_0x130 = this->f32_8->u64_30 * v79 + v67;
               float prev_0x30_15 = this->f32_8->u64_30;
-              this->f32_8->u64_30 = this->f32_8->u64_30 - this->f32_8->u64_30 * (float)DFIntScrollerInertiaFrictionThousandths * 0.001f * v83; // 2.35
+              this->f32_8->u64_30 = this->f32_8->u64_30 - this->f32_8->u64_30 * (float)DFIntScrollerInertiaFrictionThousandths * 0.001f * v79; // 2.35
               float prev_0x34_16 = this->f32_8->s32_34;
-              this->f32_8->s32_34 = this->f32_8->s32_34 - this->f32_8->s32_34 * (float)DFIntScrollerInertiaFrictionThousandths * 0.001f * v83; // 2.35
+              this->f32_8->s32_34 = this->f32_8->s32_34 - this->f32_8->s32_34 * (float)DFIntScrollerInertiaFrictionThousandths * 0.001f * v79; // 2.35
               call_0x663c970(this, &local_0x130);
-              auto v84 = this->vfunc_0x38(this, &local_0x130);
+              auto vret_10 = this->vfunc_0x38(this, &local_0x130); // -> RBX::ScrollingFrame::fn_0x65af9b0
     
-              if (!isnan(local_0x138) && !isnan(v84->f32_0) && local_0x138 == v84->f32_0 && !isnan(local_0x13c) && !isnan(v84->f32_4) && local_0x13c == v84->f32_4) {
+              if (!isnan(local_0x138) && !isnan(vret_10->f32_0) && local_0x138 == vret_10->f32_0 && !isnan(local_0x13c) && !isnan(vret_10->f32_4) && local_0x13c == vret_10->f32_4) {
                 this->f32_8->u64_30 = 0;
                 this->f32_8->u64_0 = 0;
               } else {
-                float v85 = v83 * prev_0x34_16 + v70;
-                float v86 = prev_0x30_15 * v83 + v71;
-                float v87 = v85 * v85 + v86 * v86;
-                float v88;
+                float v80 = v79 * prev_0x34_16 + v66;
+                float v81 = prev_0x30_15 * v79 + v67;
+                float v82 = v80 * v80 + v81 * v81;
+                float v83;
     
-                if (v87 >= 0.0) {
-                  v88 = sqrtf(v87);
+                if (v82 >= 0.0) {
+                  v83 = sqrtf(v82);
                 } else {
-                  v88 = api-ms-win-crt-math-l1-1-0!sqrtf(v87);
+                  ret_0x8b27120_11 = api-ms-win-crt-math-l1-1-0!sqrtf(v82);
+                  v83 = ret_0x8b27120_11;
                 }
     
-                if (v88 < 0.3f) {
+                if (v83 < 0.3f) {
                   this->f32_8->u64_30 = 0;
                   this->f32_8->u64_0 = 0;
                 }
@@ -501,33 +511,33 @@ Operação  : 0x663d25f: mov/math reg, [flag] ; fn=0x663cf80..0x663db39
             }
           }
         } else if (this->f32_8->u64_18 != 0) {
-          v62 = 2;
+          v58 = 2;
           goto L_0x663d718;
         } else {
-          this->vfunc_0x38(this, &local_0x138);
+          this->vfunc_0x38(this, &local_0x138); // -> RBX::ScrollingFrame::fn_0x65af9b0
           ret_0x8b27132_8 = api-ms-win-crt-math-l1-1-0!floorf();
-          v64 = ret_0x8b27132_8 * (float)DFIntScrollerInertiaGranuleMicroseconds * 1e-06f; // 8500
-          v69 = 0;
-          v65 = (int32_t)((float)param_2->f64_8 / v8);
-          v66 = (float)DFIntScrollerInertiaGranuleMicroseconds * 1e-06f; // 8500
-          v67 = 0.0;
-          v68 = 0.0;
+          v60 = ret_0x8b27132_8 * (float)DFIntScrollerInertiaGranuleMicroseconds * 1e-06f; // 8500
+          v65 = 0;
+          v61 = (int32_t)((float)param_2->f64_8 / v7);
+          v62 = (float)DFIntScrollerInertiaGranuleMicroseconds * 1e-06f; // 8500
+          v63 = 0.0;
+          v64 = 0.0;
     
-          if ((int32_t)((float)param_2->f64_8 / v8) >= 4) {
-            idx_3 = (int32_t)((float)param_2->f64_8 / v8);
+          if ((int32_t)((float)param_2->f64_8 / v7) >= 4) {
+            idx_3 = (int32_t)((float)param_2->f64_8 / v7);
             i_edx = ((uint32_t)(idx_3 - 4) >> 2) + 1;
             xmm10_val = 0.0;
             xmm12_val = 0.0;
             goto L_0x663d7f0;
           }
     
-          v70 = v67;
-          v71 = v68;
+          v66 = v63;
+          v67 = v64;
     
-          if (v69 < v65) {
-            i_ecx = v65 - v69;
-            xmm10_val_2 = v67;
-            xmm12_val_3 = v68;
+          if (v65 < v61) {
+            i_ecx = v61 - v65;
+            xmm10_val_2 = v63;
+            xmm12_val_3 = v64;
             goto L_0x663d972;
           }
     
@@ -536,7 +546,7 @@ Operação  : 0x663d25f: mov/math reg, [flag] ; fn=0x663cf80..0x663db39
     
         auto* f_8_8 = this->f32_8;
     
-        if (isnan(f_8_8->u64_30) || isnan(v60) || f_8_8->u64_30 != v60 || isnan(f_8_8->s32_34) || isnan(v59) || f_8_8->s32_34 != v59) {
+        if (isnan(f_8_8->u64_30) || isnan(v57) || f_8_8->u64_30 != v57 || isnan(f_8_8->s32_34) || isnan(v56) || f_8_8->s32_34 != v56) {
           goto L_0x663dad0;
         }
       }
@@ -1299,12 +1309,12 @@ Operação  : 0x663d25f: mov/math reg, [flag] ; fn=0x663cf80..0x663db39
   
   === [Sub-Rotina Chamada: 0x663cd00..0x663cd8d via call @0x663d094 (Direct Engine Sub-Call)] ===
     // Flags: FFlagDMCTMigrateScrollingFrame(true)
-    struct SubObj_0x663cd00 {
+    struct RBX::IScroller {
       /* +0x0 */ uint64_t u64_0;
       /* +0x8 */ void*   ptr_8;
     };
     
-    void SubObj_0x663cd00::func_0x663cd00(SubObj_0x663cd00* this, int64_t param_2) {
+    void RBX::IScroller::func_0x663cd00(RBX::IScroller* this, int64_t param_2) {
       uint64_t local_0x24;
     
       if (FFlagDMCTMigrateScrollingFrame) { // current: true
@@ -1458,7 +1468,8 @@ Operação  : 0x663d25f: mov/math reg, [flag] ; fn=0x663cf80..0x663db39
         if (v10 >= 0.0) {
           v11 = sqrtf(v10);
         } else {
-          v11 = api-ms-win-crt-math-l1-1-0!sqrtf(v10);
+          ret_0x8b27120_7 = api-ms-win-crt-math-l1-1-0!sqrtf(v10);
+          v11 = ret_0x8b27120_7;
         }
     
         if (v11 > 0.0) {
@@ -1607,6 +1618,26 @@ Operação  : 0x663d25f: mov/math reg, [flag] ; fn=0x663cf80..0x663db39
     0x663cb6b | 48 83 c4 50                        | add rsp, 0x50
     0x663cb6f | 5f                                 | pop rdi
     0x663cb70 | c3                                 | ret
+  
+  === [Estrutura RTTI & VTable da Classe (RBX::ScrollingFrame)] ===
+    VTable  : 0xa902ef8 (offset +0x0, 128 slots virtuais)
+    Herança : RBX::GuiObject, RBX::Reflection::Described, RBX::GuiBase2d, RBX::GuiBase, RBX::Instance, RBX::Object, RBX::DescribedBase, RBX::EventSource, RBX::enable_shared_from_this (+0x8), RBX::GuidItem (+0x28), RBX::ObjectProp (+0x38), RBX::Noncopyable (+0x38), RBX::Diagnostics::Countable (+0x58)
+    +0x0 -> fn_0x65ada40
+    +0x8 -> fn_0x3422160
+    +0x10 -> fn_0x3419dc0
+    +0x18 -> fn_0x34a0710
+    +0x20 -> fn_0x828c40
+    +0x28 -> fn_0x6546fa0
+    +0x30 -> fn_0x81ca70
+    +0x38 -> fn_0x65af9b0
+    +0x40 -> fn_0x34a0080
+    +0x48 -> fn_0xf2a620
+    +0x50 -> fn_0x34953e0
+    +0x58 -> fn_0x6547140
+    +0x60 -> fn_0x820c40
+    +0x68 -> fn_0x86a0d0
+    +0x70 -> fn_0x86a190
+    +0x78 -> fn_0x34a2080
 
 [Strings .rdata na função]
   (Nenhuma string literal direta neste bloco)
@@ -1615,9 +1646,11 @@ Operação  : 0x663d25f: mov/math reg, [flag] ; fn=0x663cf80..0x663db39
   * FFlagScrollerDeferTouchScrollToFrameEnd = false (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagScrollerDeferTouchScrollToFrameEnd.txt
   * FFlagDMCTMigrateScrollingFrame = true (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagDMCTMigrateScrollingFrame.txt
   * DFIntScrollerInertiaGranuleMicroseconds = 8500 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntScrollerInertiaGranuleMicroseconds.txt
-  * FFlagScrollerDontCumulateDragEventsWithinFrame = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagScrollerDontCumulateDragEventsWithinFrame.txt
-  * FFlagScrollerUsePlatformVelocity = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagScrollerUsePlatformVelocity.txt
-  * FFlagScrollerUseNativeIOSPanVelocity = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagScrollerUseNativeIOSPanVelocity.txt
-  * DFIntScrollerInertiaOldestTouchAllowedMS = 300 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntScrollerInertiaOldestTouchAllowedMS.txt
-  * DFIntScrollerTouchVelocityFactorThousandths = 1300 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntScrollerTouchVelocityFactorThousandths.txt
-  * DFIntScrollerInertiaAddVelocityThreshold = 2000 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntScrollerInertiaAddVelocityThreshold.txt
+
+[Flags vizinhas em .data (mesma TU / link-order)]
+  * FFlagScrollerDontCumulateDragEventsWithinFrame = false (default)
+  * FFlagScrollerUsePlatformVelocity = false (default)
+  * FFlagScrollerUseNativeIOSPanVelocity = false (default)
+  * DFIntScrollerInertiaOldestTouchAllowedMS = 300 (default)
+  * DFIntScrollerTouchVelocityFactorThousandths = 1300 (default)
+  * DFIntScrollerInertiaAddVelocityThreshold = 2000 (default)

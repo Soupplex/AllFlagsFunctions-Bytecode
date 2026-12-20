@@ -31,12 +31,13 @@ Operação  : 0x561f53f: cmp byte [flag], imm8 ; fn=0x561f410..0x561f8b2
       uint64_t local_0x30;
     
       if (global_0xeeebf10 > (__readgsqword(0x58)[global_0xefa29f8 * 8])[40]) {
-        call_0x12e0(&sym_0xeeebf10);
+        _Init_thread_header(&sym_0xeeebf10);
     
         if (global_0xeeebf10 == -1) {
           local_0x30 = "Render";
-          global_0xeeebf08 = call_0x35376d0("Render", "readTask", -1, 255);
-          call_0x13b0(&sym_0xeeebf10);
+          ret_0x35376d0_2 = call_0x35376d0("Render", "readTask", -1, 255);
+          global_0xeeebf08 = ret_0x35376d0_2;
+          _Init_thread_footer(&sym_0xeeebf10);
         }
       }
     
@@ -98,7 +99,6 @@ Operação  : 0x561f53f: cmp byte [flag], imm8 ; fn=0x561f410..0x561f8b2
               do {
                 int64_t v1 = i_ecx;
                 int32_t v2 = 0;
-                int64_t ret_0x33e5cc0_23;
     
                 if ((DFIntSpinMutexAttemptsBeforeYield > 0 ? DFIntSpinMutexAttemptsBeforeYield : 1) <= 0) {
                   ret_0x33e5cc0_23 = call_0x33e5cc0(v1, v2);
@@ -616,7 +616,7 @@ Operação  : 0x561f53f: cmp byte [flag], imm8 ; fn=0x561f410..0x561f8b2
     0x561f846 | c3                                 | ret
     L_0x561f847:
     0x561f847 | 48 8d 0d c2 c6 8c 09               | lea rcx, [rip + 0x98cc6c2] ; [0xeeebf10]
-    0x561f84e | e8 8d 1a 9e fa                     | call 0x12e0
+    0x561f84e | e8 8d 1a 9e fa                     | call 0x12e0 ; _Init_thread_header
     0x561f853 | 39 1d b7 c6 8c 09                  | cmp dword ptr [rip + 0x98cc6b7], ebx ; [0xeeebf10]
     0x561f859 | 0f 85 52 fc ff ff                  | jne 0x561f4b1
     0x561f85f | 48 8d 05 f7 3e 02 05               | lea rax, [rip + 0x5023ef7] ; "readTask"
@@ -632,7 +632,7 @@ Operação  : 0x561f53f: cmp byte [flag], imm8 ; fn=0x561f410..0x561f8b2
     0x561f895 | e8 36 7e f1 fd                     | call 0x35376d0
     0x561f89a | 48 89 05 67 c6 8c 09               | mov qword ptr [rip + 0x98cc667], rax ; [0xeeebf08]
     0x561f8a1 | 48 8d 0d 68 c6 8c 09               | lea rcx, [rip + 0x98cc668] ; [0xeeebf10]
-    0x561f8a8 | e8 03 1b 9e fa                     | call 0x13b0
+    0x561f8a8 | e8 03 1b 9e fa                     | call 0x13b0 ; _Init_thread_footer
     0x561f8ad | e9 ff fb ff ff                     | jmp 0x561f4b1
   
   === [Sub-Rotina Chamada: 0x5627270..0x562763a via call @0x561f554 (Direct Engine Sub-Call)] ===
@@ -645,11 +645,12 @@ Operação  : 0x561f53f: cmp byte [flag], imm8 ; fn=0x561f410..0x561f8b2
     
     void SubObj_0x5627270::func_0x5627270(SubObj_0x5627270* this, void* param_2, void* param_3, int64_t param_4) {
       if (global_0xeeebeb0 > (__readgsqword(0x58)[global_0xefa29f8 * 8])[40]) {
-        call_0x12e0(&sym_0xeeebeb0);
+        _Init_thread_header(&sym_0xeeebeb0);
     
         if (global_0xeeebeb0 == -1) {
-          global_0xeeebea8 = call_0x35376d0("Render", "readChunk_async", -1, 255);
-          call_0x13b0(&sym_0xeeebeb0);
+          ret_0x35376d0_2 = call_0x35376d0("Render", "readChunk_async", -1, 255);
+          global_0xeeebea8 = ret_0x35376d0_2;
+          _Init_thread_footer(&sym_0xeeebeb0);
         }
       }
     
@@ -703,7 +704,7 @@ Operação  : 0x561f53f: cmp byte [flag], imm8 ; fn=0x561f410..0x561f8b2
       uint64_t local_0x130;
       auto* f_c0_2 = this->ptr_c0;
       auto v2 = f_c0_2->vfunc_0x28(f_c0_2, &local_0x130, &local_0x80, &local_0xa0, this->u8_d);
-      auto ret_0x42b4530_7 = call_0x42b4530(56);
+      ret_0x42b4530_7 = call_0x42b4530(56);
       int64_t v3 = ret_0x42b4530_7;
     
       if (ret_0x42b4530_7 != 0) {
@@ -753,7 +754,7 @@ Operação  : 0x561f53f: cmp byte [flag], imm8 ; fn=0x561f410..0x561f8b2
       void* prev_u64_f0 = this->u64_f0;
       uint64_t local_0x178;
       call_0x54f0870(&local_0x178, this);
-      auto ret_0x42b4b40_16 = call_0x42b4b40(320, 8);
+      ret_0x42b4b40_16 = call_0x42b4b40(320, 8);
       auto local_0x160 = param_2->ptr_8;
       auto local_0x170 = param_3->ptr_8;
       call_0x561cda0(ret_0x42b4b40_16, &local_0x158);
@@ -981,7 +982,7 @@ Operação  : 0x561f53f: cmp byte [flag], imm8 ; fn=0x561f410..0x561f8b2
     0x56275ca | c3                                 | ret
     L_0x56275cb:
     0x56275cb | 48 8d 0d de 48 8c 09               | lea rcx, [rip + 0x98c48de] ; [0xeeebeb0]
-    0x56275d2 | e8 09 9d 9d fa                     | call 0x12e0
+    0x56275d2 | e8 09 9d 9d fa                     | call 0x12e0 ; _Init_thread_header
     0x56275d7 | 83 3d d2 48 8c 09 ff               | cmp dword ptr [rip + 0x98c48d2], -0x1 ; [0xeeebeb0]
     0x56275de | 0f 85 ef fc ff ff                  | jne 0x56272d3
     0x56275e4 | 48 8d 05 87 bc 01 05               | lea rax, [rip + 0x501bc87] ; "readChunk_async"
@@ -997,7 +998,7 @@ Operação  : 0x561f53f: cmp byte [flag], imm8 ; fn=0x561f410..0x561f8b2
     0x562761d | e8 ae 00 f1 fd                     | call 0x35376d0
     0x5627622 | 48 89 05 7f 48 8c 09               | mov qword ptr [rip + 0x98c487f], rax ; [0xeeebea8]
     0x5627629 | 48 8d 0d 80 48 8c 09               | lea rcx, [rip + 0x98c4880] ; [0xeeebeb0]
-    0x5627630 | e8 7b 9d 9d fa                     | call 0x13b0
+    0x5627630 | e8 7b 9d 9d fa                     | call 0x13b0 ; _Init_thread_footer
     0x5627635 | e9 99 fc ff ff                     | jmp 0x56272d3
   
   === [Sub-Rotina Chamada: 0x56261b0..0x562680c via call @0x561f565 (Direct Engine Sub-Call)] ===
@@ -1008,11 +1009,12 @@ Operação  : 0x561f53f: cmp byte [flag], imm8 ; fn=0x561f410..0x561f8b2
     
     auto SubObj_0x56261b0::func_0x56261b0(SubObj_0x56261b0* this, void* param_2) {
       if (global_0xeeebea0 > (__readgsqword(0x58)[global_0xefa29f8 * 8])[40]) {
-        call_0x12e0(&sym_0xeeebea0);
+        _Init_thread_header(&sym_0xeeebea0);
     
         if (global_0xeeebea0 == -1) {
-          global_0xeeebe98 = call_0x35376d0("Render", "readChunk", -1, 255);
-          call_0x13b0(&sym_0xeeebea0);
+          ret_0x35376d0_2 = call_0x35376d0("Render", "readChunk", -1, 255);
+          global_0xeeebe98 = ret_0x35376d0_2;
+          _Init_thread_footer(&sym_0xeeebea0);
         }
       }
     
@@ -1067,7 +1069,7 @@ Operação  : 0x561f53f: cmp byte [flag], imm8 ; fn=0x561f410..0x561f8b2
           call_0xd7ea80(&local_0x260, &local_0x1e0);
         }
     
-        auto ret_0x4a54b40_12 = call_0x4a54b40(param_2->ptr_c0);
+        ret_0x4a54b40_12 = call_0x4a54b40(param_2->ptr_c0);
         uint64_t local_0x120 = std::bit_cast<double>(param_2->u64_20);
         float local_0x60 = std::bit_cast<double>((float)((int32_t)4 >> (uint8_t)ret_0x4a54b40_12) * (float)local_0x120);
         local_0x2b8 = (float)param_2->u64_10 * (float)((int32_t)4 >> (uint8_t)ret_0x4a54b40_12);
@@ -1078,7 +1080,7 @@ Operação  : 0x561f53f: cmp byte [flag], imm8 ; fn=0x561f410..0x561f8b2
         }
     
         uint64_t local_0x1b0;
-        auto ret_0x5621540_13 = call_0x5621540(&local_0x1b0, &local_0x68, v1, ret_0x4a54b40_12);
+        ret_0x5621540_13 = call_0x5621540(&local_0x1b0, &local_0x68, v1, ret_0x4a54b40_12);
         local_0x2d0 = ret_0x5621540_13->u64_0;
         local_0x2e0 = ret_0x5621540_13->u64_10;
         int64_t local_0x118 = param_2->u64_18;
@@ -1580,7 +1582,7 @@ Operação  : 0x561f53f: cmp byte [flag], imm8 ; fn=0x561f410..0x561f8b2
     0x562679c | c3                                 | ret
     L_0x562679d:
     0x562679d | 48 8d 0d fc 56 8c 09               | lea rcx, [rip + 0x98c56fc] ; [0xeeebea0]
-    0x56267a4 | e8 37 ab 9d fa                     | call 0x12e0
+    0x56267a4 | e8 37 ab 9d fa                     | call 0x12e0 ; _Init_thread_header
     0x56267a9 | 83 3d f0 56 8c 09 ff               | cmp dword ptr [rip + 0x98c56f0], -0x1 ; [0xeeebea0]
     0x56267b0 | 0f 85 62 fa ff ff                  | jne 0x5626218
     0x56267b6 | 48 8d 05 4c 97 02 05               | lea rax, [rip + 0x502974c] ; "readChunk"
@@ -1596,7 +1598,7 @@ Operação  : 0x561f53f: cmp byte [flag], imm8 ; fn=0x561f410..0x561f8b2
     0x56267ef | e8 dc 0e f1 fd                     | call 0x35376d0
     0x56267f4 | 48 89 05 9d 56 8c 09               | mov qword ptr [rip + 0x98c569d], rax ; [0xeeebe98]
     0x56267fb | 48 8d 0d 9e 56 8c 09               | lea rcx, [rip + 0x98c569e] ; [0xeeebea0]
-    0x5626802 | e8 a9 ab 9d fa                     | call 0x13b0
+    0x5626802 | e8 a9 ab 9d fa                     | call 0x13b0 ; _Init_thread_footer
     0x5626807 | e9 0c fa ff ff                     | jmp 0x5626218
   
   === [Sub-Rotina Chamada: 0x54f0600..0x54f086b via call @0x561f597 (Direct Engine Sub-Call)] ===
@@ -1913,10 +1915,12 @@ Operação  : 0x561f53f: cmp byte [flag], imm8 ; fn=0x561f410..0x561f8b2
   * FFlagSmoothClusterChunkGenMoveVoxelBoxes = true (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagSmoothClusterChunkGenMoveVoxelBoxes.txt
   * DFIntSpinMutexAttemptsBeforeYield = 8 (default, atual = 64)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntSpinMutexAttemptsBeforeYield.txt
   * FFlagDebugGridNoiseChannel = false (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagDebugGridNoiseChannel.txt
-  * FStringTextureFormatFilterString = "" (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FStringTextureFormatFilterString.txt
-  * FFlagSmoothClusterMeshTaskHeuristic = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagSmoothClusterMeshTaskHeuristic.txt
-  * FFlagSmoothClusterDisableAsyncUpload = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagSmoothClusterDisableAsyncUpload.txt
-  * DFFlagDebugDisableSmoothClusterCullStaleUpdates = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagDebugDisableSmoothClusterCullStaleUpdates.txt
-  * FFlagTerrainRemoveOrphanedVertices = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagTerrainRemoveOrphanedVertices.txt
-  * FFlagTerrainMeshChunkReadBoxesInPlace = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagTerrainMeshChunkReadBoxesInPlace.txt
-  * FFlagTerrainSolidCellFaceOwnership = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagTerrainSolidCellFaceOwnership.txt
+
+[Flags vizinhas em .data (mesma TU / link-order)]
+  * FStringTextureFormatFilterString = "" (default)
+  * FFlagSmoothClusterMeshTaskHeuristic = false (default)
+  * FFlagSmoothClusterDisableAsyncUpload = false (default)
+  * DFFlagDebugDisableSmoothClusterCullStaleUpdates = false (default)
+  * FFlagTerrainRemoveOrphanedVertices = true (default)
+  * FFlagTerrainMeshChunkReadBoxesInPlace = true (default)
+  * FFlagTerrainSolidCellFaceOwnership = true (default)
