@@ -7,7 +7,7 @@ Operação  : 0x41a29e7: mov/math reg, [flag] ; fn=0x41a2940..0x41a2b8d
 [Disassembly .text]
   === [Resumo do Efeito da FFlag no Engine (RBX::RakNet)] ===
     Classe  : RBX::RakNet (Inferido)
-    Padrão  : DFLogNetworkSocketReceiveError = 6 (default) [log, mode=2]
+    Padrão  : DFLogNetworkSocketReceiveError = 6 (default, atual = 0) [log, mode=2]
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
     Fórmula : (uint8_t)DFLogNetworkSocketReceiveError < 6 || (uint8_t)((uint64_t)DFLogNetworkSocketReceiveError >> 8) < 6
     Wasm    : .data=0xbcf50 [via DFIntRakNetSelectTimeoutMs]
@@ -17,16 +17,18 @@ Operação  : 0x41a29e7: mov/math reg, [flag] ; fn=0x41a2940..0x41a2b8d
     // FFlag: DFLogNetworkSocketReceiveError(6)
     // Co-flags: DFIntRakNetSelectTimeoutMs(100), DFFlagRakNetDisablePollAndSelect(false), DFFlagRakNetEnablePoll(false)
     void func_0x41a2940(int64_t param_1, int64_t param_3, void* param_4, int64_t param_5, int64_t param_6) {
-      uint64_t local_0x80 = 0;
+      double local_0x80 = 0.0;
       uint64_t local_0x88 = 0;
       double local_0x70 = 0.0;
       uint64_t local_0x30 = 28;
+      float local_0x78 = 0.0;
+      float local_0x7c = 0.0;
+      float local_0x74 = 0.0;
     
       if (!DFFlagRakNetDisablePollAndSelect) { // current: false
         int64_t v1;
         int64_t ret_0x41b4980_5;
         int64_t v2;
-        uint64_t local_0x20;
         uint64_t local_0x2b0;
     
         if (DFFlagRakNetEnablePoll) { // current: false
@@ -41,38 +43,37 @@ Operação  : 0x41a29e7: mov/math reg, [flag] ; fn=0x41a2940..0x41a2b8d
             }
     
             auto v4 = api-ms-win-crt-runtime-l1-1-0!_errno();
-            int32_t local_0x40 = 1;
+            int32_t local_0x40 = v4->s32_0;
+            auto mem_2_2 = local_0x40;
+            local_0x40 = 1;
             uint64_t local_0x90;
             void* local_0x48 = &local_0x90;
-            local_0x20 = 1;
-            FLog::Log("[DFLog::NetworkSocketReceiveError] poll failed with errno {}", 1);
+            FLog::Log("[DFLog::NetworkSocketReceiveError] poll failed with errno {}", mem_2_2);
             param_4->s32_0 = 0;
-            return;
-          }
-    
-          if (v3 != 1) {
-            param_4->s32_0 = 0;
-            return;
-          }
-    
-          L_0x41a2a8a:
-          local_0x20 = &local_0x70;
-          v2 = WS2_32!#17(param_1, param_3, 1492, 0, &local_0x70, &local_0x30);
-          param_4->s32_0 = v2;
-    
-          if (v2 > 0) {
-            ret_0x41b4980_5 = call_0x41b4980(0);
-            param_6->u64_0 = ret_0x41b4980_5;
-            memcpy(&param_5->u64_0, &local_0x70, 16);
-    
-            if (local_0x70 != 2) {
-              param_5->u64_10 = local_0x80;
-              param_5->u64_18 = local_0x88;
+          } else {
+            if (v3 != 1) {
+              param_4->s32_0 = 0;
+              return;
             }
     
-            v1 = WS2_32!#15(param_5->u8_2);
-            param_5->s32_1c = v1;
-            return;
+            L_0x41a2a8a:
+            v2 = WS2_32!#17(param_1, param_3, 1492, 0, &local_0x70, &local_0x30);
+            param_4->s32_0 = v2;
+    
+            if (v2 > 0) {
+              ret_0x41b4980_5 = call_0x41b4980(0);
+              param_6->u64_0 = ret_0x41b4980_5;
+              memcpy(&param_5->u64_0, &local_0x70, 16);
+    
+              if (local_0x70 != 2) {
+                param_5->u64_10 = local_0x80;
+                param_5->s32_18 = local_0x88;
+              }
+    
+              v1 = WS2_32!#15(param_5->u16_2);
+              param_5->u16_1c = v1;
+              return;
+            }
           }
     
           return;
@@ -85,7 +86,6 @@ Operação  : 0x41a29e7: mov/math reg, [flag] ; fn=0x41a2940..0x41a2b8d
         auto v5 = (int32_t)mulhi(274877907, DFIntRakNetSelectTimeoutMs) >> 6;
         auto v6 = (uint32_t)v5 >> 31;
         local_0x2b0 = v5 + v6;
-        local_0x20 = &local_0x2b0;
         auto local_0xa8 = param_1;
         auto local_0x2b4 = (DFIntRakNetSelectTimeoutMs - (v5 + v6) * 1000) * 1000;
         auto v7 = WS2_32!#18(param_1 + 1, &local_0xa0, 0, 0, &local_0x2b0);
@@ -95,26 +95,24 @@ Operação  : 0x41a29e7: mov/math reg, [flag] ; fn=0x41a2940..0x41a2b8d
     
           if (ret_0x8b27498_2 == 0) {
             param_4->s32_0 = 0;
-            return;
-          }
+          } else {
+            v2 = WS2_32!#17(param_1, param_3, 1492, 0, &local_0x70, &local_0x30);
+            param_4->s32_0 = v2;
     
-          local_0x20 = &local_0x70;
-          v2 = WS2_32!#17(param_1, param_3, 1492, 0, &local_0x70, &local_0x30);
-          param_4->s32_0 = v2;
+            if (v2 > 0) {
+              ret_0x41b4980_5 = call_0x41b4980(0);
+              param_6->u64_0 = ret_0x41b4980_5;
+              memcpy(&param_5->u64_0, &local_0x70, 16);
     
-          if (v2 > 0) {
-            ret_0x41b4980_5 = call_0x41b4980(0);
-            param_6->u64_0 = ret_0x41b4980_5;
-            memcpy(&param_5->u64_0, &local_0x70, 16);
+              if (local_0x70 != 2) {
+                param_5->u64_10 = local_0x80;
+                param_5->s32_18 = local_0x88;
+              }
     
-            if (local_0x70 != 2) {
-              param_5->u64_10 = local_0x80;
-              param_5->u64_18 = local_0x88;
+              v1 = WS2_32!#15(param_5->u16_2);
+              param_5->u16_1c = v1;
+              return;
             }
-    
-            v1 = WS2_32!#15(param_5->u8_2);
-            param_5->s32_1c = v1;
-            return;
           }
     
           return;
@@ -377,11 +375,11 @@ Operação  : 0x41a29e7: mov/math reg, [flag] ; fn=0x41a2940..0x41a2b8d
 
 [Co-Flags na mesma função]
   * DFFlagDebugIgnoreNetAssetChecks_FLIPPED = false (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagDebugIgnoreNetAssetChecks_FLIPPED.txt
-  * DFFlagRakNetDisablePollAndSelect = false (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagRakNetDisablePollAndSelect.txt
+  * DFFlagRakNetDisablePollAndSelect = false (default, atual = true)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagRakNetDisablePollAndSelect.txt
   * DFFlagRakNetEnablePoll = false (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagRakNetEnablePoll.txt
   * DFIntRakNetSelectTimeoutMs = 100 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRakNetSelectTimeoutMs.txt
   * DFFlagSRS4660 = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagSRS4660.txt
-  * DFLogNetworkDetailed = 6 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFLogNetworkDetailed.txt
+  * DFLogNetworkDetailed = 6 (default, atual = 0) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFLogNetworkDetailed.txt
   * DFLogNetworkSocketSendError = 0 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFLogNetworkSocketSendError.txt
-  * DFIntRaknetSocketRxBufferSize = 262144 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRaknetSocketRxBufferSize.txt
-  * DFIntRaknetSocketTxBufferSize = 16384 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRaknetSocketTxBufferSize.txt
+  * DFIntRaknetSocketRxBufferSize = 262144 (default, atual = 4194304) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRaknetSocketRxBufferSize.txt
+  * DFIntRaknetSocketTxBufferSize = 16384 (default, atual = 4194304) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRaknetSocketTxBufferSize.txt

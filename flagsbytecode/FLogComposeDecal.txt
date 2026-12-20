@@ -11,7 +11,7 @@ Operação  : 0x5044512: mov/math reg, [flag] ; fn=0x5044450..0x5044724
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
     Fórmula : (uint8_t)ComposeDecal < 6
     Fórmula : (uint8_t)((uint64_t)ComposeDecal >> 8) < 4
-    Altera  : this->field_0x200->field_0xc
+    [Child @0x5072890] Fórmula : call_0x8ab790(&local_0x50, &cfg_AssetServiceComposeDecalAsyncStats, 1)
     [XREF #2 @0x5070d49] Classe  : RBX::ComposeDecal (Inferido)
     [XREF #2 @0x5070d49] Fórmula : "[FLog::ComposeDecal] Failed to fetch TexturePack in {}. ({})"
     [XREF #2 @0x5070d49] Fórmula : "[FLog::ComposeDecal] Failed to parse TexturePack in {}. PBR Textures may not be visible."
@@ -31,12 +31,13 @@ Operação  : 0x5044512: mov/math reg, [flag] ; fn=0x5044450..0x5044724
     void RBX::ComposeDecal::func_0x5044450(RBX::ComposeDecal* this, void* param_2) {
       void* v1 = param_2->u64_0;
       uint64_t local_0x60;
+      int64_t local_0x90;
     
       if (this->u8_1f0 != 0) {
         if ((this->u64_1c8 & 0xfffffffffffffff8ULL) != 0) {
           void* v2 = &this->u64_1b0;
     
-          if (((int8_t)(uint8_t)this->u64_1c8 >> 1 & 0x1) == 0) {
+          if (((this->u64_1c8 >> 1) & 1) == 0) {
             v2 = this->u64_1b0;
           }
     
@@ -44,6 +45,7 @@ Operação  : 0x5044512: mov/math reg, [flag] ; fn=0x5044450..0x5044724
           (*(this->u64_1c8 & 0xfffffffffffffff8ULL)->u64_0)(v2);
           v1 = prev_0;
         } else {
+          local_0x90 = param_2;
           call_0x817300(&local_0x60);
           VCRUNTIME140!_CxxThrowException(&local_0x60, &sym_0xdfb3f18);
           return; // noreturn
@@ -55,23 +57,25 @@ Operação  : 0x5044512: mov/math reg, [flag] ; fn=0x5044450..0x5044724
       void* stk_3;
       auto* f_200 = this->ptr_200;
     
-      if (f_200 != 0) {
+      if (f_200) {
         local_0xd0 = this->u64_1f8;
-        f_200->s32_c++;
-        stk_3 = f_200;
+        atomic_fetch_add(&f_200->s32_c, 1);
+        stk_3 = this->ptr_200;
       } else {
         stk_3 = 0;
       }
     
       auto local_0xd8 = stk_3;
+      auto local_0x80 = 0;
+      auto local_0x88 = 0.0;
+      local_0x90 = param_2;
+      auto local_0xc0 = 0.0;
       call_0x50825e0(&this->u64_208, &local_0xd0, &this->u64_188, &local_0x60);
     
-      if ((uint8_t)FLogComposeDecal >= 6 && (uint8_t)((uint64_t)FLogComposeDecal >> 8) >= 4) {
+      if (FLog::ShouldLog(FLogComposeDecal, 6, 4)) {
         local_0xd0 = v1;
-        int64_t local_0x40 = 3;
-        void* local_0x48 = &local_0xd0;
         local_0x60 = FLogComposeDecal;
-        FLog::Log("[FLog::ComposeDecal] Successfully uploaded TexturePack Propset with assetId {}.", 1);
+        FLog::Log("[FLog::ComposeDecal] Successfully uploaded TexturePack Propset with assetId {}.", local_0xd0);
       }
     
       auto ret_0x2102c30_5 = call_0x2102c30();
@@ -81,19 +85,19 @@ Operação  : 0x5044512: mov/math reg, [flag] ; fn=0x5044450..0x5044724
       local_0x100.~basic_string();
       auto prev_s32_218 = this->s32_218;
       uint64_t local_0x30;
-      auto ret_0x42c3b80_10 = call_0x42c3b80(&local_0x30);
+      auto ret_0x42c3b80_9 = call_0x42c3b80(&local_0x30);
       uint64_t local_0xe0 = "success";
       uint64_t local_0xe4 = global_0x9e12e0c;
       uint64_t local_0xe6 = global_0x9e12e0e;
       uint64_t local_0xe7 = 0;
       auto local_0xf0 = 7;
       auto local_0xf8 = 15;
-      call_0x5072890(&local_0xe0, (ret_0x42c3b80_10->f64_0 - this->f64_1a8) * 1000.0, prev_s32_218);
+      call_0x5072890(&local_0xe0, (ret_0x42c3b80_9->f64_0 - this->f64_1a8) * 1000.0, prev_s32_218);
       local_0xe0.~basic_string();
     
       if (local_0xb8 != 0) {
         uint64_t local_0x98;
-        call_0x812680(&local_0x98);
+        local_0x98.~basic_string();
       }
     
       if (param_2->u8_a0 != 0) {
@@ -259,7 +263,7 @@ Operação  : 0x5044512: mov/math reg, [flag] ; fn=0x5044450..0x5044724
     0x50446a2 | 80 7d b8 00                        | cmp byte ptr [rbp - 0x48], 0x0
     0x50446a6 | 74 0a                              | je 0x50446b2
     0x50446a8 | 48 8d 4d 98                        | lea rcx, [rbp - 0x68]
-    0x50446ac | e8 cf df 7c fb                     | call 0x812680 ; Luau::FrontendModuleResolver::fn_0x812680
+    0x50446ac | e8 cf df 7c fb                     | call 0x812680 ; std::string::~basic_string
     0x50446b1 | 90                                 | nop
     L_0x50446b2:
     0x50446b2 | 80 be a0 00 00 00 00               | cmp byte ptr [rsi + 0xa0], 0x0
@@ -305,33 +309,146 @@ Operação  : 0x5044512: mov/math reg, [flag] ; fn=0x5044450..0x5044724
       void* local_0x38 = 0;
       void* v1;
       void* v2;
+      int32_t atomic_21;
+      int32_t atomic_19;
+      int32_t atomic_17;
     
-      if (this->ptr_8 != 0 && this->ptr_8->u64_8 != 0) {
+      if (this->ptr_8 && this->ptr_8->u64_8 != 0) {
         int32_t i_eax = this->ptr_8->u64_8;
-        do { // L_0x5082630
+        do {
           if (atomic_cas(&this->ptr_8->u64_8, i_eax, i_eax + 1)) {
             local_0x30 = this->u64_0;
             local_0x38 = this->ptr_8;
             v1 = this->ptr_8;
             v2 = this->u64_0;
-            break;
-          }
-        } while (i_eax != 0); // loop -> L_0x5082630
     
-        v1 = local_0x38;
-        v2 = local_0x30;
-      } else {
-        v1 = local_0x38;
-        v2 = local_0x30;
+            if (!v2) {
+              if (v1) {
+                atomic_17 = atomic_fetch_sub(&v1->s32_8, 1);
+    
+                if (atomic_17 == 1) {
+                  local_0x38->vfunc_0x0(local_0x38, this->ptr_8, param_3);
+                  atomic_19 = atomic_fetch_sub(&local_0x38->s32_c, 1);
+    
+                  if (atomic_19 == 1) {
+                    local_0x38->vfunc_0x8();
+                  }
+                }
+              }
+    
+              if (param_2->ptr_8) {
+                atomic_21 = atomic_fetch_sub(&param_2->ptr_8->s32_c, 1);
+    
+                if (atomic_21 == 1) {
+                  param_2->ptr_8->vfunc_0x8();
+                }
+              }
+    
+              if (param_4->u8_20 != 0) {
+                param_4->~basic_string();
+              }
+    
+              return;
+            }
+    
+            L_0x50826d7:
+            uint64_t local_0x80 = param_2->u64_0;
+            void* local_0x88 = param_2->ptr_8;
+            param_2->u64_0 = 0;
+            param_2->ptr_8 = 0;
+            std::string local_0x90;
+            call_0x816960(&local_0x90, param_3);
+            uint64_t local_0xd0 = 0;
+            uint64_t local_0xc8;
+            uint64_t local_0xc0;
+            uint64_t local_0xb0;
+    
+            if (param_4->u8_20 != 0) {
+              local_0xb0 = param_4->u64_0;
+              local_0xc0 = param_4->u64_10;
+              param_4->u64_10 = 0;
+              auto prev_18 = param_4->u64_18;
+              param_4->u64_18 = 15;
+              param_4->u64_0 = 0;
+              local_0xd0 = 1;
+              uint64_t local_0xb8 = param_4->u64_8;
+              local_0xc8 = prev_18;
+            }
+    
+            auto local_0xd8 = std::bit_cast<double>(param_4->u64_28);
+            uint64_t local_0x58;
+            call_0x81dd30(&local_0x58, 96, 8, &local_0x80, &sym_0xa5c1af0, &sym_0x5037740);
+            call_0x48e4070(v2, &local_0x58, 1);
+    
+            if (local_0xd0 != 0) {
+              local_0xb0.~basic_string();
+              local_0xc0 = global_0x9e0e580;
+              local_0xc8 = *(uint32_t*)((uint8_t*)&global_0x9e0e580 + 0x8);
+              local_0xb0 = 0;
+              uint64_t local_0xc4 = *(uint32_t*)((uint8_t*)&global_0x9e0e580 + 0x4);
+              uint64_t local_0xcc = *(uint32_t*)((uint8_t*)&global_0x9e0e580 + 0xc);
+            }
+    
+            local_0x90.~basic_string();
+            void* v3 = v1;
+    
+            if (local_0x88) {
+              int32_t atomic_6 = atomic_fetch_sub(&local_0x88->s32_c, 1);
+    
+              if (atomic_6 == 1) {
+                local_0x88->vfunc_0x8();
+              }
+    
+              v3 = local_0x38;
+            }
+    
+            if (v3) {
+              int32_t atomic_8 = atomic_fetch_sub(&v3->s32_8, 1);
+    
+              if (atomic_8 == 1) {
+                local_0x38->vfunc_0x0(local_0x38);
+                int32_t atomic_10 = atomic_fetch_sub(&local_0x38->s32_c, 1);
+    
+                if (atomic_10 == 1) {
+                  local_0x38->vfunc_0x8();
+                }
+              }
+            }
+    
+            if (param_2->ptr_8) {
+              int32_t atomic_12 = atomic_fetch_sub(&param_2->ptr_8->s32_c, 1);
+    
+              if (atomic_12 == 1) {
+                param_2->ptr_8->vfunc_0x8();
+              }
+            }
+    
+            if (param_4->u8_20 != 0) {
+              (uint64_t)param_4->~basic_string();
+              param_4->u64_10 = 0;
+              param_4->u64_18 = 15;
+              param_4->u64_0 = 0;
+              return;
+            }
+    
+            uint64_t local_0xa8 = *(uint32_t*)((uint8_t*)&global_0x9e0e580 + 0x8);
+            uint64_t local_0xa0 = global_0x9e0e580;
+            uint64_t local_0xa4 = *(uint32_t*)((uint8_t*)&global_0x9e0e580 + 0x4);
+            uint64_t local_0xac = *(uint32_t*)((uint8_t*)&global_0x9e0e580 + 0xc);
+          }
+        } while (i_eax != 0);
       }
     
-      if (v2 == 0) {
-        if (v1 != 0) {
-          int32_t atomic_17 = atomic_fetch_sub(&v1->u64_8, 1);
+      v1 = local_0x38;
+      v2 = local_0x30;
+    
+      if (!v2) {
+        if (v1) {
+          atomic_17 = atomic_fetch_sub(&v1->s32_8, 1);
     
           if (atomic_17 == 1) {
             local_0x38->vfunc_0x0(local_0x38, this->ptr_8, param_3);
-            int32_t atomic_19 = atomic_fetch_sub(&local_0x38->s32_c, 1);
+            atomic_19 = atomic_fetch_sub(&local_0x38->s32_c, 1);
     
             if (atomic_19 == 1) {
               local_0x38->vfunc_0x8();
@@ -339,8 +456,8 @@ Operação  : 0x5044512: mov/math reg, [flag] ; fn=0x5044450..0x5044724
           }
         }
     
-        if (param_2->ptr_8 != 0) {
-          int32_t atomic_21 = atomic_fetch_sub(&param_2->ptr_8->s32_c, 1);
+        if (param_2->ptr_8) {
+          atomic_21 = atomic_fetch_sub(&param_2->ptr_8->s32_c, 1);
     
           if (atomic_21 == 1) {
             param_2->ptr_8->vfunc_0x8();
@@ -348,129 +465,13 @@ Operação  : 0x5044512: mov/math reg, [flag] ; fn=0x5044450..0x5044724
         }
     
         if (param_4->u8_20 != 0) {
-          call_0x812680(param_4);
-          return;
+          param_4->~basic_string();
         }
     
         return;
       }
     
-      uint64_t local_0x80 = param_2->u64_0;
-      void* local_0x88 = param_2->ptr_8;
-      param_2->u64_0 = 0;
-      param_2->ptr_8 = 0;
-      void* local_0x90;
-      call_0x816960(&local_0x90, param_3);
-      uint64_t local_0xd0 = 0;
-      uint64_t local_0xc0;
-      void* local_0xb0;
-    
-      if (param_4->u8_20 != 0) {
-        local_0xb0 = param_4->u8_0;
-        local_0xc0 = param_4->u64_10;
-        param_4->u64_10 = 0;
-        param_4->u64_18 = 15;
-        param_4->u8_0 = 0;
-        local_0xd0 = 1;
-      }
-    
-      uint64_t local_0x58;
-      call_0x81dd30(&local_0x58, 96, 8, &local_0x80, &sym_0xa5c1af0, &sym_0x5037740);
-      call_0x48e4070(v2, &local_0x58, 1);
-      void* v3;
-      void* v4;
-      void* v5;
-      uint64_t local_0xa8;
-    
-      if (local_0xd0 != 0) {
-        uint64_t local_0xc8;
-    
-        if (local_0xc8 >= 16) {
-          void* v6 = local_0xb0;
-    
-          if (local_0xc8 + 1 >= 4096) {
-            if (local_0xb0 - local_0xb0->field_m0x8 >= 8 && local_0xb0 - local_0xb0->field_m0x8 <= 39) {
-              v6 = local_0xb0->field_m0x8;
-              call_0x42b45a0(v6);
-              L_0x50827b4:
-              local_0xc0 = global_0x9e0e580;
-              local_0xb0 = 0;
-              L_0x50827c5:
-              local_0x90.~basic_string();
-            } else {
-              v3 = local_0xb0->field_m0x8;
-              v4 = local_0xc8 + 0x28;
-              api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn(v3, v4);
-              call_0x42b45a0(v5);
-            }
-          } else {
-            call_0x42b45a0(v6);
-            local_0xc0 = global_0x9e0e580;
-            local_0xb0 = 0;
-    
-            if (local_0xa8 >= 16) {
-              if (local_0xa8 + 1 >= 4096) {
-                if (local_0x90 - local_0x90->field_m0x8 < 8 || local_0x90 - local_0x90->field_m0x8 > 39) {
-                  v3 = local_0x90->field_m0x8;
-                  v4 = local_0xa8 + 0x28;
-                  goto L_0x50827f7;
-                } else {
-                  v5 = local_0x90->field_m0x8;
-                }
-              } else {
-                v5 = local_0x90;
-              }
-    
-              goto L_0x50827fe;
-            }
-          }
-        } else {
-          goto L_0x50827b4;
-        }
-      } else {
-        goto L_0x50827c5;
-      }
-    
-      local_0xa8 = *(uint32_t*)((uint8_t*)&global_0x9e0e580 + 0x8);
-      local_0x90 = 0;
-      void* v7 = v1;
-    
-      if (local_0x88 != 0) {
-        int32_t atomic_7 = atomic_fetch_sub(&local_0x88->s32_c, 1);
-    
-        if (atomic_7 == 1) {
-          local_0x88->vfunc_0x8();
-        }
-    
-        v7 = local_0x38;
-      }
-    
-      if (v7 != 0) {
-        int32_t atomic_9 = atomic_fetch_sub(&v7->u64_8, 1);
-    
-        if (atomic_9 == 1) {
-          local_0x38->vfunc_0x0(local_0x38);
-          int32_t atomic_11 = atomic_fetch_sub(&local_0x38->s32_c, 1);
-    
-          if (atomic_11 == 1) {
-            local_0x38->vfunc_0x8();
-          }
-        }
-      }
-    
-      if (param_2->ptr_8 != 0) {
-        int32_t atomic_13 = atomic_fetch_sub(&param_2->ptr_8->s32_c, 1);
-    
-        if (atomic_13 == 1) {
-          param_2->ptr_8->vfunc_0x8();
-        }
-      }
-    
-      if (param_4->u8_20 != 0) {
-        param_4->~basic_string();
-        param_4->u64_18 = 15;
-        param_4->u8_0 = 0;
-      }
+      goto L_0x50826d7;
     }
   
   === [Instrucoes x86-64 da Sub-Rotina Chamada (0x50825e0..0x50828f6)] ===
@@ -544,7 +545,7 @@ Operação  : 0x5044512: mov/math reg, [flag] ; fn=0x5044450..0x5044724
     0x50826aa | 80 7e 20 00                        | cmp byte ptr [rsi + 0x20], 0x0
     0x50826ae | 0f 84 20 02 00 00                  | je 0x50828d4
     0x50826b4 | 48 8b ce                           | mov rcx, rsi
-    0x50826b7 | e8 c4 ff 78 fb                     | call 0x812680 ; Luau::FrontendModuleResolver::fn_0x812680
+    0x50826b7 | e8 c4 ff 78 fb                     | call 0x812680 ; std::string::~basic_string
     0x50826bc | e9 13 02 00 00                     | jmp 0x50828d4
     L_0x50826c1:
     0x50826c1 | 48 8b 3b                           | mov rdi, qword ptr [rbx]
@@ -717,6 +718,7 @@ Operação  : 0x5044512: mov/math reg, [flag] ; fn=0x5044450..0x5044724
     0x50828f0 | ff 15 c2 8b d3 04                  | call qword ptr [rip + 0x4d38bc2] ; api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn (0x9dbb4b8)
   
   === [Sub-Rotina Chamada: 0x5072890..0x5072a88 via call @0x504465d (Direct Engine Sub-Call)] ===
+    // Flags: DFIntAssetServiceComposeDecalAsyncLoggingHundredthsPercentage(10000)
     struct SubObj_0x5072890 {
       /* +0x0 */ uint64_t u64_0;
       /* +0x10 */ uint64_t u64_10;
@@ -725,17 +727,17 @@ Operação  : 0x5044512: mov/math reg, [flag] ; fn=0x5044450..0x5044724
     
     void SubObj_0x5072890::func_0x5072890(SubObj_0x5072890* this, float param_2, int64_t param_3) {
       uint64_t local_0x50;
-      call_0x8ab790(&local_0x50, &sym_0xa5b9aa8, 1);
+      call_0x8ab790(&local_0x50, &cfg_AssetServiceComposeDecalAsyncStats, 1);
       void* v1 = this;
     
-      if (this->u64_18 >= 16) {
+      if ((uint64_t)this->u64_18 >= 16) {
         v1 = this->u64_0;
       }
     
       uint64_t local_0x30 = "Status";
-      void* local_0x20 = v1;
-      void* local_0x28 = this->u64_10;
       int64_t local_0x38 = 6;
+      auto local_0x20 = v1;
+      auto local_0x28 = this->u64_10;
       uint64_t local_0x330;
       call_0x3b29120(&local_0x330, &local_0x30, &local_0x20, 1);
       local_0x30 = "TimeTakenInMs";
@@ -877,33 +879,40 @@ Operação  : 0x5044512: mov/math reg, [flag] ; fn=0x5044450..0x5044724
     void RBX::ComposeDecal::func_0x5070cc0(RBX::ComposeDecal* this, int64_t param_2, int64_t param_3, void* param_4, int64_t param_5, double param_6, int64_t param_7, int64_t param_8, int64_t param_9, int64_t param_10, int64_t param_11) {
       uint64_t local_0x50 = param_3;
       uint64_t local_0x58 = param_2;
+      void* local_0x140 = param_9;
+      void* local_0x138 = param_8;
+      void* local_0x130 = param_5;
       uint64_t local_0x80;
       uint64_t local_0x88;
       uint64_t local_0x110;
       uint64_t local_0x120;
       uint64_t local_0x3f0;
-      uint64_t local_0x38;
-      uint64_t local_0x40;
+      uint64_t local_0x408;
+      uint64_t local_0x128;
+      int32_t atomic_37;
+      int32_t atomic_39;
       uint64_t local_0x100;
+      uint64_t local_0x3f8;
       uint64_t local_0x60;
-      uint64_t local_0x28;
-      uint64_t local_0x30;
+      uint64_t local_0x118;
+      int64_t local_0xf8;
       uint64_t local_0x400;
       uint64_t local_0xf0;
       uint64_t local_0x78;
       uint64_t local_0x70;
       uint64_t local_0x98;
       uint64_t local_0x90;
-      uint64_t local_0x20;
+      auto v1 = (uint8_t*)&FLogComposeDecal + 0xc;
+      auto v2 = (uint8_t*)&FLogComposeDecal + 0x4;
+      auto v3 = (uint8_t*)&FLogComposeDecal + 0x8;
     
       if (param_4->u64_10 != 0) {
-        local_0x20 = 0;
-        auto ret_0x8b26b60_27 = VCRUNTIME140!__RTDynamicCast(param_4->u64_10, 0, &sym_0xe127908, &sym_0xe128300, 0);
+        auto ret_0x8b26b60_27 = VCRUNTIME140!__RTDynamicCast(param_4->u64_10, 0, &sym_0xe127908, &sym_0xe128300, 0.0);
     
-        if ((uint8_t)FLogComposeDecal >= 6 && (uint8_t)((uint64_t)FLogComposeDecal >> 8) >= 2) {
+        if (FLog::ShouldLog(FLogComposeDecal, 6, 2)) {
           local_0x90 = "[FLog::ComposeDecal] Failed to fetch TexturePack in {}. ({})";
           local_0x98 = 60;
-          local_0x70 = param_7->u64_18 >= 16 ? param_7->u64_0 : param_7;
+          local_0x70 = (uint64_t)param_7->u64_18 >= 16 ? param_7->u64_0 : param_7;
           local_0x78 = param_7->u64_10;
           local_0xf0 = ret_0x8b26b60_27 != 0 ? ret_0x8b26b60_27->s32_28 : 0;
           local_0x400 = local_0x70;
@@ -912,14 +921,17 @@ Operação  : 0x5044512: mov/math reg, [flag] ; fn=0x5044450..0x5044724
           local_0x110 = local_0x80;
           local_0x120 = local_0x90;
           local_0x3f0 = FLogComposeDecal;
-          local_0x20 = 1;
-          FLog::Log("[FLog::ComposeDecal] Failed to fetch TexturePack in {}. ({})", local_0x80);
+          FLog::Log("[FLog::ComposeDecal] Failed to fetch TexturePack in {}. ({})", local_0x70, local_0xf0);
+          local_0x408 = local_0x78;
+          local_0x118 = local_0x88;
+          local_0x128 = local_0x98;
+          local_0x3f8 = *(uint32_t*)v3;
         }
     
         uint64_t local_0x440;
         auto ret_0x885b10_28 = call_0x885b10(&local_0x440, &sym_0xa5b9b80, 1);
-        void* ptr_5 = ((ret_0x885b10_28 + 8) + ret_0x885b10_28->ptr_8->s32_4)->u64_0;
-        (*ptr_5->u64_30)();
+        void* idx_3 = ret_0x885b10_28 + 8 + ret_0x885b10_28->ptr_8->s32_4;
+        idx_3->vfunc_0x30();
         uint64_t local_0x720;
         call_0x881360(&local_0x720);
         uint64_t local_0x4b0;
@@ -927,34 +939,34 @@ Operação  : 0x5044512: mov/math reg, [flag] ; fn=0x5044450..0x5044724
         uint64_t local_0xa0;
         local_0x58 = &local_0xa0;
         local_0xa0 = 0;
-        void* stk_10;
+        void* stk_11;
     
-        if (param_9->ptr_8 != 0) {
+        if (param_9->ptr_8) {
           local_0xa0 = param_9->u64_0;
-          param_9->ptr_8->s32_c++;
-          stk_10 = param_9->ptr_8;
+          atomic_fetch_add(&param_9->ptr_8->s32_c, 1);
+          stk_11 = param_9->ptr_8;
         } else {
-          stk_10 = 0;
+          stk_11 = 0;
         }
     
         uint64_t local_0xb0;
         local_0x50 = &local_0xb0;
         local_0xb0 = 0;
-        void* stk_11;
+        void* stk_12;
     
-        if (param_8->ptr_8 != 0) {
+        if (param_8->ptr_8) {
           local_0xb0 = param_8->u64_0;
-          param_8->ptr_8->s32_c++;
-          stk_11 = param_8->ptr_8;
+          atomic_fetch_add(&param_8->ptr_8->s32_c, 1);
+          stk_12 = param_8->ptr_8;
         } else {
-          stk_11 = 0;
+          stk_12 = 0;
         }
     
         uint64_t local_0x150;
         local_0x100 = &local_0x150;
         uint64_t local_0x190 = 0;
     
-        if (param_5->u64_40 != 0) {
+        if (param_5->u8_40 != 0) {
           local_0x60 = &local_0x150;
           call_0x823dc0(&local_0x150, param_5);
           uint64_t local_0x170;
@@ -962,92 +974,104 @@ Operação  : 0x5044512: mov/math reg, [flag] ; fn=0x5044450..0x5044724
           local_0x190 = 1;
         }
     
-        local_0x40 = param_11;
-        local_0x38 = param_10;
-        local_0x30 = &local_0xa0;
-        local_0x28 = &local_0xb0;
-        local_0x20 = param_6;
-        auto local_0xb8 = stk_11;
-        auto local_0xa8 = stk_10;
-        call_0x50836a0(this, param_2, param_3, &local_0x150, param_6, &local_0xb0, &local_0xa0, param_10, param_11);
+        auto local_0xb8 = stk_12;
+        auto local_0xa8 = stk_11;
+        call_0x50836a0(this, param_2, param_3, &local_0x150, std::bit_cast<double>(param_6), &local_0xb0, &local_0xa0, param_10, param_11);
       } else {
-        void* prev_s32_0 = param_4->ptr_0;
-        auto v1 = param_4->ptr_0->vfunc_0x10(prev_s32_0);
-        auto v2 = param_4->ptr_0->vfunc_0x8(prev_s32_0, param_4->ptr_0->u64_0);
-        local_0x90 = v1;
-        local_0x98 = v2;
+        void* prev_s32_0 = param_4->u64_0;
+        auto v4 = prev_s32_0->vfunc_0x10(prev_s32_0);
+        auto v5 = prev_s32_0->vfunc_0x8(prev_s32_0);
+        local_0x90 = v4;
+        local_0x98 = v5;
         uint64_t local_0x240;
         call_0x8b41c50(&local_0x240, &local_0x90);
-        void* v3 = param_3;
+        void* v6 = param_3;
+        local_0x130 = param_5;
+        local_0x138 = param_8;
+        local_0x140 = param_9;
+        uint64_t i_ebx;
         uint64_t local_0x250;
         void* prev_0x178;
-        uint64_t local_0x248;
-        uint64_t local_0x244;
-        uint64_t local_0x24c;
-        uint64_t i_ebx;
-        int64_t ret_0x8b41a80_4;
-        uint64_t local_0x3b0;
         uint64_t i_edi;
-        uint64_t local_0x3c8;
+        uint64_t local_0x3b0;
         uint64_t local_0x3b8;
+        int64_t idx_1;
+        uint64_t local_0x24c;
+        uint64_t local_0x248;
+        uint64_t local_0x3c8;
+        uint64_t local_0x244;
+        int64_t ret_0x8b41a80_4;
     
         if (local_0x3c8 == 0) {
-          if ((uint8_t)FLogComposeDecal >= 6 && (uint8_t)((uint64_t)FLogComposeDecal >> 8) >= 2) {
+          if (FLog::ShouldLog(FLogComposeDecal, 6, 2)) {
             local_0xf0 = "[FLog::ComposeDecal] Failed to parse TexturePack in {}. PBR Textures may not be visible.";
-            local_0x80 = param_7->u64_18 >= 16 ? param_7->u64_0 : param_7;
+            local_0x80 = (uint64_t)param_7->u64_18 >= 16 ? param_7->u64_0 : param_7;
             local_0x88 = param_7->u64_10;
             local_0x3f0 = local_0x80;
             local_0x70 = 13;
             local_0x78 = &local_0x3f0;
             local_0x120 = local_0x70;
-            int64_t local_0xf8 = 88;
+            local_0xf8 = 88;
             local_0x110 = local_0xf0;
             local_0x400 = FLogComposeDecal;
-            local_0x20 = 1;
-            FLog::Log("[FLog::ComposeDecal] Failed to parse TexturePack in {}. PBR Textures may not be visible.", local_0x70);
+            FLog::Log("[FLog::ComposeDecal] Failed to parse TexturePack in {}. PBR Textures may not be visible.", local_0x80);
+            uint64_t local_0x404;
+            uint64_t local_0x40c;
     
             if (local_0x3c8 != 0) {
+              local_0x404 = *(uint32_t*)v2;
+              local_0x40c = *(uint32_t*)v1;
+              local_0x3f8 = local_0x88;
+              local_0x128 = local_0x78;
+              local_0x118 = local_0xf8;
+              local_0x408 = *(uint32_t*)v3;
+    
               if (this->s32_0 == local_0x240 && this->s32_4 == local_0x244 && this->s32_8 == local_0x248 && this->s32_c == local_0x24c) {
                 ret_0x8b41a80_4 = call_0x8b41a80(&this->u64_10, &local_0x250);
     
                 if ((uint8_t)ret_0x8b41a80_4 != 0) {
-                  uint64_t local_0x1b8;
+                  idx_1 = (this->u64_178 - this->u64_170) / 352;
+                  local_0x140 = param_9;
+                  local_0x138 = param_8;
+                  local_0x130 = param_5;
                   uint64_t local_0x198;
+                  uint64_t local_0x1b8;
+                  uint64_t local_0x148;
                   uint64_t local_0xd0;
                   uint64_t local_0x1d8;
+                  uint64_t local_0xe0;
                   void* stk_3;
                   void* stk_4;
-                  uint64_t local_0xe0;
     
-                  if ((this->u64_178 - this->u64_170) / 352 == (local_0x3b8 - local_0x3b0) / 352) {
+                  if (idx_1 == (local_0x3b8 - local_0x3b0) / 352) {
                     i_ebx = this->u64_170;
                     i_edi = local_0x3b0;
-                    void* local_0x140 = param_9;
-                    void* local_0x138 = param_8;
-                    void* local_0x130 = param_5;
                     prev_0x178 = this->u64_178;
-                    void* stk_7;
+                    local_0x140 = param_9;
+                    local_0x138 = param_8;
+                    local_0x130 = param_5;
                     int64_t ret_0x5aa1b50_10;
                     uint64_t local_0xc0;
                     std::string local_0x420;
                     uint64_t local_0x230;
+                    void* stk_7;
                     int64_t ret_0x2102c30_9;
     
                     if (this->u64_170 != this->u64_178) {
                     L_0x50710f4:
-                    do { // L_0x50710f4
-                    bool ret_0x8b41a80_5 = call_0x8b41a80(i_ebx, i_edi);
+                    do {
+                    bool ret_0x8b41a80_5 = call_0x8b41a80(i_ebx, i_edi, idx_1);
     
                     if (!ret_0x8b41a80_5) {
                     L_0x5071312:
-                    v3 = local_0x50;
+                    v6 = local_0x50;
                     L_0x5071317:
                     local_0x60 = &local_0xd0;
                     local_0xd0 = 0;
     
-                    if (param_9->ptr_8 != 0) {
+                    if (param_9->ptr_8) {
                     local_0xd0 = param_9->u64_0;
-                    param_9->ptr_8->s32_c++;
+                    atomic_fetch_add(&param_9->ptr_8->s32_c, 1);
                     stk_3 = param_9->ptr_8;
                     } else {
                     stk_3 = 0;
@@ -1056,9 +1080,9 @@ Operação  : 0x5044512: mov/math reg, [flag] ; fn=0x5044450..0x5044724
                     local_0x100 = &local_0xe0;
                     local_0xe0 = 0;
     
-                    if (param_8->ptr_8 != 0) {
+                    if (param_8->ptr_8) {
                     local_0xe0 = param_8->u64_0;
-                    param_8->ptr_8->s32_c++;
+                    atomic_fetch_add(&param_8->ptr_8->s32_c, 1);
                     stk_4 = param_8->ptr_8;
                     } else {
                     stk_4 = 0;
@@ -1067,27 +1091,51 @@ Operação  : 0x5044512: mov/math reg, [flag] ; fn=0x5044450..0x5044724
                     local_0x50 = &local_0x198;
                     local_0x1d8 = 0;
     
-                    if (param_5->u64_40 != 0) {
+                    if (param_5->u8_40 != 0) {
                     call_0x823dc0(&local_0x198, param_5);
                     call_0x823dc0(&local_0x1b8, &param_5->u64_20);
                     local_0x1d8 = 1;
+                    local_0x148 = &local_0x198;
                     }
     
                     L_0x50713c2:
-                    local_0x40 = param_11;
-                    local_0x38 = param_10;
-                    local_0x30 = &local_0xd0;
-                    local_0x28 = &local_0xe0;
-                    local_0x20 = param_6;
                     auto local_0xe8 = stk_4;
                     auto local_0xd8 = stk_3;
-                    call_0x50836a0(this, local_0x58, v3, &local_0x198, param_6, &local_0xe0, &local_0xd0, param_10, param_11);
-                    break;
+                    call_0x50836a0(this, local_0x58, v6, &local_0x198, std::bit_cast<double>(param_6), &local_0xe0, &local_0xd0, param_10, param_11);
+    
+                    if (local_0x3c8 != 0) {
+                    call_0x24b13b0(&local_0x3b0);
+                    call_0x8b24d0c(&local_0x250, 48, 7, &sym_0x839410);
+                    }
+    
+                    if (param_5->u8_40 != 0) {
+                    call_0x81eca0(&param_5->u64_20);
+                    call_0x81eca0(param_5);
+                    }
+    
+                    if (param_8->ptr_8) {
+                    atomic_37 = atomic_fetch_sub(&param_8->ptr_8->s32_c, 1);
+    
+                    if (atomic_37 == 1) {
+                    param_8->ptr_8->vfunc_0x8();
+                    }
+                    }
+    
+                    if (param_9->ptr_8) {
+                    atomic_39 = atomic_fetch_sub(&param_9->ptr_8->s32_c, 1);
+    
+                    if (atomic_39 == 1) {
+                    param_9->ptr_8->vfunc_0x8();
+                    return;
+                    }
+                    }
+    
+                    return;
                     }
     
                     i_ebx += 0x160;
                     i_edi += 0x160;
-                    } while (i_ebx != prev_0x178); // loop -> L_0x50710f4
+                    } while (i_ebx != prev_0x178);
     
                     L_0x507111a:
                     ret_0x2102c30_9 = call_0x2102c30();
@@ -1095,16 +1143,16 @@ Operação  : 0x5044512: mov/math reg, [flag] ; fn=0x5044450..0x5044724
                     call_0x43a7200(ret_0x2102c30_9, this, ret_0x5aa1b50_10);
                     local_0x420.~basic_string();
     
-                    if (param_5->u64_40 != 0) {
+                    if (param_5->u8_40 != 0) {
                     call_0x869280(param_5);
                     }
     
                     local_0x230 = 0;
                     local_0xc0 = 0;
     
-                    if (param_8->ptr_8 != 0) {
+                    if (param_8->ptr_8) {
                     local_0xc0 = param_8->u64_0;
-                    param_8->ptr_8->s32_c++;
+                    atomic_fetch_add(&param_8->ptr_8->s32_c, 1);
                     stk_7 = param_8->ptr_8;
                     } else {
                     stk_7 = 0;
@@ -1115,36 +1163,31 @@ Operação  : 0x5044512: mov/math reg, [flag] ; fn=0x5044450..0x5044724
                     uint64_t local_0x1e0;
                     call_0x50825e0(param_9, &local_0xc0, local_0x58, &local_0x1e0);
                     uint64_t local_0x760;
-                    auto ret_0x885b10_16 = call_0x885b10(&local_0x760, &sym_0xa5b9ad8, 1);
-                    void* ptr_4 = ((ret_0x885b10_16 + 8) + ret_0x885b10_16->ptr_8->s32_4)->u64_0;
-                    (*ptr_4->u64_30)();
+                    auto ret_0x885b10_15 = call_0x885b10(&local_0x760, &sym_0xa5b9ad8, 1);
+                    void* idx_2 = ret_0x885b10_15 + 8 + ret_0x885b10_15->ptr_8->s32_4;
+                    idx_2->vfunc_0x30();
                     uint64_t local_0xa40;
                     call_0x881360(&local_0xa40);
                     uint64_t local_0x7d0;
                     call_0x881410(&local_0x7d0);
-                    auto ret_0x42c3b80_20 = call_0x42c3b80(&local_0x58);
+                    auto ret_0x42c3b80_19 = call_0x42c3b80(&local_0x58);
                     uint64_t local_0x3d0 = "success";
                     uint64_t local_0x3d4 = global_0x9e12e0c;
                     uint64_t local_0x3d6 = global_0x9e12e0e;
                     uint64_t local_0x3d7 = 0;
                     auto local_0x3e0 = 7;
                     auto local_0x3e8 = 15;
-                    call_0x5072890(&local_0x3d0, (ret_0x42c3b80_20->f64_0 - param_6) * 1000.0, param_11);
+                    call_0x5072890(&local_0x3d0, (ret_0x42c3b80_19->f64_0 - param_6) * 1000.0, param_11);
                     local_0x3d0.~basic_string();
-                    double local_0x208;
-                    uint64_t local_0x200;
-                    double local_0x238;
     
                     if (local_0x230 != 0) {
                     uint64_t local_0x210;
-                    call_0x812680(&local_0x210);
-                    local_0x200 = 0;
-                    local_0x208 = 0.0;
-                    local_0x238 = 0.0;
-                    } else {
-                    local_0x200 = 0;
-                    local_0x208 = 0.0;
-                    local_0x238 = 0.0;
+                    local_0x210.~basic_string();
+                    }
+    
+                    if (local_0x3c8 != 0) {
+                    call_0x24b13b0(&local_0x3b0);
+                    call_0x8b24d0c(&local_0x250, 48, 7, &sym_0x839410);
                     }
                     } else {
                     ret_0x2102c30_9 = call_0x2102c30();
@@ -1152,16 +1195,16 @@ Operação  : 0x5044512: mov/math reg, [flag] ; fn=0x5044450..0x5044724
                     call_0x43a7200(ret_0x2102c30_9, this, ret_0x5aa1b50_10);
                     local_0x420.~basic_string();
     
-                    if (param_5->u64_40 != 0) {
+                    if (param_5->u8_40 != 0) {
                     call_0x869280(param_5);
                     }
     
                     local_0x230 = 0;
                     local_0xc0 = 0;
     
-                    if (param_8->ptr_8 != 0) {
+                    if (param_8->ptr_8) {
                     local_0xc0 = param_8->u64_0;
-                    param_8->ptr_8->s32_c++;
+                    atomic_fetch_add(&param_8->ptr_8->s32_c, 1);
                     stk_7 = param_8->ptr_8;
                     } else {
                     stk_7 = 0;
@@ -1170,13 +1213,13 @@ Operação  : 0x5044512: mov/math reg, [flag] ; fn=0x5044450..0x5044724
                     goto L_0x50711d1;
                     }
                   } else {
-                    v3 = local_0x50;
+                    v6 = local_0x50;
                     local_0x60 = &local_0xd0;
                     local_0xd0 = 0;
     
-                    if (param_9->ptr_8 != 0) {
+                    if (param_9->ptr_8) {
                     local_0xd0 = param_9->u64_0;
-                    param_9->ptr_8->s32_c++;
+                    atomic_fetch_add(&param_9->ptr_8->s32_c, 1);
                     stk_3 = param_9->ptr_8;
                     } else {
                     stk_3 = 0;
@@ -1185,9 +1228,9 @@ Operação  : 0x5044512: mov/math reg, [flag] ; fn=0x5044450..0x5044724
                     local_0x100 = &local_0xe0;
                     local_0xe0 = 0;
     
-                    if (param_8->ptr_8 != 0) {
+                    if (param_8->ptr_8) {
                     local_0xe0 = param_8->u64_0;
-                    param_8->ptr_8->s32_c++;
+                    atomic_fetch_add(&param_8->ptr_8->s32_c, 1);
                     stk_4 = param_8->ptr_8;
                     } else {
                     stk_4 = 0;
@@ -1196,10 +1239,11 @@ Operação  : 0x5044512: mov/math reg, [flag] ; fn=0x5044450..0x5044724
                     local_0x50 = &local_0x198;
                     local_0x1d8 = 0;
     
-                    if (param_5->u64_40 != 0) {
+                    if (param_5->u8_40 != 0) {
                     call_0x823dc0(&local_0x198, param_5);
                     call_0x823dc0(&local_0x1b8, &param_5->u64_20);
                     local_0x1d8 = 1;
+                    local_0x148 = &local_0x198;
                     }
     
                     goto L_0x50713c2;
@@ -1211,6 +1255,12 @@ Operação  : 0x5044512: mov/math reg, [flag] ; fn=0x5044450..0x5044724
                 goto L_0x5071317;
               }
             } else {
+              local_0x404 = *(uint32_t*)v2;
+              local_0x40c = *(uint32_t*)v1;
+              local_0x3f8 = local_0x88;
+              local_0x128 = local_0x78;
+              local_0x118 = local_0xf8;
+              local_0x408 = *(uint32_t*)v3;
               goto L_0x5071317;
             }
           } else {
@@ -1220,50 +1270,50 @@ Operação  : 0x5044512: mov/math reg, [flag] ; fn=0x5044450..0x5044724
           ret_0x8b41a80_4 = call_0x8b41a80(&this->u64_10, &local_0x250);
     
           if ((uint8_t)ret_0x8b41a80_4 != 0) {
-            if ((this->u64_178 - this->u64_170) / 352 == (local_0x3b8 - local_0x3b0) / 352) {
+            idx_1 = (this->u64_178 - this->u64_170) / 352;
+            local_0x140 = param_9;
+            local_0x138 = param_8;
+            local_0x130 = param_5;
+    
+            if (idx_1 == (local_0x3b8 - local_0x3b0) / 352) {
               i_ebx = this->u64_170;
               i_edi = local_0x3b0;
-              void* local_0x140 = param_9;
-              void* local_0x138 = param_8;
-              void* local_0x130 = param_5;
               prev_0x178 = this->u64_178;
+              local_0x140 = param_9;
+              local_0x138 = param_8;
+              local_0x130 = param_5;
     
               if (this->u64_170 != this->u64_178) {
                 goto L_0x50710f4;
-              } else {
-                goto L_0x507111a;
               }
-            } else {
-              goto L_0x5071312;
+    
+              goto L_0x507111a;
             }
-          } else {
-            goto L_0x5071317;
+    
+            goto L_0x5071312;
           }
+    
+          goto L_0x5071317;
         } else {
           goto L_0x5071317;
         }
-    
-        if (local_0x3c8 != 0) {
-          call_0x24b13b0(&local_0x3b0);
-          call_0x8b24d0c(&local_0x250, 48, 7, &sym_0x839410);
-        }
       }
     
-      if (param_5->u64_40 != 0) {
+      if (param_5->u8_40 != 0) {
         call_0x81eca0(&param_5->u64_20);
         call_0x81eca0(param_5);
       }
     
-      if (param_8->ptr_8 != 0) {
-        int32_t atomic_37 = atomic_fetch_sub(&param_8->ptr_8->s32_c, 1);
+      if (param_8->ptr_8) {
+        atomic_37 = atomic_fetch_sub(&param_8->ptr_8->s32_c, 1);
     
         if (atomic_37 == 1) {
           param_8->ptr_8->vfunc_0x8();
         }
       }
     
-      if (param_9->ptr_8 != 0) {
-        int32_t atomic_39 = atomic_fetch_sub(&param_9->ptr_8->s32_c, 1);
+      if (param_9->ptr_8) {
+        atomic_39 = atomic_fetch_sub(&param_9->ptr_8->s32_c, 1);
     
         if (atomic_39 == 1) {
           param_9->ptr_8->vfunc_0x8();
@@ -1645,7 +1695,7 @@ Operação  : 0x5044512: mov/math reg, [flag] ; fn=0x5044450..0x5044724
     0x50712f4 | 80 bd 30 01 00 00 00               | cmp byte ptr [rbp + 0x130], 0x0
     0x50712fb | 0f 84 0f 01 00 00                  | je 0x5071410
     0x5071301 | 48 8d 8d 10 01 00 00               | lea rcx, [rbp + 0x110]
-    0x5071308 | e8 73 13 7a fb                     | call 0x812680 ; Luau::FrontendModuleResolver::fn_0x812680
+    0x5071308 | e8 73 13 7a fb                     | call 0x812680 ; std::string::~basic_string
     0x507130d | e9 fe 00 00 00                     | jmp 0x5071410
     L_0x5071312:
     0x5071312 | 4c 8b 64 24 50                     | mov r12, qword ptr [rsp + 0x50]

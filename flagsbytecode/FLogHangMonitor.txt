@@ -7,7 +7,7 @@ Operação  : 0x765b66e: mov/math reg, [flag] ; fn=0x765b5d0..0x765b700
 [Disassembly .text]
   === [Resumo do Efeito da FFlag no Engine (RBX::HangMonitor)] ===
     Classe  : RBX::HangMonitor (Inferido)
-    Padrão  : FLogHangMonitor = 6 (default) [log, mode=1]
+    Padrão  : FLogHangMonitor = 6 (default, atual = 0) [log, mode=1]
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
     Fórmula : (uint8_t)HangMonitor < 6
     Fórmula : (uint8_t)((uint64_t)HangMonitor >> 8) < 2
@@ -16,13 +16,9 @@ Operação  : 0x765b66e: mov/math reg, [flag] ; fn=0x765b5d0..0x765b700
     Caller @0x765c5c1 (in fn_0x765c560): call 0x765b5d0  [rcx = rcx (this), arg2 = rdx/xmm1 (param_2)]
     Caller @0x765c984 (in fn_0x765c830): call 0x765b5d0  [rcx = rcx (this), arg2 = rdx/xmm1 (param_2)]
     [XREF #2 @0x765bb4b] Classe  : RBX::HangMonitor (Inferido)
-    [XREF #2 @0x765bb4b] Fórmula : call_0x7659830(&local_0x38, ret_0x33e5440_1, "HangMonitorAsync", 1, param_2)
-    [XREF #2 @0x765bb4b] Fórmula : (uint8_t)HangMonitor < 6
-    [XREF #2 @0x765bb4b] Fórmula : (uint8_t)((uint64_t)HangMonitor >> 8) < 2
+    [XREF #2 @0x765bb4b] Fórmula : "[FLog::HangMonitor] Timeout {}"
     [XREF #3 @0x765bdd5] Classe  : RBX::HangMonitor (Inferido)
-    [XREF #3 @0x765bdd5] Fórmula : call_0x7659b00(&local_0x30, ret_0x33e5440_1, "HangMonitorAsync", 1, param_2)
-    [XREF #3 @0x765bdd5] Fórmula : (uint8_t)HangMonitor < 6
-    [XREF #3 @0x765bdd5] Fórmula : (uint8_t)((uint64_t)HangMonitor >> 8) < 2
+    [XREF #3 @0x765bdd5] Fórmula : "[FLog::HangMonitor] Timeout {}"
   
   === [Decompilacao C++ da Funcao 0x765b5d0..0x765b700] ===
     // FFlag: FLogHangMonitor(6)
@@ -30,30 +26,32 @@ Operação  : 0x765b66e: mov/math reg, [flag] ; fn=0x765b5d0..0x765b700
       /* +0xb70 */ uint64_t u64_b70;
     };
     
-    void RBX::HangMonitor::func_0x765b5d0(RBX::HangMonitor* this, void* param_2) {
+    auto RBX::HangMonitor::func_0x765b5d0(RBX::HangMonitor* this, void* param_2) {
       int64_t atomic_1 = atomic_fetch_sub(&this->u64_b70, 1);
     
       if (param_2->u8_49 != 0) {
         if (atomic_1 == 1) {
           void* local_0x60 = call_0x33e5440();
           std::string local_0x68;
-          call_0xa34f00(&this->u64_28, &local_0x60);
+          int64_t v1 = call_0xa34f00(&this->u64_28, &local_0x60);
     
           if (local_0x80 >= 16) {
-            local_0x60->vfunc_0x10(local_0x60, local_0x68, local_0x80 + 1, 1);
+            auto v2 = local_0x60->vfunc_0x10(local_0x60, local_0x68, local_0x80 + 1, 1);
+            v1 = v2;
           }
     
-          return;
+          return v1;
         }
     
         if (atomic_1 == 0 && (uint8_t)FLogHangMonitor >= 6 && (uint8_t)((uint64_t)FLogHangMonitor >> 8) >= 2) {
-          int64_t local_0x30 = 0;
-          uint64_t local_0x88;
-          void* local_0x38 = &local_0x88;
           FLog::Log("[FLog::HangMonitor] More hangs resolved than there are hanging services. This should never happen, something is wrong in the logic.");
           return;
         }
+    
+        return (uint64_t)FLogHangMonitor >> 8;
       }
+    
+      return atomic_1;
     }
   
   === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===
@@ -132,66 +130,77 @@ Operação  : 0x765b66e: mov/math reg, [flag] ; fn=0x765b5d0..0x765b700
     void RBX::HangMonitor::func_0x765ba20(RBX::HangMonitor* this, void* param_2, void* param_3) {
       if ((param_2->u64_18 & 0xfffffffffffffff8ULL) != 0) {
         auto ret_0x33e5440_1 = call_0x33e5440();
-        uint64_t local_0x20 = param_2;
         void* local_0x38;
         call_0x7659830(&local_0x38, ret_0x33e5440_1, "HangMonitorAsync", 1, param_2);
         auto ret_0x33e55a0_3 = call_0x33e55a0();
-        void* v1 = local_0x38;
     
-        if (local_0x38 == 0) {
-          auto v2 = api-ms-win-crt-stdio-l1-1-0!__acrt_iob_func(local_0x38 + 2);
-          call_0x821960(v2, "RSL PANIC: %s\\n", "Condition failed: valid()", 0);
-          auto v3 = api-ms-win-crt-runtime-l1-1-0!terminate();
-          v1 = v3;
-        }
+        if (!local_0x38) {
+          auto v1 = api-ms-win-crt-stdio-l1-1-0!__acrt_iob_func(local_0x38 + 2);
+          call_0x821960(v1, "RSL PANIC: %s\\n", "Condition failed: valid()");
+          api-ms-win-crt-runtime-l1-1-0!terminate();
+          return; // noreturn
+        } else {
+          if (local_0x38->u8_5a == 0 && local_0x38->u8_59 == 0) {
+            uint64_t local_0xe0;
+            call_0x33e5840(&local_0xe0, &local_0x38->u64_10, 0);
+            call_0x33e5440();
+            auto local_0x30 = local_0x38;
+            uint64_t local_0x100;
+            call_0x33e5690(&local_0x100, &local_0x30, &sym_0x176b7b0);
+            auto ret_0x8166d0_7 = call_0x8166d0(&local_0x38->u64_18, &local_0xe0, ret_0x33e55a0_3 + 0x7a120, &local_0x100);
+            call_0x33e56c0(&local_0x100);
+            call_0x33e58b0(&local_0xe0);
     
-        if (v1->u8_5a == 0 && local_0x38->u8_59 == 0) {
-          uint64_t local_0xe0;
-          call_0x33e5840(&local_0xe0, &local_0x38->u64_10, 0);
-          call_0x33e5440();
-          auto local_0x30 = local_0x38;
-          uint64_t local_0x100;
-          call_0x33e5690(&local_0x100, &local_0x30, &sym_0x176b7b0);
-          auto ret_0x8166d0_10 = call_0x8166d0(&local_0x38->u64_18, &local_0xe0, ret_0x33e55a0_3 + 0x7a120, &local_0x100);
-          call_0x33e56c0(&local_0x100);
-          call_0x33e58b0(&local_0xe0);
+            if (((uint8_t)ret_0x8166d0_7 ^ 0x1) == 1 && (uint8_t)FLogHangMonitor >= 6 && (uint8_t)((uint64_t)FLogHangMonitor >> 8) >= 2) {
+              void* local_0xb8 = call_0x33e5440();
+              uint64_t local_0xd8 = 15;
+              uint64_t local_0xc0 = 0;
+              void* v2 = 15;
+              int64_t local_0xd0 = 0;
     
-          if (((uint8_t)ret_0x8166d0_10 ^ 0x1) == 1 && (uint8_t)FLogHangMonitor >= 6 && (uint8_t)((uint64_t)FLogHangMonitor >> 8) >= 2) {
-            void* local_0xb8 = call_0x33e5440();
-            uint64_t local_0xd8 = 15;
-            uint64_t local_0xc0 = 0;
-            void* v4 = 15;
+              if (param_3->u64_0 != 0) {
+                call_0xa358d0(&local_0xb8, param_3->u64_0, param_3->u64_8);
+                v2 = local_0xd8;
+              }
     
-            if (param_3->u64_0 != 0) {
-              call_0xa358d0(&local_0xb8, param_3->u64_0, param_3->u64_8);
-              v4 = local_0xd8;
-            }
+              void* v3 = v2 >= 16 ? local_0xc0 : &local_0xc0;
+              void* local_0x70 = v3;
+              FLog::Log("[FLog::HangMonitor] Timeout {}", local_0x70);
     
-            void* v5 = v4 >= 16 ? local_0xc0 : &local_0xc0;
-            void* local_0x70 = v5;
-            int64_t local_0x50 = 12;
-            uint64_t local_0xf0;
-            void* local_0x58 = &local_0xf0;
-            local_0x20 = 1;
-            FLog::Log("[FLog::HangMonitor] Timeout {}", local_0x50);
+              if (local_0xd8 >= 16) {
+                local_0xb8->vfunc_0x10(local_0xb8, local_0xc0, local_0xd8 + 1, 1);
+              }
     
-            if (local_0xd8 >= 16) {
-              local_0xb8->vfunc_0x10(local_0xb8, local_0xc0, local_0xd8 + 1, 1);
+              uint64_t local_0xa0 = FLogHangMonitor;
+              uint64_t local_0x60 = "[FLog::HangMonitor] Timeout {}";
+              uint64_t local_0x80 = 12;
+              uint64_t local_0x50 = 12;
+              uint64_t local_0x90 = "[FLog::HangMonitor] Timeout {}";
+              uint64_t local_0x68 = 30;
+              uint64_t local_0xa8 = *(uint32_t*)((uint8_t*)&FLogHangMonitor + 0x8);
+              uint64_t local_0xf0 = local_0x70;
+              uint64_t local_0x78;
+              uint64_t local_0xf8 = local_0x78;
+              uint64_t local_0x58 = &local_0xf0;
+              uint64_t local_0x98 = 30;
+              uint64_t local_0x88 = &local_0xf0;
+              uint64_t local_0xa4 = *(uint32_t*)((uint8_t*)&FLogHangMonitor + 0x4);
+              uint64_t local_0xac = *(uint32_t*)((uint8_t*)&FLogHangMonitor + 0xc);
             }
           }
-        }
     
-        void* local_0x40;
+          void* local_0x40;
     
-        if (local_0x40 != 0) {
-          int32_t atomic_16 = atomic_fetch_sub(&local_0x40->u64_8, 1);
+          if (local_0x40) {
+            int32_t atomic_13 = atomic_fetch_sub(&local_0x40->s32_8, 1);
     
-          if (atomic_16 == 1) {
-            local_0x40->vfunc_0x0(local_0x40);
-            int32_t atomic_18 = atomic_fetch_sub(&local_0x40->s32_c, 1);
+            if (atomic_13 == 1) {
+              local_0x40->vfunc_0x0(local_0x40);
+              int32_t atomic_15 = atomic_fetch_sub(&local_0x40->s32_c, 1);
     
-            if (atomic_18 == 1) {
-              local_0x40->vfunc_0x8(local_0x40);
+              if (atomic_15 == 1) {
+                local_0x40->vfunc_0x8(local_0x40);
+              }
             }
           }
         }
@@ -369,117 +378,125 @@ Operação  : 0x765b66e: mov/math reg, [flag] ; fn=0x765b5d0..0x765b700
     void RBX::HangMonitor::func_0x765bca0(RBX::HangMonitor* this, void* param_2, void* param_3, int64_t param_4) {
       if ((param_2->u64_18 & 0xfffffffffffffff8ULL) != 0) {
         auto ret_0x33e5440_1 = call_0x33e5440();
-        uint64_t local_0x20 = param_2;
         void* local_0x30;
         call_0x7659b00(&local_0x30, ret_0x33e5440_1, "HangMonitorAsync", 1, param_2);
         auto ret_0x33e55a0_3 = call_0x33e55a0();
-        void* v1 = local_0x30;
     
-        if (local_0x30 == 0) {
-          auto v2 = api-ms-win-crt-stdio-l1-1-0!__acrt_iob_func(local_0x30 + 2);
-          call_0x821960(v2, "RSL PANIC: %s\\n", "Condition failed: valid()", param_4);
-          auto v3 = api-ms-win-crt-runtime-l1-1-0!terminate();
-          v1 = v3;
-        }
+        if (!local_0x30) {
+          auto v1 = api-ms-win-crt-stdio-l1-1-0!__acrt_iob_func(local_0x30 + 2);
+          call_0x821960(v1, "RSL PANIC: %s\\n", "Condition failed: valid()");
+          api-ms-win-crt-runtime-l1-1-0!terminate();
+          return; // noreturn
+        } else {
+          int32_t atomic_13;
+          int32_t atomic_11;
+          void* local_0x38;
     
-        void* local_0x38;
-        int32_t atomic_14;
-        int32_t atomic_16;
+          if (local_0x30->u8_5b == 0 && local_0x30->u8_5a == 0) {
+            uint64_t local_0xe0;
+            call_0x33e5840(&local_0xe0, &local_0x30->u64_10, 0);
+            call_0x33e5440();
+            auto local_0x40 = local_0x30;
+            uint64_t local_0x100;
+            call_0x33e5690(&local_0x100, &local_0x40, &sym_0x9eeb40);
+            auto ret_0x8166d0_7 = call_0x8166d0(&local_0x30->u64_18, &local_0xe0, ret_0x33e55a0_3 + 0x7a120, &local_0x100);
+            call_0x33e56c0(&local_0x100);
+            call_0x33e58b0(&local_0xe0);
     
-        if (v1->u8_5b == 0 && local_0x30->u8_5a == 0) {
-          uint64_t local_0xe0;
-          call_0x33e5840(&local_0xe0, &local_0x30->u64_10, 0);
-          call_0x33e5440();
-          auto local_0x40 = local_0x30;
-          uint64_t local_0x100;
-          call_0x33e5690(&local_0x100, &local_0x40, &sym_0x9eeb40);
-          auto ret_0x8166d0_10 = call_0x8166d0(&local_0x30->u64_18, &local_0xe0, ret_0x33e55a0_3 + 0x7a120, &local_0x100);
-          call_0x33e56c0(&local_0x100);
-          call_0x33e58b0(&local_0xe0);
+            if (((uint8_t)ret_0x8166d0_7 ^ 0x1) == 1) {
+              if (FLog::ShouldLog(FLogHangMonitor, 6, 2)) {
+                void* local_0xb8 = call_0x33e5440();
+                uint64_t local_0xd8 = 15;
+                uint64_t local_0xc0 = 0;
+                void* v2 = 15;
+                int64_t local_0xd0 = 0;
     
-          if (((uint8_t)ret_0x8166d0_10 ^ 0x1) == 1) {
-            if ((uint8_t)FLogHangMonitor >= 6 && (uint8_t)((uint64_t)FLogHangMonitor >> 8) >= 2) {
-              void* local_0xb8 = call_0x33e5440();
-              uint64_t local_0xd8 = 15;
-              uint64_t local_0xc0 = 0;
-              void* v4 = 15;
+                if (param_3->u64_0 != 0) {
+                  call_0xa358d0(&local_0xb8, param_3->u64_0, param_3->u64_8);
+                  v2 = local_0xd8;
+                }
     
-              if (param_3->u64_0 != 0) {
-                call_0xa358d0(&local_0xb8, param_3->u64_0, param_3->u64_8);
-                v4 = local_0xd8;
+                void* v3 = v2 >= 16 ? local_0xc0 : &local_0xc0;
+                void* local_0x70 = v3;
+                FLog::Log("[FLog::HangMonitor] Timeout {}", local_0x70);
+    
+                if (local_0xd8 >= 16) {
+                  local_0xb8->vfunc_0x10(local_0xb8, local_0xc0, local_0xd8 + 1, 1);
+                }
+    
+                uint64_t local_0x60 = "[FLog::HangMonitor] Timeout {}";
+                uint64_t local_0xa0 = FLogHangMonitor;
+                uint64_t local_0x80 = 12;
+                uint64_t local_0x50 = 12;
+                uint64_t local_0x90 = "[FLog::HangMonitor] Timeout {}";
+                uint64_t local_0x68 = 30;
+                uint64_t local_0xa8 = *(uint32_t*)((uint8_t*)&FLogHangMonitor + 0x8);
+                uint64_t local_0xf0 = local_0x70;
+                uint64_t local_0x78;
+                uint64_t local_0xf8 = local_0x78;
+                uint64_t local_0x58 = &local_0xf0;
+                uint64_t local_0x98 = 30;
+                uint64_t local_0x88 = &local_0xf0;
+                uint64_t local_0xa4 = *(uint32_t*)((uint8_t*)&FLogHangMonitor + 0x4);
+                uint64_t local_0xac = *(uint32_t*)((uint8_t*)&FLogHangMonitor + 0xc);
               }
     
-              void* v5 = v4 >= 16 ? local_0xc0 : &local_0xc0;
-              void* local_0x70 = v5;
-              int64_t local_0x50 = 12;
-              uint64_t local_0xf0;
-              void* local_0x58 = &local_0xf0;
-              local_0x20 = 1;
-              FLog::Log("[FLog::HangMonitor] Timeout {}", local_0x50);
+              if (local_0x38) {
+                int32_t atomic_19 = atomic_fetch_sub(&local_0x38->s32_8, 1);
     
-              if (local_0xd8 >= 16) {
-                local_0xb8->vfunc_0x10(local_0xb8, local_0xc0, local_0xd8 + 1, 1);
+                if (atomic_19 == 1) {
+                  local_0x38->vfunc_0x0(local_0x38);
+                  int32_t atomic_21 = atomic_fetch_sub(&local_0x38->s32_c, 1);
+    
+                  if (atomic_21 == 1) {
+                    local_0x38->vfunc_0x8(local_0x38);
+                  }
+                }
               }
-            }
+            } else {
+              call_0x9f4990(&local_0x30);
     
-            if (local_0x38 != 0) {
-              int32_t atomic_22 = atomic_fetch_sub(&local_0x38->u64_8, 1);
+              if (local_0x38) {
+                atomic_11 = atomic_fetch_sub(&local_0x38->s32_8, 1);
     
-              if (atomic_22 == 1) {
-                local_0x38->vfunc_0x0(local_0x38);
-                int32_t atomic_24 = atomic_fetch_sub(&local_0x38->s32_c, 1);
+                if (atomic_11 == 1) {
+                  local_0x38->vfunc_0x0(local_0x38);
+                  atomic_13 = atomic_fetch_sub(&local_0x38->s32_c, 1);
     
-                if (atomic_24 == 1) {
-                  local_0x38->vfunc_0x8(local_0x38);
+                  if (atomic_13 == 1) {
+                    local_0x38->vfunc_0x8(local_0x38);
+                    call_0x81eca0(param_2);
+                    return;
+                  }
                 }
               }
             }
     
             call_0x81eca0(param_2);
-          } else {
-            call_0x9f4990(&local_0x30);
-    
-            if (local_0x38 != 0) {
-              atomic_14 = atomic_fetch_sub(&local_0x38->u64_8, 1);
-    
-              if (atomic_14 == 1) {
-                local_0x38->vfunc_0x0(local_0x38, local_0x38->u64_0);
-                atomic_16 = atomic_fetch_sub(&local_0x38->s32_c, 1);
-    
-                if (atomic_16 == 1) {
-                  local_0x38->vfunc_0x8(local_0x38);
-                  call_0x81eca0(param_2);
-                  return;
-                }
-              }
-            }
-    
-            call_0x81eca0(param_2);
+            L_0x765bf08:
+            return;
           }
     
-          L_0x765bf08:
+          call_0x9f4990(&local_0x30);
+    
+          if (local_0x38) {
+            atomic_11 = atomic_fetch_sub(&local_0x38->s32_8, 1);
+    
+            if (atomic_11 == 1) {
+              local_0x38->vfunc_0x0(local_0x38);
+              atomic_13 = atomic_fetch_sub(&local_0x38->s32_c, 1);
+    
+              if (atomic_13 == 1) {
+                local_0x38->vfunc_0x8(local_0x38);
+                call_0x81eca0(param_2);
+                return;
+              }
+            }
+          }
+    
+          call_0x81eca0(param_2);
           return;
         }
-    
-        call_0x9f4990(&local_0x30);
-    
-        if (local_0x38 != 0) {
-          atomic_14 = atomic_fetch_sub(&local_0x38->u64_8, 1);
-    
-          if (atomic_14 == 1) {
-            local_0x38->vfunc_0x0(local_0x38, local_0x38->u64_0);
-            atomic_16 = atomic_fetch_sub(&local_0x38->s32_c, 1);
-    
-            if (atomic_16 == 1) {
-              local_0x38->vfunc_0x8(local_0x38);
-              call_0x81eca0(param_2);
-              return;
-            }
-          }
-        }
-    
-        call_0x81eca0(param_2);
-        return;
       }
     
       call_0x81eca0(param_2);
@@ -700,7 +717,7 @@ Operação  : 0x765b66e: mov/math reg, [flag] ; fn=0x765b5d0..0x765b700
   * "userid"  [@rdata 0xaa7d0e0, ref @0x765bc91, literal, 6B]
 
 [Co-Flags na mesma função]
-  * FLogAppLifecycleManager = 6 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogAppLifecycleManager.txt
-  * FLogCrossExperienceFactory = 6 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogCrossExperienceFactory.txt
-  * FLogCrossExperienceExecutor = 6 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogCrossExperienceExecutor.txt
-  * FLogCrossExperienceContextualizer = 6 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogCrossExperienceContextualizer.txt
+  * FLogAppLifecycleManager = 6 (default, atual = 0) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogAppLifecycleManager.txt
+  * FLogCrossExperienceFactory = 6 (default, atual = 0) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogCrossExperienceFactory.txt
+  * FLogCrossExperienceExecutor = 6 (default, atual = 0) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogCrossExperienceExecutor.txt
+  * FLogCrossExperienceContextualizer = 6 (default, atual = 0) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogCrossExperienceContextualizer.txt

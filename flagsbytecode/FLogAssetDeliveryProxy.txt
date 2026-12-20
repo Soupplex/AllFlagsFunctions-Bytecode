@@ -9,8 +9,7 @@ Operação  : 0xdfb432: mov/math reg, [flag] ; fn=0xdfb340..0xdfb54c
     Classe  : RBX::AssetDelivery (Inferido)
     Padrão  : FLogAssetDeliveryProxy = 0 (default) [log, mode=1]
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
-    Fórmula : (uint8_t)AssetDeliveryProxy < 6
-    Fórmula : (uint8_t)((uint64_t)AssetDeliveryProxy >> 8) < 3
+    Fórmula : "[FLog::AssetDeliveryProxy] AssetDeliveryProxy::RestartTask. needRestart: startServer {} || isRunning {}"
   
   === [Contexto do Chamador (Parent Caller Stack Trace & RCX/RDX)] ===
     Caller @0xdfa820 (in fn_0xdfa820): jmp 0xdfb340  [rcx = rcx (this), arg2 = rdx/xmm1 (param_2)]
@@ -23,6 +22,7 @@ Operação  : 0xdfb432: mov/math reg, [flag] ; fn=0xdfb340..0xdfb54c
     [XREF #2 @0xdfb586] Fórmula : *(uint32_t*)((uint8_t*)&AssetDeliveryProxy + 0x4)
     [XREF #2 @0xdfb586] Fórmula : *(uint32_t*)((uint8_t*)&AssetDeliveryProxy + 0x8)
     [XREF #2 @0xdfb586] Fórmula : *(uint32_t*)((uint8_t*)&AssetDeliveryProxy + 0xc)
+    [XREF #2 @0xdfb586] Fórmula : call_0x42be2a0(&local_0x40, "[FLog::AssetDeliveryProxy] AssetDeliveryProxy: Error occurred retrieving content", 0)
     [XREF #3 @0x987ad2e] Classe  : RBX::AssetDelivery (Inferido)
     [XREF #3 @0x987ad2e] Fórmula : (uint8_t)AssetDeliveryProxy < 6
     [XREF #3 @0x987ad2e] Fórmula : (uint8_t)((uint64_t)AssetDeliveryProxy >> 8) < 3
@@ -37,7 +37,6 @@ Operação  : 0xdfb432: mov/math reg, [flag] ; fn=0xdfb340..0xdfb54c
     [XREF #4 @0x987ac9d] Fórmula : *(uint32_t*)((uint8_t*)&AssetDeliveryProxy + 0xc)
     [XREF #5 @0xdfce1c] Classe  : RBX::AssetDeliveryProxy (Inferido)
     [XREF #5 @0xdfce1c] Fórmula : call_0xdfacc0(&local_0x130, "AssetDeliveryProxy::restartDebounce", &local_0x30, &local_0x38, &local_0x80, &local_0x60)
-    [XREF #5 @0xdfce1c] Altera  : this->field_0x128->field_0x8
   
   === [Decompilacao C++ da Funcao 0xdfb340..0xdfb54c] ===
     // FFlag: FLogAssetDeliveryProxy(0)
@@ -50,59 +49,165 @@ Operação  : 0xdfb432: mov/math reg, [flag] ; fn=0xdfb340..0xdfb54c
       void* local_0x38 = 0;
       void* local_0x40 = 0;
       void* v1;
+      uint64_t local_0x98;
+      uint64_t local_0x58;
+      uint64_t local_0x90;
+      uint64_t local_0x50;
+      uint64_t local_0x60;
+      uint64_t local_0xe8;
+      uint64_t local_0x68;
+      uint64_t local_0xb4;
+      uint64_t local_0xb0;
+      uint64_t local_0x78;
+      uint64_t local_0xf0;
+      uint64_t local_0xf8;
+      uint64_t local_0x100;
+      uint64_t local_0xa8;
+      int32_t atomic_9;
+      uint8_t local_0x80;
+      uint8_t local_0x70;
+      uint64_t local_0xbc;
+      int64_t local_0x30;
+      uint8_t atomic_2;
+      uint64_t local_0x88;
+      void* v2;
+      uint64_t local_0xa0;
+      void* v3;
+      uint64_t local_0xb8;
+      uint64_t local_0xc0;
+      uint8_t v4;
+      int32_t atomic_7;
     
-      if (this->ptr_8 != 0 && this->ptr_8->u64_8 != 0) {
+      if (this->ptr_8 && this->ptr_8->u64_8 != 0) {
         int32_t i_eax = this->ptr_8->u64_8;
-        do { // L_0xdfb390
+        do {
           if (atomic_cas(&this->ptr_8->u64_8, i_eax, i_eax + 1)) {
             local_0x38 = this->u64_0;
             local_0x40 = this->ptr_8;
             v1 = this->u64_0;
-            break;
-          }
-        } while (i_eax != 0); // loop -> L_0xdfb390
     
-        v1 = local_0x38;
-      } else {
-        v1 = local_0x38;
+            if (v1) {
+              call_0x48e1c60(&local_0xc0, param_2 == 0 ? 0 : param_2 + 0x1f0);
+              v3 = v1;
+    
+              if (v1->u8_f4 == 0) {
+                if (v1->u8_130 == 0) {
+                  v2 = local_0x38;
+                  v4 = 0;
+                } else {
+                  v3 = local_0x38;
+                  L_0xdfb3fc:
+                  v2 = v3;
+                  v4 = 1;
+                }
+              } else {
+                v2 = v3;
+                v4 = 1;
+              }
+    
+              atomic_2 = atomic_exchange(&v2->u8_130, 0);
+    
+              if (atomic_2 != 0) {
+                call_0x3651420(&local_0x38->u64_108);
+                local_0x30 = 0;
+                call_0xa3d9e0(&local_0x38->u64_f8, &local_0x30);
+              }
+    
+              if (FLog::ShouldLog(FLogAssetDeliveryProxy, 6, 3)) {
+                local_0x70 = v1->u8_f4;
+                local_0x80 = v2->u8_130;
+                FLog::Log("[FLog::AssetDeliveryProxy] AssetDeliveryProxy::RestartTask. needRestart: startServer {} || isRunning {}", local_0x70, local_0x80);
+                local_0x100 = local_0x88;
+                local_0xb8 = *(uint32_t*)((uint8_t*)&FLogAssetDeliveryProxy + 0x8);
+                local_0xf8 = local_0x80;
+                local_0xf0 = local_0x78;
+                local_0xb0 = FLogAssetDeliveryProxy;
+                local_0x68 = 103;
+                local_0xe8 = local_0x70;
+                local_0xa8 = 103;
+                local_0x60 = "[FLog::AssetDeliveryProxy] AssetDeliveryProxy::RestartTask. needRestart: startServer {} || isRunning {}";
+                local_0xa0 = "[FLog::AssetDeliveryProxy] AssetDeliveryProxy::RestartTask. needRestart: startServer {} || isRunning {}";
+                local_0x50 = 119;
+                local_0x90 = 119;
+                local_0x58 = &local_0xe8;
+                local_0x98 = &local_0xe8;
+                local_0xb4 = *(uint32_t*)((uint8_t*)&FLogAssetDeliveryProxy + 0x4);
+                local_0xbc = *(uint32_t*)((uint8_t*)&FLogAssetDeliveryProxy + 0xc);
+              }
+    
+              if (v4 != 0) {
+                call_0xdfd3c0(local_0x38);
+              }
+    
+              call_0x48e1e70(&local_0xc0);
+            }
+    
+            if (local_0x40) {
+              atomic_7 = atomic_fetch_sub(&local_0x40->s32_8, 1);
+    
+              if (atomic_7 == 1) {
+                local_0x40->vfunc_0x0(local_0x40);
+                atomic_9 = atomic_fetch_sub(&local_0x40->s32_c, 1);
+    
+                if (atomic_9 == 1) {
+                  local_0x40->vfunc_0x8();
+                }
+    
+                return;
+              }
+            }
+    
+            return;
+          }
+        } while (i_eax != 0);
       }
     
-      if (v1 != 0) {
-        uint64_t local_0xc0;
-        call_0x48e1c60(&local_0xc0, param_2 == 0 ? 0 : param_2 + 0x1f0);
-        void* v2 = v1;
-        void* v3;
-        uint8_t v4;
+      v1 = local_0x38;
     
-        if (v1->s32_f4 == 0) {
-          if (v1->u64_130 == 0) {
-            v3 = local_0x38;
+      if (v1) {
+        call_0x48e1c60(&local_0xc0, param_2 == 0 ? 0 : param_2 + 0x1f0);
+        v3 = v1;
+    
+        if (v1->u8_f4 == 0) {
+          if (v1->u8_130 == 0) {
+            v2 = local_0x38;
             v4 = 0;
           } else {
-            v2 = local_0x38;
-            v3 = v2;
-            v4 = 1;
+            v3 = local_0x38;
+            goto L_0xdfb3fc;
           }
         } else {
-          v3 = v2;
-          v4 = 1;
+          goto L_0xdfb3fc;
         }
     
-        uint8_t atomic_2 = atomic_exchange(&v3->u64_130, 0);
+        atomic_2 = atomic_exchange(&v2->u8_130, 0);
     
         if (atomic_2 != 0) {
           call_0x3651420(&local_0x38->u64_108);
-          auto local_0x30 = 0;
+          local_0x30 = 0;
           call_0xa3d9e0(&local_0x38->u64_f8, &local_0x30);
         }
     
-        if ((uint8_t)FLogAssetDeliveryProxy >= 6 && (uint8_t)((uint64_t)FLogAssetDeliveryProxy >> 8) >= 3) {
-          uint8_t local_0x70 = v1->s32_f4;
-          uint8_t local_0x80 = v3->u64_130;
-          int64_t local_0x50 = 119;
-          uint64_t local_0xe8;
-          void* local_0x58 = &local_0xe8;
-          FLog::Log("[FLog::AssetDeliveryProxy] AssetDeliveryProxy::RestartTask. needRestart: startServer {} || isRunning {}", local_0x50);
+        if (FLog::ShouldLog(FLogAssetDeliveryProxy, 6, 3)) {
+          local_0x70 = v1->u8_f4;
+          local_0x80 = v2->u8_130;
+          FLog::Log("[FLog::AssetDeliveryProxy] AssetDeliveryProxy::RestartTask. needRestart: startServer {} || isRunning {}", local_0x70, local_0x80);
+          local_0x100 = local_0x88;
+          local_0xb8 = *(uint32_t*)((uint8_t*)&FLogAssetDeliveryProxy + 0x8);
+          local_0xf8 = local_0x80;
+          local_0xf0 = local_0x78;
+          local_0xb0 = FLogAssetDeliveryProxy;
+          local_0x68 = 103;
+          local_0xe8 = local_0x70;
+          local_0xa8 = 103;
+          local_0x60 = "[FLog::AssetDeliveryProxy] AssetDeliveryProxy::RestartTask. needRestart: startServer {} || isRunning {}";
+          local_0xa0 = "[FLog::AssetDeliveryProxy] AssetDeliveryProxy::RestartTask. needRestart: startServer {} || isRunning {}";
+          local_0x50 = 119;
+          local_0x90 = 119;
+          local_0x58 = &local_0xe8;
+          local_0x98 = &local_0xe8;
+          local_0xb4 = *(uint32_t*)((uint8_t*)&FLogAssetDeliveryProxy + 0x4);
+          local_0xbc = *(uint32_t*)((uint8_t*)&FLogAssetDeliveryProxy + 0xc);
         }
     
         if (v4 != 0) {
@@ -112,21 +217,18 @@ Operação  : 0xdfb432: mov/math reg, [flag] ; fn=0xdfb340..0xdfb54c
         call_0x48e1e70(&local_0xc0);
       }
     
-      if (local_0x40 != 0) {
-        int32_t atomic_7 = atomic_fetch_sub(&local_0x40->u64_8, 1);
+      if (!local_0x40) return;
+      atomic_7 = atomic_fetch_sub(&local_0x40->s32_8, 1);
     
-        if (atomic_7 == 1) {
-          local_0x40->vfunc_0x0(local_0x40);
-          int32_t atomic_9 = atomic_fetch_sub(&local_0x40->s32_c, 1);
+      if (atomic_7 != 1) return;
+      local_0x40->vfunc_0x0(local_0x40);
+      atomic_9 = atomic_fetch_sub(&local_0x40->s32_c, 1);
     
-          if (atomic_9 == 1) {
-            local_0x40->vfunc_0x8();
-            return;
-          }
-    
-          return;
-        }
+      if (atomic_9 == 1) {
+        local_0x40->vfunc_0x8();
       }
+    
+      return;
     }
   
   === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===
@@ -294,47 +396,79 @@ Operação  : 0xdfb432: mov/math reg, [flag] ; fn=0xdfb340..0xdfb54c
         uint8_t atomic_3 = atomic_exchange(&this->u8_130, 1);
     
         if (atomic_3 == 0) {
-          uint64_t local_0x20;
-    
-          if ((uint8_t)FLogAssetDeliveryProxy >= 6 && (uint8_t)((uint64_t)FLogAssetDeliveryProxy >> 8) >= 3) {
+          if (FLog::ShouldLog(FLogAssetDeliveryProxy, 6, 3)) {
             uint64_t local_0x60 = "[FLog::AssetDeliveryProxy] AssetDeliveryProxy::start. Starting http server on {}:{}";
             void* v1 = &this->u64_d0;
     
-            if (this->u64_e8 >= 16) {
+            if ((uint64_t)this->u64_e8 >= 16) {
               v1 = this->u64_d0;
             }
     
-            void* local_0x38 = v1;
-            void* local_0x40 = this->u64_e0;
             int32_t local_0xa0 = this->u16_f0;
-            int64_t local_0x50 = 29;
-            uint64_t local_0x120;
-            void* local_0x58 = &local_0x120;
-            local_0x20 = 0;
             int64_t local_0x68 = 83;
-            FLog::Log("[FLog::AssetDeliveryProxy] AssetDeliveryProxy::start. Starting http server on {}:{}", local_0x50);
+            FLog::Log("[FLog::AssetDeliveryProxy] AssetDeliveryProxy::start. Starting http server on {}:{}", v1, local_0xa0);
+            uint64_t local_0x40 = this->u64_e0;
+            uint64_t local_0x38 = v1;
+            uint64_t local_0x58;
+            uint64_t local_0x120;
+            local_0x58 = &local_0x120;
+            local_0x120 = v1;
+            uint64_t local_0x128 = this->u64_e0;
+            uint64_t local_0x50 = 29;
+            uint64_t local_0xb0 = 29;
+            uint64_t local_0x130 = local_0xa0;
+            uint64_t local_0xb8 = &local_0x120;
+            uint64_t local_0x138;
+            uint64_t local_0xa8;
+            local_0x138 = local_0xa8;
+            uint64_t local_0xd0 = FLogAssetDeliveryProxy;
+            uint64_t local_0xd4 = *(uint32_t*)((uint8_t*)&FLogAssetDeliveryProxy + 0x4);
+            uint64_t local_0xd8 = *(uint32_t*)((uint8_t*)&FLogAssetDeliveryProxy + 0x8);
+            uint64_t local_0xdc = *(uint32_t*)((uint8_t*)&FLogAssetDeliveryProxy + 0xc);
+            uint64_t local_0xc0 = local_0x60;
+            uint64_t local_0xc8 = local_0x68;
           }
     
-          bool ret_0x36526d0_4 = call_0x36526d0(&this->u64_108);
+          void* v2 = &this->u64_d0;
+    
+          if ((uint64_t)this->u64_e8 >= 16) {
+            v2 = this->u64_d0;
+          }
+    
+          bool ret_0x36526d0_4 = call_0x36526d0(&this->u64_108, this->u16_f0, v2);
     
           if (!ret_0x36526d0_4) {
-            if ((uint8_t)FLogAssetDeliveryProxy >= 6 && (uint8_t)((uint64_t)FLogAssetDeliveryProxy >> 8) >= 3) {
+            if (FLog::ShouldLog(FLogAssetDeliveryProxy, 6, 3)) {
               uint64_t local_0x90 = "[FLog::AssetDeliveryProxy] AssetDeliveryProxy::start. Failed to start http server on {}:{}";
-              void* v2 = &this->u64_d0;
+              void* v3 = &this->u64_d0;
     
-              if (this->u64_e8 >= 16) {
-                v2 = this->u64_d0;
+              if ((uint64_t)this->u64_e8 >= 16) {
+                v3 = this->u64_d0;
               }
     
-              void* local_0x70 = v2;
-              void* local_0x78 = this->u64_e0;
               int32_t local_0xe0 = this->u16_f0;
-              int64_t local_0x80 = 29;
-              uint64_t local_0x140;
-              void* local_0x88 = &local_0x140;
-              local_0x20 = 0;
               int64_t local_0x98 = 90;
-              FLog::Log("[FLog::AssetDeliveryProxy] AssetDeliveryProxy::start. Failed to start http server on {}:{}", local_0x80);
+              FLog::Log("[FLog::AssetDeliveryProxy] AssetDeliveryProxy::start. Failed to start http server on {}:{}", v3, local_0xe0);
+              uint64_t local_0xf0 = 29;
+              uint64_t local_0x78 = this->u64_e0;
+              uint64_t local_0xf8;
+              uint64_t local_0x140;
+              local_0xf8 = &local_0x140;
+              uint64_t local_0x150 = local_0xe0;
+              uint64_t local_0x110 = FLogAssetDeliveryProxy;
+              uint64_t local_0x114 = *(uint32_t*)((uint8_t*)&FLogAssetDeliveryProxy + 0x4);
+              uint64_t local_0x158;
+              uint64_t local_0xe8;
+              local_0x158 = local_0xe8;
+              uint64_t local_0x118 = *(uint32_t*)((uint8_t*)&FLogAssetDeliveryProxy + 0x8);
+              uint64_t local_0x11c = *(uint32_t*)((uint8_t*)&FLogAssetDeliveryProxy + 0xc);
+              local_0x140 = v3;
+              uint64_t local_0x80 = 29;
+              uint64_t local_0x100 = local_0x90;
+              uint64_t local_0x88 = &local_0x140;
+              uint64_t local_0x148 = this->u64_e0;
+              uint64_t local_0x108 = local_0x98;
+              uint64_t local_0x70 = v3;
             }
     
             atomic_exchange(&this->u8_130, 0);
@@ -365,7 +499,7 @@ Operação  : 0xdfb432: mov/math reg, [flag] ; fn=0xdfb340..0xdfb54c
     0xdfd3d9 | 48 33 c4                           | xor rax, rsp
     0xdfd3dc | 48 89 45 60                        | mov qword ptr [rbp + 0x60], rax
     0xdfd3e0 | 48 8b d9                           | mov rbx, rcx
-    0xdfd3e3 | e8 58 38 a2 ff                     | call 0x820c40 ; TypedPropertyDescriptor::GetSet::fn_0x820c40
+    0xdfd3e3 | e8 58 38 a2 ff                     | call 0x820c40
     0xdfd3e8 | e8 53 82 65 02                     | call 0x3455640
     0xdfd3ed | 84 c0                              | test al, al
     0xdfd3ef | 0f 84 10 02 00 00                  | je 0xdfd605
@@ -496,354 +630,417 @@ Operação  : 0xdfb432: mov/math reg, [flag] ; fn=0xdfb340..0xdfb54c
     0xdfd622 | 5d                                 | pop rbp
     0xdfd623 | c3                                 | ret
   
-  === [Decompilacao C++ do XREF Runtime #2: 0xdfb550..0xdfc180 (insn @0xdfb586: mov/math reg, [flag])] ===
+  === [Decompilacao C++ do XREF Runtime #2: 0xdfb550..0xdfc282 (insn @0xdfb586: mov/math reg, [flag])] ===
     // FFlag: FLogAssetDeliveryProxy(0)
     struct RBX::AssetDelivery {
       /* +0x0 */ void*   ptr_0;
     };
     
     void RBX::AssetDelivery::func_0xdfb550(RBX::AssetDelivery* this, int64_t param_2, int64_t param_3) {
-      uint64_t local_0x80;
-      uint64_t local_0x348;
-      local_0x80 = param_3;
-      auto v1 = (uint64_t)FLogAssetDeliveryProxy >> 8;
+      uint64_t local_0x80 = param_3;
+      auto v1 = (uint8_t*)&FLogAssetDeliveryProxy + 0xc;
+      auto v2 = (uint8_t*)&FLogAssetDeliveryProxy + 0x4;
+      auto v3 = (uint8_t*)&FLogAssetDeliveryProxy + 0x8;
+      auto v4 = (uint64_t)FLogAssetDeliveryProxy >> 8;
     
-      if ((uint8_t)FLogAssetDeliveryProxy >= 6 && (uint8_t)v1 >= 3) {
+      if ((uint8_t)FLogAssetDeliveryProxy >= 6 && (uint8_t)v4 >= 3) {
         FLog::Log("[FLog::AssetDeliveryProxy] AssetDeliveryProxy: Incoming request");
+        uint64_t local_0xf0 = FLogAssetDeliveryProxy;
+        uint64_t local_0xf4 = *(uint32_t*)v2;
+        uint64_t local_0xf8 = *(uint32_t*)v3;
+        uint64_t local_0xfc = *(uint32_t*)v1;
       }
     
       uint64_t local_0x260 = 2;
-      void* local_0x268 = 0;
+      uint64_t local_0x268 = 0;
       uint64_t local_0x278 = global_0x9e0e580;
       local_0x268 = 0;
       std::string local_0x240;
       std::string local_0x220;
-      void* local_0x90 = &sym_0x9e179d4;
-      int64_t local_0x98 = 2;
-      auto local_0x100 = local_0x90;
-      auto local_0x108 = local_0x98;
-      auto local_0x110 = local_0x90;
-      auto local_0x118 = local_0x98;
+      uint64_t local_0x110 = &sym_0x9e179d4;
+      auto local_0x100 = &sym_0x9e179d4;
+      auto local_0x108 = 2;
+      auto local_0x118 = 2;
       uint64_t local_0xa0;
       call_0x3652c00(param_2, &local_0xa0, &local_0x100);
       uint64_t local_0xa8;
     
-      if (local_0xa8 == 0) goto L_0xdfc1ef; // [out of decoded window]
-      std::string local_0x288;
+      if (local_0xa8 != 0) {
+        std::string local_0x288;
     
-      if (local_0xa0 != 0) {
-        call_0x81d870(&local_0x288, local_0xa0, local_0xa8);
-      }
+        if (local_0xa0 != 0) {
+          call_0x81d870(&local_0x288, local_0xa0, local_0xa8);
+        }
     
-      uint64_t local_0x200;
-      auto ret_0x3652c00_3 = call_0x3652c00(param_2, &local_0x200, std::string_view("expectedType", 12));
-      std::string local_0x2c8;
+        auto local_0x27c = *(uint32_t*)((uint8_t*)&global_0x9e0e580 + 0x4);
+        auto local_0x280 = *(uint32_t*)((uint8_t*)&global_0x9e0e580 + 0x8);
+        auto local_0x284 = *(uint32_t*)((uint8_t*)&global_0x9e0e580 + 0xc);
+        uint64_t local_0x200;
+        auto ret_0x3652c00_7 = call_0x3652c00(param_2, &local_0x200, std::string_view("expectedType", 12));
+        std::string local_0x2c8;
     
-      if (ret_0x3652c00_3->u64_0 != 0) {
-        call_0x81d870(&local_0x2c8, ret_0x3652c00_3->u64_0, ret_0x3652c00_3->u64_8);
-      }
+        if (ret_0x3652c00_7->u64_0 != 0) {
+          call_0x81d870(&local_0x2c8, ret_0x3652c00_7->u64_0, ret_0x3652c00_7->u64_8);
+        }
     
-      local_0x240.~basic_string();
-      local_0x240 = local_0x2c8;
-      local_0x250 = local_0x2d8;
-      local_0x258 = local_0x2e0;
-      uint64_t local_0x2d0;
-      auto local_0x248 = local_0x2d0;
-      auto local_0x27c = *(uint32_t*)((uint8_t*)&global_0x9e0e580 + 0x4);
-      auto local_0x280 = *(uint32_t*)((uint8_t*)&global_0x9e0e580 + 0x8);
-      auto local_0x284 = *(uint32_t*)((uint8_t*)&global_0x9e0e580 + 0xc);
-      uint64_t local_0x210;
-      auto ret_0x3652c00_7 = call_0x3652c00(param_2, &local_0x210, std::string_view("assetFormat", 11));
-      std::string local_0x2e8;
+        local_0x240.~basic_string();
+        local_0x240 = local_0x2c8;
+        local_0x250 = local_0x2d8;
+        local_0x258 = local_0x2e0;
+        uint64_t local_0x2d0;
+        auto local_0x248 = local_0x2d0;
+        uint64_t local_0x210;
+        auto ret_0x3652c00_10 = call_0x3652c00(param_2, &local_0x210, std::string_view("assetFormat", 11));
+        std::string local_0x2e8;
     
-      if (ret_0x3652c00_7->u64_0 != 0) {
-        call_0x81d870(&local_0x2e8, ret_0x3652c00_7->u64_0, ret_0x3652c00_7->u64_8);
-      }
+        if (ret_0x3652c00_10->u64_0 != 0) {
+          call_0x81d870(&local_0x2e8, ret_0x3652c00_10->u64_0, ret_0x3652c00_10->u64_8);
+        }
     
-      local_0x220.~basic_string();
-      local_0x220 = local_0x2e8;
-      local_0x230 = local_0x2f8;
-      local_0x238 = local_0x300;
-      uint64_t local_0xe0;
-      call_0x3652c00(param_2, &local_0xe0, std::string_view("useHttpCaching", 14));
-      uint64_t local_0xe8;
+        local_0x220.~basic_string();
+        local_0x220 = local_0x2e8;
+        local_0x230 = local_0x2f8;
+        local_0x238 = local_0x300;
+        uint64_t local_0x150 = "useHttpCaching";
+        auto local_0x120 = "expectedType";
+        auto local_0x128 = 12;
+        auto local_0x130 = "assetFormat";
+        auto local_0x138 = 11;
+        uint64_t local_0xe0;
+        call_0x3652c00(param_2, &local_0xe0, std::string_view("useHttpCaching", 14));
+        uint64_t local_0xe8;
     
-      if (local_0xe8 == 0) goto L_0xdfc239; // [out of decoded window]
-      uint64_t local_0x2a8 = 0;
-      void* v2;
-      void* v3;
-      uint64_t local_0x2c0;
-      uint64_t local_0x2b8;
+        if (local_0xe8 != 0) {
+          uint64_t local_0x2a8 = 0;
+          void* v5;
+          void* v6;
+          uint64_t local_0x2b8;
+          uint64_t local_0x2c0;
     
-      if (local_0xe0 == 0) {
-        local_0x2b8 = 0;
-        local_0x2c0 = 15;
-        local_0x2a8 = 0;
-        v2 = 0;
-        v3 = 15;
+          if (local_0xe0 == 0) {
+            local_0x2b8 = 0;
+            local_0x2c0 = 15;
+            local_0x2a8 = 0;
+            v5 = 0;
+            v6 = 15;
+          } else {
+            local_0x2b8 = 0;
+            local_0x2c0 = 15;
+            local_0x2a8 = 0;
+            call_0x81d870(&local_0x2a8, local_0xe0, local_0xe8);
+            v5 = local_0x2b8;
+            v6 = local_0x2c0;
+          }
+    
+          void* v7 = v6 >= 16 ? local_0x2a8 : &local_0x2a8;
+          uint8_t v8;
+    
+          if (v5 == 4) {
+            int32_t i_ecx = 0;
+            int32_t v9;
+            do {
+              int32_t prev_i_ecx_3 = i_ecx;
+              i_ecx++;
+    
+              if (v7[prev_i_ecx_3] != "true"[i_ecx - 1]) {
+                v9 = v7[prev_i_ecx_3] < "true"[i_ecx - 1] ? -1 : 1;
+    
+                if (v9 == 0) {
+                  v8 = 1;
+                } else {
+                  L_0xdfb9a6:
+                  v8 = 0;
+                }
+    
+                L_0xdfb9a9:
+                uint64_t local_0x50 = local_0x288.c_str();
+                uint64_t local_0x58 = local_0x298;
+                auto local_0x160 = local_0x50;
+                auto local_0x168 = local_0x58;
+                std::string local_0x350;
+                auto ret_0x34f1980_19 = call_0x34f1980(&local_0x350, &local_0x160);
+                uint64_t local_0x328;
+                auto ret_0x351e2d0_20 = call_0x351e2d0(&local_0x328, ret_0x34f1980_19);
+                local_0x260 = ret_0x351e2d0_20->u16_0;
+    
+                if (&local_0x268 != ret_0x351e2d0_20 + 8) {
+                  local_0x268.~basic_string();
+                  local_0x278 = global_0x9e0e580;
+                  local_0x27c = *(uint32_t*)((uint8_t*)&global_0x9e0e580 + 0x4);
+                  local_0x284 = *(uint32_t*)((uint8_t*)&global_0x9e0e580 + 0xc);
+                  local_0x268 = (ret_0x351e2d0_20 + 8)->u64_0;
+                  local_0x278 = (ret_0x351e2d0_20 + 8)->u64_10;
+                  local_0x280 = (ret_0x351e2d0_20 + 8)->u64_18;
+                  (ret_0x351e2d0_20 + 8)->u64_10 = 0;
+                  (ret_0x351e2d0_20 + 8)->u64_18 = 15;
+                  (ret_0x351e2d0_20 + 8)->u64_0 = 0;
+                  uint64_t local_0x270 = (ret_0x351e2d0_20 + 8)->u64_8;
+                }
+    
+                std::string local_0x330;
+                local_0x330.~basic_string();
+                local_0x350.~basic_string();
+                std::string::_Tidy_deallocate(local_0x2a8);
+                local_0x288.~basic_string();
+                uint64_t local_0x40;
+                uint64_t local_0x48;
+                uint64_t local_0x44;
+                uint64_t local_0x4c;
+    
+                if ((uint8_t)FLogAssetDeliveryProxy >= 6 && (uint8_t)v4 >= 3) {
+                  local_0x40 = FLogAssetDeliveryProxy;
+                  FLog::Log("[FLog::AssetDeliveryProxy] AssetDeliveryProxy: Getting content: %s", local_0x268.c_str());
+                  local_0x48 = *(uint32_t*)v3;
+                  local_0x44 = *(uint32_t*)v2;
+                  local_0x4c = *(uint32_t*)v1;
+                }
+    
+                auto local_0x340 = global_0x9e0e580;
+                auto local_0x344 = *(uint32_t*)((uint8_t*)&global_0x9e0e580 + 0x4);
+                auto local_0x348 = *(uint32_t*)((uint8_t*)&global_0x9e0e580 + 0x8);
+                auto local_0x34c = *(uint32_t*)((uint8_t*)&global_0x9e0e580 + 0xc);
+                call_0xdfc460(this->ptr_0, &local_0x260);
+                uint64_t v10 = 0xcbf29ce484222325;
+    
+                if (local_0x278 != 0) {
+                  uint64_t i_r9d = 0xcbf29ce484222325;
+                  uint8_t* i_ecx_2 = 0;
+                  do {
+                    int32_t prev_i_ecx_2_8 = i_ecx_2;
+                    i_ecx_2++;
+                    i_r9d = (i_r9d ^ local_0x268.c_str()[prev_i_ecx_2_8]) * 0x100000001b3;
+                  } while (i_ecx_2 < local_0x278);
+    
+                  v10 = i_r9d;
+                }
+    
+                uint64_t local_0x2f0;
+                auto local_0x228 = local_0x2f0;
+                uint64_t local_0x1f0;
+                auto ret_0x8129c0_27 = call_0x8129c0(&this->ptr_0->u64_178, &local_0x1f0, &local_0x268, v10);
+                void* v11 = ret_0x8129c0_27->u64_8;
+                auto* v12 = this->ptr_0;
+    
+                if (ret_0x8129c0_27->u64_8 == 0) {
+                  v11 = v12->u64_180;
+                }
+    
+                void* v13;
+                void* v14;
+                uint64_t local_0x60;
+                void* local_0x68;
+    
+                if (v11 != v12->u64_180) {
+                  if (v11->ptr_38) {
+                    atomic_fetch_add(&v11->ptr_38->s32_8, 1);
+                  }
+    
+                  local_0x60 = v11->u64_30;
+                  local_0x68 = v11->ptr_38;
+                  v13 = v11->ptr_38;
+                  v14 = v11->u64_30;
+                } else {
+                  local_0x60 = 0;
+                  local_0x68 = 0;
+                  v13 = local_0x68;
+                  v14 = local_0x60;
+                }
+    
+                int64_t local_0xb0 = "expectedType";
+                int64_t local_0xc0 = "assetFormat";
+                int64_t local_0xd0 = "useHttpCaching";
+                void* local_0x90 = &sym_0x9e179d4;
+                int64_t local_0xd8 = 14;
+                int64_t local_0x98 = 2;
+                int64_t local_0xb8 = 12;
+                int64_t local_0xc8 = 11;
+    
+                if (v14) {
+                  call_0x3653df0(param_3, 200);
+                  local_0x80 = (uint64_t)v14->u64_18 >= 16 ? v14->u64_0 : v14;
+                  void* local_0x88 = v14->u64_10;
+                  auto local_0x170 = local_0x80;
+                  auto local_0x178 = local_0x88;
+                  call_0x3651500(param_3, &local_0x170);
+    
+                  if (v13) {
+                    int32_t atomic_49 = atomic_fetch_sub(&v13->s32_8, 1);
+    
+                    if (atomic_49 == 1) {
+                    local_0x68->vfunc_0x0(local_0x68);
+                    int32_t atomic_51 = atomic_fetch_sub(&local_0x68->s32_c, 1);
+    
+                    if (atomic_51 == 1) {
+                    local_0x68->vfunc_0x8();
+                    }
+                    }
+                  }
+                } else {
+                  if (v13) {
+                    int32_t atomic_28 = atomic_fetch_sub(&v13->s32_8, 1);
+    
+                    if (atomic_28 == 1) {
+                    local_0x68->vfunc_0x0(local_0x68);
+                    int32_t atomic_30 = atomic_fetch_sub(&local_0x68->s32_c, 1);
+    
+                    if (atomic_30 == 1) {
+                    local_0x68->vfunc_0x8();
+                    }
+                    }
+                  }
+    
+                  uint64_t local_0x70 = 0;
+                  uint64_t local_0x78 = 0;
+                  std::string local_0x308;
+                  uint64_t local_0x180;
+                  auto ret_0x957850_32 = call_0x957850(this->ptr_0->u64_118, &local_0x180, &local_0x260, &local_0x240, &local_0x220, v8, &local_0x308);
+                  void* prev_ptr_0 = ret_0x957850_32->u64_0;
+                  ret_0x957850_32->u64_0 = 0;
+                  void* prev_8 = ret_0x957850_32->u64_8;
+                  ret_0x957850_32->u64_8 = 0;
+                  local_0x70 = prev_ptr_0;
+                  local_0x78 = prev_8;
+                  void* v15 = prev_ptr_0;
+                  void* local_0x188;
+    
+                  if (local_0x188) {
+                    int32_t atomic_33 = atomic_fetch_sub(&local_0x188->s32_8, 1);
+    
+                    if (atomic_33 == 1) {
+                    local_0x188->vfunc_0x0(local_0x188);
+                    int32_t atomic_35 = atomic_fetch_sub(&local_0x188->s32_c, 1);
+    
+                    if (atomic_35 == 1) {
+                    local_0x188->vfunc_0x8(local_0x188);
+                    }
+                    }
+    
+                    v15 = local_0x70;
+                  }
+    
+                  local_0x308.~basic_string();
+                  void* v16;
+                  local_0xb0 = "expectedType";
+                  local_0xc0 = "assetFormat";
+                  local_0xd0 = "useHttpCaching";
+                  local_0x90 = &sym_0x9e179d4;
+                  local_0xd8 = 14;
+                  local_0x98 = 2;
+                  local_0xb8 = 12;
+                  local_0xc8 = 11;
+    
+                  if (v15) {
+                    local_0xb0 = "expectedType";
+                    local_0xc0 = "assetFormat";
+                    local_0xd0 = "useHttpCaching";
+                    local_0x90 = &sym_0x9e179d4;
+                    local_0xd8 = 14;
+                    local_0x98 = 2;
+                    local_0xb8 = 12;
+                    local_0xc8 = 11;
+    
+                    if ((uint8_t)FLogAssetDeliveryProxy >= 6 && (uint8_t)v4 >= 3) {
+                    local_0x40 = FLogAssetDeliveryProxy;
+                    local_0x44 = *(uint32_t*)v2;
+                    local_0x48 = *(uint32_t*)v3;
+                    local_0x4c = *(uint32_t*)v1;
+                    local_0x90 = &sym_0x9e179d4;
+                    local_0x98 = 2;
+                    local_0xb0 = "expectedType";
+                    local_0xb8 = 12;
+                    local_0xc0 = "assetFormat";
+                    local_0xc8 = 11;
+                    local_0xd0 = "useHttpCaching";
+                    local_0xd8 = 14;
+                    call_0x42be2a0(&local_0x40, "[FLog::AssetDeliveryProxy] AssetDeliveryProxy: Content successfully retrieved", 0);
+                    }
+    
+                    call_0x3653df0(param_3, 200);
+                    auto v17 = v15->vfunc_0x10(v15);
+                    auto v18 = v15->vfunc_0x8(v15);
+                    local_0x50 = v17;
+                    local_0x58 = v18;
+                    v16 = &local_0x50;
+                  } else {
+                    local_0xb0 = "expectedType";
+                    local_0xc0 = "assetFormat";
+                    local_0xd0 = "useHttpCaching";
+                    local_0x90 = &sym_0x9e179d4;
+                    local_0xd8 = 14;
+                    local_0x98 = 2;
+                    local_0xb8 = 12;
+                    local_0xc8 = 11;
+    
+                    if ((uint8_t)FLogAssetDeliveryProxy >= 6 && (uint8_t)v4 >= 3) {
+                    local_0x40 = FLogAssetDeliveryProxy;
+                    local_0x44 = *(uint32_t*)v2;
+                    local_0x48 = *(uint32_t*)v3;
+                    local_0x4c = *(uint32_t*)v1;
+                    local_0x90 = &sym_0x9e179d4;
+                    local_0x98 = 2;
+                    local_0xb0 = "expectedType";
+                    local_0xb8 = 12;
+                    local_0xc0 = "assetFormat";
+                    local_0xc8 = 11;
+                    local_0xd0 = "useHttpCaching";
+                    local_0xd8 = 14;
+                    call_0x42be2a0(&local_0x40, "[FLog::AssetDeliveryProxy] AssetDeliveryProxy: Error occurred retrieving content", 0);
+                    }
+    
+                    call_0x3653df0(param_3, 500);
+                    local_0x50 = &sym_0x9e0d270;
+                    local_0x58 = 0;
+                    local_0x40 = local_0x50;
+                    local_0x48 = local_0x58;
+                    v16 = &local_0x40;
+                  }
+    
+                  call_0x3651500(param_3, v16);
+    
+                  if (local_0x78 != 0) {
+                    call_0x81c450(local_0x78);
+                  }
+                }
+    
+                local_0x220.~basic_string();
+                local_0x238 = 15;
+                local_0x230 = 0;
+                local_0x240.~basic_string();
+                local_0x258 = 15;
+                local_0x240 = 0;
+                local_0x268.~basic_string();
+              }
+            } while (i_ecx != 4);
+    
+            v9 = 0;
+            v8 = v9 == 0;
+          } else {
+            goto L_0xdfb9a6;
+          }
+    
+          goto L_0xdfb9a9;
+        }
+    
+        auto local_0x158 = 14;
+        auto ret_0x826ee0_14 = call_0x826ee0(&local_0x150);
+        uint64_t local_0x390;
+        auto ret_0x42c2c70_15 = call_0x42c2c70(&local_0x390, "Missing query parameter: %s", ret_0x826ee0_14);
+        uint64_t local_0x1d8;
+        call_0xdfb280(&local_0x1d8, ret_0x42c2c70_15);
+        VCRUNTIME140!_CxxThrowException(&local_0x1d8, &sym_0xdfb49c0);
+        return; // noreturn
       } else {
-        local_0x2b8 = 0;
-        local_0x2c0 = 15;
-        local_0x2a8 = 0;
-        call_0x81d870(&local_0x2a8, local_0xe0, local_0xe8);
-        v2 = local_0x2b8;
-        v3 = local_0x2c0;
+        auto ret_0x826ee0_2 = call_0x826ee0(&local_0x110);
+        uint64_t local_0x370;
+        auto ret_0x42c2c70_3 = call_0x42c2c70(&local_0x370, "Missing query parameter: %s", ret_0x826ee0_2);
+        uint64_t local_0x1c0;
+        call_0xdfb280(&local_0x1c0, ret_0x42c2c70_3);
+        VCRUNTIME140!_CxxThrowException(&local_0x1c0, &sym_0xdfb49c0);
+        return; // noreturn
       }
-    
-      void* v4 = v3 >= 16 ? local_0x2a8 : &local_0x2a8;
-      uint8_t v5;
-    
-      if (v2 == 4) {
-        int32_t i_ecx = 0;
-        int32_t v6;
-        do { // L_0xdfb980
-          int32_t prev_i_ecx_3 = i_ecx;
-          i_ecx++;
-    
-          if (v4->ptr_0[prev_i_ecx_3] != "true"[i_ecx - 1]) {
-            v6 = v4->ptr_0[prev_i_ecx_3] < "true"[i_ecx - 1] ? -1 : 1;
-            break;
-          }
-        } while (i_ecx != 4); // loop -> L_0xdfb980
-    
-        v6 = 0;
-        v5 = v6 == 0;
-      } else {
-        v5 = 0;
-      }
-    
-      uint64_t local_0x50 = local_0x288.c_str();
-      uint64_t local_0x58 = local_0x298;
-      auto local_0x160 = local_0x50;
-      auto local_0x168 = local_0x58;
-      std::string local_0x350;
-      call_0x34f1980(&local_0x350, &local_0x160);
-      uint64_t local_0x328;
-      auto ret_0x351e2d0_14 = call_0x351e2d0(&local_0x328);
-      local_0x260 = ret_0x351e2d0_14->u16_0;
-      void* v7;
-      void* v8;
-      void* v9;
-      void* local_0x330;
-    
-      if (&local_0x268 != ret_0x351e2d0_14 + 8) {
-        void* v10;
-        local_0x268.~basic_string();
-        call_0x42b45a0(v10);
-        goto L_0xdfba6c;
-      }
-      goto L_0xdfba6c;
-    
-      if (local_0x348 + 1 >= 4096) {
-        if (local_0x330 - local_0x330->field_m0x8 < 8 || local_0x330 - local_0x330->field_m0x8 > 39) {
-          v7 = local_0x330->field_m0x8;
-          v8 = local_0x348 + 0x28;
-          goto L_0xdfbae5;
-        } else {
-          v9 = local_0x330->field_m0x8;
-        }
-      } else {
-        v9 = local_0x330;
-      }
-    
-      goto L_0xdfbaec;
-      local_0x348 = *(uint32_t*)((uint8_t*)&global_0x9e0e580 + 0x8);
-      local_0x330 = 0;
-      local_0x350.~basic_string();
-      std::string::_Tidy_deallocate(local_0x2a8);
-      local_0x288.~basic_string();
-      uint64_t local_0x40;
-    
-      if ((uint8_t)FLogAssetDeliveryProxy >= 6 && (uint8_t)v1 >= 3) {
-        local_0x40 = FLogAssetDeliveryProxy;
-        FLog::Log("[FLog::AssetDeliveryProxy] AssetDeliveryProxy: Getting content: %s", local_0x268.c_str());
-      }
-    
-      call_0xdfc460(this->ptr_0, &local_0x260);
-      uint64_t v11 = 0xcbf29ce484222325;
-    
-      if (local_0x278 != 0) {
-        uint64_t i_r9d = 0xcbf29ce484222325;
-        uint8_t* i_ecx_2 = 0;
-        do { // L_0xdfbc70
-          int32_t prev_i_ecx_2_10 = i_ecx_2;
-          i_ecx_2++;
-          i_r9d = (i_r9d ^ local_0x268.c_str()[prev_i_ecx_2_10]) * 0x100000001b3;
-        } while (i_ecx_2 < local_0x278); // loop -> L_0xdfbc70
-    
-        v11 = i_r9d;
-      }
-    
-      uint64_t local_0x1f0;
-      auto ret_0x8129c0_25 = call_0x8129c0(&this->ptr_0->u64_178, &local_0x1f0, &local_0x268, v11);
-      void* v12 = ret_0x8129c0_25->u64_8;
-      auto* v13 = this->ptr_0;
-    
-      if (ret_0x8129c0_25->u64_8 == 0) {
-        v12 = v13->u64_180;
-      }
-    
-      void* v14;
-      void* v15;
-      uint64_t local_0x60;
-      void* local_0x68;
-    
-      if (v12 != v13->u64_180) {
-        if (v12->ptr_38 != 0) {
-          v12->ptr_38->u64_8++;
-        }
-    
-        local_0x60 = v12->u64_30;
-        local_0x68 = v12->ptr_38;
-        v14 = v12->ptr_38;
-        v15 = v12->u64_30;
-      } else {
-        local_0x60 = 0;
-        local_0x68 = 0;
-        v14 = local_0x68;
-        v15 = local_0x60;
-      }
-    
-      if (v15 != 0) {
-        call_0x3653df0(param_3, 200);
-        local_0x80 = v15->u64_18 >= 16 ? v15->u64_0 : v15;
-        void* local_0x88 = v15->u64_10;
-        auto local_0x170 = local_0x80;
-        auto local_0x178 = local_0x88;
-        call_0x3651500(param_3, &local_0x170);
-    
-        if (v14 != 0) {
-          int32_t atomic_47 = atomic_fetch_sub(&v14->u64_8, 1);
-    
-          if (atomic_47 == 1) {
-            local_0x68->vfunc_0x0(local_0x68);
-            int32_t atomic_49 = atomic_fetch_sub(&local_0x68->s32_c, 1);
-    
-            if (atomic_49 == 1) {
-              local_0x68->vfunc_0x8();
-            }
-          }
-        }
-      } else {
-        if (v14 != 0) {
-          int32_t atomic_26 = atomic_fetch_sub(&v14->u64_8, 1);
-    
-          if (atomic_26 == 1) {
-            local_0x68->vfunc_0x0(local_0x68, &local_0x1f0, &local_0x268, v11);
-            int32_t atomic_28 = atomic_fetch_sub(&local_0x68->s32_c, 1);
-    
-            if (atomic_28 == 1) {
-              local_0x68->vfunc_0x8();
-            }
-          }
-        }
-    
-        uint64_t local_0x70 = 0;
-        uint64_t local_0x78 = 0;
-        std::string local_0x308;
-        uint64_t local_0x2f0;
-        auto local_0x228 = local_0x2f0;
-        auto local_0x340 = global_0x9e0e580;
-        auto local_0x344 = *(uint32_t*)((uint8_t*)&global_0x9e0e580 + 0x4);
-        auto local_0x34c = *(uint32_t*)((uint8_t*)&global_0x9e0e580 + 0xc);
-        uint64_t local_0x180;
-        auto ret_0x957850_30 = call_0x957850(this->ptr_0->u64_118, &local_0x180, &local_0x260, &local_0x240, &local_0x220, v5, &local_0x308);
-        void* prev_ptr_0 = ret_0x957850_30->u64_0;
-        ret_0x957850_30->u64_0 = 0;
-        void* prev_8 = ret_0x957850_30->u64_8;
-        ret_0x957850_30->u64_8 = 0;
-        local_0x70 = prev_ptr_0;
-        local_0x78 = prev_8;
-        void* v16 = prev_ptr_0;
-        void* local_0x188;
-    
-        if (local_0x188 != 0) {
-          int32_t atomic_31 = atomic_fetch_sub(&local_0x188->u64_8, 1);
-    
-          if (atomic_31 == 1) {
-            local_0x188->vfunc_0x0(local_0x188);
-            int32_t atomic_33 = atomic_fetch_sub(&local_0x188->s32_c, 1);
-    
-            if (atomic_33 == 1) {
-              local_0x188->vfunc_0x8(local_0x188);
-            }
-          }
-    
-          v16 = local_0x70;
-        }
-    
-        local_0x308.~basic_string();
-        void* v17;
-        int64_t local_0xd0;
-        int64_t local_0xd8;
-        int64_t local_0x4c;
-        int64_t local_0x44;
-        int64_t local_0x48;
-        int64_t local_0xb0;
-        int64_t local_0xb8;
-        int64_t local_0xc0;
-        int64_t local_0xc8;
-    
-        if (v16 != 0) {
-          if ((uint8_t)FLogAssetDeliveryProxy >= 6 && (uint8_t)v1 >= 3) {
-            local_0x40 = FLogAssetDeliveryProxy;
-            local_0x44 = *(uint32_t*)((uint8_t*)&FLogAssetDeliveryProxy + 0x4);
-            local_0x48 = *(uint32_t*)((uint8_t*)&FLogAssetDeliveryProxy + 0x8);
-            local_0x4c = *(uint32_t*)((uint8_t*)&FLogAssetDeliveryProxy + 0xc);
-            local_0xb0 = "expectedType";
-            local_0xb8 = 12;
-            local_0xc0 = "assetFormat";
-            local_0xc8 = 11;
-            local_0xd0 = "useHttpCaching";
-            local_0xd8 = 14;
-            call_0x42be2a0(&local_0x40);
-          }
-    
-          call_0x3653df0(param_3, 200);
-          auto v18 = v16->vfunc_0x10(v16);
-          auto v19 = v16->vfunc_0x8(v16, v16->u64_0);
-          local_0x50 = v18;
-          local_0x58 = v19;
-          v17 = &local_0x50;
-        } else {
-          if ((uint8_t)FLogAssetDeliveryProxy >= 6 && (uint8_t)v1 >= 3) {
-            local_0x40 = FLogAssetDeliveryProxy;
-            local_0x44 = *(uint32_t*)((uint8_t*)&FLogAssetDeliveryProxy + 0x4);
-            local_0x48 = *(uint32_t*)((uint8_t*)&FLogAssetDeliveryProxy + 0x8);
-            local_0x4c = *(uint32_t*)((uint8_t*)&FLogAssetDeliveryProxy + 0xc);
-            local_0xb0 = "expectedType";
-            local_0xb8 = 12;
-            local_0xc0 = "assetFormat";
-            local_0xc8 = 11;
-            local_0xd0 = "useHttpCaching";
-            local_0xd8 = 14;
-            call_0x42be2a0(&local_0x40);
-          }
-    
-          call_0x3653df0(param_3, 500);
-          local_0x50 = &sym_0x9e0d270;
-          local_0x58 = 0;
-          local_0x40 = local_0x50;
-          v17 = &local_0x40;
-        }
-    
-        call_0x3651500(param_3, v17);
-    
-        if (local_0x78 != 0) {
-          std::shared_ptr::_Decref(local_0x78);
-        }
-      }
-    
-      local_0x220.~basic_string();
-      local_0x238 = 15;
-      local_0x230 = 0;
-      local_0x240.~basic_string();
-      local_0x258 = 15;
-      local_0x240 = 0;
-      local_0x268.~basic_string();
     }
   
-  === [Instrucoes x86-64 do XREF Runtime #2 (0xdfb550..0xdfc180)] ===
+  === [Instrucoes x86-64 do XREF Runtime #2 (0xdfb550..0xdfc282)] ===
     0xdfb550 | 40 53                              | push rbx
     0xdfb552 | 56                                 | push rsi
     0xdfb553 | 57                                 | push rdi
@@ -1492,7 +1689,7 @@ Operação  : 0xdfb432: mov/math reg, [flag] ; fn=0xdfb340..0xdfb54c
     0xdfc0c4 | 48 8b 4c 24 78                     | mov rcx, qword ptr [rsp + 0x78]
     0xdfc0c9 | 48 85 c9                           | test rcx, rcx
     0xdfc0cc | 0f 84 a9 fc ff ff                  | je 0xdfbd7b
-    0xdfc0d2 | e8 79 03 a2 ff                     | call 0x81c450 ; std::shared_ptr::_Decref
+    0xdfc0d2 | e8 79 03 a2 ff                     | call 0x81c450
     0xdfc0d7 | e9 9f fc ff ff                     | jmp 0xdfbd7b
     0xdfc0dc | 48 8b 94 24 38 02 00 00            | mov rdx, qword ptr [rsp + 0x238]
     0xdfc0e4 | 48 83 fa 10                        | cmp rdx, 0x10
@@ -1533,11 +1730,63 @@ Operação  : 0xdfb432: mov/math reg, [flag] ; fn=0xdfb340..0xdfb54c
     0xdfc178 | 76 07                              | jbe 0xdfc181
     L_0xdfc17a:
     0xdfc17a | ff 15 38 f3 fb 08                  | call qword ptr [rip + 0x8fbf338] ; api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn (0x9dbb4b8)
+    L_0xdfc181:
+    0xdfc181 | e8 1a 84 4b 03                     | call 0x42b45a0
+    L_0xdfc186:
+    0xdfc186 | 48 89 bc 24 50 02 00 00            | mov qword ptr [rsp + 0x250], rdi
+    0xdfc18e | 48 c7 84 24 58 02 00 00 0f 00 00.. | mov qword ptr [rsp + 0x258], 0xf
+    0xdfc19a | c6 84 24 40 02 00 00 00            | mov byte ptr [rsp + 0x240], 0x0
+    0xdfc1a2 | 48 8b 94 24 80 02 00 00            | mov rdx, qword ptr [rsp + 0x280]
+    0xdfc1aa | 48 83 fa 10                        | cmp rdx, 0x10
+    0xdfc1ae | 0f 82 c8 fc ff ff                  | jb 0xdfbe7c
+    0xdfc1b4 | 48 ff c2                           | inc rdx
+    0xdfc1b7 | 48 8b 8c 24 68 02 00 00            | mov rcx, qword ptr [rsp + 0x268]
+    0xdfc1bf | 48 8b c1                           | mov rax, rcx
+    0xdfc1c2 | 48 81 fa 00 10 00 00               | cmp rdx, 0x1000
+    0xdfc1c9 | 0f 82 a8 fc ff ff                  | jb 0xdfbe77
+    0xdfc1cf | 48 83 c2 27                        | add rdx, 0x27
+    0xdfc1d3 | 48 8b 49 f8                        | mov rcx, qword ptr [rcx - 0x8]
+    0xdfc1d7 | 48 2b c1                           | sub rax, rcx
+    0xdfc1da | 48 83 c0 f8                        | add rax, -0x8
+    0xdfc1de | 48 83 f8 1f                        | cmp rax, 0x1f
+    0xdfc1e2 | 0f 86 8f fc ff ff                  | jbe 0xdfbe77
+    L_0xdfc1e8:
+    0xdfc1e8 | ff 15 ca f2 fb 08                  | call qword ptr [rip + 0x8fbf2ca] ; api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn (0x9dbb4b8)
+    0xdfc1ee | 90                                 | nop
+    L_0xdfc1ef:
+    0xdfc1ef | 48 8d 8c 24 10 01 00 00            | lea rcx, [rsp + 0x110]
+    0xdfc1f7 | e8 e4 ac a2 ff                     | call 0x826ee0
+    0xdfc1fc | 4c 8b c0                           | mov r8, rax
+    0xdfc1ff | 48 8d 15 9a b7 0c 09               | lea rdx, [rip + 0x90cb79a] ; "Missing query parameter: %s"
+    0xdfc206 | 48 8d 8c 24 70 03 00 00            | lea rcx, [rsp + 0x370]
+    0xdfc20e | e8 5d 6a 4c 03                     | call 0x42c2c70
+    0xdfc213 | 90                                 | nop
+    0xdfc214 | 48 8b d0                           | mov rdx, rax
+    0xdfc217 | 48 8d 8c 24 c0 01 00 00            | lea rcx, [rsp + 0x1c0]
+    0xdfc21f | e8 5c f0 ff ff                     | call 0xdfb280
+    0xdfc224 | 48 8d 15 95 87 1b 0d               | lea rdx, [rip + 0xd1b8795] ; [0xdfb49c0]
+    0xdfc22b | 48 8d 8c 24 c0 01 00 00            | lea rcx, [rsp + 0x1c0]
+    0xdfc233 | e8 e0 a8 d2 07                     | call 0x8b26b18 ; VCRUNTIME140!_CxxThrowException
+    0xdfc238 | 90                                 | nop
+    L_0xdfc239:
+    0xdfc239 | 48 8d 8c 24 50 01 00 00            | lea rcx, [rsp + 0x150]
+    0xdfc241 | e8 9a ac a2 ff                     | call 0x826ee0
+    0xdfc246 | 4c 8b c0                           | mov r8, rax
+    0xdfc249 | 48 8d 15 50 b7 0c 09               | lea rdx, [rip + 0x90cb750] ; "Missing query parameter: %s"
+    0xdfc250 | 48 8d 8c 24 90 03 00 00            | lea rcx, [rsp + 0x390]
+    0xdfc258 | e8 13 6a 4c 03                     | call 0x42c2c70
+    0xdfc25d | 90                                 | nop
+    0xdfc25e | 48 8b d0                           | mov rdx, rax
+    0xdfc261 | 48 8d 8c 24 d8 01 00 00            | lea rcx, [rsp + 0x1d8]
+    0xdfc269 | e8 12 f0 ff ff                     | call 0xdfb280
+    0xdfc26e | 48 8d 15 4b 87 1b 0d               | lea rdx, [rip + 0xd1b874b] ; [0xdfb49c0]
+    0xdfc275 | 48 8d 8c 24 d8 01 00 00            | lea rcx, [rsp + 0x1d8]
+    0xdfc27d | e8 96 a8 d2 07                     | call 0x8b26b18 ; VCRUNTIME140!_CxxThrowException
   
   === [Decompilacao C++ do XREF Runtime #3: 0x987ad20..0x987ade0 (insn @0x987ad2e: mov/math reg, [flag])] ===
     // FFlag: FLogAssetDeliveryProxy(0)
     bool func_0x987ad20(void* param_2) {
-      if ((uint8_t)FLogAssetDeliveryProxy >= 6 && (uint8_t)((uint64_t)FLogAssetDeliveryProxy >> 8) >= 3) {
+      if (FLog::ShouldLog(FLogAssetDeliveryProxy, 6, 3)) {
         void* v1 = param_2->u64_1b0 != 0 ? param_2->u64_1b0 : "Unknown exception";
         param_2->u64_40 = FLogAssetDeliveryProxy;
         param_2->s32_44 = *(uint32_t*)((uint8_t*)&FLogAssetDeliveryProxy + 0x4);
@@ -1606,7 +1855,7 @@ Operação  : 0xdfb432: mov/math reg, [flag] ; fn=0xdfb340..0xdfb54c
   === [Decompilacao C++ do XREF Runtime #4: 0x987ac90..0x987ad11 (insn @0x987ac9d: mov/math reg, [flag])] ===
     // FFlag: FLogAssetDeliveryProxy(0)
     bool func_0x987ac90(void* param_2) {
-      if ((uint8_t)FLogAssetDeliveryProxy >= 6 && (uint8_t)((uint64_t)FLogAssetDeliveryProxy >> 8) >= 3) {
+      if (FLog::ShouldLog(FLogAssetDeliveryProxy, 6, 3)) {
         void* v1 = param_2->u64_198 != 0 ? param_2->u64_198 : "Unknown exception";
         param_2->u64_40 = FLogAssetDeliveryProxy;
         param_2->s32_44 = *(uint32_t*)((uint8_t*)&FLogAssetDeliveryProxy + 0x4);
@@ -1666,178 +1915,136 @@ Operação  : 0xdfb432: mov/math reg, [flag] ; fn=0xdfb340..0xdfb54c
     
     void RBX::AssetDeliveryProxy::func_0xdfcdd0(RBX::AssetDeliveryProxy* this) {
       bool v1 = this->u8_f4 != 0 || this->u8_130 != 0;
-      uint64_t local_0x20;
     
-      if ((uint8_t)FLogAssetDeliveryProxy >= 6 && (uint8_t)((uint64_t)FLogAssetDeliveryProxy >> 8) >= 3) {
+      if (FLog::ShouldLog(FLogAssetDeliveryProxy, 6, 3)) {
         uint8_t local_0xd0 = this->u8_f4;
         uint8_t local_0xe0 = this->u8_130;
-        int64_t local_0x90 = 119;
-        uint64_t local_0x140;
-        void* local_0x98 = &local_0x140;
-        local_0x20 = 0;
-        FLog::Log("[FLog::AssetDeliveryProxy] AssetDeliveryProxy::scheduleRestart. needRestart: startServer {} || isRunning {}", local_0x90);
+        FLog::Log("[FLog::AssetDeliveryProxy] AssetDeliveryProxy::scheduleRestart. needRestart: startServer {} || isRunning {}", local_0xd0, local_0xe0);
       }
     
-      if (v1) {
-        if (this->u64_120 == 0) {
-          uint64_t local_0x120;
-          auto ret_0x8685a0_1 = call_0x8685a0(&local_0x120, this);
-          void* prev_0 = ret_0x8685a0_1->u64_0;
-          ret_0x8685a0_1->u64_0 = 0;
-          void* prev_8 = ret_0x8685a0_1->ptr_8;
-          ret_0x8685a0_1->ptr_8 = 0;
-          uint64_t local_0x50 = 0;
-          void* local_0x58 = 0;
+      if (!v1) return;
     
-          if (prev_8 != 0) {
-            local_0x50 = prev_0;
-            local_0x58 = prev_8;
-            ret_0x8685a0_1->ptr_8->s32_c++;
-            int32_t atomic_2 = atomic_fetch_add(&ret_0x8685a0_1->ptr_8->u64_8, -1);
+      if (this->u64_120 == 0) {
+        uint64_t local_0x120;
+        auto ret_0x8685a0_1 = call_0x8685a0(&local_0x120, this);
+        void* prev_0 = ret_0x8685a0_1->u64_0;
+        ret_0x8685a0_1->u64_0 = 0;
+        void* prev_8 = ret_0x8685a0_1->u64_8;
+        ret_0x8685a0_1->u64_8 = 0;
+        uint64_t local_0x50 = 0;
+        void* local_0x58 = 0;
     
-            if (atomic_2 == 1) {
-              ret_0x8685a0_1->ptr_8->vfunc_0x0(prev_8);
-              int32_t atomic_4 = atomic_fetch_add(&ret_0x8685a0_1->ptr_8->s32_c, -1);
+        if (prev_8) {
+          local_0x50 = prev_0;
+          local_0x58 = prev_8;
+          atomic_fetch_add(&prev_8->s32_c, 1);
+          int32_t atomic_2 = atomic_fetch_add(&prev_8->s32_8, -1);
     
-              if (atomic_4 == 1) {
-                ret_0x8685a0_1->ptr_8->vfunc_0x8(prev_8);
-              }
+          if (atomic_2 == 1) {
+            prev_8->vfunc_0x0(prev_8);
+            int32_t atomic_4 = atomic_fetch_add(&prev_8->s32_c, -1);
+    
+            if (atomic_4 == 1) {
+              prev_8->vfunc_0x8(prev_8);
             }
-          }
-    
-          void* local_0x128;
-    
-          if (local_0x128 != 0) {
-            int32_t atomic_6 = atomic_fetch_add(&local_0x128->u64_8, -1);
-    
-            if (atomic_6 == 1) {
-              local_0x128->vfunc_0x0(local_0x128);
-              int32_t atomic_8 = atomic_fetch_add(&local_0x128->s32_c, -1);
-    
-              if (atomic_8 == 1) {
-                local_0x128->vfunc_0x8(local_0x128);
-              }
-            }
-          }
-    
-          uint64_t local_0x60 = 0;
-          int64_t stk_2;
-    
-          if (local_0x58 != 0) {
-            local_0x60 = local_0x50;
-            local_0x58->s32_c++;
-            stk_2 = local_0x58;
-          } else {
-            stk_2 = 0;
-          }
-    
-          uint64_t local_0x80 = global_0x9ec7df8;
-          void* local_0x40;
-          uint64_t local_0x38;
-    
-          if (this->ptr_110 != 0) {
-            if (this->ptr_110->u64_200 != 0 && this->ptr_110->u64_200->u64_8 != 0) {
-              int32_t i_eax = this->ptr_110->u64_200->u64_8;
-    
-              while (!atomic_cas(&this->ptr_110->u64_200->u64_8, i_eax, i_eax + 1)) {
-                if (i_eax == 0) {
-                  call_0x83edb0();
-                  return; // noreturn
-                }
-              }
-    
-              auto* v2 = this->ptr_110;
-              void* v3 = v2->u64_1f8 == 0 ? 0 : v2->u64_1f8 - 0x1f0;
-              local_0x38 = v3;
-              local_0x40 = v2->u64_200;
-              uint64_t local_0xb8 = 0;
-              L_0xdfd01e:
-              local_0x20 = &local_0x80;
-              auto local_0x30 = 1;
-              auto local_0x68 = stk_2;
-              uint64_t local_0x130;
-              auto ret_0xdfacc0_10 = call_0xdfacc0(&local_0x130, "AssetDeliveryProxy::restartDebounce", &local_0x30, &local_0x38, &local_0x80, &local_0x60);
-              call_0x856390(&this->u64_120, ret_0xdfacc0_10);
-              void* local_0x138;
-    
-              if (local_0x138 != 0) {
-                int32_t atomic_12 = atomic_fetch_add(&local_0x138->u64_8, -1);
-    
-                if (atomic_12 == 1) {
-                  local_0x138->vfunc_0x0(local_0x138);
-                  int32_t atomic_14 = atomic_fetch_add(&local_0x138->s32_c, -1);
-    
-                  if (atomic_14 == 1) {
-                    local_0x138->vfunc_0x8(local_0x138);
-                  }
-                }
-              }
-    
-              if (local_0x40 != 0) {
-                int32_t atomic_16 = atomic_fetch_add(&local_0x40->u64_8, -1);
-    
-                if (atomic_16 == 1) {
-                  local_0x40->vfunc_0x0(local_0x40);
-                  int32_t atomic_18 = atomic_fetch_add(&local_0x40->s32_c, -1);
-    
-                  if (atomic_18 == 1) {
-                    local_0x40->vfunc_0x8();
-                  }
-                }
-              }
-    
-              if (local_0x68 != 0) {
-                int32_t atomic_20 = atomic_fetch_add(&local_0x68->s32_c, -1);
-    
-                if (atomic_20 == 1) {
-                  local_0x68->vfunc_0x8();
-                }
-              }
-    
-              uint64_t local_0x70 = 0;
-              auto* v4 = this->ptr_128;
-    
-              if (v4 != 0) {
-                v4->u64_8++;
-              }
-    
-              local_0x70 = this->u64_120;
-              auto local_0x78 = v4;
-              call_0x35005a0(&local_0x70);
-    
-              if (local_0x78 != 0) {
-                int32_t atomic_23 = atomic_fetch_add(&local_0x78->u64_8, -1);
-    
-                if (atomic_23 == 1) {
-                  local_0x78->vfunc_0x0(local_0x78);
-                  int32_t atomic_25 = atomic_fetch_add(&local_0x78->s32_c, -1);
-    
-                  if (atomic_25 == 1) {
-                    local_0x78->vfunc_0x8(local_0x78);
-                  }
-                }
-              }
-    
-              if (local_0x58 != 0) {
-                int32_t atomic_27 = atomic_fetch_add(&local_0x58->s32_c, -1);
-    
-                if (atomic_27 == 1) {
-                  local_0x58->vfunc_0x8();
-                }
-              }
-            } else {
-              call_0x83edb0();
-              return; // noreturn
-            }
-          } else {
-            local_0x38 = 0;
-            local_0x40 = 0;
-            goto L_0xdfd01e;
           }
         }
     
-        call_0x52294e0(this->u64_120);
+        void* local_0x128;
+        std::shared_ptr::_Decref(local_0x128);
+        uint64_t local_0x60 = 0;
+        int64_t stk_2;
+    
+        if (local_0x58) {
+          local_0x60 = local_0x50;
+          atomic_fetch_add(&local_0x58->s32_c, 1);
+          stk_2 = local_0x58;
+        } else {
+          stk_2 = 0;
+        }
+    
+        uint64_t local_0x80 = std::bit_cast<double>(global_0x9ec7df8);
+        void* local_0x40;
+        uint64_t local_0x38;
+    
+        if (this->ptr_110) {
+          if (this->ptr_110->ptr_200 && this->ptr_110->ptr_200->u64_8 != 0) {
+            int32_t i_eax = this->ptr_110->ptr_200->u64_8;
+    
+            while (!atomic_cas(&this->ptr_110->ptr_200->u64_8, i_eax, i_eax + 1)) {
+              if (i_eax == 0) {
+                call_0x83edb0();
+                return; // noreturn
+              }
+            }
+    
+            auto* v2 = this->ptr_110;
+            void* v3 = v2->u64_1f8 == 0 ? 0 : v2->u64_1f8 - 0x1f0;
+            local_0x38 = v3;
+            local_0x40 = v2->u64_200;
+            uint64_t local_0xb8 = 0;
+            L_0xdfd01e:
+            auto local_0x30 = 1;
+            auto local_0x68 = stk_2;
+            uint64_t local_0x130;
+            auto ret_0xdfacc0_10 = call_0xdfacc0(&local_0x130, "AssetDeliveryProxy::restartDebounce", &local_0x30, &local_0x38, &local_0x80, &local_0x60);
+            call_0x856390(&this->u64_120, ret_0xdfacc0_10);
+            void* local_0x138;
+            std::shared_ptr::_Decref(local_0x138);
+    
+            if (local_0x40) {
+              int32_t atomic_16 = atomic_fetch_add(&local_0x40->s32_8, -1);
+    
+              if (atomic_16 == 1) {
+                local_0x40->vfunc_0x0(local_0x40);
+                int32_t atomic_18 = atomic_fetch_add(&local_0x40->s32_c, -1);
+    
+                if (atomic_18 == 1) {
+                  local_0x40->vfunc_0x8();
+                }
+              }
+            }
+    
+            if (local_0x68 != 0) {
+              int32_t atomic_20 = atomic_fetch_add(&local_0x68->s32_c, -1);
+    
+              if (atomic_20 == 1) {
+                local_0x68->vfunc_0x8();
+              }
+            }
+    
+            uint64_t local_0x70 = 0;
+            auto* v4 = this->ptr_128;
+    
+            if (v4) {
+              atomic_fetch_add(&v4->u64_8, 1);
+            }
+    
+            local_0x70 = this->u64_120;
+            auto local_0x78 = this->ptr_128;
+            call_0x35005a0(&local_0x70);
+            std::shared_ptr::_Decref(local_0x78);
+    
+            if (local_0x58) {
+              int32_t atomic_27 = atomic_fetch_add(&local_0x58->s32_c, -1);
+    
+              if (atomic_27 == 1) {
+                local_0x58->vfunc_0x8();
+              }
+            }
+          } else {
+            call_0x83edb0();
+            return; // noreturn
+          }
+        } else {
+          local_0x38 = 0;
+          local_0x40 = 0;
+          uint64_t local_0xc8 = 0;
+          goto L_0xdfd01e;
+        }
       }
+    
+      call_0x52294e0(this->u64_120);
     }
   
   === [Instrucoes x86-64 do XREF Runtime #5 (0xdfcdd0..0xdfd1a9)] ===
@@ -2011,7 +2218,7 @@ Operação  : 0xdfb432: mov/math reg, [flag] ; fn=0xdfb340..0xdfb54c
     0xdfd04e | e8 6d dc ff ff                     | call 0xdfacc0
     0xdfd053 | 48 8b d0                           | mov rdx, rax
     0xdfd056 | 49 8b ce                           | mov rcx, r14
-    0xdfd059 | e8 32 93 a5 ff                     | call 0x856390 ; std::shared_ptr::_Decref
+    0xdfd059 | e8 32 93 a5 ff                     | call 0x856390
     0xdfd05e | 48 8b 5d 38                        | mov rbx, qword ptr [rbp + 0x38]
     0xdfd062 | 48 85 db                           | test rbx, rbx
     0xdfd065 | 74 2a                              | je 0xdfd091

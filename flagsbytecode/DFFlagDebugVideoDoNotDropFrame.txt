@@ -10,7 +10,7 @@ Operação  : 0x44b0ea5: cmp byte [flag], imm8 ; fn=0x44b0d70..0x44b0f35
     Padrão  : DFFlagDebugVideoDoNotDropFrame = false (default) [bool, mode=2]
     Papel   : Chave condicional (if/else gate) que ativa ou desativa este bloco de execução
     Fórmula : !DebugVideoDoNotDropFrame
-    Altera  : this->field_0x30->field_0x8[idx_1]->field_0x8, this->u64_40, this->u64_48, this->u64_28
+    Altera  : this->u64_40, this->u64_48, this->u64_28
     [XREF #2 @0x44b11f2] Classe  : RBX::EngineSubsystem (Inferido)
     [XREF #2 @0x44b11f2] Fórmula : DebugVideoDoNotDropFrame
     [XREF #2 @0x44b11f2] Altera  : this->u64_40, this->u64_48
@@ -41,23 +41,23 @@ Operação  : 0x44b0ea5: cmp byte [flag], imm8 ; fn=0x44b0d70..0x44b0f35
         local_0x40 = 0;
       } else {
         int64_t idx_1 = (uint64_t)this->u64_40 % (uint64_t)this->u64_38 * 2;
-        auto* f_30 = this->ptr_30;
     
-        if (f_30->ptr_8[idx_1] != 0) {
-          f_30->ptr_8[idx_1]->u64_8++;
+        if (*(uint64_t*)((uint8_t*)this->ptr_30 + (idx_1 * 8 + 8)) != 0) {
+          atomic_fetch_add(&(*(uint64_t*)((uint8_t*)this->ptr_30 + (idx_1 * 8 + 8)))->u64_8, 1);
         }
     
-        local_0x30 = f_30->ptr_8[idx_1];
+        local_0x30 = *(uint64_t*)((uint8_t*)this->ptr_30 + (idx_1 * 8 + 8));
         uint64_t local_0x28;
         v1 = &local_0x28;
-        v2 = f_30->ptr_8[idx_1];
+        v2 = *(uint64_t*)((uint8_t*)this->ptr_30 + (idx_1 * 8 + 8));
         v3 = 4;
+        local_0x28 = this->ptr_30[idx_1 * 8];
       }
     
       void* v4 = v2;
     
-      if (v1->ptr_8 != 0) {
-        v1->ptr_8->u64_8++;
+      if (v1->ptr_8) {
+        atomic_fetch_add(&v1->ptr_8->s32_8, 1);
         v4 = local_0x30;
       }
     
@@ -66,8 +66,8 @@ Operação  : 0x44b0ea5: cmp byte [flag], imm8 ; fn=0x44b0d70..0x44b0f35
       int32_t v7 = v3;
     
       if (((uint8_t)v3 & 0x4) != 0) {
-        if (v4 != 0) {
-          int32_t atomic_1 = atomic_fetch_sub(&v4->u64_8, 1);
+        if (v4) {
+          int32_t atomic_1 = atomic_fetch_sub(&v4->s32_8, 1);
     
           if (atomic_1 == 1) {
             void* prev_0 = v1->u64_0;
@@ -77,24 +77,18 @@ Operação  : 0x44b0ea5: cmp byte [flag], imm8 ; fn=0x44b0d70..0x44b0f35
     
             if (atomic_3 == 1) {
               local_0x30->vfunc_0x8();
-              v5 = prev_0;
-              v6 = prev_8;
-              v7 = v3 & 0xfffffffb;
-            } else {
-              v5 = prev_0;
-              v6 = prev_8;
-              v7 = v3 & 0xfffffffb;
             }
-          } else {
-            v7 = v3 & 0xfffffffb;
+    
+            v5 = prev_0;
+            v6 = prev_8;
           }
-        } else {
-          v7 = v3 & 0xfffffffb;
         }
+    
+        v7 = v3 & 0xfffffffb;
       }
     
-      if (((uint8_t)v7 & 0x2) != 0 && local_0x40 != 0) {
-        int32_t atomic_5 = atomic_fetch_sub(&local_0x40->u64_8, 1);
+      if (((uint8_t)v7 & 0x2) != 0 && local_0x40) {
+        int32_t atomic_5 = atomic_fetch_sub(&local_0x40->s32_8, 1);
     
         if (atomic_5 == 1) {
           local_0x40->vfunc_0x0(local_0x40);
@@ -106,24 +100,21 @@ Operação  : 0x44b0ea5: cmp byte [flag], imm8 ; fn=0x44b0d70..0x44b0f35
         }
       }
     
-      if (v5 == 0) {
-        param_2->u64_0 = v5;
-      } else {
+      if (v5) {
         if (DFFlagDebugVideoDoNotDropFrame) { // current: false
-          auto prev_u64_40 = this->u64_40;
+          void* idx_2 = ((uint64_t)this->u64_40 % (uint64_t)this->u64_38 << 4) + this->ptr_30;
           this->u64_40 = (uint64_t)(this->u64_40 + 1) % (uint64_t)this->u64_38;
-          void* ptr_4 = ((uint64_t)prev_u64_40 % (uint64_t)this->u64_38 << 4) + this->ptr_30;
     
-          if (ptr_4->ptr_8 != 0) {
-            int32_t atomic_9 = atomic_fetch_sub(&ptr_4->ptr_8->u64_8, 1);
+          if (idx_2->ptr_8) {
+            int32_t atomic_9 = atomic_fetch_sub(&idx_2->ptr_8->s32_8, 1);
     
             if (atomic_9 == 1) {
-              void* prev_0x8_5 = ptr_4->ptr_8;
-              ptr_4->ptr_8->vfunc_0x0(prev_0x8_5);
-              int32_t atomic_11 = atomic_fetch_sub(&ptr_4->ptr_8->s32_c, 1);
+              void* prev_0x8_4 = idx_2->ptr_8;
+              prev_0x8_4->vfunc_0x0(prev_0x8_4);
+              int32_t atomic_11 = atomic_fetch_sub(&prev_0x8_4->s32_c, 1);
     
               if (atomic_11 == 1) {
-                ptr_4->ptr_8->vfunc_0x8(prev_0x8_5);
+                prev_0x8_4->vfunc_0x8(prev_0x8_4);
               }
             }
           }
@@ -132,9 +123,9 @@ Operação  : 0x44b0ea5: cmp byte [flag], imm8 ; fn=0x44b0d70..0x44b0f35
         }
     
         this->u64_28 = v5->u64_0;
-        param_2->u64_0 = v5;
       }
     
+      param_2->u64_0 = v5;
       param_2->u64_8 = v6;
       return param_2;
     }
@@ -298,7 +289,7 @@ Operação  : 0x44b0ea5: cmp byte [flag], imm8 ; fn=0x44b0d70..0x44b0f35
       if (!DFFlagDebugVideoDoNotDropFrame && this->u64_48 != 0) { // current: false
     
         if (this->u64_48 != 0) {
-          void* ptr_1 = ((uint64_t)this->u64_40 % (uint64_t)this->u64_38 << 4) + this->u64_30;
+          void* idx_1 = ((uint64_t)this->u64_40 % (uint64_t)this->u64_38 << 4) + this->u64_30;
           int32_t v1;
           int32_t v2;
           int64_t v3 = 0;
@@ -308,13 +299,13 @@ Operação  : 0x44b0ea5: cmp byte [flag], imm8 ; fn=0x44b0d70..0x44b0f35
           bool cond_7;
           int64_t v5;
     
-          if (ptr_1->ptr_0->u64_0 != this->u64_28) {
+          if (idx_1->ptr_0->u64_0 != this->u64_28) {
             int32_t v6;
     
-            if (ptr_1->ptr_0 == 0) {
+            if (!idx_1->ptr_0) {
               v6 = 0;
-            } else if (ptr_1->ptr_0->u64_0 >= param_2->u64_0 - DFIntVideokFrameSlackForJitter * 1000000) { // 32000000
-              v6 = (param_2->u64_0 < ptr_1->ptr_0->u64_0) + 1;
+            } else if (idx_1->ptr_0->u64_0 >= param_2->u64_0 - DFIntVideokFrameSlackForJitter * 1000000) { // 32000000
+              v6 = (param_2->u64_0 < idx_1->ptr_0->u64_0) + 1;
             } else {
               v6 = 0;
             }
@@ -340,33 +331,32 @@ Operação  : 0x44b0ea5: cmp byte [flag], imm8 ; fn=0x44b0d70..0x44b0f35
               }
     
               if (v4 != 0) {
-                i_r14d = ptr_1->ptr_0->u64_0 != this->u64_28;
+                i_r14d = idx_1->ptr_0->u64_0 != this->u64_28;
                 i_esi_2 = v4;
                 L_0x44b12b0:
-                do { // L_0x44b12b0
+                do {
                   i_esi_2--;
-                  auto prev_u64_40 = this->u64_40;
+                  void* idx_2 = ((uint64_t)this->u64_40 % (uint64_t)this->u64_38 << 4) + this->u64_30;
                   this->u64_40 = (uint64_t)(this->u64_40 + 1) % (uint64_t)this->u64_38;
-                  void* ptr_4 = ((uint64_t)prev_u64_40 % (uint64_t)this->u64_38 << 4) + this->u64_30;
-                  uint64_t local_0x30 = ptr_4->u64_0;
-                  void* local_0x38 = ptr_4->ptr_8;
-                  ptr_4->u64_0 = 0;
-                  void* prev_8 = ptr_4->ptr_8;
-                  ptr_4->ptr_8 = 0;
+                  uint64_t local_0x30 = idx_2->u64_0;
+                  void* local_0x38 = idx_2->u64_8;
+                  idx_2->u64_0 = 0;
+                  void* prev_8 = idx_2->u64_8;
+                  idx_2->u64_8 = 0;
                   this->u64_48--;
     
                   if (i_r14d != 0 && (this->u64_18 & 0xfffffffffffffff8ULL) != 0) {
                     uint64_t local_0x20 = 0;
     
-                    if (prev_8 != 0) {
-                    ptr_4->ptr_8->u64_8++;
+                    if (prev_8) {
+                    atomic_fetch_add(&prev_8->s32_8, 1);
                     }
     
                     local_0x20 = local_0x30;
                     uint64_t local_0x80 = &local_0x20;
                     void* v7 = this;
     
-                    if (((int8_t)(uint8_t)this->u64_18 >> 1 & 0x1) == 0) {
+                    if (((this->u64_18 >> 1) & 1) == 0) {
                     v7 = this->u64_0;
                     }
     
@@ -374,7 +364,7 @@ Operação  : 0x44b0ea5: cmp byte [flag], imm8 ; fn=0x44b0d70..0x44b0f35
                     (*(this->u64_18 & 0xfffffffffffffff8ULL)->u64_0)(v7, &local_0x20, param_2->u64_0);
     
                     if (local_0x28 != 0) {
-                    int32_t atomic_4 = atomic_fetch_sub(&local_0x28->u64_8, 1);
+                    int32_t atomic_4 = atomic_fetch_sub(&local_0x28->s32_8, 1);
     
                     if (atomic_4 == 1) {
                     local_0x28->vfunc_0x0(local_0x28);
@@ -387,21 +377,21 @@ Operação  : 0x44b0ea5: cmp byte [flag], imm8 ; fn=0x44b0d70..0x44b0f35
                     }
                   }
     
-                  if (local_0x38 != 0) {
-                    int32_t atomic_8 = atomic_fetch_sub(&local_0x38->u64_8, 1);
+                  if (local_0x38) {
+                    int32_t atomic_8 = atomic_fetch_sub(&local_0x38->s32_8, 1);
     
                     if (atomic_8 == 1) {
                     local_0x38->vfunc_0x0(local_0x38);
                     int32_t atomic_10 = atomic_fetch_sub(&local_0x38->s32_c, 1);
     
                     if (atomic_10 == 1) {
-                    local_0x38->vfunc_0x8(local_0x38, local_0x38->u64_0);
+                    local_0x38->vfunc_0x8();
                     }
                     }
                   }
     
                   i_r14d = 1;
-                } while (i_esi_2 != 0); // loop -> L_0x44b12b0
+                } while (i_esi_2 != 0);
               }
     
               return cond_7 != 0;
@@ -415,8 +405,8 @@ Operação  : 0x44b0ea5: cmp byte [flag], imm8 ; fn=0x44b0d70..0x44b0f35
           uint64_t i_r8d = this->u64_48;
           int32_t i_eax = v1;
           int32_t i_esi = 0;
-          void* ptr_2;
-          do { // L_0x44b1400
+          void* ptr_1;
+          do {
             if (i_esi + 1 == i_r8d) {
               v2 = i_eax;
               v3 = i_esi;
@@ -427,15 +417,15 @@ Operação  : 0x44b0ea5: cmp byte [flag], imm8 ; fn=0x44b0d70..0x44b0f35
                 if (&this->u64_30 != &this->u64_30 || v3 != 0) {
                   v5 = v3 - 1;
                   goto L_0x44b129b;
-                } else {
-                  cond_7 = v3 != 0;
                 }
+    
+                cond_7 = v3 != 0;
               } else {
                 goto L_0x44b129b;
               }
     
               if (v4 != 0) {
-                i_r14d = ptr_1->ptr_0->u64_0 != this->u64_28;
+                i_r14d = idx_1->ptr_0->u64_0 != this->u64_28;
                 i_esi_2 = v4;
                 goto L_0x44b12b0;
               }
@@ -448,9 +438,9 @@ Operação  : 0x44b0ea5: cmp byte [flag], imm8 ; fn=0x44b0d70..0x44b0f35
               return; // noreturn
             }
     
-            ptr_2 = ((uint64_t)(this->u64_40 + i_esi + 1) % (uint64_t)this->u64_38 << 4) + this->u64_30;
+            ptr_1 = ((uint64_t)(this->u64_40 + i_esi + 1) % (uint64_t)this->u64_38 << 4) + this->u64_30;
     
-            if (ptr_2->ptr_0 == 0) {
+            if (!ptr_1->ptr_0) {
               i_r8d = this->u64_48;
               i_eax = 0;
               i_esi = i_esi + 1;
@@ -460,15 +450,15 @@ Operação  : 0x44b0ea5: cmp byte [flag], imm8 ; fn=0x44b0d70..0x44b0f35
             i_r8d = this->u64_48;
             i_eax = 0;
             i_esi = i_esi + 1;
-          } while (ptr_2->ptr_0->u64_0 < param_2->u64_0 - DFIntVideokFrameSlackForJitter * 1000000); // loop -> L_0x44b1400
+          } while (ptr_1->ptr_0->u64_0 < param_2->u64_0 - DFIntVideokFrameSlackForJitter * 1000000); // 32000000
     
-          v2 = (param_2->u64_0 < ptr_2->ptr_0->u64_0) + 1;
+          v2 = (param_2->u64_0 < ptr_1->ptr_0->u64_0) + 1;
           v3 = i_esi + 1;
           goto L_0x44b1289;
-        } else {
-          call_0x42bc9a0(0, "Circular Buffer Index out of Bounds", this->u64_48);
-          return; // noreturn
         }
+    
+        call_0x42bc9a0(0, "Circular Buffer Index out of Bounds", this->u64_48);
+        return; // noreturn
       } else {
         return false;
       }

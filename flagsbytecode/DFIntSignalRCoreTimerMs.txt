@@ -7,10 +7,9 @@ Operação  : 0x66d4897: mov/math reg, [flag] ; fn=0x66d47e0..0x66d4ab8
 [Disassembly .text]
   === [Resumo do Efeito da FFlag no Engine (RBX::SignalRCore)] ===
     Classe  : RBX::SignalRCore (Inferido)
-    Padrão  : DFIntSignalRCoreTimerMs = 1000 (default) [int, mode=2]
+    Padrão  : DFIntSignalRCoreTimerMs = 1000 (default, atual = 115) [int, mode=2]
     Papel   : Parâmetro de configuração lido diretamente pela rotina
     Fórmula : call_0x3512050(&local_0x68, &local_0x78, (double)SignalRCoreTimerMs / 1000.0, 0)
-    Altera  : this->field_0x8->field_0xc, this->field_0x1e8->field_0x8
   
   === [Decompilacao C++ da Funcao 0x66d47e0..0x66d4ab8] ===
     // FFlag: DFIntSignalRCoreTimerMs(1000)
@@ -22,7 +21,7 @@ Operação  : 0x66d4897: mov/math reg, [flag] ; fn=0x66d47e0..0x66d4ab8
     };
     
     void RBX::SignalRCore::func_0x66d47e0(RBX::SignalRCore* this, void* param_3) {
-      if (this->ptr_8 != 0) {
+      if (this->ptr_8) {
         int32_t i_eax = this->ptr_8->u64_8;
     
         if (this->ptr_8->u64_8 != 0) {
@@ -37,22 +36,24 @@ Operação  : 0x66d4897: mov/math reg, [flag] ; fn=0x66d47e0..0x66d4ab8
           void* local_0x38 = 0;
           auto* f_8 = this->ptr_8;
     
-          if (f_8 != 0) {
+          if (f_8) {
             local_0x30 = this->u64_0;
             local_0x38 = f_8;
-            f_8->s32_c++;
+            atomic_fetch_add(&f_8->s32_c, 1);
           }
     
-          if (f_8 != 0) {
-            int32_t atomic_1 = atomic_fetch_sub(&f_8->u64_8, 1);
+          auto* f_8_2 = this->ptr_8;
+    
+          if (f_8_2) {
+            int32_t atomic_1 = atomic_fetch_sub(&f_8_2->u64_8, 1);
     
             if (atomic_1 == 1) {
-              void* prev_ptr_8 = f_8;
-              f_8->vfunc_0x0(prev_ptr_8);
-              int32_t atomic_3 = atomic_fetch_sub(&this->ptr_8->s32_c, 1);
+              void* prev_ptr_8 = this->ptr_8;
+              prev_ptr_8->vfunc_0x0(prev_ptr_8);
+              int32_t atomic_3 = atomic_fetch_sub(&prev_ptr_8->s32_c, 1);
     
               if (atomic_3 == 1) {
-                this->ptr_8->vfunc_0x8(prev_ptr_8);
+                prev_ptr_8->vfunc_0x8(prev_ptr_8);
               }
             }
           }
@@ -60,22 +61,22 @@ Operação  : 0x66d4897: mov/math reg, [flag] ; fn=0x66d47e0..0x66d4ab8
           uint64_t local_0x40 = 0;
           void* local_0x48 = 0;
     
-          if (local_0x38 != 0) {
+          if (local_0x38) {
             local_0x40 = local_0x30;
             local_0x48 = local_0x38;
-            local_0x38->s32_c++;
+            atomic_fetch_add(&local_0x38->s32_c, 1);
           }
     
           uint64_t local_0x50 = 0;
           void* local_0x58 = 0;
           auto* v1 = this->ptr_1e8;
     
-          if (v1 != 0) {
-            v1->u64_8++;
+          if (v1) {
+            atomic_fetch_add(&v1->u64_8, 1);
           }
     
           local_0x50 = this->u64_1e0;
-          local_0x58 = v1;
+          local_0x58 = this->ptr_1e8;
           uint64_t local_0x90 = 0;
           auto local_0x60 = param_3;
           uint64_t local_0x78;
@@ -85,8 +86,8 @@ Operação  : 0x66d4897: mov/math reg, [flag] ; fn=0x66d47e0..0x66d4ab8
           call_0x856390(&this->u64_1f0, ret_0x3512050_6);
           void* local_0x70;
     
-          if (local_0x70 != 0) {
-            int32_t atomic_8 = atomic_fetch_sub(&local_0x70->u64_8, 1);
+          if (local_0x70) {
+            int32_t atomic_8 = atomic_fetch_sub(&local_0x70->s32_8, 1);
     
             if (atomic_8 == 1) {
               local_0x70->vfunc_0x0(local_0x70);
@@ -98,34 +99,28 @@ Operação  : 0x66d4897: mov/math reg, [flag] ; fn=0x66d47e0..0x66d4ab8
             }
           }
     
-          if ((local_0x90 & 0xfffffffffffffffcULL & 0xfffffffffffffff8ULL) != 0) {
-            uint64_t v2;
-    
-            if (((uint8_t)(~((int8_t)(uint8_t)(local_0x90 & 0xfffffffffffffffcULL) >> 2)) & 0x1) != 0) {
-              v2 = 0;
-            } else {
-              v2 = ((local_0x90 & 0xfffffffffffffffcULL) & 0xfffffffffffffff8ULL)->u64_18;
-            }
-    
+          if ((local_0x90 & 0xfffffffffffffff8ULL) != 0) {
             auto mem_3_3 = local_0x90;
             local_0x90 = 0;
-            auto v3 = ~((int8_t)(uint8_t)(mem_3_3 & 0xfffffffffffffffcULL) >> 2);
+            auto v2 = ((mem_3_3 & 0xfffffffffffffffcULL) >> 2) & 1;
+            auto v3 = mem_3_3 & 0xfffffffffffffff8ULL;
     
-            if (((int8_t)(uint8_t)mem_3_3 >> 1 & 0x1) != 0) {
-              if (v2 != 0) {
-                (*v2)(&local_0x78, (uint8_t)v3);
+            if (((mem_3_3 >> 1) & 1) != 0) {
+              if ((mem_3_3 >> 2 & 1) != 0 && v3->u64_18 != 0) {
+                (*(v2 == 0 ? 0 : v3->u64_18))(&local_0x78);
               }
             } else {
-              if (v2 != 0) {
-                (*v2)(local_0x78, (uint8_t)v3);
+              if ((mem_3_3 >> 2 & 1) != 0 && v3->u64_18 != 0) {
+                (*(v2 == 0 ? 0 : v3->u64_18))(local_0x78);
               }
     
-              call_0x42b45b0(local_0x78);
+              uint64_t local_0x88;
+              call_0x42b45b0(local_0x78, local_0x88);
             }
           }
     
-          if (local_0x58 != 0) {
-            int32_t atomic_15 = atomic_fetch_sub(&local_0x58->u64_8, 1);
+          if (local_0x58) {
+            int32_t atomic_15 = atomic_fetch_sub(&local_0x58->s32_8, 1);
     
             if (atomic_15 == 1) {
               local_0x58->vfunc_0x0(local_0x58);
@@ -137,7 +132,7 @@ Operação  : 0x66d4897: mov/math reg, [flag] ; fn=0x66d47e0..0x66d4ab8
             }
           }
     
-          if (local_0x48 != 0) {
+          if (local_0x48) {
             int32_t atomic_19 = atomic_fetch_sub(&local_0x48->s32_c, 1);
     
             if (atomic_19 == 1) {
@@ -145,7 +140,7 @@ Operação  : 0x66d4897: mov/math reg, [flag] ; fn=0x66d47e0..0x66d4ab8
             }
           }
     
-          if (local_0x38 != 0) {
+          if (local_0x38) {
             int32_t atomic_21 = atomic_fetch_sub(&local_0x38->s32_c, 1);
     
             if (atomic_21 == 1) {
@@ -153,23 +148,20 @@ Operação  : 0x66d4897: mov/math reg, [flag] ; fn=0x66d47e0..0x66d4ab8
             }
           }
     
-          if (param_3->ptr_8 != 0) {
-            int32_t atomic_23 = atomic_fetch_sub(&param_3->ptr_8->u64_8, 1);
+          if (param_3->ptr_8) {
+            int32_t atomic_23 = atomic_fetch_sub(&param_3->ptr_8->s32_8, 1);
     
             if (atomic_23 == 1) {
               void* prev_0x8_4 = param_3->ptr_8;
-              param_3->ptr_8->vfunc_0x0(prev_0x8_4);
-              int32_t atomic_25 = atomic_fetch_sub(&param_3->ptr_8->s32_c, 1);
+              prev_0x8_4->vfunc_0x0(prev_0x8_4);
+              int32_t atomic_25 = atomic_fetch_sub(&prev_0x8_4->s32_c, 1);
     
               if (atomic_25 == 1) {
-                param_3->ptr_8->vfunc_0x8(prev_0x8_4);
-                return;
+                prev_0x8_4->vfunc_0x8(prev_0x8_4);
               }
     
               return;
             }
-    
-            return;
           }
     
           return;
@@ -279,7 +271,7 @@ Operação  : 0x66d4897: mov/math reg, [flag] ; fn=0x66d47e0..0x66d4ab8
     0x66d493c | e8 0f d7 e3 fc                     | call 0x3512050
     0x66d4941 | 49 8d 8e f0 01 00 00               | lea rcx, [r14 + 0x1f0]
     0x66d4948 | 48 8b d0                           | mov rdx, rax
-    0x66d494b | e8 40 1a 18 fa                     | call 0x856390 ; std::shared_ptr::_Decref
+    0x66d494b | e8 40 1a 18 fa                     | call 0x856390
     0x66d4950 | 48 8b 7d f7                        | mov rdi, qword ptr [rbp - 0x9]
     0x66d4954 | 48 85 ff                           | test rdi, rdi
     0x66d4957 | 74 2a                              | je 0x66d4983
@@ -419,7 +411,7 @@ Operação  : 0x66d4897: mov/math reg, [flag] ; fn=0x66d47e0..0x66d4ab8
   * FIntRealtimeReliabilityMeasurementEnableHundredthPercent = 30 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntRealtimeReliabilityMeasurementEnableHundredthPercent.txt
   * DFLogSignalRCore = 0 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFLogSignalRCore.txt
   * DFLogSignalRCoreError = 6 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFLogSignalRCoreError.txt
-  * DFIntSignalRCoreHandshakeTimeoutMs = 15000 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntSignalRCoreHandshakeTimeoutMs.txt
-  * DFIntSignalRCoreKeepAlivePingPeriodMs = 15000 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntSignalRCoreKeepAlivePingPeriodMs.txt
-  * DFIntSignalRCoreServerTimeoutMs = 30000 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntSignalRCoreServerTimeoutMs.txt
-  * DFIntSignalRCoreHubBaseRetryMs = 400 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntSignalRCoreHubBaseRetryMs.txt
+  * DFIntSignalRCoreHandshakeTimeoutMs = 15000 (default, atual = 2500) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntSignalRCoreHandshakeTimeoutMs.txt
+  * DFIntSignalRCoreKeepAlivePingPeriodMs = 15000 (default, atual = 2147483647) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntSignalRCoreKeepAlivePingPeriodMs.txt
+  * DFIntSignalRCoreServerTimeoutMs = 30000 (default, atual = 60000) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntSignalRCoreServerTimeoutMs.txt
+  * DFIntSignalRCoreHubBaseRetryMs = 400 (default, atual = 150) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntSignalRCoreHubBaseRetryMs.txt

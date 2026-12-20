@@ -21,7 +21,7 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
     [XREF #2 @0x448c4bd] Fórmula : v_rbx_5 & (VideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL)
     [XREF #2 @0x448c4bd] Fórmula : v_rdi_6 & (VideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL)
     [XREF #3 @0x44922f7] Classe  : RBX::RVideo::VideoCaptureEngine (RTTI Resolvido)
-    [XREF #3 @0x44922f7] Fórmula : (v13 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL)) != 0 && (v12 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL)) != 0
+    [XREF #3 @0x44922f7] Fórmula : (v19 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL)) != 0 && (v18 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL)) != 0
     [XREF #3 @0x44922f7] Altera  : this->u8_3a8, this->s32_88, this->s32_90, this->s32_94, this->s32_98, this->u64_9c
   
   === [Decompilacao C++ da Funcao 0x448a320..0x448a3f6] ===
@@ -31,7 +31,7 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
     };
     
     void RBX::VideoCapture::func_0x448a320(RBX::VideoCapture* this, void* param_2, int64_t param_3, int64_t param_4) {
-      if (std::max<uint32_t>(this->s32_0, param_2->s32_0) > param_3 || std::min<uint32_t>(this->s32_0, param_2->s32_0) > param_4) {
+      if ((uint32_t)std::max<uint32_t>(this->s32_0, param_2->s32_0) > param_3 || (uint32_t)std::min<uint32_t>(this->s32_0, param_2->s32_0) > param_4) {
         float v1 = (float)param_4 / (float)std::min<uint32_t>(this->s32_0, param_2->s32_0);
         float v2 = (float)param_3 / (float)std::max<uint32_t>(this->s32_0, param_2->s32_0);
         auto ret_0x8b2715c_1 = api-ms-win-crt-math-l1-1-0!roundf((float)this->s32_0 * std::min(v1, v2));
@@ -43,11 +43,10 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
       if (FFlagVideoCaptureAlign16) { // current: true
         this->s32_0 = this->s32_0 & 0xfffffff0;
         param_2->s32_0 = param_2->s32_0 & 0xfffffff0;
-        return;
+      } else {
+        this->s32_0 = this->s32_0 & 0xfffffffe;
+        param_2->s32_0 = param_2->s32_0 & 0xfffffffe;
       }
-    
-      this->s32_0 = this->s32_0 & 0xfffffffe;
-      param_2->s32_0 = param_2->s32_0 & 0xfffffffe;
     }
   
   === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===
@@ -134,14 +133,16 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
     };
     
     void RBX::VideoCapture::func_0x448c010(RBX::VideoCapture* this) {
-      for (uint8_t* i_eax = this->u64_290; i_eax != (this->s32_298 << 6) + this->u64_290; i_eax += 0x40) {
-        if (i_eax->ptr_18 != 0 && i_eax->ptr_18->u64_8 == 0) {
-          uint64_t local_0x58 = i_eax->ptr_18->u64_68;
+      void* ptr_1 = (this->s32_298 << 6) + this->u64_290;
+    
+      for (uint8_t* i_eax = this->u64_290; i_eax != ptr_1; i_eax += 0x40) {
+        if (i_eax->ptr_18 && i_eax->ptr_18->s32_8 == 0) {
+          uint64_t local_0x58 = i_eax->ptr_18->s32_68;
           uint8_t v1 = i_eax->ptr_18->s32_c == 136;
     
           if (FFlagVideoCaptureXbox || FFlagVideoCapturePlaystation) { // current: FFlagVideoCaptureXbox=true, FFlagVideoCapturePlaystation=false
             auto* f_270 = this->ptr_270;
-            bool v2 = f_270->vfunc_0x40(f_270, (this->s32_298 << 6) + this->u64_290);
+            bool v2 = f_270->vfunc_0x40(f_270, ptr_1);
     
             if (FFlagVideoCapturePlaystation && (uint8_t)DFLogCaptureEngine >= 6 && (uint8_t)((uint64_t)DFLogCaptureEngine >> 8) >= 5) { // current: false
               bool v3 = this->ptr_270->vfunc_0x40();
@@ -149,54 +150,74 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
               void* v5 = (i_eax->ptr_18->s32_c == 136 | !v2) != 0 ? "software" : "hardware";
               void* local_0xb0 = v4;
               void* local_0xc0 = v5;
-              int64_t local_0x90 = 204;
-              uint64_t local_0x100;
-              void* local_0x98 = &local_0x100;
-              FLog::Log("[DFLog::CaptureEngine] Video encoder {} hardware buffer support, using {} buffer source", local_0x90);
+              FLog::Log("[DFLog::CaptureEngine] Video encoder {} hardware buffer support, using {} buffer source", local_0xb0, local_0xc0);
               v1 = i_eax->ptr_18->s32_c == 136 | !v2;
+              uint64_t local_0xa8 = 87;
+              uint64_t local_0xe8 = 87;
+              uint64_t local_0xf0 = DFLogCaptureEngine;
+              uint64_t local_0xa0 = "[DFLog::CaptureEngine] Video encoder {} hardware buffer support, using {} buffer source";
+              uint64_t local_0xe0 = "[DFLog::CaptureEngine] Video encoder {} hardware buffer support, using {} buffer source";
+              uint64_t local_0xc8;
+              uint64_t local_0x118 = local_0xc8;
+              uint64_t local_0x100;
+              uint64_t local_0x98 = &local_0x100;
+              uint64_t local_0xd8 = &local_0x100;
+              local_0x100 = local_0xb0;
+              uint64_t local_0xf8 = *(uint32_t*)((uint8_t*)&DFLogCaptureEngine + 0x8);
+              uint64_t local_0xb8;
+              uint64_t local_0x108 = local_0xb8;
+              uint64_t local_0x110 = local_0xc0;
+              uint64_t local_0x90 = 204;
+              uint64_t local_0xd0 = 204;
+              uint64_t local_0xf4 = *(uint32_t*)((uint8_t*)&DFLogCaptureEngine + 0x4);
+              uint64_t local_0xfc = *(uint32_t*)((uint8_t*)&DFLogCaptureEngine + 0xc);
             } else {
               v1 = i_eax->ptr_18->s32_c == 136 | !v2;
             }
           }
     
+          int64_t local_0x68 = this->s32_98;
+          int64_t local_0x60 = i_eax->ptr_18->s32_84;
+          int64_t local_0x64 = this->s32_94;
+          int64_t local_0x5c = i_eax->ptr_18->s32_6c;
           uint64_t local_0x48;
           uint64_t local_0x80;
+          uint64_t local_0x78;
           uint64_t local_0x70;
           int64_t local_0x88;
-          int64_t local_0x68;
-          int64_t local_0x64;
-          int64_t local_0x60;
           uint64_t local_0x38;
           uint64_t local_0x50;
-          uint64_t local_0x78;
           void* local_0x40;
-          int64_t local_0x5c;
     
           if (this->u8_ad != 0) {
             auto ret_0x42b4530_19 = call_0x42b4530(160);
             local_0x50 = ret_0x42b4530_19;
             int64_t v6 = ret_0x42b4530_19;
+            local_0x68 = this->s32_98;
+            local_0x60 = i_eax->ptr_18->s32_84;
+            local_0x64 = this->s32_94;
+            local_0x5c = i_eax->ptr_18->s32_6c;
     
             if (ret_0x42b4530_19 != 0) {
               memset(&ret_0x42b4530_19->u64_0, 0, 16);
               ret_0x42b4530_19->s32_8 = 1;
               ret_0x42b4530_19->s32_c = 1;
               ret_0x42b4530_19->u64_0 = &sym_0xa4c3d98;
-              call_0x4498720(ret_0x42b4530_19 + 0x10);
+              local_0x5c = i_eax->ptr_18->s32_6c;
+              local_0x60 = i_eax->ptr_18->s32_84;
+              local_0x64 = this->s32_94;
+              local_0x68 = this->s32_98;
+              call_0x4498720(ret_0x42b4530_19 + 0x10, &local_0x58);
             } else {
               v6 = 0;
             }
     
             local_0x38 = v6 + 0x10;
             local_0x40 = v6;
-            local_0x5c = i_eax->ptr_18->s32_6c;
-            local_0x60 = i_eax->ptr_18->s32_84;
-            local_0x64 = this->s32_94;
-            local_0x68 = this->s32_98;
             call_0x856390(&this->u64_1e8, &local_0x38);
     
-            if (local_0x40 != 0) {
-              int32_t atomic_22 = atomic_fetch_sub(&local_0x40->u64_8, 1);
+            if (local_0x40) {
+              int32_t atomic_22 = atomic_fetch_sub(&local_0x40->s32_8, 1);
     
               if (atomic_22 == 1) {
                 local_0x40->vfunc_0x0(local_0x40);
@@ -212,6 +233,10 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
             auto ret_0x42b4530_11 = call_0x42b4530(560);
             local_0x50 = ret_0x42b4530_11;
             int64_t v7 = ret_0x42b4530_11;
+            local_0x68 = this->s32_98;
+            local_0x60 = i_eax->ptr_18->s32_84;
+            local_0x64 = this->s32_94;
+            local_0x5c = i_eax->ptr_18->s32_6c;
     
             if (ret_0x42b4530_11 != 0) {
               memset(&ret_0x42b4530_11->u64_0, 0, 16);
@@ -222,21 +247,21 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
               local_0x78 = &local_0x30;
               local_0x80 = local_0x70;
               local_0x88 = local_0x78;
-              call_0x4498750(ret_0x42b4530_11 + 0x10, &local_0x80);
+              local_0x5c = i_eax->ptr_18->s32_6c;
+              local_0x60 = i_eax->ptr_18->s32_84;
+              local_0x64 = this->s32_94;
+              local_0x68 = this->s32_98;
+              call_0x4498750(ret_0x42b4530_11 + 0x10, &local_0x80, &local_0x58);
             } else {
               v7 = 0;
             }
     
             local_0x38 = v7 + 0x10;
             local_0x40 = v7;
-            local_0x5c = i_eax->ptr_18->s32_6c;
-            local_0x60 = i_eax->ptr_18->s32_84;
-            local_0x64 = this->s32_94;
-            local_0x68 = this->s32_98;
             call_0x856390(&this->u64_1e8, &local_0x38);
     
-            if (local_0x40 != 0) {
-              int32_t atomic_14 = atomic_fetch_sub(&local_0x40->u64_8, 1);
+            if (local_0x40) {
+              int32_t atomic_14 = atomic_fetch_sub(&local_0x40->s32_8, 1);
     
               if (atomic_14 == 1) {
                 local_0x40->vfunc_0x0(local_0x40);
@@ -254,6 +279,10 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
             auto ret_0x42b4530_3 = call_0x42b4530(360);
             local_0x48 = ret_0x42b4530_3;
             int64_t v8 = ret_0x42b4530_3;
+            local_0x68 = this->s32_98;
+            local_0x60 = i_eax->ptr_18->s32_84;
+            local_0x64 = this->s32_94;
+            local_0x5c = i_eax->ptr_18->s32_6c;
     
             if (ret_0x42b4530_3 != 0) {
               memset(&ret_0x42b4530_3->u64_0, 0, 16);
@@ -277,8 +306,8 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
             local_0x40 = v8;
             call_0x856390(&this->u64_1e8, &local_0x38);
     
-            if (local_0x40 != 0) {
-              int32_t atomic_6 = atomic_fetch_sub(&local_0x40->u64_8, 1);
+            if (local_0x40) {
+              int32_t atomic_6 = atomic_fetch_sub(&local_0x40->s32_8, 1);
     
               if (atomic_6 == 1) {
                 local_0x40->vfunc_0x0(local_0x40);
@@ -298,7 +327,7 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
             int64_t v10 = this->s32_98;
             auto v11 = this->s32_94, this->s32_98;
     
-            if (std::max<uint32_t>v11 > FIntVideoCaptureMaxLongSideThumbnail || std::min<uint32_t>v11 > FIntVideoCaptureMaxShortSideThumbnail) {
+            if ((uint32_t)std::max<uint32_t>v11 > FIntVideoCaptureMaxLongSideThumbnail || (uint32_t)std::min<uint32_t>v11 > FIntVideoCaptureMaxShortSideThumbnail) {
               float v12 = (float)FIntVideoCaptureMaxShortSideThumbnail / (float)std::min<uint32_t>v11;
               float v13 = (float)FIntVideoCaptureMaxLongSideThumbnail / (float)std::max<uint32_t>v11;
               auto prev_s32_94 = this->s32_94;
@@ -318,7 +347,7 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
             atomic_exchange(&this->u8_1e5, 1);
           }
     
-          break;
+          return;
         }
       }
     }
@@ -449,7 +478,7 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
     0x448c205 | 4c 8d be e8 01 00 00               | lea r15, [rsi + 0x1e8]
     0x448c20c | 48 8d 54 24 38                     | lea rdx, [rsp + 0x38]
     0x448c211 | 49 8b cf                           | mov rcx, r15
-    0x448c214 | e8 77 a1 3c fc                     | call 0x856390 ; std::shared_ptr::_Decref
+    0x448c214 | e8 77 a1 3c fc                     | call 0x856390
     0x448c219 | 48 8b 4c 24 40                     | mov rcx, qword ptr [rsp + 0x40]
     0x448c21e | 48 85 c9                           | test rcx, rcx
     0x448c221 | 0f 84 f5 01 00 00                  | je 0x448c41c
@@ -506,7 +535,7 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
     0x448c2ed | 4c 8d be e8 01 00 00               | lea r15, [rsi + 0x1e8]
     0x448c2f4 | 48 8d 54 24 38                     | lea rdx, [rsp + 0x38]
     0x448c2f9 | 49 8b cf                           | mov rcx, r15
-    0x448c2fc | e8 8f a0 3c fc                     | call 0x856390 ; std::shared_ptr::_Decref
+    0x448c2fc | e8 8f a0 3c fc                     | call 0x856390
     0x448c301 | 48 8b 4c 24 40                     | mov rcx, qword ptr [rsp + 0x40]
     0x448c306 | 48 85 c9                           | test rcx, rcx
     0x448c309 | 74 33                              | je 0x448c33e
@@ -563,7 +592,7 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
     0x448c3c6 | 4c 8d be e8 01 00 00               | lea r15, [rsi + 0x1e8]
     0x448c3cd | 48 8d 54 24 38                     | lea rdx, [rsp + 0x38]
     0x448c3d2 | 49 8b cf                           | mov rcx, r15
-    0x448c3d5 | e8 b6 9f 3c fc                     | call 0x856390 ; std::shared_ptr::_Decref
+    0x448c3d5 | e8 b6 9f 3c fc                     | call 0x856390
     0x448c3da | 48 8b 4c 24 40                     | mov rcx, qword ptr [rsp + 0x40]
     0x448c3df | 48 85 c9                           | test rcx, rcx
     0x448c3e2 | 74 33                              | je 0x448c417
@@ -635,7 +664,7 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
     0x448c4cf | 89 7c 24 4c                        | mov dword ptr [rsp + 0x4c], edi
     0x448c4d3 | 48 8d 54 24 48                     | lea rdx, [rsp + 0x48]
     0x448c4d8 | 49 8b 0f                           | mov rcx, qword ptr [r15]
-    0x448c4db | e8 a0 f0 00 00                     | call 0x449b580 ; std::shared_ptr::_Decref
+    0x448c4db | e8 a0 f0 00 00                     | call 0x449b580
     L_0x448c4e0:
     0x448c4e0 | 33 c0                              | xor eax, eax
     0x448c4e2 | 38 05 58 be c1 09                  | cmp byte ptr [rip + 0x9c1be58], al ; FFlagVideoCaptureUseNewService6
@@ -713,7 +742,7 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
       uint64_t local_0x40 = 0;
       uint64_t local_0x38;
     
-      if (global_0xee15240 > (__readgsqword(0x58)->ptr_0[global_0xefa29f8 * 8])[40]) {
+      if (global_0xee15240 > (__readgsqword(0x58)[global_0xefa29f8 * 8])[40]) {
         call_0x12e0(&sym_0xee15240);
     
         if (global_0xee15240 == -1) {
@@ -724,7 +753,6 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
       }
     
       uint64_t local_0x240 = 0;
-      uint64_t local_0x20 = 0;
       auto local_0x248 = 0;
       auto local_0x250 = 0;
       auto local_0x258 = 0;
@@ -743,164 +771,169 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
       auto local_0x2b0 = 0;
       call_0x3536940(&local_0x240, global_0xee15238, -1, 0, 0);
       uint64_t local_0x130;
-      auto v1 = (uint64_t)DFLogCaptureEngine >> 8;
+      uint64_t local_0x13c;
+      uint64_t local_0x134;
+      uint64_t local_0x138;
+      auto v1 = (uint8_t*)&DFLogCaptureEngine + 0xc;
+      auto v2 = (uint8_t*)&DFLogCaptureEngine + 0x4;
+      auto v3 = (uint8_t*)&DFLogCaptureEngine + 0x8;
     
-      if ((uint8_t)DFLogCaptureEngine >= 6 && (uint8_t)v1 >= 5) {
-        int64_t local_0x180 = 0;
-        uint64_t local_0x5d0;
-        void* local_0x188 = &local_0x5d0;
+      if (FLog::ShouldLog(DFLogCaptureEngine, 6, 5)) {
         local_0x130 = DFLogCaptureEngine;
-        local_0x20 = 1;
         FLog::Log("[DFLog::CaptureEngine] start");
+        local_0x13c = *(uint32_t*)v1;
+        local_0x134 = *(uint32_t*)v2;
+        local_0x138 = *(uint32_t*)v3;
       }
     
       auto ret_0x42bbc10_5 = call_0x42bbc10(global_0xee151dc);
       uint64_t local_0x30 = ret_0x42bbc10_5;
       this->u8_3a8 = 0;
-      int32_t v2 = ret_0x42bbc10_5;
-      void* v3;
+      int32_t v4 = ret_0x42bbc10_5;
+      int64_t local_0x520 = param_3;
+      int64_t local_0x528 = param_4;
+      void* v5;
+      void* v6;
       uint64_t local_0xe0;
     
       if (this->s32_368 == 0) {
-        int64_t local_0x520 = param_3;
-        int64_t local_0x528 = param_4;
-        do { // L_0x4491dd1
+        local_0x520 = param_3;
+        local_0x528 = param_4;
+        void* ret_0x43614a0_12;
+        int64_t ret_0x3546c20_14;
+        int32_t i_ecx;
+        auto v7 = DFIntVideoCaptureBlockOnLowMemThresholdMB * 1000000; // 200000000
+        do {
+          int32_t v8 = 0;
           int64_t ret_0x33e5cc0_142;
     
           if ((DFIntSpinMutexAttemptsBeforeYield > 0 ? DFIntSpinMutexAttemptsBeforeYield : 1) <= 0) {
-            ret_0x33e5cc0_142 = call_0x33e5cc0();
+            ret_0x33e5cc0_142 = call_0x33e5cc0(v8);
     
-            if ((uint8_t)ret_0x33e5cc0_142 == 0) {
-              continue;
-            }
-    
+            if ((uint8_t)ret_0x33e5cc0_142 == 0) continue;
             call_0x33e5d90(1);
           }
     
-          int32_t i_ecx = 0;
-          do { // L_0x4491de0
+          i_ecx = 0;
+          do {
             int32_t atomic_6 = atomic_exchange(&this->s32_88, 1);
     
-            if ((atomic_6 != 0) == 0) {
-              break;
-            }
+            if (atomic_6 == 0) {
+              this->s32_88 = 0;
     
-            i_ecx++;
-          } while (i_ecx < (DFIntSpinMutexAttemptsBeforeYield > 0 ? DFIntSpinMutexAttemptsBeforeYield : 1)); // loop -> L_0x4491de0
+              if (this->u64_80 == 0) {
+                ret_0x43614a0_12 = call_0x43614a0(i_ecx);
+                ret_0x43614a0_12->vfunc_0x110(ret_0x43614a0_12, FStringVideoCaptureIxpLayer);
     
-          ret_0x33e5cc0_142 = call_0x33e5cc0();
+                if (FFlagVideoCaptureBlockOnLowMemDevices2) { // current: false
+                  ret_0x3546c20_14 = call_0x3546c20();
+                  uint64_t local_0x530;
+                  uint64_t local_0x70;
+                  uint64_t local_0x78;
+                  uint64_t local_0xe8;
+                  uint64_t local_0x538;
+                  uint64_t local_0x50;
+                  uint64_t local_0x58;
     
-          if ((uint8_t)ret_0x33e5cc0_142 == 0) {
-            continue;
-          }
+                  if (ret_0x3546c20_14 < DFIntVideoCaptureBlockOnLowMemThresholdMB * 1000000) { // 200000000
     
-          call_0x33e5d90(1);
-        } while (true); // loop -> L_0x4491dd1
+                    if (FLog::ShouldLog(DFLogCaptureEngine, 6, 3)) {
+                    L_0x4491e89:
+                    local_0x50 = "[DFLog::CaptureEngine] Not enough memory to start video capture. Available memory: {} MB";
+                    local_0x58 = 88;
+                    local_0x130 = (uint64_t)ret_0x3546c20_14 / 1000000;
+                    local_0x530 = local_0x130;
+                    local_0x70 = 4;
+                    local_0x78 = &local_0x530;
+                    local_0xe0 = DFLogCaptureEngine;
+                    FLog::Log("[DFLog::CaptureEngine] Not enough memory to start video capture. Available memory: {} MB", local_0x130);
+                    uint64_t local_0x53c = local_0x13c;
+                    local_0xe8 = *(uint32_t*)v3;
+                    uint64_t local_0x534 = local_0x134;
+                    local_0x538 = local_0x138;
+                    uint64_t local_0xe4 = *(uint32_t*)v2;
+                    uint64_t local_0xec = *(uint32_t*)v1;
+                    }
     
-        this->s32_88 = 0;
+                    L_0x4491f0f:
+                    call_0x449d7e0(1);
+                    call_0x8b7a50(param_3, 5);
+                    call_0x42bbc10(local_0x30);
+                    call_0x3537eb0(&local_0x240, -1, 0);
+                  } else {
+                    call_0x449d7e0(0, v7, ret_0x3546c20_14);
+                    L_0x4491f4e:
+                    this->s32_90 = param_2->s32_0;
+                    this->s32_94 = param_2->s32_4;
+                    this->s32_98 = param_2->s32_8;
+                    this->u64_9c = param_2->s32_c;
+                    this->s32_a0 = param_2->s32_10;
+                    this->u8_a4 = param_2->u8_14;
+                    this->s32_a8 = param_2->s32_18;
+                    this->u8_ac = param_2->u8_1c;
+                    this->u8_ad = param_2->u8_1d;
+                    this->s32_b0 = param_2->s32_20;
+                    this->s32_b4 = param_2->s32_24;
     
-        if (this->u64_80 == 0) {
-          auto ret_0x43614a0_12 = call_0x43614a0();
-          ret_0x43614a0_12->vfunc_0x110(ret_0x43614a0_12, FStringVideoCaptureIxpLayer, ret_0x43614a0_12->ptr_0->u64_110);
+                    if (FFlagMCPVideoCapture2) { // current: true
+                    void* v9 = &this->u64_d8;
     
-          if (FFlagVideoCaptureBlockOnLowMemDevices2) { // current: false
-            auto ret_0x3546c20_14 = call_0x3546c20();
-            uint64_t local_0x50;
-            uint64_t local_0x58;
-            uint64_t local_0x530;
-            uint64_t local_0x70;
-            uint64_t local_0x78;
+                    if ((uint64_t)this->u64_f0 >= 8) {
+                    v9 = this->u64_d8;
+                    }
     
-            if (ret_0x3546c20_14 < DFIntVideoCaptureBlockOnLowMemThresholdMB * 1000000) { // 200000000
+                    this->u64_e8 = 0;
+                    v9->u16_0 = 0;
+                    void* v10 = &this->u64_f8;
     
-              if ((uint8_t)DFLogCaptureEngine >= 6 && (uint8_t)v1 >= 3) {
-                local_0x50 = "[DFLog::CaptureEngine] Not enough memory to start video capture. Available memory: {} MB";
-                local_0x58 = 88;
-                local_0x130 = (uint64_t)ret_0x3546c20_14 / 1000000;
-                local_0x530 = local_0x130;
-                local_0x70 = 4;
-                local_0x78 = &local_0x530;
-                local_0xe0 = DFLogCaptureEngine;
-                local_0x20 = 1;
-                FLog::Log("[DFLog::CaptureEngine] Not enough memory to start video capture. Available memory: {} MB", 1);
-              }
+                    if ((uint64_t)this->u64_110 >= 8) {
+                    v10 = this->u64_f8;
+                    }
     
-              call_0x449d7e0(1);
-              call_0x8b7a50(param_3, 5);
-              call_0x42bbc10(local_0x30);
-              call_0x3537eb0(&local_0x240, -1, 0);
-              L_0x44930e4:
-              call_0x81eca0(param_3);
-              v3 = param_4;
-              L_0x44930f0:
-              call_0x81eca0(v3);
-            } else {
-              call_0x449d7e0(0);
-              L_0x4491f4e:
-              this->s32_90 = param_2->s32_0;
-              this->s32_94 = param_2->s32_4;
-              this->s32_98 = param_2->s32_8;
-              this->u64_9c = param_2->s32_c;
-              this->s32_a0 = param_2->s32_10;
-              this->u8_a4 = param_2->u8_14;
-              this->s32_a8 = param_2->s32_18;
-              this->u8_ac = param_2->u8_1c;
-              this->u8_ad = param_2->u8_1d;
-              this->s32_b0 = param_2->s32_20;
-              this->s32_b4 = param_2->s32_24;
+                    this->u64_108 = 0;
+                    v10->u16_0 = 0;
     
-              if (FFlagMCPVideoCapture2) { // current: true
-                void* v4 = &this->u64_d8;
+                    if (FFlagMCPCaptureRetention) { // current: true
+                    void* v11 = &this->u64_118;
     
-                if (this->u64_f0 >= 8) {
-                  v4 = this->u64_d8;
-                }
+                    if ((uint64_t)this->u64_130 >= 16) {
+                    v11 = this->u64_118;
+                    }
     
-                this->u64_e8 = 0;
-                v4->ptr_0 = 0;
-                void* v5 = &this->u64_f8;
+                    this->u64_128 = 0;
+                    v11->u8_0 = 0;
+                    this->u64_138 = 0;
+                    }
     
-                if (this->u64_110 >= 8) {
-                  v5 = this->u64_f8;
-                }
+                    this->s32_148 = 0;
+                    this->u64_180 = 0;
+                    this->u64_188 = 0;
+                    this->u64_190 = 0;
+                    this->s32_198 = 0;
+                    this->u8_19c = 0;
+                    }
     
-                this->u64_108 = 0;
-                v5->ptr_0 = 0;
+                    auto ret_0x8251e0_16 = call_0x8251e0(&this->u64_8);
     
-                if (FFlagMCPCaptureRetention) { // current: true
-                  this->u64_118.clear();
-                  this->u64_138 = 0;
-                }
+                    if (ret_0x8251e0_16 != 0) {
+                    call_0x73dc510(ret_0x8251e0_16);
+                    call_0x73f3670(ret_0x8251e0_16);
+                    call_0x73f67b0(ret_0x8251e0_16);
     
-                this->s32_148 = 0;
-                this->u64_180 = 0;
-                this->u64_188 = 0;
-                this->u64_190 = 0;
-                this->s32_198 = 0;
-                this->u8_19c = 0;
-              }
+                    if (FFlagMomentsUserVoiceCapture) { // current: true
+                    void* local_0x150;
+                    call_0x73e56b0(ret_0x8251e0_16, &local_0x150);
+                    uint64_t local_0x118 = 0;
+                    uint64_t local_0x110;
+                    call_0x33e8040(&local_0x110, &this->u64_3f0, 0);
+                    local_0x118 = 1;
+                    uint64_t local_0x310;
+                    auto ret_0x4486cf0_22 = call_0x4486cf0(&local_0x310, DFIntCaptureUserInputRingBufferLengthTenthsMs);
+                    call_0x856390(&this->u64_3f8, ret_0x4486cf0_22);
+                    void* local_0x318;
     
-              auto ret_0x8251e0_16 = call_0x8251e0(&this->u64_8);
-    
-              if (ret_0x8251e0_16 != 0) {
-                call_0x73dc510(ret_0x8251e0_16);
-                call_0x73f3670(ret_0x8251e0_16);
-                call_0x73f67b0(ret_0x8251e0_16);
-    
-                if (FFlagMomentsUserVoiceCapture) { // current: true
-                  void* local_0x150;
-                  call_0x73e56b0(ret_0x8251e0_16, &local_0x150);
-                  uint64_t local_0x118 = 0;
-                  uint64_t local_0x110;
-                  call_0x33e8040(&local_0x110, &this->u64_3f0, 0);
-                  local_0x118 = 1;
-                  uint64_t local_0x310;
-                  auto ret_0x4486cf0_22 = call_0x4486cf0(&local_0x310, DFIntCaptureUserInputRingBufferLengthTenthsMs);
-                  call_0x856390(&this->u64_3f8, ret_0x4486cf0_22);
-                  void* local_0x318;
-    
-                  if (local_0x318 != 0) {
-                    int32_t atomic_24 = atomic_fetch_sub(&local_0x318->u64_8, 1);
+                    if (local_0x318) {
+                    int32_t atomic_24 = atomic_fetch_sub(&local_0x318->s32_8, 1);
     
                     if (atomic_24 == 1) {
                     local_0x318->vfunc_0x0(local_0x318);
@@ -910,36 +943,33 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
                     local_0x318->vfunc_0x8(local_0x318);
                     }
                     }
-                  }
+                    }
     
-                  if (local_0x150 != 0) {
-                    if (this->u64_3f8 != 0) {
+                    if (local_0x150 && this->u64_3f8 != 0) {
                     local_0x38 = 48000;
-                    uint64_t local_0x3c = 514;
-                    uint64_t local_0x3e = 0;
+                    void* prev_u64_3f8 = this->u64_3f8;
                     auto local_0x120 = local_0x38;
-                    call_0x3f51e40(this->u64_3f8, &local_0x120);
+                    call_0x3f51e40(prev_u64_3f8, &local_0x120);
                     uint64_t local_0x100 = 0;
                     auto* f_400 = this->ptr_400;
     
-                    if (f_400 != 0) {
-                    f_400->u64_8++;
+                    if (f_400) {
+                    atomic_fetch_add(&f_400->u64_8, 1);
                     }
     
                     local_0x100 = this->u64_3f8;
-                    auto local_0x108 = f_400;
-                    local_0x150->vfunc_0x10(local_0x150, &local_0x100, local_0x150->ptr_0->u64_10);
+                    auto local_0x108 = this->ptr_400;
+                    local_0x150->vfunc_0x10(local_0x150, &local_0x100);
                     }
-                  }
     
-                  if (local_0x118 != 0) {
+                    if (local_0x118 != 0) {
                     call_0x33e80b0(&local_0x110);
-                  }
+                    }
     
-                  void* local_0x158;
+                    void* local_0x158;
     
-                  if (local_0x158 != 0) {
-                    int32_t atomic_31 = atomic_fetch_sub(&local_0x158->u64_8, 1);
+                    if (local_0x158) {
+                    int32_t atomic_31 = atomic_fetch_sub(&local_0x158->s32_8, 1);
     
                     if (atomic_31 == 1) {
                     local_0x158->vfunc_0x0(local_0x158);
@@ -949,61 +979,55 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
                     local_0x158->vfunc_0x8(local_0x158);
                     }
                     }
-                  }
-                }
-              }
+                    }
+                    }
+                    }
     
-              this->u8_a4 = param_2->u8_14;
-              int32_t v6 = this->s32_a8 == 3 ? FIntVideoCaptureMaxLongSideSafety : FIntVideoCaptureMaxLongSide;
-              int32_t v7 = this->s32_a8 == 3 ? FIntVideoCaptureMaxShortSideSafety : FIntVideoCaptureMaxShortSide;
-              int32_t v8 = v7;
-              int32_t v9 = v6;
-              int32_t v10 = this->s32_98;
-              int32_t v11 = this->s32_94;
+                    this->u8_a4 = param_2->u8_14;
+                    int32_t v12 = this->s32_a8 == 3 ? FIntVideoCaptureMaxLongSideSafety : FIntVideoCaptureMaxLongSide;
+                    int32_t v13 = this->s32_a8 == 3 ? FIntVideoCaptureMaxShortSideSafety : FIntVideoCaptureMaxShortSide;
+                    int32_t v14 = v13;
+                    int32_t v15 = v12;
+                    int32_t v16 = this->s32_98;
+                    int32_t v17 = this->s32_94;
     
-              if (FFlagVideoCaptureLowResOnLowMemDevices && this->s32_a8 != 3) { // current: true
-                auto prev_s32_98 = this->s32_98;
-                auto prev_s32_94 = this->s32_94;
-                auto ret_0x3546cb0_35 = call_0x3546cb0();
+                    if (FFlagVideoCaptureLowResOnLowMemDevices && this->s32_a8 != 3) { // current: true
+                    auto prev_s32_98 = this->s32_98;
+                    auto prev_s32_94 = this->s32_94;
+                    auto ret_0x3546cb0_35 = call_0x3546cb0();
     
-                if (ret_0x3546cb0_35 < DFIntVideoCaptureLowResOnLowMemThresholdMB * 1000000) { // 3500000000
-                  v8 = FIntVideoCaptureMaxShortSideLowMem;
-                  v9 = FIntVideoCaptureMaxLongSideLowMem;
-                  v10 = prev_s32_98;
-                  v11 = prev_s32_94;
-                } else {
-                  v10 = prev_s32_98;
-                  v11 = prev_s32_94;
-                }
-              }
+                    if (ret_0x3546cb0_35 < DFIntVideoCaptureLowResOnLowMemThresholdMB * 1000000) { // 3500000000
+                    v14 = FIntVideoCaptureMaxShortSideLowMem;
+                    v15 = FIntVideoCaptureMaxLongSideLowMem;
+                    }
     
-              int64_t v12 = v10;
-              int64_t v13 = v11;
+                    v16 = prev_s32_98;
+                    v17 = prev_s32_94;
+                    }
     
-              if (std::max<uint32_t>(v11, v10) > v9 || std::min<uint32_t>(v11, v10) > v8) {
-                float v14 = std::min((float)v9 / (float)std::max<uint32_t>(v11, v10), (float)v8 / (float)std::min<uint32_t>(v11, v10));
-                auto ret_0x8b2715c_36 = api-ms-win-crt-math-l1-1-0!roundf((float)v11 * v14);
-                auto ret_0x8b2715c_37 = api-ms-win-crt-math-l1-1-0!roundf((float)v10 * v14);
-                v12 = (int64_t)ret_0x8b2715c_37;
-                v13 = (int64_t)ret_0x8b2715c_36;
-              }
+                    int64_t v18 = v16;
+                    int64_t v19 = v17;
     
-              if ((uint8_t)DFLogCaptureEngine >= 6 && (uint8_t)v1 >= 3) {
-                int32_t local_0x320 = v13 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL);
-                int32_t local_0x330 = v12 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL);
-                int64_t local_0x190 = 34;
-                uint64_t local_0x5b0;
-                void* local_0x198 = &local_0x5b0;
-                local_0x20 = 1;
-                FLog::Log("[DFLog::CaptureEngine] capture video dimensions: {}x{}", local_0x190);
-              }
+                    if (std::max<uint32_t>(v17, v16) > v15 || std::min<uint32_t>(v17, v16) > v14) {
+                    float v20 = std::min((float)v15 / (float)std::max<uint32_t>(v17, v16), (float)v14 / (float)std::min<uint32_t>(v17, v16));
+                    auto ret_0x8b2715c_36 = api-ms-win-crt-math-l1-1-0!roundf((float)v17 * v20);
+                    auto ret_0x8b2715c_37 = api-ms-win-crt-math-l1-1-0!roundf((float)v16 * v20);
+                    v18 = (int64_t)ret_0x8b2715c_37;
+                    v19 = (int64_t)ret_0x8b2715c_36;
+                    }
     
-              if ((v13 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL)) != 0 && (v12 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL)) != 0) { // current: true
+                    if (FLog::ShouldLog(DFLogCaptureEngine, 6, 3)) {
+                    int32_t local_0x320 = v19 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL);
+                    int32_t local_0x330 = v18 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL);
+                    FLog::Log("[DFLog::CaptureEngine] capture video dimensions: {}x{}", local_0x320, local_0x330);
+                    }
     
-                if (global_0xe536ca0 > (__readgsqword(0x58)->ptr_0[global_0xefa29f8 * 8])[40]) {
-                  call_0x12e0(&sym_0xe536ca0);
+                    if ((v19 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL)) != 0 && (v18 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL)) != 0) { // current: true
     
-                  if (global_0xe536ca0 == -1) {
+                    if (global_0xe536ca0 > (__readgsqword(0x58)[global_0xefa29f8 * 8])[40]) {
+                    call_0x12e0(&sym_0xe536ca0);
+    
+                    if (global_0xe536ca0 == -1) {
                     memset(&global_0xe536c78, 0, 16);
                     global_0xe536c88 = 0;
                     global_0xe536c90 = 0;
@@ -1011,21 +1035,24 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
                     global_0xe536c58 = &sym_0xe536c70;
                     global_0xe536c98 = &sym_0xe536c70;
                     call_0x13b0(&sym_0xe536ca0);
-                  }
-                }
+                    }
+                    }
     
-                auto v15 = global_0xe536c98->vfunc_0x0();
+                    auto v21 = global_0xe536c98->vfunc_0x0();
     
-                if (FFlagMCPVideoCapture2 && this->s32_a8 == 6) { // current: true
-                  uint64_t local_0x5f0;
-                  int64_t ret_0x42fb890_77;
-                  int64_t ret_0x4495f70_80;
+                    if (FFlagMCPVideoCapture2 && this->s32_a8 == 6) { // current: true
+                    void* local_0xd8;
+                    int64_t ret_0x42fb890_77;
+                    void* local_0xd0;
+                    int64_t ret_0x4495f70_80;
+                    uint64_t local_0x3d0;
+                    uint64_t local_0x5f0;
     
-                  if (FFlagMCPCaptureRetention) { // current: true
+                    if (FFlagMCPCaptureRetention) { // current: true
                     call_0x42d9dc0(&this->u64_118);
                     this->u64_138 = call_0x42c3700();
                     uint64_t local_0x2c0;
-                    call_0x448f960(&local_0x2c0, (v15 != 0 ? v15->u64_18 : 0) + 0x10, &this->u64_118);
+                    call_0x448f960(&local_0x2c0, (v21 != 0 ? v21->u64_18 : 0) + 0x10, &this->u64_118);
                     uint64_t local_0x2e0;
     
                     if (local_0x2e0 == 0) {
@@ -1035,19 +1062,17 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
                     call_0x81cbc0(&local_0x2c0);
                     }
     
-                    if (v15 != 0) {
-                    v15->vfunc_0x10(v15);
+                    if (v21 != 0) {
+                    v21->vfunc_0x10(v21);
                     }
     
                     call_0x42bbc10(local_0x30);
                     call_0x3537eb0(&local_0x240, -1, 0);
-                    call_0x81eca0(param_3);
-                    v3 = param_4;
-                    call_0x81eca0(v3);
+                    local_0x3d0 = v21;
                     } else {
                     auto ret_0x42b4530_68 = call_0x42b4530(64);
                     local_0x38 = ret_0x42b4530_68;
-                    int64_t v16 = ret_0x42b4530_68;
+                    int64_t v22 = ret_0x42b4530_68;
     
                     if (ret_0x42b4530_68 != 0) {
                     memset(&ret_0x42b4530_68->u64_0, 0, 16);
@@ -1056,16 +1081,16 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
                     ret_0x42b4530_68->u64_0 = &sym_0xa4c3ce8;
                     call_0x42faae0(ret_0x42b4530_68 + 0x10, 10485760, &local_0x2c0, 0);
                     } else {
-                    v16 = 0;
+                    v22 = 0;
                     }
     
                     local_0x40 = 1;
-                    void* local_0x98 = v16;
-                    auto local_0x90 = v16 + 0x10;
+                    void* local_0x98 = v22;
+                    auto local_0x90 = v22 + 0x10;
                     call_0x856390(&this->u64_320, &local_0x90);
     
-                    if (local_0x98 != 0) {
-                    int32_t atomic_71 = atomic_fetch_sub(&local_0x98->u64_8, 1);
+                    if (local_0x98) {
+                    int32_t atomic_71 = atomic_fetch_sub(&local_0x98->s32_8, 1);
     
                     if (atomic_71 == 1) {
                     local_0x98->vfunc_0x0(local_0x98);
@@ -1082,19 +1107,16 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
                     }
     
                     L_0x449282e:
-                    if (v15 != 0) {
-                    v15->vfunc_0x10(v15);
+                    if (v21 != 0) {
+                    v21->vfunc_0x10(v21);
                     }
     
                     ret_0x42fb890_77 = call_0x42fb890(this->u64_320, &local_0x5f0);
                     call_0x8e7510(&this->u64_b8, ret_0x42fb890_77);
                     call_0x81cbc0(&local_0x5f0);
-                    void* local_0xd0;
-                    void* local_0xd8;
     
                     if (FFlagMCPCaptureRetention && FFlagMCPVideoCapture2 && this->s32_a8 == 6) { // current: FFlagMCPVideoCapture2=true, FFlagMCPCaptureRetention=true
                     ret_0x4495f70_80 = call_0x4495f70(this);
-                    uint64_t local_0x3d0;
     
                     if ((uint8_t)ret_0x4495f70_80 == 0) {
                     L_0x4492892:
@@ -1102,47 +1124,91 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
                     call_0x42bbc10(local_0x30);
                     call_0x3537eb0(&local_0x240, -1, 0);
                     call_0x81eca0(param_3);
-                    v3 = local_0x80;
-                    local_0x3d0 = v15;
-                    goto L_0x44930f0;
-                    } else {
-                    L_0x44928d0:
-                    if ((uint8_t)DFLogCaptureEngine >= 6 && (uint8_t)v1 >= 4) {
+                    v5 = local_0x80;
+                    local_0x3d0 = v21;
+                    L_0x44930f0:
+                    call_0x81eca0(v5);
+                    return;
+                    }
+                    }
+    
+                    if (FLog::ShouldLog(DFLogCaptureEngine, 6, 4)) {
                     L_0x44928eb:
                     std::string local_0x540;
                     local_0x40 = local_0x40 | 0x8;
-                    void* v17 = 0;
-                    void* v18 = 15;
+                    void* v23 = 0;
+                    void* v24 = 15;
     
                     if (this->u64_c8 != 0) {
+                    void* v25;
+                    void* v26;
+    
+                    if ((uint64_t)this->u64_d0 >= 8) {
+                    void* ptr_5 = this->u64_b8 + this->u64_c8 * 2;
+                    v25 = this->u64_b8;
+                    v26 = ptr_5;
+                    } else {
+                    void* ptr_4 = &this->u64_b8 + this->u64_c8 * 2;
+                    v25 = &this->u64_b8;
+                    v26 = ptr_4;
+                    }
+    
                     auto ret_0x32d7940_81 = call_0x32d7940();
-                    call_0x32dab20(this->u64_d0 >= 8 ? this->u64_b8 : &this->u64_b8, this->u64_d0 >= 8 ? this->u64_b8 + this->u64_c8 * 2 : &this->u64_b8 + this->u64_c8 * 2, &local_0x540, ret_0x32d7940_81);
-                    v17 = local_0x550;
-                    v18 = local_0x558;
+                    call_0x32dab20(v25, v26, &local_0x540, ret_0x32d7940_81);
+                    v23 = local_0x550;
+                    v24 = local_0x558;
                     }
     
-                    void* v19 = v18 >= 16 ? local_0x540 : &local_0x540;
-                    void* local_0x1b0 = v19;
-                    void* local_0x1b8 = v17;
-                    int64_t local_0x1c0 = 13;
+                    void* v27 = v24 >= 16 ? local_0x540 : &local_0x540;
+                    FLog::Log("[DFLog::CaptureEngine] saving to {}", v27);
                     uint64_t local_0x560;
-                    void* local_0x1c8 = &local_0x560;
-                    local_0x20 = 1;
-                    FLog::Log("[DFLog::CaptureEngine] saving to {}", local_0x1c0);
-                    local_0x540.~basic_string();
+                    uint64_t local_0x39c;
+    
+                    if (local_0x558 >= 16) {
+                    void* v28 = local_0x540;
+                    void* v29 = local_0x558 + 1;
+    
+                    if (local_0x558 + 1 >= 4096) {
+                    if (local_0x540 - local_0x540->field_m0x8 < 8 || local_0x540 - local_0x540->field_m0x8 > 39) {
+                    api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
+                    return; // noreturn
+                    } else {
+                    v28 = local_0x540->field_m0x8;
+                    v29 = local_0x558 + 0x28;
+                    }
                     }
     
-                    local_0x20 = this->u64_9c;
-                    call_0x448d230(this, &local_0xd0, v13 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL), v12 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL), this->u64_9c);
+                    call_0x42b45a0(v28, v29);
+                    }
+    
+                    local_0x560 = v27;
+                    local_0x39c = *(uint32_t*)v1;
+                    uint64_t local_0x1d0 = "[DFLog::CaptureEngine] saving to {}";
+                    uint64_t local_0x1c8 = &local_0x560;
+                    uint64_t local_0x1c0 = 13;
+                    uint64_t local_0x1d8 = 35;
+                    uint64_t local_0x388 = 35;
+                    uint64_t local_0x1b0 = v27;
+                    uint64_t local_0x1b8 = v23;
+                    uint64_t local_0x568 = v23;
+                    uint64_t local_0x370 = 13;
+                    uint64_t local_0x378 = &local_0x560;
+                    uint64_t local_0x380 = "[DFLog::CaptureEngine] saving to {}";
+                    uint64_t local_0x390 = DFLogCaptureEngine;
+                    uint64_t local_0x394 = *(uint32_t*)v2;
+                    uint64_t local_0x398 = *(uint32_t*)v3;
+                    }
+    
+                    call_0x448d230(this, &local_0xd0, v19 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL), v18 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL), this->u64_9c);
     
                     if (FFlagMCPVideoCapture2) { // current: true
-                    this->u64_190 = v13 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL);
-                    this->s32_194 = v12 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL);
+                    this->u64_190 = v19 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL);
+                    this->s32_194 = v18 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL);
                     this->s32_198 = local_0xd0->s32_c;
                     }
     
-                    if (local_0xd8 != 0) {
-                    local_0xd8->u64_8++;
+                    if (local_0xd8) {
+                    atomic_fetch_add(&local_0xd8->s32_8, 1);
                     }
     
                     L_0x4492aaa:
@@ -1150,159 +1216,171 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
                     auto local_0x1e8 = local_0xd8;
                     uint64_t local_0x460;
                     call_0x4487670(&local_0x460, &local_0x1e0, this->s32_298);
-                    call_0x4491970(&this->u64_290);
-                    std::shared_ptr::_Decref(&local_0x460);
+                    call_0x4491970(&this->u64_290, &local_0x460);
+                    call_0x4488030(&local_0x460);
     
                     if (this->s32_90 != 1) {
-                    auto ret_0x8251e0_89 = call_0x8251e0(&this->u64_8);
+                    auto ret_0x8251e0_88 = call_0x8251e0(&this->u64_8);
     
-                    if (ret_0x8251e0_89 != 0) {
+                    if (ret_0x8251e0_88 != 0) {
                     uint64_t local_0xc0;
                     call_0x448a8f0(this, &local_0xc0);
                     void* local_0xc8;
     
-                    if (local_0xc8 != 0) {
-                    local_0xc8->u64_8++;
+                    if (local_0xc8) {
+                    atomic_fetch_add(&local_0xc8->s32_8, 1);
                     }
     
                     auto local_0x1f0 = local_0xc0;
                     auto local_0x1f8 = local_0xc8;
                     uint64_t local_0x4a0;
                     call_0x4487670(&local_0x4a0, &local_0x1f0, this->s32_298);
-                    call_0x4491970(&this->u64_290);
-                    std::shared_ptr::_Decref(&local_0x4a0);
+                    call_0x4491970(&this->u64_290, &local_0x4a0);
+                    call_0x4488030(&local_0x4a0);
     
                     if (FFlagMCPVideoCapture2) { // current: true
                     this->u8_19c = 1;
                     }
     
-                    if (local_0xc8 != 0) {
-                    int32_t atomic_95 = atomic_fetch_sub(&local_0xc8->u64_8, 1);
+                    if (local_0xc8) {
+                    int32_t atomic_94 = atomic_fetch_sub(&local_0xc8->s32_8, 1);
     
-                    if (atomic_95 == 1) {
+                    if (atomic_94 == 1) {
                     local_0xc8->vfunc_0x0(local_0xc8);
-                    int32_t atomic_97 = atomic_fetch_sub(&local_0xc8->s32_c, 1);
+                    int32_t atomic_96 = atomic_fetch_sub(&local_0xc8->s32_c, 1);
     
-                    if (atomic_97 == 1) {
+                    if (atomic_96 == 1) {
                     local_0xc8->vfunc_0x8();
                     }
                     }
                     }
-                    } else if ((uint8_t)DFLogCaptureEngine >= 6 && (uint8_t)v1 >= 5) {
+                    } else if ((uint8_t)DFLogCaptureEngine >= 6 && (uint8_t)((uint64_t)DFLogCaptureEngine >> 8) >= 5) {
                     L_0x4492be6:
-                    auto ret_0x8251e0_90 = call_0x8251e0(&this->u64_8);
+                    auto ret_0x8251e0_89 = call_0x8251e0(&this->u64_8);
                     int32_t local_0x3a0 = this->s32_90;
-                    uint8_t local_0x3b0 = ret_0x8251e0_90 != 0;
-                    int64_t local_0x200 = 113;
+                    uint8_t local_0x3b0 = ret_0x8251e0_89 != 0;
+                    FLog::Log("[DFLog::CaptureEngine] audio disabled audioMode={} soundService={}", local_0x3a0, local_0x3b0);
+                    uint64_t local_0x210 = "[DFLog::CaptureEngine] audio disabled audioMode={} soundService={}";
                     uint64_t local_0x570;
-                    void* local_0x208 = &local_0x570;
-                    local_0x20 = 1;
-                    FLog::Log("[DFLog::CaptureEngine] audio disabled audioMode={} soundService={}", local_0x200);
+                    uint64_t local_0x208 = &local_0x570;
+                    uint64_t local_0x200 = 113;
+                    uint64_t local_0x218 = 66;
+                    uint64_t local_0x588;
+                    uint64_t local_0x3b8;
+                    local_0x588 = local_0x3b8;
+                    uint64_t local_0x3c0 = 113;
+                    uint64_t local_0x3c8 = &local_0x570;
+                    uint64_t local_0x3e0 = DFLogCaptureEngine;
+                    local_0x570 = local_0x3a0;
+                    uint64_t local_0x3a8;
+                    uint64_t local_0x578 = local_0x3a8;
+                    uint64_t local_0x580 = local_0x3b0;
+                    uint64_t local_0x3e4 = *(uint32_t*)v2;
+                    uint64_t local_0x3e8 = *(uint32_t*)v3;
+                    uint64_t local_0x3ec = *(uint32_t*)v1;
                     }
-                    } else if ((uint8_t)DFLogCaptureEngine >= 6 && (uint8_t)v1 >= 5) {
+                    } else if ((uint8_t)DFLogCaptureEngine >= 6 && (uint8_t)((uint64_t)DFLogCaptureEngine >> 8) >= 5) {
                     goto L_0x4492be6;
                     }
     
-                    auto ret_0x42b4530_99 = call_0x42b4530(128);
-                    local_0x38 = ret_0x42b4530_99;
-                    void* v20 = ret_0x42b4530_99;
+                    auto ret_0x42b4530_98 = call_0x42b4530(128);
+                    local_0x38 = ret_0x42b4530_98;
+                    void* v30 = ret_0x42b4530_98;
     
-                    if (ret_0x42b4530_99 != 0) {
-                    memset(&ret_0x42b4530_99->u64_0, 0, 16);
-                    ret_0x42b4530_99->s32_8 = 1;
-                    ret_0x42b4530_99->s32_c = 1;
-                    ret_0x42b4530_99->u64_0 = &sym_0xa4c3d10;
-                    ret_0x42b4530_99->u64_18 = 2;
-                    ret_0x42b4530_99->u64_20 = global_0xa4c24e8;
-                    ret_0x42b4530_99->u64_28 = 0;
-                    ret_0x42b4530_99->u64_30 = 0;
-                    ret_0x42b4530_99->u64_38 = 0;
-                    ret_0x42b4530_99->u64_40 = 0;
-                    ret_0x42b4530_99->u64_48 = 0;
-                    ret_0x42b4530_99->u64_50 = 0;
-                    ret_0x42b4530_99->u64_58 = 0;
-                    ret_0x42b4530_99->u64_60 = 0;
-                    ret_0x42b4530_99->u16_68 = 0;
-                    ret_0x42b4530_99->u8_6a = 0;
-                    ret_0x42b4530_99->u64_70 = 0;
-                    ret_0x42b4530_99->u64_10 = &sym_0xa4c2b28;
-                    ret_0x42b4530_99->s32_78 = 1;
+                    if (ret_0x42b4530_98 != 0) {
+                    memset(&ret_0x42b4530_98->u64_0, 0, 16);
+                    ret_0x42b4530_98->s32_8 = 1;
+                    ret_0x42b4530_98->s32_c = 1;
+                    ret_0x42b4530_98->u64_0 = &sym_0xa4c3d10;
+                    ret_0x42b4530_98->u64_18 = 2;
+                    ret_0x42b4530_98->u64_20 = global_0xa4c24e8;
+                    ret_0x42b4530_98->u64_28 = 0;
+                    ret_0x42b4530_98->u64_30 = 0;
+                    ret_0x42b4530_98->u64_38 = 0;
+                    ret_0x42b4530_98->u64_40 = 0;
+                    ret_0x42b4530_98->u64_48 = 0;
+                    ret_0x42b4530_98->u64_50 = 0;
+                    ret_0x42b4530_98->u64_58 = 0;
+                    ret_0x42b4530_98->u64_60 = 0;
+                    ret_0x42b4530_98->u16_68 = 0;
+                    ret_0x42b4530_98->u8_6a = 0;
+                    ret_0x42b4530_98->u64_70 = 0;
+                    ret_0x42b4530_98->u64_10 = &sym_0xa4c2b28;
+                    ret_0x42b4530_98->s32_78 = 1;
                     } else {
-                    v20 = 0;
+                    v30 = 0;
                     }
     
-                    uint64_t local_0x220 = v20 + 0x10;
+                    uint64_t local_0x220 = v30 + 0x10;
                     this->s32_268 = this->s32_298;
-                    void* v21 = v20 + 0x10;
+                    void* v31 = v30 + 0x10;
     
-                    if (v20 != 0) {
-                    v20->s32_8++;
-                    v21 = local_0x220;
+                    if (v30) {
+                    atomic_fetch_add(&v30->s32_8, 1);
+                    v31 = local_0x220;
                     }
     
-                    auto local_0x140 = v21;
-                    auto local_0x148 = v20;
+                    auto local_0x140 = v31;
+                    auto local_0x148 = v30;
+                    auto local_0x228 = v30;
                     uint64_t local_0x4e0;
-                    call_0x4487670(&local_0x4e0, &local_0x140, this->s32_298);
-                    call_0x4491970(&this->u64_290);
-                    std::shared_ptr::_Decref(&local_0x4e0);
+                    call_0x4487670(&local_0x4e0, &local_0x140);
+                    call_0x4491970(&this->u64_290, &local_0x4e0);
+                    call_0x4488030(&local_0x4e0);
                     call_0x8986a0(&this->u64_1a0, param_3);
                     call_0x8986a0(&this->u64_1c0, local_0x80);
-                    void* v22 = 0;
-                    void* v23 = 0;
+                    void* v32 = 0;
+                    void* v33 = 0;
                     auto* f_40 = this->ptr_40;
     
-                    if (f_40 != 0) {
-                    f_40->s32_c++;
-                    v22 = this->u64_38;
-                    v23 = f_40;
+                    if (f_40) {
+                    atomic_fetch_add(&f_40->s32_c, 1);
+                    v32 = this->u64_38;
+                    v33 = this->ptr_40;
                     }
     
-                    void* mem_7_7 = local_0x80;
-                    local_0x80 = v22;
-                    auto local_0x88 = v23;
-                    bool ret_0x4487310_105 = call_0x4487310(this->u64_388, &local_0x80);
+                    void* mem_9_9 = local_0x80;
+                    local_0x80 = v32;
+                    void* prev_u64_388 = this->u64_388;
+                    auto local_0x88 = v33;
+                    bool ret_0x4487310_104 = call_0x4487310(prev_u64_388, &local_0x80);
     
                     if (local_0x88 != 0) {
-                    int32_t atomic_106 = atomic_fetch_sub(&local_0x88->s32_c, 1);
+                    int32_t atomic_105 = atomic_fetch_sub(&local_0x88->s32_c, 1);
     
-                    if (atomic_106 == 1) {
-                    local_0x88->vfunc_0x8(local_0x88, local_0x88->ptr_0);
+                    if (atomic_105 == 1) {
+                    local_0x88->vfunc_0x8();
                     }
                     }
     
-                    if (!ret_0x4487310_105) {
-                    if ((uint8_t)DFLogCaptureEngine >= 6 && (uint8_t)v1 >= 3) {
-                    int64_t local_0x230 = 0;
-                    uint64_t local_0x5e0;
-                    void* local_0x238 = &local_0x5e0;
-                    local_0x20 = 1;
+                    if (!ret_0x4487310_104) {
+                    if (FLog::ShouldLog(DFLogCaptureEngine, 6, 3)) {
                     FLog::Log("[DFLog::CaptureEngine] Cannot initialize capture engine because processor is busy");
                     }
     
                     call_0x8b7a50(&this->u64_1a0, 1);
     
-                    if (v20 != 0) {
-                    int32_t atomic_116 = atomic_fetch_sub(&v20->s32_8, 1);
+                    if (v30) {
+                    int32_t atomic_115 = atomic_fetch_sub(&v30->s32_8, 1);
     
-                    if (atomic_116 == 1) {
-                    v20->vfunc_0x0(v20);
-                    int32_t atomic_118 = atomic_fetch_sub(&v20->s32_c, 1);
+                    if (atomic_115 == 1) {
+                    v30->vfunc_0x0(v30);
+                    int32_t atomic_117 = atomic_fetch_sub(&v30->s32_c, 1);
     
-                    if (atomic_118 == 1) {
-                    v20->vfunc_0x8(v20);
+                    if (atomic_117 == 1) {
+                    v30->vfunc_0x8(v30);
                     }
                     }
                     }
     
-                    if (local_0xd8 != 0) {
-                    int32_t atomic_120 = atomic_fetch_sub(&local_0xd8->u64_8, 1);
+                    if (local_0xd8) {
+                    int32_t atomic_119 = atomic_fetch_sub(&local_0xd8->s32_8, 1);
     
-                    if (atomic_120 == 1) {
+                    if (atomic_119 == 1) {
                     local_0xd8->vfunc_0x0(local_0xd8);
-                    int32_t atomic_122 = atomic_fetch_sub(&local_0xd8->s32_c, 1);
+                    int32_t atomic_121 = atomic_fetch_sub(&local_0xd8->s32_c, 1);
     
-                    if (atomic_122 == 1) {
+                    if (atomic_121 == 1) {
                     local_0xd8->vfunc_0x8(local_0xd8);
                     }
                     }
@@ -1311,55 +1389,30 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
                     call_0x42bbc10(local_0x30);
                     call_0x3537eb0(&local_0x240, -1, 0);
                     call_0x81eca0(param_3);
-                    v3 = mem_7_7;
-                    local_0x3d0 = v15;
-                    goto L_0x44930f0;
+                    v5 = mem_9_9;
+                    local_0x3d0 = v21;
+                    call_0x81eca0(v5);
                     } else {
                     call_0x4493150(this);
                     this->s32_368 = 1;
     
-                    if (v20 != 0) {
-                    std::shared_ptr::_Decref(v20);
+                    if (v30) {
+                    call_0x81c450(v30);
                     }
     
-                    std::shared_ptr::_Decref(&local_0xd0);
+                    call_0x8174f0(&local_0xd0);
                     call_0x42bbc10(local_0x30);
                     call_0x3537eb0(&local_0x240, -1, 0);
                     call_0x81eca0(param_3);
-                    call_0x81eca0(mem_7_7);
-                    uint64_t local_0x228 = v20;
-                    uint64_t local_0x450 = 0;
-                    local_0x3d0 = v15;
-                    uint64_t local_0x458 = 0;
-                    }
+                    call_0x81eca0(mem_9_9);
+                    local_0x3d0 = v21;
                     }
     
-                    L_0x44930f7:
                     return;
                     }
-    
-                    if ((uint8_t)DFLogCaptureEngine >= 6 && (uint8_t)v1 >= 4) {
-                    goto L_0x44928eb;
-                    }
-    
-                    local_0x20 = this->u64_9c;
-                    call_0x448d230(this, &local_0xd0, v13 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL), v12 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL), this->u64_9c);
-    
-                    if (FFlagMCPVideoCapture2) { // current: true
-                    this->u64_190 = v13 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL);
-                    this->s32_194 = v12 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL);
-                    this->s32_198 = local_0xd0->s32_c;
-                    }
-    
-                    if (local_0xd8 != 0) {
-                    local_0xd8->u64_8++;
-                    }
-    
-                    goto L_0x4492aaa;
-                    }
-                  } else {
+                    } else {
                     uint64_t local_0x2e8;
-                    call_0x448f650(&local_0x2e8, (v15 != 0 ? v15->u64_18 : 0) + 0x10);
+                    call_0x448f650(&local_0x2e8, (v21 != 0 ? v21->u64_18 : 0) + 0x10);
                     uint64_t local_0x308;
     
                     if (local_0x308 == 0) {
@@ -1369,17 +1422,17 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
                     call_0x81cbc0(&local_0x2e8);
                     }
     
-                    if (v15 != 0) {
-                    v15->vfunc_0x10(v15);
+                    if (v21 != 0) {
+                    v21->vfunc_0x10(v21);
                     }
     
                     call_0x42bbc10(local_0x30);
                     call_0x3537eb0(&local_0x240, -1, 0);
-                    goto L_0x44930e4;
+                    local_0x3d0 = v21;
                     } else {
                     auto ret_0x42b4530_52 = call_0x42b4530(64);
                     local_0x38 = ret_0x42b4530_52;
-                    int64_t v24 = ret_0x42b4530_52;
+                    int64_t v34 = ret_0x42b4530_52;
     
                     if (ret_0x42b4530_52 != 0) {
                     memset(&ret_0x42b4530_52->u64_0, 0, 16);
@@ -1388,16 +1441,16 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
                     ret_0x42b4530_52->u64_0 = &sym_0xa4c3ce8;
                     call_0x42faae0(ret_0x42b4530_52 + 0x10, 10485760, &local_0x2e8, 0);
                     } else {
-                    v24 = 0;
+                    v34 = 0;
                     }
     
                     local_0x40 = 2;
-                    void* local_0xa8 = v24;
-                    auto local_0xa0 = v24 + 0x10;
+                    void* local_0xa8 = v34;
+                    auto local_0xa0 = v34 + 0x10;
                     call_0x856390(&this->u64_320, &local_0xa0);
     
-                    if (local_0xa8 != 0) {
-                    int32_t atomic_55 = atomic_fetch_sub(&local_0xa8->u64_8, 1);
+                    if (local_0xa8) {
+                    int32_t atomic_55 = atomic_fetch_sub(&local_0xa8->s32_8, 1);
     
                     if (atomic_55 == 1) {
                     local_0xa8->vfunc_0x0(local_0xa8);
@@ -1413,8 +1466,8 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
                     call_0x81cbc0(&local_0x2e8);
                     }
     
-                    if (v15 != 0) {
-                    v15->vfunc_0x10(v15);
+                    if (v21 != 0) {
+                    v21->vfunc_0x10(v21);
                     }
     
                     ret_0x42fb890_77 = call_0x42fb890(this->u64_320, &local_0x5f0);
@@ -1426,38 +1479,50 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
     
                     if ((uint8_t)ret_0x4495f70_80 == 0) {
                     goto L_0x4492892;
+                    }
+                    }
+    
+                    if (FLog::ShouldLog(DFLogCaptureEngine, 6, 4)) {
+                    goto L_0x44928eb;
+                    }
+    
+                    call_0x448d230(this, &local_0xd0, v19 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL), v18 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL), this->u64_9c);
+    
+                    if (FFlagMCPVideoCapture2) { // current: true
+                    this->u64_190 = v19 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL);
+                    this->s32_194 = v18 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL);
+                    this->s32_198 = local_0xd0->s32_c;
+                    }
+    
+                    if (local_0xd8) {
+                    atomic_fetch_add(&local_0xd8->s32_8, 1);
+                    }
+    
+                    goto L_0x4492aaa;
+                    }
+                    }
                     } else {
-                    goto L_0x44928d0;
-                    }
+                    auto ret_0x42b4530_44 = call_0x42b4530(64);
+                    local_0x38 = ret_0x42b4530_44;
+                    int64_t v35 = ret_0x42b4530_44;
     
-                    return;
-                    }
-    
-                    goto L_0x44928d0;
-                    }
-                  }
-                } else {
-                  auto ret_0x42b4530_44 = call_0x42b4530(64);
-                  local_0x38 = ret_0x42b4530_44;
-                  int64_t v25 = ret_0x42b4530_44;
-    
-                  if (ret_0x42b4530_44 != 0) {
+                    if (ret_0x42b4530_44 != 0) {
                     memset(&ret_0x42b4530_44->u64_0, 0, 16);
                     ret_0x42b4530_44->s32_8 = 1;
                     ret_0x42b4530_44->s32_c = 1;
                     ret_0x42b4530_44->u64_0 = &sym_0xa4c3ce8;
-                    call_0x42faae0(ret_0x42b4530_44 + 0x10, 10485760, (v15 != 0 ? v15->u64_18 : 0) + 0x10, 0);
-                  } else {
-                    v25 = 0;
-                  }
+                    call_0x42faae0(ret_0x42b4530_44 + 0x10, 10485760, (v21 != 0 ? v21->u64_18 : 0) + 0x10, 0);
+                    } else {
+                    v35 = 0;
+                    }
     
-                  local_0x40 = 4;
-                  void* local_0xb8 = v25;
-                  auto local_0xb0 = v25 + 0x10;
-                  call_0x856390(&this->u64_320, &local_0xb0);
+                    local_0x40 = 4;
+                    void* local_0xb8 = v35;
+                    auto local_0xb0 = v35 + 0x10;
+                    call_0x856390(&this->u64_320, &local_0xb0);
     
-                  if (local_0xb8 != 0) {
-                    int32_t atomic_47 = atomic_fetch_sub(&local_0xb8->u64_8, 1);
+                    if (local_0xb8) {
+                    int32_t atomic_47 = atomic_fetch_sub(&local_0xb8->s32_8, 1);
     
                     if (atomic_47 == 1) {
                     local_0xb8->vfunc_0x0(local_0xb8);
@@ -1467,57 +1532,123 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
                     local_0xb8->vfunc_0x8();
                     }
                     }
-                  }
+                    }
     
-                  goto L_0x449282e;
+                    goto L_0x449282e;
+                    }
+                    } else {
+                    if (FLog::ShouldLog(DFLogCaptureEngine, 6, 3)) {
+                    local_0x70 = "[DFLog::CaptureEngine] Invalid video dimensions: {} x {}. Maybe render view hasn't updated dimensions yet?";
+                    local_0x78 = 106;
+                    local_0xe0 = v19 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL);
+                    local_0x530 = v18 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL);
+                    local_0x50 = 34;
+                    uint64_t local_0x590;
+                    local_0x58 = &local_0x590;
+                    auto mem_4_4 = local_0xe0;
+                    local_0xe0 = local_0x50;
+                    auto mem_5_5 = local_0x530;
+                    local_0x530 = local_0x70;
+                    local_0x50 = DFLogCaptureEngine;
+                    auto mem_7_7 = local_0x58;
+                    local_0x58 = *(uint32_t*)v3;
+                    FLog::Log("[DFLog::CaptureEngine] Invalid video dimensions: {} x {}. Maybe render view hasn't updated dimensions yet?", mem_4_4, mem_5_5);
+                    local_0x590 = mem_4_4;
+                    local_0xe8 = mem_7_7;
+                    uint64_t local_0x598 = local_0xe8;
+                    local_0x538 = local_0x78;
+                    uint64_t local_0x5a0 = mem_5_5;
+                    uint64_t local_0x5a8 = local_0x538;
+                    }
+    
+                    call_0x8b7a50(param_3, 1);
+                    call_0x42bbc10(local_0x30);
+                    call_0x3537eb0(&local_0x240, -1, 0);
+                    }
+                  }
+                } else {
+                  goto L_0x4491f4e;
                 }
               } else {
-                if ((uint8_t)DFLogCaptureEngine >= 6 && (uint8_t)v1 >= 3) {
-                  local_0x70 = "[DFLog::CaptureEngine] Invalid video dimensions: {} x {}. Maybe render view hasn't updated dimensions yet?";
-                  local_0x78 = 106;
-                  local_0xe0 = v13 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL);
-                  local_0x530 = v12 & (FFlagVideoCaptureAlign16 ? 0xfffffff0ULL : 0xfffffffeULL);
-                  local_0x50 = 34;
-                  local_0xe0 = local_0x50;
-                  local_0x530 = local_0x70;
-                  local_0x50 = DFLogCaptureEngine;
-                  local_0x58 = *(uint32_t*)((uint8_t*)&DFLogCaptureEngine + 0x8);
-                  local_0x20 = 1;
-                  FLog::Log("[DFLog::CaptureEngine] Invalid video dimensions: {} x {}. Maybe render view hasn't updated dimensions yet?", local_0x50);
-                }
+                v4 = local_0x30;
     
-                call_0x8b7a50(param_3, 1);
-                call_0x42bbc10(local_0x30);
-                call_0x3537eb0(&local_0x240, -1, 0);
-                goto L_0x44930e4;
+                if ((param_3->u64_18 & 0xfffffffffffffff8ULL) != 0) {
+                  v6 = param_3;
+    
+                  if (((param_3->u64_18 >> 1) & 1) == 0) {
+                    v6 = param_3->u64_0;
+                  }
+    
+                  (*(param_3->u64_18 & 0xfffffffffffffff8ULL)->u64_0)(v6, 2);
+                  call_0x42bbc10(v4);
+                  call_0x3537eb0(&local_0x240, -1, 0);
+                } else {
+                  call_0x817300(&local_0xe0);
+                  VCRUNTIME140!_CxxThrowException(&local_0xe0, &sym_0xdfb3f18);
+                  return; // noreturn
+                }
               }
+    
+              call_0x81eca0(param_3);
+              v5 = param_4;
+              goto L_0x44930f0;
             }
     
-            goto L_0x44930f7;
+            i_ecx++;
+          } while (i_ecx < (DFIntSpinMutexAttemptsBeforeYield > 0 ? DFIntSpinMutexAttemptsBeforeYield : 1));
+    
+          v8 = i_ecx;
+          ret_0x33e5cc0_142 = call_0x33e5cc0(v8);
+    
+          if ((uint8_t)ret_0x33e5cc0_142 == 0) continue;
+          call_0x33e5d90(1);
+        } while (true);
+    
+        this->s32_88 = 0;
+    
+        if (this->u64_80 == 0) {
+          ret_0x43614a0_12 = call_0x43614a0(i_ecx);
+          ret_0x43614a0_12->vfunc_0x110(ret_0x43614a0_12, FStringVideoCaptureIxpLayer);
+    
+          if (FFlagVideoCaptureBlockOnLowMemDevices2) { // current: false
+            ret_0x3546c20_14 = call_0x3546c20();
+    
+            if (ret_0x3546c20_14 < DFIntVideoCaptureBlockOnLowMemThresholdMB * 1000000) { // 200000000
+    
+              if (FLog::ShouldLog(DFLogCaptureEngine, 6, 3)) {
+                goto L_0x4491e89;
+              }
+    
+              goto L_0x4491f0f;
+            }
+    
+            call_0x449d7e0(0, v7, ret_0x3546c20_14);
           }
     
           goto L_0x4491f4e;
-        } else {
-          v2 = local_0x30;
         }
+    
+        v4 = local_0x30;
       }
     
-      if ((param_3->u64_18 & 0xfffffffffffffffcULL & 0xfffffffffffffff8ULL) != 0) {
-        void* v26 = param_3;
+      if ((param_3->u64_18 & 0xfffffffffffffff8ULL) != 0) {
+        v6 = param_3;
     
-        if (((int8_t)(uint8_t)param_3->u64_18 >> 1 & 0x1) == 0) {
-          v26 = param_3->u64_0;
+        if (((param_3->u64_18 >> 1) & 1) == 0) {
+          v6 = param_3->u64_0;
         }
     
-        (*(param_3->u64_18 & 0xfffffffffffffff8ULL)->ptr_0)(v26, 2);
-        call_0x42bbc10(v2);
+        (*(param_3->u64_18 & 0xfffffffffffffff8ULL)->u64_0)(v6, 2);
+        call_0x42bbc10(v4);
         call_0x3537eb0(&local_0x240, -1, 0);
-        goto L_0x44930e4;
-      } else {
-        call_0x817300(&local_0xe0);
-        VCRUNTIME140!_CxxThrowException(&local_0xe0, &sym_0xdfb3f18);
-        return; // noreturn
+        call_0x81eca0(param_3);
+        v5 = param_4;
+        goto L_0x44930f0;
       }
+    
+      call_0x817300(&local_0xe0);
+      VCRUNTIME140!_CxxThrowException(&local_0xe0, &sym_0xdfb3f18);
+      return; // noreturn
     }
   
   === [Instrucoes x86-64 do XREF Runtime #3 (0x4491bb0..0x4493144)] ===
@@ -1780,7 +1911,7 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
     0x449205b | c6 87 9c 01 00 00 00               | mov byte ptr [rdi + 0x19c], 0x0
     L_0x4492062:
     0x4492062 | 48 8d 4f 08                        | lea rcx, [rdi + 0x8]
-    0x4492066 | e8 75 31 39 fc                     | call 0x8251e0 ; RBX::RbxTransport::Protocol::fn_0x8251e0
+    0x4492066 | e8 75 31 39 fc                     | call 0x8251e0
     0x449206b | 48 8b d8                           | mov rbx, rax
     0x449206e | 48 85 c0                           | test rax, rax
     0x4492071 | 0f 84 6c 01 00 00                  | je 0x44921e3
@@ -1807,7 +1938,7 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
     0x44920d2 | e8 19 4c ff ff                     | call 0x4486cf0
     0x44920d7 | 48 8b d0                           | mov rdx, rax
     0x44920da | 48 8d 8f f8 03 00 00               | lea rcx, [rdi + 0x3f8]
-    0x44920e1 | e8 aa 42 3c fc                     | call 0x856390 ; std::shared_ptr::_Decref
+    0x44920e1 | e8 aa 42 3c fc                     | call 0x856390
     0x44920e6 | 48 8b 9d 18 02 00 00               | mov rbx, qword ptr [rbp + 0x218]
     0x44920ed | 48 85 db                           | test rbx, rbx
     0x44920f0 | 74 2f                              | je 0x4492121
@@ -2095,7 +2226,7 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
     0x44925ad | 4c 8d af 20 03 00 00               | lea r13, [rdi + 0x320]
     0x44925b4 | 48 8d 55 90                        | lea rdx, [rbp - 0x70]
     0x44925b8 | 49 8b cd                           | mov rcx, r13
-    0x44925bb | e8 d0 3d 3c fc                     | call 0x856390 ; std::shared_ptr::_Decref
+    0x44925bb | e8 d0 3d 3c fc                     | call 0x856390
     0x44925c0 | 48 8b 4d 98                        | mov rcx, qword ptr [rbp - 0x68]
     0x44925c4 | 48 85 c9                           | test rcx, rcx
     0x44925c7 | 74 35                              | je 0x44925fe
@@ -2190,7 +2321,7 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
     0x44926fe | 4c 8d af 20 03 00 00               | lea r13, [rdi + 0x320]
     0x4492705 | 48 8d 55 a0                        | lea rdx, [rbp - 0x60]
     0x4492709 | 49 8b cd                           | mov rcx, r13
-    0x449270c | e8 7f 3c 3c fc                     | call 0x856390 ; std::shared_ptr::_Decref
+    0x449270c | e8 7f 3c 3c fc                     | call 0x856390
     0x4492711 | 48 8b 4d a8                        | mov rcx, qword ptr [rbp - 0x58]
     0x4492715 | 48 85 c9                           | test rcx, rcx
     0x4492718 | 74 35                              | je 0x449274f
@@ -2252,7 +2383,7 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
     0x44927dd | 4c 8d af 20 03 00 00               | lea r13, [rdi + 0x320]
     0x44927e4 | 48 8d 55 b0                        | lea rdx, [rbp - 0x50]
     0x44927e8 | 49 8b cd                           | mov rcx, r13
-    0x44927eb | e8 a0 3b 3c fc                     | call 0x856390 ; std::shared_ptr::_Decref
+    0x44927eb | e8 a0 3b 3c fc                     | call 0x856390
     0x44927f0 | 48 8b 4d b8                        | mov rcx, qword ptr [rbp - 0x48]
     0x44927f4 | 48 85 c9                           | test rcx, rcx
     0x44927f7 | 74 35                              | je 0x449282e
@@ -2428,12 +2559,12 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
     0x4492ad8 | e8 93 ee ff ff                     | call 0x4491970
     0x4492add | 90                                 | nop
     0x4492ade | 48 8d 8d 60 03 00 00               | lea rcx, [rbp + 0x360]
-    0x4492ae5 | e8 46 55 ff ff                     | call 0x4488030 ; std::shared_ptr::_Decref
+    0x4492ae5 | e8 46 55 ff ff                     | call 0x4488030
     0x4492aea | 48 8d 5f 08                        | lea rbx, [rdi + 0x8]
     0x4492aee | 83 bf 90 00 00 00 01               | cmp dword ptr [rdi + 0x90], 0x1
     0x4492af5 | 0f 84 d0 00 00 00                  | je 0x4492bcb
     0x4492afb | 48 8b cb                           | mov rcx, rbx
-    0x4492afe | e8 dd 26 39 fc                     | call 0x8251e0 ; RBX::RbxTransport::Protocol::fn_0x8251e0
+    0x4492afe | e8 dd 26 39 fc                     | call 0x8251e0
     0x4492b03 | 48 85 c0                           | test rax, rax
     0x4492b06 | 0f 84 bf 00 00 00                  | je 0x4492bcb
     0x4492b0c | 48 8d 55 c0                        | lea rdx, [rbp - 0x40]
@@ -2458,7 +2589,7 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
     0x4492b5f | e8 0c ee ff ff                     | call 0x4491970
     0x4492b64 | 90                                 | nop
     0x4492b65 | 48 8d 8d a0 03 00 00               | lea rcx, [rbp + 0x3a0]
-    0x4492b6c | e8 bf 54 ff ff                     | call 0x4488030 ; std::shared_ptr::_Decref
+    0x4492b6c | e8 bf 54 ff ff                     | call 0x4488030
     0x4492b71 | 80 3d 80 ff bd 09 00               | cmp byte ptr [rip + 0x9bdff80], 0x0 ; FFlagMCPVideoCapture2
     0x4492b78 | 74 07                              | je 0x4492b81
     0x4492b7a | c6 87 9c 01 00 00 01               | mov byte ptr [rdi + 0x19c], 0x1
@@ -2489,7 +2620,7 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
     0x4492bde | 3c 05                              | cmp al, 0x5
     0x4492be0 | 0f 82 bb 00 00 00                  | jb 0x4492ca1
     0x4492be6 | 48 8b cb                           | mov rcx, rbx
-    0x4492be9 | e8 f2 25 39 fc                     | call 0x8251e0 ; RBX::RbxTransport::Protocol::fn_0x8251e0
+    0x4492be9 | e8 f2 25 39 fc                     | call 0x8251e0
     0x4492bee | 48 85 c0                           | test rax, rax
     0x4492bf1 | 0f 95 c1                           | setne cl
     0x4492bf4 | 8b 87 90 00 00 00                  | mov eax, dword ptr [rdi + 0x90]
@@ -2573,7 +2704,7 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
     0x4492d87 | e8 e4 eb ff ff                     | call 0x4491970
     0x4492d8c | 90                                 | nop
     0x4492d8d | 48 8d 8d e0 03 00 00               | lea rcx, [rbp + 0x3e0]
-    0x4492d94 | e8 97 52 ff ff                     | call 0x4488030 ; std::shared_ptr::_Decref
+    0x4492d94 | e8 97 52 ff ff                     | call 0x4488030
     0x4492d99 | 49 8b d6                           | mov rdx, r14
     0x4492d9c | 48 8d 8f a0 01 00 00               | lea rcx, [rdi + 0x1a0]
     0x4492da3 | e8 f8 58 40 fc                     | call 0x8986a0
@@ -2698,11 +2829,11 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
     0x4492f6d | 48 85 db                           | test rbx, rbx
     0x4492f70 | 74 09                              | je 0x4492f7b
     0x4492f72 | 48 8b cb                           | mov rcx, rbx
-    0x4492f75 | e8 d6 94 38 fc                     | call 0x81c450 ; std::shared_ptr::_Decref
+    0x4492f75 | e8 d6 94 38 fc                     | call 0x81c450
     0x4492f7a | 90                                 | nop
     L_0x4492f7b:
     0x4492f7b | 48 8d 4d d0                        | lea rcx, [rbp - 0x30]
-    0x4492f7f | e8 6c 45 38 fc                     | call 0x8174f0 ; std::shared_ptr::_Decref
+    0x4492f7f | e8 6c 45 38 fc                     | call 0x8174f0
     0x4492f84 | 90                                 | nop
     0x4492f85 | 8b 4c 24 30                        | mov ecx, dword ptr [rsp + 0x30]
     0x4492f89 | e8 82 8c e2 ff                     | call 0x42bbc10
@@ -2876,7 +3007,7 @@ Operação  : 0x448a3c3: cmp byte [flag], imm8 ; fn=0x448a320..0x448a3f6
   * FIntVideoCaptureMaxShortSideThumbnail = 720 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntVideoCaptureMaxShortSideThumbnail.txt
   * FIntVideoCaptureMaxLongSideThumbnail = 1280 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntVideoCaptureMaxLongSideThumbnail.txt
   * FFlagVideoCaptureUseNewService6 = true (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagVideoCaptureUseNewService6.txt
-  * DFIntSpinMutexAttemptsBeforeYield = 8 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntSpinMutexAttemptsBeforeYield.txt
+  * DFIntSpinMutexAttemptsBeforeYield = 8 (default, atual = 64)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntSpinMutexAttemptsBeforeYield.txt
   * FStringVideoCaptureIxpLayer = "Engine.Video.WinCapture" (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FStringVideoCaptureIxpLayer.txt
   * FFlagVideoCaptureBlockOnLowMemDevices2 = false (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagVideoCaptureBlockOnLowMemDevices2.txt
   * DFIntVideoCaptureBlockOnLowMemThresholdMB = 200 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntVideoCaptureBlockOnLowMemThresholdMB.txt

@@ -7,11 +7,11 @@ Operação  : 0x5fb81ff: mov/math reg, [flag] ; fn=0x5fb7e30..0x5fb8280
 [Disassembly .text]
   === [Resumo do Efeito da FFlag no Engine (RBX::AnimationLod)] ===
     Classe  : RBX::AnimationLod (Inferido)
-    Padrão  : DFIntAnimationLodInverseVisibilityMinLod0 = 1000 (default) [int, mode=2]
+    Padrão  : DFIntAnimationLodInverseVisibilityMinLod0 = 1000 (default, atual = 0) [int, mode=2]
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
-    Fórmula : (float)DFIntAnimationLodInverseVisibilityMinLod0 > 1.0f / v20 - 1.0f
-    Fórmula : (1.0f / v20 - 1.0f) / (float)DFIntAnimationLodInverseVisibilityMinLod0
-    Fórmula : (1.0f / v20 - 1.0f - (float)DFIntAnimationLodInverseVisibilityMinLod0) / (float)(DFIntAnimationLodInverseVisibilityMinLod1 - DFIntAnimationLodInverseVisibilityMinLod0) + 1.0f
+    Fórmula : (float)DFIntAnimationLodInverseVisibilityMinLod0 > 1.0f / v22 - 1.0f
+    Fórmula : (1.0f / v22 - 1.0f) / (float)DFIntAnimationLodInverseVisibilityMinLod0
+    Fórmula : (1.0f / v22 - 1.0f - (float)DFIntAnimationLodInverseVisibilityMinLod0) / (float)(DFIntAnimationLodInverseVisibilityMinLod1 - DFIntAnimationLodInverseVisibilityMinLod0) + 1.0f
   
   === [Contexto do Chamador (Parent Caller Stack Trace & RCX/RDX)] ===
     Caller @0x5fb7bee (in fn_0x5fb7aa0): call 0x5fb7e30  [rcx = rcx (this), arg2 = rdx/xmm1 (param_2)]
@@ -45,12 +45,12 @@ Operação  : 0x5fb81ff: mov/math reg, [flag] ; fn=0x5fb7e30..0x5fb8280
       uint64_t local_0x44;
       uint8_t* i_ecx = &local_0x44;
       void* v2;
-      do { // L_0x5fb7ec0
+      do {
         v2 = i_ecx->f32_0 > i_eax->f32_0 ? i_ecx : i_eax;
         i_ecx += 4;
         i_eax = v2;
         uint64_t local_0x4c;
-      } while (i_ecx != &local_0x4c); // loop -> L_0x5fb7ec0
+      } while (i_ecx != &local_0x4c);
     
       uint64_t local_0x50;
       auto ret_0xbea6c0_3 = call_0xbea6c0(v1 + 0xc8, &local_0x50);
@@ -70,7 +70,7 @@ Operação  : 0x5fb81ff: mov/math reg, [flag] ; fn=0x5fb7e30..0x5fb8280
         int32_t i_edi = 0;
         double mem_3_3;
         float mem_4_4;
-        do { // L_0x5fb7f50
+        do {
           auto ret_0xccf040_5 = call_0xccf040(i_ebx, &local_0x50);
           mem_3_3 = local_0x40;
           local_0x40 = ret_0xccf040_5->f64_24;
@@ -78,16 +78,80 @@ Operação  : 0x5fb81ff: mov/math reg, [flag] ; fn=0x5fb7e30..0x5fb8280
           local_0x48 = ret_0xccf040_5->s32_2c;
           float v8 = ret_0xccf040_5->f64_24 - mem_3_3;
           float v9 = local_0x44 - ret_0xbea6c0_3->u64_28;
+          float v10 = v9 * v9 + v8 * v8;
+          float v11 = (local_0x48 - mem_4_4) * (local_0x48 - mem_4_4);
     
-          if (v9 * v9 + v8 * v8 + (local_0x48 - mem_4_4) * (local_0x48 - mem_4_4) > v2->u64_0 * 0.5f * v2->u64_0 * 0.5f) {
+          if (v10 + v11 > v2->f32_0 * 0.5f * v2->f32_0 * 0.5f) {
             local_0x24 = local_0x44;
             v5 = ret_0xccf040_5->f64_24;
             v6 = local_0x48;
             v7 = local_0x44;
-            break;
+            L_0x5fb7ff4:
+            uint64_t local_0x20 = v5;
+            uint64_t local_0x28 = v6;
+            float v12 = (v7 - this->f32_fc) * (v7 - this->f32_fc);
+            float v13 = (v5 - this->f32_f8) * (v5 - this->f32_f8);
+            float v14 = (v6 - this->f32_100) * (v6 - this->f32_100);
+            auto ret_0x3b03850_7 = call_0x3b03850(&this->u64_88, &local_0x20, v2->f32_0 * 0.5f);
+            auto v15 = DFIntAnimationLodDistanceMaxLod1 * DFIntAnimationLodDistanceMaxLod1;
+            auto v16 = DFIntAnimationLodDistanceMaxLod0 * DFIntAnimationLodDistanceMaxLod0;
+    
+            if ((uint8_t)ret_0x3b03850_7 == 0) {
+              if (v12 + v13 + v14 > (float)DFIntAnimationLodOutsideFrustumDistanceMaxLod0) {
+                param_2->f32_0 = global_0x9e3da00;
+                param_2->u8_4 = (uint8_t)ret_0x3b03850_7;
+              } else if ((float)v16 > v12 + v13 + v14) {
+                param_2->u8_4 = 0;
+                param_2->f32_0 = (v12 + v13 + v14) / (float)v16;
+              } else {
+                param_2->u8_4 = 0;
+                param_2->f32_0 = (v12 + v13 + v14 - (float)v16) / ((float)v15 - (float)v16) + 1.0f;
+              }
+            } else {
+              float v17;
+    
+              if ((float)v16 > v12 + v13 + v14) {
+                v17 = (v12 + v13 + v14) / (float)v16;
+              } else {
+                v17 = (v12 + v13 + v14 - (float)v16) / ((float)v15 - (float)v16) + 1.0f;
+              }
+    
+              float v18 = -this->s32_12c * this->u64_118 + (local_0x28 - this->u64_128) * this->s32_10c;
+              float v19 = (local_0x28 - this->u64_130) * this->u64_124;
+              float v20 = v2->f32_0 * 0.5f * v2->f32_0 * 0.5f;
+              float v21 = ((v18 + v19) * (v18 + v19) - v20) * this->f32_138;
+              float v22;
+    
+              if (1e-06f > v21 / v20) {
+                v22 = 1.0f;
+              } else {
+                float v23 = this->f32_13c * 3.14159f / (v21 / v20);
+    
+                if (v23 > 1.0f) {
+                  v22 = 1.0f;
+                } else if (v23 >= 0.0) {
+                  v22 = v23;
+                } else {
+                  v22 = 0.0;
+                }
+              }
+    
+              float v24;
+    
+              if ((float)DFIntAnimationLodInverseVisibilityMinLod0 > 1.0f / v22 - 1.0f) {
+                v24 = (1.0f / v22 - 1.0f) / (float)DFIntAnimationLodInverseVisibilityMinLod0;
+              } else {
+                v24 = (1.0f / v22 - 1.0f - (float)DFIntAnimationLodInverseVisibilityMinLod0) / (float)(DFIntAnimationLodInverseVisibilityMinLod1 - DFIntAnimationLodInverseVisibilityMinLod0) + 1.0f;
+              }
+    
+              param_2->u8_4 = 1;
+              param_2->f32_0 = std::min(v24, v17);
+            }
+    
+            return param_2;
           }
     
-          if (i_ebx->ptr_70 == 0) {
+          if (!i_ebx->ptr_70) {
             v3 = mem_4_4;
             v4 = mem_3_3;
             break;
@@ -99,7 +163,7 @@ Operação  : 0x5fb81ff: mov/math reg, [flag] ; fn=0x5fb7e30..0x5fb8280
             break;
           }
     
-          auto ret_0x573d7d0_6 = call_0x573d7d0(i_ebx);
+          auto ret_0x573d7d0_6 = call_0x573d7d0(i_ebx, param_2, v10 + v11);
     
           if (ret_0x573d7d0_6 == 0) {
             v3 = mem_4_4;
@@ -109,83 +173,17 @@ Operação  : 0x5fb81ff: mov/math reg, [flag] ; fn=0x5fb7e30..0x5fb8280
     
           i_edi++;
           i_ebx = ret_0x573d7d0_6;
-        } while (i_edi < DFIntAnimationLodBoneLocomotionFixMaxDepth); // loop -> L_0x5fb7f50
+        } while (i_edi < DFIntAnimationLodBoneLocomotionFixMaxDepth);
     
         v3 = mem_4_4;
         v4 = mem_3_3;
-        local_0x24 = ret_0xbea6c0_3->u64_28;
-        v5 = v4;
-        v6 = v3;
-        v7 = ret_0xbea6c0_3->u64_28;
-      } else {
-        local_0x24 = ret_0xbea6c0_3->u64_28;
-        v5 = v4;
-        v6 = v3;
-        v7 = ret_0xbea6c0_3->u64_28;
       }
     
-      uint64_t local_0x20 = v5;
-      uint64_t local_0x28 = v6;
-      float v10 = (v7 - this->f32_fc) * (v7 - this->f32_fc);
-      float v11 = (v5 - this->f32_f8) * (v5 - this->f32_f8);
-      float v12 = (v6 - this->f32_100) * (v6 - this->f32_100);
-      auto ret_0x3b03850_7 = call_0x3b03850(&this->u64_88, &local_0x20, v2->u64_0 * 0.5f);
-      auto v13 = DFIntAnimationLodDistanceMaxLod1 * DFIntAnimationLodDistanceMaxLod1;
-      auto v14 = DFIntAnimationLodDistanceMaxLod0 * DFIntAnimationLodDistanceMaxLod0;
-    
-      if ((uint8_t)ret_0x3b03850_7 == 0) {
-        if (v10 + v11 + v12 > (float)DFIntAnimationLodOutsideFrustumDistanceMaxLod0) {
-          param_2->f32_0 = global_0x9e3da00;
-          param_2->u8_4 = (uint8_t)ret_0x3b03850_7;
-        } else if ((float)v14 > v10 + v11 + v12) {
-          param_2->u8_4 = 0;
-          param_2->f32_0 = (v10 + v11 + v12) / (float)v14;
-        } else {
-          param_2->u8_4 = 0;
-          param_2->f32_0 = (v10 + v11 + v12 - (float)v14) / ((float)v13 - (float)v14) + 1.0f;
-        }
-      } else {
-        float v15;
-    
-        if ((float)v14 > v10 + v11 + v12) {
-          v15 = (v10 + v11 + v12) / (float)v14;
-        } else {
-          v15 = (v10 + v11 + v12 - (float)v14) / ((float)v13 - (float)v14) + 1.0f;
-        }
-    
-        float v16 = -this->s32_12c * this->u64_118 + (local_0x28 - this->u64_128) * this->s32_10c;
-        float v17 = (local_0x28 - this->u64_130) * this->u64_124;
-        float v18 = v2->u64_0 * 0.5f * v2->u64_0 * 0.5f;
-        float v19 = ((v16 + v17) * (v16 + v17) - v18) * this->f32_138;
-        float v20;
-    
-        if (1e-06f > v19 / v18) {
-          v20 = 1.0f;
-        } else {
-          float v21 = this->f32_13c * 3.14159f / (v19 / v18);
-    
-          if (v21 > 1.0f) {
-            v20 = 1.0f;
-          } else if (v21 >= 0.0) {
-            v20 = v21;
-          } else {
-            v20 = 0.0;
-          }
-        }
-    
-        float v22;
-    
-        if ((float)DFIntAnimationLodInverseVisibilityMinLod0 > 1.0f / v20 - 1.0f) {
-          v22 = (1.0f / v20 - 1.0f) / (float)DFIntAnimationLodInverseVisibilityMinLod0;
-        } else {
-          v22 = (1.0f / v20 - 1.0f - (float)DFIntAnimationLodInverseVisibilityMinLod0) / (float)(DFIntAnimationLodInverseVisibilityMinLod1 - DFIntAnimationLodInverseVisibilityMinLod0) + 1.0f;
-        }
-    
-        param_2->u8_4 = 1;
-        param_2->f32_0 = std::min(v22, v15);
-      }
-    
-      return param_2;
+      local_0x24 = ret_0xbea6c0_3->u64_28;
+      v5 = v4;
+      v6 = v3;
+      v7 = ret_0xbea6c0_3->u64_28;
+      goto L_0x5fb7ff4;
     }
   
   === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===
@@ -328,7 +326,7 @@ Operação  : 0x5fb81ff: mov/math reg, [flag] ; fn=0x5fb7e30..0x5fb8280
     0x5fb807e | f3 0f 10 35 7a 59 e8 03            | movss xmm6, dword ptr [rip + 0x3e8597a] ; 2.0
     0x5fb8086 | f3 0f 11 36                        | movss dword ptr [rsi], xmm6
     0x5fb808a | 88 46 04                           | mov byte ptr [rsi + 0x4], al
-    0x5fb808d | e9 b7 01 00 00                     | jmp 0x5fb8249
+    0x5fb808d | e9 b7 01 00 00                     | jmp 0x5fb8249 ; std::_Deallocate
     L_0x5fb8092:
     0x5fb8092 | f3 0f 11 74 24 24                  | movss dword ptr [rsp + 0x24], xmm6
     0x5fb8098 | e9 57 ff ff ff                     | jmp 0x5fb7ff4
@@ -342,7 +340,7 @@ Operação  : 0x5fb81ff: mov/math reg, [flag] ; fn=0x5fb7e30..0x5fb8280
     0x5fb80b2 | f3 0f 5e f1                        | divss xmm6, xmm1
     0x5fb80b6 | c6 46 04 00                        | mov byte ptr [rsi + 0x4], 0x0
     0x5fb80ba | f3 0f 11 36                        | movss dword ptr [rsi], xmm6
-    0x5fb80be | e9 86 01 00 00                     | jmp 0x5fb8249
+    0x5fb80be | e9 86 01 00 00                     | jmp 0x5fb8249 ; std::_Deallocate
     L_0x5fb80c3:
     0x5fb80c3 | 8b 0d bf c5 0e 08                  | mov ecx, dword ptr [rip + 0x80ec5bf] ; DFIntAnimationLodDistanceMaxLod1
     0x5fb80c9 | f3 0f 5c f1                        | subss xmm6, xmm1
@@ -354,7 +352,7 @@ Operação  : 0x5fb81ff: mov/math reg, [flag] ; fn=0x5fb7e30..0x5fb8280
     0x5fb80df | f3 0f 5e f0                        | divss xmm6, xmm0
     0x5fb80e3 | f3 0f 58 35 85 64 e5 03            | addss xmm6, dword ptr [rip + 0x3e56485] ; 1.0
     0x5fb80eb | f3 0f 11 36                        | movss dword ptr [rsi], xmm6
-    0x5fb80ef | e9 55 01 00 00                     | jmp 0x5fb8249
+    0x5fb80ef | e9 55 01 00 00                     | jmp 0x5fb8249 ; std::_Deallocate
     L_0x5fb80f4:
     0x5fb80f4 | 8b 05 76 c5 0e 08                  | mov eax, dword ptr [rip + 0x80ec576] ; DFIntAnimationLodDistanceMaxLod0
     0x5fb80fa | f3 0f 10 3d 6e 64 e5 03            | movss xmm7, dword ptr [rip + 0x3e5646e] ; 1.0
@@ -482,11 +480,11 @@ Operação  : 0x5fb81ff: mov/math reg, [flag] ; fn=0x5fb7e30..0x5fb8280
 
 [Co-Flags na mesma função]
   * DFIntAnimationLodBoneLocomotionFixMaxDepth = 2 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAnimationLodBoneLocomotionFixMaxDepth.txt
-  * DFIntAnimationLodOutsideFrustumDistanceMaxLod0 = 10 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAnimationLodOutsideFrustumDistanceMaxLod0.txt
-  * DFIntAnimationLodDistanceMaxLod0 = 100 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAnimationLodDistanceMaxLod0.txt
-  * DFIntAnimationLodDistanceMaxLod1 = 200 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAnimationLodDistanceMaxLod1.txt
-  * DFIntAnimationLodInverseVisibilityMinLod1 = 10000 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAnimationLodInverseVisibilityMinLod1.txt
-  * DFIntAnimationLodThrottleMaxFramesToSkip = 8 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAnimationLodThrottleMaxFramesToSkip.txt
-  * DFIntAnimationLodFacsMaxLodThreshold = 1 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAnimationLodFacsMaxLodThreshold.txt
-  * DFIntAnimationLodRetargetingIkMaxLodThreshold = 2 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAnimationLodRetargetingIkMaxLodThreshold.txt
+  * DFIntAnimationLodOutsideFrustumDistanceMaxLod0 = 10 (default, atual = 2147483647)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAnimationLodOutsideFrustumDistanceMaxLod0.txt
+  * DFIntAnimationLodDistanceMaxLod0 = 100 (default, atual = 2147483647)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAnimationLodDistanceMaxLod0.txt
+  * DFIntAnimationLodDistanceMaxLod1 = 200 (default, atual = 2147483647)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAnimationLodDistanceMaxLod1.txt
+  * DFIntAnimationLodInverseVisibilityMinLod1 = 10000 (default, atual = 0)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAnimationLodInverseVisibilityMinLod1.txt
+  * DFIntAnimationLodThrottleMaxFramesToSkip = 8 (default, atual = 0) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAnimationLodThrottleMaxFramesToSkip.txt
+  * DFIntAnimationLodFacsMaxLodThreshold = 1 (default, atual = 0) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAnimationLodFacsMaxLodThreshold.txt
+  * DFIntAnimationLodRetargetingIkMaxLodThreshold = 2 (default, atual = 0) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAnimationLodRetargetingIkMaxLodThreshold.txt
   * DFIntAnimationLodDigitsMaxLodThreshold = 1 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAnimationLodDigitsMaxLodThreshold.txt

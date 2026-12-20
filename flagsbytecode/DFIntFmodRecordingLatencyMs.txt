@@ -7,10 +7,10 @@ Operação  : 0x3f56903: mov/math reg, [flag] ; fn=0x3f56850..0x3f56be4
 [Disassembly .text]
   === [Resumo do Efeito da FFlag no Engine (RBX::FmodRecording)] ===
     Classe  : RBX::FmodRecording (Inferido)
-    Padrão  : DFIntFmodRecordingLatencyMs = 50 (default) [int, mode=2]
+    Padrão  : DFIntFmodRecordingLatencyMs = 50 (default, atual = 20) [int, mode=2]
     Papel   : Parâmetro de configuração lido diretamente pela rotina
     Fórmula : (uint32_t)mulhi(274877907, param_4 * FmodRecordingLatencyMs) >> 6
-    Altera  : this->fmodRecordingLatencyMs_0x9c, this->fmodRecordingLatencyMs_0x98, this->u64_20, this->ptr_28, this->s32_50, this->s32_48
+    Altera  : this->fmodRecordingLatencyMs_0x9c, this->fmodRecordingLatencyMs_0x98, this->u64_20, this->u64_28, this->s32_50, this->s32_48
   
   === [Mapeamento de Campos da Struct (RTTI & Cross-Function Linker)] ===
     this->fmodRecordingLatencyMs_0x98 (offset +0x98) <- DFIntFmodRecordingLatencyMs = 50 (@0x3f56903)
@@ -24,7 +24,7 @@ Operação  : 0x3f56903: mov/math reg, [flag] ; fn=0x3f56850..0x3f56be4
       /* +0x10 */ uint64_t u64_10;
       /* +0x18 */ uint64_t u64_18;
       /* +0x20 */ uint64_t u64_20;
-      /* +0x28 */ void*   ptr_28;
+      /* +0x28 */ uint64_t u64_28;
       /* +0x30 */ uint64_t u64_30;
       /* +0x48 */ int32_t s32_48;
       /* +0x4c */ uint8_t u8_4c;
@@ -44,23 +44,23 @@ Operação  : 0x3f56903: mov/math reg, [flag] ; fn=0x3f56850..0x3f56be4
     bool RBX::FmodRecording::func_0x3f56850(RBX::FmodRecording* this, void* param_2, int64_t param_3, int64_t param_4, int64_t param_5) {
       uint64_t local_0x38 = param_3;
     
-      if (param_2->ptr_8 != 0) {
-        param_2->ptr_8->u64_8++;
+      if (param_2->ptr_8) {
+        atomic_fetch_add(&param_2->ptr_8->s32_8, 1);
       }
     
       this->u64_20 = param_2->u64_0;
-      void* prev_ptr_28 = this->ptr_28;
-      this->ptr_28 = param_2->ptr_8;
+      void* prev_u64_28 = this->u64_28;
+      this->u64_28 = param_2->ptr_8;
     
-      if (prev_ptr_28 != 0) {
-        int32_t atomic_1 = atomic_fetch_sub(&this->ptr_28->u64_8, 1);
+      if (prev_u64_28) {
+        int32_t atomic_1 = atomic_fetch_sub(&prev_u64_28->s32_8, 1);
     
         if (atomic_1 == 1) {
-          this->ptr_28->vfunc_0x0(prev_ptr_28);
-          int32_t atomic_3 = atomic_fetch_sub(&this->ptr_28->s32_c, 1);
+          prev_u64_28->vfunc_0x0(prev_u64_28);
+          int32_t atomic_3 = atomic_fetch_sub(&prev_u64_28->s32_c, 1);
     
           if (atomic_3 == 1) {
-            this->ptr_28->vfunc_0x8(prev_ptr_28);
+            prev_u64_28->vfunc_0x8(prev_u64_28);
           }
         }
       }
@@ -77,15 +77,17 @@ Operação  : 0x3f56903: mov/math reg, [flag] ; fn=0x3f56850..0x3f56be4
       this->s32_94 = 0;
       this->u64_70 = 0;
       this->u64_78 = 0;
-      uint64_t v1;
+      void* v1;
       auto v2 = (uint8_t)param_5 * param_4 << 2;
     
       if ((uint8_t)param_5 * param_4 << 2 < this->u64_10 - this->u64_8) {
-        v1 = this->u64_8 + v2;
+        void* ptr_2 = this->u64_8 + v2;
+        v1 = ptr_2;
         this->u64_10 = v1;
       } else if ((uint8_t)param_5 * param_4 << 2 > this->u64_10 - this->u64_8) {
         if ((uint8_t)param_5 * param_4 << 2 > this->u64_18 - this->u64_8) {
-          call_0x3f4ef70(this, (uint8_t)param_5 * param_4 << 2);
+          uint64_t local_0x30;
+          call_0x3f4ef70(this, (uint8_t)param_5 * param_4 << 2, &local_0x30);
         } else {
           void* prev_u64_10 = this->u64_10;
           VCRUNTIME140!memset(prev_u64_10, 0, v2 - (prev_u64_10 - this->u64_8));
@@ -95,28 +97,23 @@ Operação  : 0x3f56903: mov/math reg, [flag] ; fn=0x3f56850..0x3f56be4
         }
       }
     
-      uint64_t local_0x20;
       uint64_t local_0x40;
     
-      if ((uint8_t)DFLogSoundTrace >= 6 && (uint8_t)((uint64_t)DFLogSoundTrace >> 8) >= 5) {
+      if (FLog::ShouldLog(DFLogSoundTrace, 6, 5)) {
         local_0x40 = this->s32_50;
-        int64_t local_0x50 = 1;
-        uint64_t local_0x190;
-        void* local_0x58 = &local_0x190;
-        local_0x20 = 1;
-        FLog::Log("[DFLog::SoundTrace] FmodRecording::start driver:{}", local_0x50);
+        FLog::Log("[DFLog::SoundTrace] FmodRecording::start driver:{}", local_0x40);
       }
     
       uint64_t local_0xc8;
       VCRUNTIME140!memset(&local_0xc8, 0, 200);
       local_0x40 = 0;
-      local_0x20 = &local_0x40;
       auto local_0xb0 = 224;
       auto local_0xb4 = param_5 * param_4 << 2;
       auto local_0xb8 = 0;
       auto local_0xbc = param_5;
       auto local_0xc0 = param_4;
       auto local_0xc4 = 5;
+      auto local_0x70 = param_2;
       call_0x3fa3960(this->u64_20, 0, 1026, &local_0xb0, &local_0x40);
     
       if (local_0x40 != 0) {
@@ -127,16 +124,15 @@ Operação  : 0x3f56903: mov/math reg, [flag] ; fn=0x3f56850..0x3f56be4
           void* prev_u64_30 = this->u64_30;
           this->u64_30 = local_0x40;
     
-          if (prev_u64_30 != 0) {
+          if (prev_u64_30) {
             auto ret_0x3fabc80_13 = call_0x3fabc80(prev_u64_30);
             call_0x3f32730(ret_0x3fabc80_13, "FmodRelease", 0, prev_u64_30);
-            v3 = 0;
-          } else {
-            v3 = 0;
           }
+    
+          v3 = 0;
         }
     
-        if (v3 != 0) {
+        if (v3) {
           auto ret_0x3fabc80_15 = call_0x3fabc80(v3);
           call_0x3f32730(ret_0x3fabc80_15, "FmodRelease", 0, v3);
         }
@@ -148,32 +144,32 @@ Operação  : 0x3f56903: mov/math reg, [flag] ; fn=0x3f56850..0x3f56be4
           void* prev_0x30_7 = this->u64_30;
           this->u64_30 = 0;
     
-          if (prev_0x30_7 != 0) {
+          if (prev_0x30_7) {
             auto ret_0x3fabc80_22 = call_0x3fabc80(prev_0x30_7);
             call_0x3f32730(ret_0x3fabc80_22, "FmodRelease", 0, prev_0x30_7);
           }
     
-          std::shared_ptr::_Decref(param_2);
+          call_0x8174f0(param_2);
           return false;
         }
     
         call_0x3fab360(this->u64_30, &this->s32_84, 2);
         auto ret_0x42c3b00_20 = call_0x42c3b00(&local_0x38, 2);
         this->u64_58 = ret_0x42c3b00_20->u64_0;
-        std::shared_ptr::_Decref(param_2);
+        call_0x8174f0(param_2);
         return true;
       }
     
-      if (param_2->ptr_8 != 0) {
-        int32_t atomic_9 = atomic_fetch_sub(&param_2->ptr_8->u64_8, 1);
+      if (param_2->ptr_8) {
+        int32_t atomic_9 = atomic_fetch_sub(&param_2->ptr_8->s32_8, 1);
     
         if (atomic_9 == 1) {
           void* prev_u64_8 = param_2->ptr_8;
-          param_2->ptr_8->vfunc_0x0(prev_u64_8);
-          int32_t atomic_11 = atomic_fetch_sub(&param_2->ptr_8->s32_c, 1);
+          prev_u64_8->vfunc_0x0(prev_u64_8);
+          int32_t atomic_11 = atomic_fetch_sub(&prev_u64_8->s32_c, 1);
     
           if (atomic_11 == 1) {
-            param_2->ptr_8->vfunc_0x8(prev_u64_8);
+            prev_u64_8->vfunc_0x8(prev_u64_8);
           }
         } else {
           atomic_9;
@@ -393,7 +389,7 @@ Operação  : 0x3f56903: mov/math reg, [flag] ; fn=0x3f56850..0x3f56be4
     0x3f56b4a | 90                                 | nop
     L_0x3f56b4b:
     0x3f56b4b | 49 8b ce                           | mov rcx, r14
-    0x3f56b4e | e8 9d 09 8c fc                     | call 0x8174f0 ; std::shared_ptr::_Decref
+    0x3f56b4e | e8 9d 09 8c fc                     | call 0x8174f0
     0x3f56b53 | eb 6a                              | jmp 0x3f56bbf
     L_0x3f56b55:
     0x3f56b55 | 48 8d 97 84 00 00 00               | lea rdx, [rdi + 0x84]
@@ -406,7 +402,7 @@ Operação  : 0x3f56903: mov/math reg, [flag] ; fn=0x3f56850..0x3f56be4
     0x3f56b7a | f2 0f 10 00                        | movsd xmm0, qword ptr [rax]
     0x3f56b7e | f2 0f 11 47 58                     | movsd qword ptr [rdi + 0x58], xmm0
     0x3f56b83 | 49 8b ce                           | mov rcx, r14
-    0x3f56b86 | e8 65 09 8c fc                     | call 0x8174f0 ; std::shared_ptr::_Decref
+    0x3f56b86 | e8 65 09 8c fc                     | call 0x8174f0
     0x3f56b8b | b0 01                              | mov al, 0x1
     0x3f56b8d | eb 32                              | jmp 0x3f56bc1
     L_0x3f56b8f:
@@ -452,16 +448,18 @@ Operação  : 0x3f56903: mov/math reg, [flag] ; fn=0x3f56850..0x3f56be4
     };
     
     auto SubObj_0x3f4ef70::func_0x3f4ef70(SubObj_0x3f4ef70* this, int64_t param_2) {
-      if (param_2 <= 0x7fffffffffffffff) {
+      if ((uint64_t)param_2 <= 0x7fffffffffffffff) {
         uint64_t v1 = 0x7fffffffffffffff;
-        auto v2 = (uint64_t)(this->u64_18 - this->u64_8) >> 1;
+        auto v2 = this->u64_18 - this->u64_8;
+        auto v3 = (uint64_t)v2 >> 1;
     
-        if (this->u64_18 - this->u64_8 <= 0x7fffffffffffffff - v2) {
-          v1 = std::max<uint64_t>(v2 + (this->u64_18 - this->u64_8), param_2);
+        if ((uint64_t)v2 <= 0x7fffffffffffffff - v3) {
+          int64_t idx_1 = v3 + v2;
+          v1 = std::max<uint64_t>(idx_1, param_2);
         }
     
-        auto* v3 = this->ptr_0;
-        auto ret_0x3f52e90_2 = call_0x3f52e90(v3 != 0 ? v3->u64_18 : 0, v1, 1);
+        auto* v4 = this->ptr_0;
+        auto ret_0x3f52e90_2 = call_0x3f52e90(v4 != 0 ? v4->u64_18 : 0, v1, 1);
         VCRUNTIME140!memset(ret_0x3f52e90_2 + (this->u64_10 - this->u64_8), 0, param_2 - (this->u64_10 - this->u64_8));
         VCRUNTIME140!memmove(ret_0x3f52e90_2, this->u64_8, this->u64_10 - this->u64_8);
         return tailcall_0x3f50170(this, ret_0x3f52e90_2, param_2, v1);
@@ -542,24 +540,17 @@ Operação  : 0x3f56903: mov/math reg, [flag] ; fn=0x3f56850..0x3f56be4
       uint64_t local_0x30;
       auto ret_0x3fb5960_1 = call_0x3fb5960(this, &local_0x30, 0);
       int32_t v1 = ret_0x3fb5960_1;
-      uint64_t local_0x20;
     
       if (ret_0x3fb5960_1 == 0) {
-        local_0x20 = param_5;
         auto ret_0x3fb1050_2 = call_0x3fb1050(local_0x30, param_2, param_3, param_4, param_5);
     
-        if (ret_0x3fb1050_2 == 0) {
-          return;
-        }
-    
+        if (ret_0x3fb1050_2 == 0) return;
         v1 = ret_0x3fb1050_2;
       }
     
-      if ((global_0xe05b380->u64_10 & 0x80) != 0) {
-        local_0x20 = param_4;
+      if ((global_0xe05b380->u8_10 & 0x80) != 0) {
         uint64_t local_0x40;
         call_0x3fa3320(&local_0x40, 256, param_2, param_3, param_4, param_5);
-        local_0x20 = &local_0x40;
         call_0x3fa28b0(v1, 1, this, "System::createSound", &local_0x40);
       }
     }
@@ -658,7 +649,7 @@ Operação  : 0x3f56903: mov/math reg, [flag] ; fn=0x3f56850..0x3f56be4
           v4 = 28;
         }
     
-        if (v3 != 0) {
+        if (v3) {
           call_0x3faf510(v3);
         }
     
@@ -667,7 +658,7 @@ Operação  : 0x3f56903: mov/math reg, [flag] ; fn=0x3f56850..0x3f56be4
         } else {
           v1 = v4;
     
-          if ((global_0xe05b380->u64_10 & 0x80) != 0) {
+          if ((global_0xe05b380->u8_10 & 0x80) != 0) {
             local_0x40 = 0;
             call_0x3fa28b0(v1, 5, this, "Sound::release", &local_0x40);
           }
@@ -678,7 +669,7 @@ Operação  : 0x3f56903: mov/math reg, [flag] ; fn=0x3f56850..0x3f56be4
         return v2;
       }
     
-      if ((global_0xe05b380->u64_10 & 0x80) != 0) {
+      if ((global_0xe05b380->u8_10 & 0x80) != 0) {
         local_0x40 = 0;
         call_0x3fa28b0(v1, 5, this, "Sound::release", &local_0x40);
       }
@@ -766,7 +757,15 @@ Operação  : 0x3f56903: mov/math reg, [flag] ; fn=0x3f56850..0x3f56be4
     // Flags: DFLogSoundCheckResult(4), FLogFMOD(6)
     auto SubObj_0x3f32730::func_0x3f32730(SubObj_0x3f32730* this, void* param_2, int64_t param_3, int64_t param_4) {
       if (this != 0) {
-        uint64_t local_0x20;
+        uint64_t local_0x7c;
+        uint64_t local_0x74;
+        uint64_t local_0xc8;
+        uint64_t local_0x38;
+        uint64_t local_0xb8;
+        uint64_t local_0x78;
+        uint64_t local_0xa8;
+        uint64_t local_0x48;
+        uint64_t local_0xd8;
         uint64_t local_0x58;
         uint64_t local_0xd0;
         uint64_t local_0xc0;
@@ -779,7 +778,7 @@ Operação  : 0x3f56903: mov/math reg, [flag] ; fn=0x3f56850..0x3f56be4
         uint64_t local_0x68;
         uint64_t local_0x60;
     
-        if ((uint8_t)DFLogSoundCheckResult >= 6 && (uint8_t)((uint64_t)DFLogSoundCheckResult >> 8) >= 2) {
+        if (FLog::ShouldLog(DFLogSoundCheckResult, 6, 2)) {
           local_0x60 = "[DFLog::SoundCheckResult] Result {} operation {} fmodParent {} fmodObject {}";
           local_0x68 = 76;
           local_0x50 = this;
@@ -791,21 +790,32 @@ Operação  : 0x3f56903: mov/math reg, [flag] ; fn=0x3f56850..0x3f56be4
           local_0xc0 = local_0x30;
           local_0xd0 = local_0x40;
           local_0x50 = 61121;
+          auto mem_2_2 = local_0x58;
           local_0x58 = &local_0xa0;
           local_0x40 = local_0x50;
           local_0x30 = local_0x60;
           local_0x70 = DFLogSoundCheckResult;
-          local_0x20 = 1;
-          FLog::Log("[DFLog::SoundCheckResult] Result {} operation {} fmodParent {} fmodObject {}", local_0x50);
+          FLog::Log("[DFLog::SoundCheckResult] Result {} operation {} fmodParent {} fmodObject {}", local_0xa0, local_0xb0, local_0xc0, local_0xd0);
+          local_0xd8 = local_0x48;
+          local_0xa8 = mem_2_2;
+          local_0x78 = *(uint32_t*)((uint8_t*)&DFLogSoundCheckResult + 0x8);
+          local_0xb8 = local_0x78;
+          local_0x38 = local_0x68;
+          local_0xc8 = local_0x38;
+          local_0x48 = local_0x58;
+          local_0x74 = *(uint32_t*)((uint8_t*)&DFLogSoundCheckResult + 0x4);
+          local_0x7c = *(uint32_t*)((uint8_t*)&DFLogSoundCheckResult + 0xc);
         }
     
-        auto ret_0x3f2c730_1 = call_0x3f2c730();
+        auto ret_0x3f2c730_1 = call_0x3f2c730(this);
     
         if ((uint8_t)ret_0x3f2c730_1 != 0 || FLogFMOD > (uint8_t)ret_0x3f2c730_1) {
           auto ret_0x3f20b10_2 = call_0x3f20b10(this);
           uint64_t local_0xe0;
           api-ms-win-crt-string-l1-1-0!strncpy(&local_0xe0, ret_0x3f20b10_2, 512);
           uint64_t local_0x80;
+          int64_t local_0xcc;
+          int64_t local_0xc4;
     
           if ((uint8_t)ret_0x3f2c730_1 != 0) {
             local_0x50 = "FMOD {}: {} during {}";
@@ -814,14 +824,19 @@ Operação  : 0x3f56903: mov/math reg, [flag] ; fn=0x3f56850..0x3f56be4
             local_0x30 = &local_0xe0;
             local_0x70 = param_2;
             local_0xa0 = local_0x40;
+            local_0xa8 = local_0x48;
             local_0xb0 = local_0x30;
+            local_0xb8 = local_0x38;
             local_0xc0 = local_0x70;
+            local_0xc8 = local_0x78;
             local_0x60 = 3265;
             local_0x68 = &local_0xa0;
             local_0x40 = local_0x60;
+            local_0x48 = local_0x68;
             local_0x30 = local_0x50;
-            auto local_0x38 = local_0x58;
-            auto local_0x48 = local_0x68;
+            local_0x38 = local_0x58;
+            local_0xc4 = local_0x74;
+            local_0xcc = local_0x7c;
             call_0x3687ea0(&local_0x80, &local_0x30, &local_0x40);
             call_0x3f2c230(local_0x80.c_str());
             local_0x80.~basic_string();
@@ -830,14 +845,10 @@ Operação  : 0x3f56903: mov/math reg, [flag] ; fn=0x3f56850..0x3f56be4
           local_0x80 = 0;
           uint64_t local_0x98 = 15;
           local_0x80 = 0;
-          uint64_t i_r8d = -1;
-          do { // L_0x3f32950
-            i_r8d++;
-          } while (param_2[i_r8d] != 0); // loop -> L_0x3f32950
+          uint64_t i_r8d = strlen(param_2);
+          call_0x81d870(&local_0x80, param_2, i_r8d, param_4, 1);
     
-          call_0x81d870(&local_0x80, param_2, i_r8d);
-    
-          if ((uint8_t)FLogFMOD >= 6 && (uint8_t)((uint64_t)FLogFMOD >> 8) >= 2) {
+          if (FLog::ShouldLog(FLogFMOD, 6, 2)) {
             local_0x50 = "[FLog::FMOD] FMOD object: {}, parent: {}, fmodOperation: {}, error: {}";
             local_0x58 = 70;
             local_0x40 = param_4;
@@ -845,16 +856,26 @@ Operação  : 0x3f56903: mov/math reg, [flag] ; fn=0x3f56850..0x3f56be4
             local_0x70 = local_0x80.c_str();
             local_0x60 = &local_0xe0;
             local_0xa0 = local_0x40;
+            local_0xa8 = local_0x48;
             local_0xb0 = local_0x30;
+            local_0xb8 = local_0x38;
             local_0xc0 = local_0x70;
+            local_0xc4 = local_0x74;
+            local_0xc8 = local_0x78;
+            local_0xcc = local_0x7c;
             local_0xd0 = local_0x60;
+            local_0xd8 = local_0x68;
             local_0x60 = 52462;
             local_0x68 = &local_0xa0;
             local_0x40 = local_0x60;
+            local_0x48 = local_0x68;
             local_0x30 = local_0x50;
+            local_0x38 = local_0x58;
             local_0x70 = FLogFMOD;
-            local_0x20 = 1;
-            FLog::Log("[FLog::FMOD] FMOD object: {}, parent: {}, fmodOperation: {}, error: {}", local_0x60);
+            local_0x74 = *(uint32_t*)((uint8_t*)&FLogFMOD + 0x4);
+            local_0x78 = *(uint32_t*)((uint8_t*)&FLogFMOD + 0x8);
+            local_0x7c = *(uint32_t*)((uint8_t*)&FLogFMOD + 0xc);
+            FLog::Log("[FLog::FMOD] FMOD object: {}, parent: {}, fmodOperation: {}, error: {}", local_0xa0, local_0xb0, local_0xc0, local_0xd0);
           }
     
           local_0x80.~basic_string();
@@ -1087,7 +1108,7 @@ Operação  : 0x3f56903: mov/math reg, [flag] ; fn=0x3f56850..0x3f56be4
   * FFlagGetWaveformAsyncChannelCap = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagGetWaveformAsyncChannelCap.txt
   * FFlagYieldInStreamingAudioDecoders = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagYieldInStreamingAudioDecoders.txt
   * FIntIterationsPerStreamingAudioYield = 20 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntIterationsPerStreamingAudioYield.txt
-  * DFIntMaxCompressedStreamsMemory = 400000000 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntMaxCompressedStreamsMemory.txt
+  * DFIntMaxCompressedStreamsMemory = 400000000 (default, atual = 1073741824) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntMaxCompressedStreamsMemory.txt
   * FLogContentMapReplicationLog = 0 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogContentMapReplicationLog.txt
   * FFlagDebugContentMapReplicationLogging = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagDebugContentMapReplicationLogging.txt
   * FFlagContentMapSerializationWrite = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagContentMapSerializationWrite.txt

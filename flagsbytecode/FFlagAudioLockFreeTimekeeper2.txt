@@ -7,7 +7,7 @@ Operação  : 0x73d9962: cmp byte [flag], imm8 ; fn=0x73d98f0..0x73d9adf
 [Disassembly .text]
   === [Resumo do Efeito da FFlag no Engine (RBX::AudioLock)] ===
     Classe  : RBX::AudioLock (Inferido)
-    Padrão  : FFlagAudioLockFreeTimekeeper2 = false (default) [bool, mode=1]
+    Padrão  : FFlagAudioLockFreeTimekeeper2 = false (default, atual = true) [bool, mode=1]
     Papel   : Chave condicional (if/else gate) que ativa ou desativa este bloco de execução
     Fórmula : !AudioLockFreeTimekeeper2
     [XREF #2 @0x73e8fe4] Classe  : RBX::SoundService (Inferido)
@@ -23,63 +23,93 @@ Operação  : 0x73d9962: cmp byte [flag], imm8 ; fn=0x73d98f0..0x73d9adf
       /* +0x8 */ void*   ptr_8;
     };
     
-    void RBX::AudioLock::func_0x73d98f0(RBX::AudioLock* this, int64_t param_4) {
+    void RBX::AudioLock::func_0x73d98f0(RBX::AudioLock* this) {
       uint64_t local_0x20 = 0;
       void* local_0x28 = 0;
       void* v1;
+      int32_t atomic_5;
+      int32_t atomic_7;
     
-      if (this->ptr_8 != 0 && this->ptr_8->u64_8 != 0) {
+      if (this->ptr_8 && this->ptr_8->u64_8 != 0) {
         int32_t i_eax = this->ptr_8->u64_8;
-        do { // L_0x73d9920
+        do {
           if (atomic_cas(&this->ptr_8->u64_8, i_eax, i_eax + 1)) {
             local_0x20 = this->u64_0;
             local_0x28 = this->ptr_8;
             v1 = this->u64_0;
-            break;
-          }
-        } while (i_eax != 0); // loop -> L_0x73d9920
     
-        v1 = local_0x20;
-      } else {
-        v1 = local_0x20;
-      }
+            if (v1 && v1->ptr_1f0->u64_390 != 0 && v1->ptr_1f0->s32_398 != 0) {
+              if (FFlagAudioLockFreeTimekeeper2) { // current: false
+                L_0x73d999c:
+                void* v2 = (v1->u8_4b8 & 0x4) == 0 ? &v1->u64_4f8 : 0;
+                v2->u64_0 = v2->u64_0 + v1->ptr_1f0->u64_390;
+                v2->u64_8 = call_0x3c4ea10();
+                v2->u64_10 = (uint64_t)(v2->u64_0 * 1000000000) / (uint64_t)v1->ptr_1f0->s32_398;
     
-      if (v1 != 0 && v1->ptr_1f0->u64_390 != 0 && v1->ptr_1f0->u64_398 != 0) {
-        if (FFlagAudioLockFreeTimekeeper2) { // current: false
-          void* v2 = (v1->u64_4b8 & 0x4) == 0 ? &v1->u64_4f8 : 0;
-          v2->u64_0 = v2->u64_0 + v1->ptr_1f0->u64_390;
-          v2->u64_8 = call_0x3c4ea10(v1->ptr_1f0->u64_390, this->ptr_8, this, param_4, 0, 0);
-          v2->u64_10 = (uint64_t)(v2->u64_0 * 1000000000) / (uint64_t)v1->ptr_1f0->u64_398;
+                if (v2) {
+                  int64_t idx_2 = (v1->u8_4b8 & 0x1) * 3;
+                  memcpy(&(*(uint32_t*)((uint8_t*)v1 + (idx_2 * 8 + 0x4c8))), &v2->u64_0, 16);
+                  (*(double*)((uint8_t*)v1 + (idx_2 * 8 + 0x4d8))) = v2->u64_10;
+                  v1->u8_4b8 = v1->u8_4b8 & 0x1 | 0x2;
+                }
     
-          if (v2 != 0) {
-            memcpy(&v1->ptr_4c8[(v1->u64_4b8 & 0x1) * 3 * 8], &v2->u64_0, 16);
-            v1->ptr_4d8[((v1->u64_4b8 & 0x1) * 3)] = v2->u64_10;
-            v1->u64_4b8 = v1->u64_4b8 & 0x1 | 0x2;
-          }
-        } else {
-          call_0x33e5a80(&v1->u64_4a8);
-          v1->u64_510 = v1->u64_510 + v1->ptr_1f0->u64_390;
-          v1->u64_518 = call_0x3c4ea10();
-          v1->u64_520 = (uint64_t)(v1->u64_510 * 1000000000) / (uint64_t)v1->ptr_1f0->u64_398;
-          call_0x33e5b20(&v1->u64_4a8);
-        }
-      }
+                uint64_t local_0x40 = 0;
+                uint64_t local_0x48 = &v1->u8_4b8;
+                uint64_t local_0x50 = v2;
+              } else {
+                L_0x73d9a29:
+                call_0x33e5a80(&v1->u64_4a8);
+                v1->u64_510 = v1->u64_510 + v1->ptr_1f0->u64_390;
+                v1->u64_518 = call_0x3c4ea10();
+                v1->u64_520 = (uint64_t)(v1->u64_510 * 1000000000) / (uint64_t)v1->ptr_1f0->s32_398;
+                call_0x33e5b20(&v1->u64_4a8);
+                uint64_t local_0x30 = &v1->u64_4a8;
+                uint64_t local_0x38 = 1;
+              }
+            }
     
-      if (local_0x28 != 0) {
-        int32_t atomic_5 = atomic_fetch_sub(&local_0x28->u64_8, 1);
+            if (local_0x28) {
+              atomic_5 = atomic_fetch_sub(&local_0x28->s32_8, 1);
     
-        if (atomic_5 == 1) {
-          local_0x28->vfunc_0x0(local_0x28, this->ptr_8, this, param_4, 0, 0);
-          int32_t atomic_7 = atomic_fetch_sub(&local_0x28->s32_c, 1);
+              if (atomic_5 == 1) {
+                local_0x28->vfunc_0x0(local_0x28);
+                atomic_7 = atomic_fetch_sub(&local_0x28->s32_c, 1);
     
-          if (atomic_7 == 1) {
-            local_0x28->vfunc_0x8();
+                if (atomic_7 == 1) {
+                  local_0x28->vfunc_0x8();
+                }
+    
+                return;
+              }
+            }
+    
             return;
           }
-    
-          return;
-        }
+        } while (i_eax != 0);
       }
+    
+      v1 = local_0x20;
+    
+      if (v1 && v1->ptr_1f0->u64_390 != 0 && v1->ptr_1f0->s32_398 != 0) {
+        if (FFlagAudioLockFreeTimekeeper2) { // current: false
+          goto L_0x73d999c;
+        }
+    
+        goto L_0x73d9a29;
+      }
+    
+      if (!local_0x28) return;
+      atomic_5 = atomic_fetch_sub(&local_0x28->s32_8, 1);
+    
+      if (atomic_5 != 1) return;
+      local_0x28->vfunc_0x0(local_0x28);
+      atomic_7 = atomic_fetch_sub(&local_0x28->s32_c, 1);
+    
+      if (atomic_7 == 1) {
+        local_0x28->vfunc_0x8();
+      }
+    
+      return;
     }
   
   === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===
@@ -238,6 +268,7 @@ Operação  : 0x73d9962: cmp byte [flag], imm8 ; fn=0x73d98f0..0x73d9adf
       call_0x3f36130();
       call_0x3f35a00();
       auto ret_0x48d81a0_11 = call_0x48d81a0(this);
+      float v1;
       uint64_t local_0x28;
     
       if (ret_0x48d81a0_11 != 0) {
@@ -245,7 +276,9 @@ Operação  : 0x73d9962: cmp byte [flag], imm8 ; fn=0x73d98f0..0x73d9adf
     
         if (ret_0x48e49c0_12) {
           auto ret_0x51eee80_17 = call_0x51eee80();
-          local_0x28 = call_0xf977e0(ret_0x51eee80_17);
+          auto ret_0xf977e0_18 = call_0xf977e0(ret_0x51eee80_17);
+          local_0x28 = ret_0xf977e0_18;
+          v1 = ret_0xf977e0_18;
         } else {
           L_0x73e8b78:
           auto ret_0x51eee80_13 = call_0x51eee80();
@@ -253,28 +286,29 @@ Operação  : 0x73d9962: cmp byte [flag], imm8 ; fn=0x73d98f0..0x73d9adf
           auto ret_0x51eee80_15 = call_0x51eee80();
           auto ret_0xf97680_16 = call_0xf97680(ret_0x51eee80_15);
           local_0x28 = ret_0xf977e0_14 * ret_0xf97680_16;
+          v1 = ret_0xf97680_16;
         }
       } else {
         goto L_0x73e8b78;
       }
     
-      auto ret_0x51eee80_19 = call_0x51eee80();
+      auto ret_0x51eee80_19 = call_0x51eee80(v1);
       auto ret_0x51eb8b0_20 = call_0x51eb8b0(ret_0x51eee80_19);
       auto local_0x2c = prev_24;
       auto local_0x2d = (uint8_t)ret_0x51eb8b0_20;
       auto local_0x2e = 0;
       auto local_0x30 = 0;
-      auto* v1 = this->ptr_1f0;
-      bool v2 = (&v1->u64_300)->vfunc_0x18(&v1->u64_300, &local_0x28);
+      auto* v2 = this->ptr_1f0;
+      bool v3 = &v2->ptr_300->vfunc_0x18(&v2->ptr_300, &local_0x28);
     
-      if (v2 && prev_24 != 0) {
+      if (v3 && prev_24 != 0) {
         auto ret_0x51eee80_22 = call_0x51eee80();
         auto ret_0x42bbc10_23 = call_0x42bbc10(global_0xee0047c);
         uint64_t local_0x38 = ret_0x42bbc10_23;
         call_0x42c2510(ret_0x51eee80_22);
         auto ret_0x42c0d10_25 = call_0x42c0d10(48);
-        int64_t v3 = ret_0x42c0d10_25;
-        int32_t v4 = ret_0x42bbc10_23;
+        int64_t v4 = ret_0x42c0d10_25;
+        int32_t v5 = ret_0x42bbc10_23;
     
         if (ret_0x42c0d10_25 != 0) {
           ret_0x42c0d10_25->s32_0 = 0;
@@ -283,27 +317,27 @@ Operação  : 0x73d9962: cmp byte [flag], imm8 ; fn=0x73d98f0..0x73d9adf
           ret_0x42c0d10_25->u64_10 = 0;
           ret_0x42c0d10_25->u64_18 = 0;
           ret_0x42c0d10_25->u64_20 = ret_0x51eee80_22->ptr_0;
-          uint64_t v5 = 0;
-          int32_t v6 = ret_0x42bbc10_23;
+          uint64_t v6 = 0;
+          int32_t v7 = ret_0x42bbc10_23;
     
-          if (ret_0x51eee80_22->ptr_0 != 0) {
-            ret_0x51eee80_22->ptr_0->s32_4++;
-            v5 = ret_0x42c0d10_25->u64_18;
-            v6 = local_0x38;
+          if (ret_0x51eee80_22->ptr_0) {
+            atomic_fetch_add(&ret_0x51eee80_22->ptr_0->s32_4, 1);
+            v6 = ret_0x42c0d10_25->u64_18;
+            v7 = local_0x38;
           }
     
-          ret_0x42c0d10_25->u64_18 = v5 & 0xfffffffffffffffbULL;
+          ret_0x42c0d10_25->u64_18 = v6 & 0xfffffffffffffffbULL;
           ret_0x42c0d10_25->u64_28 = this;
-          v4 = v6;
+          v5 = v7;
         } else {
-          v3 = 0;
+          v4 = 0;
         }
     
         auto local_0x50 = ret_0x42c0d10_25;
         void* local_0x48;
-        call_0x42c2360(ret_0x51eee80_22->ptr_0, &local_0x48, v3);
+        call_0x42c2360(ret_0x51eee80_22->ptr_0, &local_0x48, v4);
         local_0x40 = 1;
-        call_0x42bbc10(v4);
+        call_0x42bbc10(v5);
         bool ret_0x42c1630_28 = call_0x42c1630(&this->u64_318, &local_0x48);
     
         if (ret_0x42c1630_28) {
@@ -311,7 +345,7 @@ Operação  : 0x73d9962: cmp byte [flag], imm8 ; fn=0x73d98f0..0x73d9adf
           call_0x42c1440(&this->u64_318, &local_0x48);
         }
     
-        if (local_0x48 != 0) {
+        if (local_0x48) {
           int32_t atomic_31 = atomic_fetch_sub(&local_0x48->s32_4, 1);
     
           if (atomic_31 == 1) {
@@ -323,13 +357,13 @@ Operação  : 0x73d9962: cmp byte [flag], imm8 ; fn=0x73d98f0..0x73d9adf
     
         if (this->s32_158 != 0) {
           bool ret_0x3f27540_34 = call_0x3f27540(&this->ptr_1f0->u64_300);
-          int32_t v7 = 0;
+          int32_t v8 = 0;
     
           if (!ret_0x3f27540_34) {
-            v7 = this->s32_158;
+            v8 = this->s32_158;
           }
     
-          call_0x3f29b20(&this->ptr_1f0->u64_300, v7);
+          call_0x3f29b20(&this->ptr_1f0->u64_300, v8);
         }
     
         uint64_t local_0x60;
@@ -337,8 +371,8 @@ Operação  : 0x73d9962: cmp byte [flag], imm8 ; fn=0x73d98f0..0x73d9adf
         call_0x856390(&this->ptr_1f0->u64_320, ret_0x3f37be0_36);
         void* local_0x68;
     
-        if (local_0x68 != 0) {
-          int32_t atomic_38 = atomic_fetch_sub(&local_0x68->u64_8, 1);
+        if (local_0x68) {
+          int32_t atomic_38 = atomic_fetch_sub(&local_0x68->s32_8, 1);
     
           if (atomic_38 == 1) {
             local_0x68->vfunc_0x0(local_0x68);
@@ -352,12 +386,12 @@ Operação  : 0x73d9962: cmp byte [flag], imm8 ; fn=0x73d98f0..0x73d9adf
     
         uint64_t local_0x70;
         auto ret_0x3f240e0_42 = call_0x3f240e0(&this->ptr_1f0->u64_300, &local_0x70);
-        auto v8 = ret_0x3f240e0_42->ptr_0->vfunc_0x8(ret_0x3f240e0_42->ptr_0, &local_0x70);
-        this->ptr_1f0->u64_390 = v8;
+        auto v9 = ret_0x3f240e0_42->ptr_0->vfunc_0x8();
+        this->ptr_1f0->u64_390 = v9;
         void* local_0x78;
     
-        if (local_0x78 != 0) {
-          int32_t atomic_44 = atomic_fetch_sub(&local_0x78->u64_8, 1);
+        if (local_0x78) {
+          int32_t atomic_44 = atomic_fetch_sub(&local_0x78->s32_8, 1);
     
           if (atomic_44 == 1) {
             local_0x78->vfunc_0x0(local_0x78);
@@ -371,12 +405,12 @@ Operação  : 0x73d9962: cmp byte [flag], imm8 ; fn=0x73d98f0..0x73d9adf
     
         uint64_t local_0x80;
         auto ret_0x3f240e0_48 = call_0x3f240e0(&this->ptr_1f0->u64_300, &local_0x80);
-        auto v9 = ret_0x3f240e0_48->ptr_0->vfunc_0x10(ret_0x3f240e0_48->ptr_0, &local_0x80);
-        this->ptr_1f0->u64_398 = v9->u64_0;
+        auto v10 = ret_0x3f240e0_48->ptr_0->vfunc_0x10();
+        this->ptr_1f0->u64_398 = v10->u64_0;
         void* local_0x88;
     
-        if (local_0x88 != 0) {
-          int32_t atomic_50 = atomic_fetch_sub(&local_0x88->u64_8, 1);
+        if (local_0x88) {
+          int32_t atomic_50 = atomic_fetch_sub(&local_0x88->s32_8, 1);
     
           if (atomic_50 == 1) {
             local_0x88->vfunc_0x0(local_0x88);
@@ -390,7 +424,7 @@ Operação  : 0x73d9962: cmp byte [flag], imm8 ; fn=0x73d98f0..0x73d9adf
     
         uint64_t local_0xa0;
         auto ret_0x3f240e0_54 = call_0x3f240e0(&this->ptr_1f0->u64_300, &local_0xa0);
-        void* prev_c8 = ret_0x3f240e0_54->ptr_0->field_0x0->u64_c8;
+        void* prev_c8 = ret_0x3f240e0_54->ptr_0->ptr_0->u64_c8;
         void* prev_0 = ret_0x3f240e0_54->ptr_0;
         uint64_t local_0x90;
         auto ret_0x890dd0_55 = call_0x890dd0(&local_0x90, this);
@@ -402,13 +436,13 @@ Operação  : 0x73d9962: cmp byte [flag], imm8 ; fn=0x73d98f0..0x73d9adf
         uint64_t local_0xf0 = &sym_0xaa22778 | 0x6ULL;
         auto local_0xe0 = prev_8;
         uint64_t local_0xb0;
-        auto v10 = (*prev_c8)(prev_0, &local_0xb0, &local_0xd8);
-        call_0x73d8390(&this->ptr_1f0->u64_378, v10);
+        auto v11 = (*prev_c8)(prev_0, &local_0xb0, &local_0xd8);
+        call_0x73d8390(&this->ptr_1f0->u64_378, v11);
         call_0x3f225a0(&local_0xb0);
         void* local_0xb8;
     
-        if (local_0xb8 != 0) {
-          int32_t atomic_59 = atomic_fetch_sub(&local_0xb8->u64_8, 1);
+        if (local_0xb8) {
+          int32_t atomic_59 = atomic_fetch_sub(&local_0xb8->s32_8, 1);
     
           if (atomic_59 == 1) {
             local_0xb8->vfunc_0x0(local_0xb8);
@@ -421,31 +455,32 @@ Operação  : 0x73d9962: cmp byte [flag], imm8 ; fn=0x73d98f0..0x73d9adf
         }
     
         if ((local_0xf0 & 0xfffffffffffffff8ULL) != 0) {
-          uint64_t v11 = 0;
+          uint64_t v12 = 0;
     
-          if (((uint8_t)(~((int8_t)(uint8_t)(local_0xf0 & 0xfffffffffffffffcULL) >> 2)) & 0x1) == 0) {
-            v11 = (local_0xf0 & 0xfffffffffffffff8ULL)->u64_18;
+          if ((((local_0xf0 & 0xfffffffffffffffcULL) >> 2) & 1) != 0) {
+            v12 = (local_0xf0 & 0xfffffffffffffff8ULL)->u64_18;
           }
     
           auto mem_6_6 = local_0xf0;
           local_0xf0 = 0;
     
-          if (((int8_t)(uint8_t)mem_6_6 >> 1 & 0x1) != 0) {
-            if (v11 != 0) {
-              (*v11)(&local_0xd8);
+          if (((mem_6_6 >> 1) & 1) != 0) {
+            if (v12 != 0) {
+              (*v12)(&local_0xd8);
             }
           } else {
-            if (v11 != 0) {
-              (*v11)(local_0xd8);
+            if (v12 != 0) {
+              (*v12)(local_0xd8);
             }
     
-            call_0x42b45b0(local_0xd8);
+            uint64_t local_0xe8;
+            call_0x42b45b0(local_0xd8, local_0xe8);
           }
         }
     
         void* local_0x98;
     
-        if (local_0x98 != 0) {
+        if (local_0x98) {
           int32_t atomic_66 = atomic_fetch_sub(&local_0x98->s32_c, 1);
     
           if (atomic_66 == 1) {
@@ -455,8 +490,8 @@ Operação  : 0x73d9962: cmp byte [flag], imm8 ; fn=0x73d98f0..0x73d9adf
     
         void* local_0xa8;
     
-        if (local_0xa8 != 0) {
-          int32_t atomic_68 = atomic_fetch_sub(&local_0xa8->u64_8, 1);
+        if (local_0xa8) {
+          int32_t atomic_68 = atomic_fetch_sub(&local_0xa8->s32_8, 1);
     
           if (atomic_68 == 1) {
             local_0xa8->vfunc_0x0(local_0xa8);
@@ -469,16 +504,14 @@ Operação  : 0x73d9962: cmp byte [flag], imm8 ; fn=0x73d98f0..0x73d9adf
         }
     
         if (FFlagSoundServicePeakLevelEnabled) { // current: true
-          auto ret_0x73e6350_72 = std::shared_ptr::_Decref(this->ptr_1f0);
+          auto ret_0x73e6350_72 = call_0x73e6350(this->ptr_1f0);
     
           if (ret_0x73e6350_72 != 0) {
             local_0x38 = 0;
             auto ret_0x3fa68a0_73 = call_0x3fa68a0(ret_0x73e6350_72, 0xfffffffeULL, &local_0x38);
     
-            if (ret_0x3fa68a0_73 == 0) {
-              if (local_0x38 != 0) {
-                call_0x3fa9e20(local_0x38, 1, 0);
-              }
+            if (ret_0x3fa68a0_73 == 0 && local_0x38 != 0) {
+              call_0x3fa9e20(local_0x38, 1, 0);
             }
           }
         }
@@ -657,7 +690,7 @@ Operação  : 0x73d9962: cmp byte [flag], imm8 ; fn=0x73d98f0..0x73d9adf
     0x73e8d1a | 48 8b 8e f0 01 00 00               | mov rcx, qword ptr [rsi + 0x1f0]
     0x73e8d21 | 48 81 c1 20 03 00 00               | add rcx, 0x320
     0x73e8d28 | 48 8b d0                           | mov rdx, rax
-    0x73e8d2b | e8 60 d6 46 f9                     | call 0x856390 ; std::shared_ptr::_Decref
+    0x73e8d2b | e8 60 d6 46 f9                     | call 0x856390
     0x73e8d30 | 48 8b 5c 24 68                     | mov rbx, qword ptr [rsp + 0x68]
     0x73e8d35 | 48 85 db                           | test rbx, rbx
     0x73e8d38 | 74 2b                              | je 0x73e8d65
@@ -763,7 +796,7 @@ Operação  : 0x73d9962: cmp byte [flag], imm8 ; fn=0x73d98f0..0x73d9adf
     0x73e8e9c | 48 8b 8e f0 01 00 00               | mov rcx, qword ptr [rsi + 0x1f0]
     0x73e8ea3 | 48 81 c1 78 03 00 00               | add rcx, 0x378
     0x73e8eaa | 48 8b d0                           | mov rdx, rax
-    0x73e8ead | e8 de f4 fe ff                     | call 0x73d8390 ; std::shared_ptr::_Decref
+    0x73e8ead | e8 de f4 fe ff                     | call 0x73d8390
     0x73e8eb2 | 90                                 | nop
     0x73e8eb3 | 48 8d 4d b0                        | lea rcx, [rbp - 0x50]
     0x73e8eb7 | e8 e4 96 b3 fc                     | call 0x3f225a0
@@ -852,7 +885,7 @@ Operação  : 0x73d9962: cmp byte [flag], imm8 ; fn=0x73d98f0..0x73d9adf
     0x73e8f9b | 80 3d de a1 cd 06 00               | cmp byte ptr [rip + 0x6cda1de], 0x0 ; FFlagSoundServicePeakLevelEnabled
     0x73e8fa2 | 74 40                              | je 0x73e8fe4
     0x73e8fa4 | 48 8b 8e f0 01 00 00               | mov rcx, qword ptr [rsi + 0x1f0]
-    0x73e8fab | e8 a0 d3 ff ff                     | call 0x73e6350 ; std::shared_ptr::_Decref
+    0x73e8fab | e8 a0 d3 ff ff                     | call 0x73e6350
     0x73e8fb0 | 48 85 c0                           | test rax, rax
     0x73e8fb3 | 74 2f                              | je 0x73e8fe4
     0x73e8fb5 | 4c 89 7c 24 38                     | mov qword ptr [rsp + 0x38], r15
@@ -894,7 +927,7 @@ Operação  : 0x73d9962: cmp byte [flag], imm8 ; fn=0x73d98f0..0x73d9adf
     // FFlag: FFlagAudioLockFreeTimekeeper2(false)
     struct RBX::AudioLock {
       /* +0x4b8 */ uint8_t u8_4b8;
-      /* +0x4c8 */ uint64_t u64_4c8[];
+      /* +0x4c8 */ uint64_t u64_4c8;
       /* +0x4d8 */ uint64_t u64_4d8[];
       /* +0x518 */ uint64_t u64_518;
       /* +0x520 */ uint64_t u64_520;
@@ -910,6 +943,7 @@ Operação  : 0x73d9962: cmp byte [flag], imm8 ; fn=0x73d98f0..0x73d9adf
         uint64_t local_0x50;
         call_0x815740(&local_0x50);
         uint8_t v1 = this->u8_4b8;
+        void* v2 = &local_0x50;
     
         if ((this->u8_4b8 & 0x2) != 0) {
           int32_t i_eax = this->u8_4b8;
@@ -920,22 +954,28 @@ Operação  : 0x73d9962: cmp byte [flag], imm8 ; fn=0x73d98f0..0x73d9adf
           }
     
           v1 = i_ecx;
+          v2 = i_ecx;
         }
     
-        local_0x50 = this->u64_4c8[(v1 & 0x1 ^ 0x1) * 3 * 8];
-        uint64_t local_0x60 = this->u64_4d8[(v1 & 0x1 ^ 0x1) * 3];
-        auto ret_0x3c4ea10_6 = call_0x3c4ea10();
+        int64_t idx_1 = (v1 & 0x1 ^ 0x1) * 3;
+        auto v3 = (uint8_t*)this + (idx_1 * 8 + 0x4c8);
+        local_0x50 = *(uint32_t*)v3;
+        uint64_t local_0x60 = std::bit_cast<double>(this->u64_4d8[idx_1]);
+        auto ret_0x3c4ea10_6 = call_0x3c4ea10(v2);
+        int64_t idx_2 = local_0x60 - *(uint32_t*)v3 + ret_0x3c4ea10_6;
+        int64_t local_0x58 = *(uint32_t*)v3;
     
         if (local_0x38 == 0) {
           auto ret_0x42b4530_7 = call_0x42b4530(24);
-          int64_t v2 = ret_0x42b4530_7;
+          int64_t v4 = ret_0x42b4530_7;
+          local_0x58 = *(uint32_t*)v3;
     
           if (ret_0x42b4530_7 != 0) {
-            int64_t local_0x58 = this->u64_4c8[(v1 & 0x1 ^ 0x1) * 3 * 8];
+            local_0x58 = *(uint32_t*)v3;
             memcpy(&ret_0x42b4530_7->u64_0, &local_0x50, 16);
             ret_0x42b4530_7->u64_10 = local_0x60;
           } else {
-            v2 = 0;
+            v4 = 0;
           }
     
           void* prev_0 = local_0x30->u64_0;
@@ -943,12 +983,12 @@ Operação  : 0x73d9962: cmp byte [flag], imm8 ; fn=0x73d98f0..0x73d9adf
           uint64_t local_0x90;
     
           if (local_0x30 != &local_0x90) {
-            local_0x30->u64_0 = v2;
-          } else if (v2 != 0) {
-            call_0x42b45a0(v2);
+            local_0x30->u64_0 = v4;
+          } else if (v4 != 0) {
+            call_0x42b45a0(v4);
           }
     
-          if (prev_0 != 0) {
+          if (prev_0) {
             call_0x42b45a0(prev_0);
           }
         }
@@ -959,7 +999,7 @@ Operação  : 0x73d9962: cmp byte [flag], imm8 ; fn=0x73d98f0..0x73d9adf
           call_0x33e5b20(local_0x40);
         }
     
-        return local_0x60 - this->u64_4c8[(v1 & 0x1 ^ 0x1) * 3 * 8] + ret_0x3c4ea10_6;
+        return idx_2;
       }
     
       call_0x33e5a80(&this->u64_4a8);
@@ -984,7 +1024,7 @@ Operação  : 0x73d9962: cmp byte [flag], imm8 ; fn=0x73d98f0..0x73d9adf
     0x73e69ad | c6 44 24 48 01                     | mov byte ptr [rsp + 0x48], 0x1
     0x73e69b2 | e8 c9 f0 ff fb                     | call 0x33e5a80
     0x73e69b7 | 48 8d 4c 24 50                     | lea rcx, [rsp + 0x50]
-    0x73e69bc | e8 7f ed 42 f9                     | call 0x815740 ; Luau::AstAttr::fn_0x815740
+    0x73e69bc | e8 7f ed 42 f9                     | call 0x815740
     0x73e69c1 | 0f b6 03                           | movzx eax, byte ptr [rbx]
     0x73e69c4 | a8 02                              | test al, 0x2
     0x73e69c6 | 74 1c                              | je 0x73e69e4
@@ -1052,7 +1092,7 @@ Operação  : 0x73d9962: cmp byte [flag], imm8 ; fn=0x73d98f0..0x73d9adf
     0x73e6a89 | e8 12 db ec fc                     | call 0x42b45a0
     L_0x73e6a8e:
     0x73e6a8e | 48 8d 4c 24 50                     | lea rcx, [rsp + 0x50]
-    0x73e6a93 | e8 a8 a1 43 f9                     | call 0x820c40 ; TypedPropertyDescriptor::GetSet::fn_0x820c40
+    0x73e6a93 | e8 a8 a1 43 f9                     | call 0x820c40
     0x73e6a98 | 90                                 | nop
     0x73e6a99 | 80 7c 24 48 00                     | cmp byte ptr [rsp + 0x48], 0x0
     0x73e6a9e | 74 0b                              | je 0x73e6aab
@@ -1094,11 +1134,11 @@ Operação  : 0x73d9962: cmp byte [flag], imm8 ; fn=0x73d98f0..0x73d9adf
 
 [Co-Flags na mesma função]
   * FFlagSoundServicePeakLevelEnabled = true (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagSoundServicePeakLevelEnabled.txt
-  * DFIntAudioMaxAssetDeletionsPerFrame = 10 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAudioMaxAssetDeletionsPerFrame.txt
+  * DFIntAudioMaxAssetDeletionsPerFrame = 10 (default, atual = 50) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAudioMaxAssetDeletionsPerFrame.txt
   * DFIntListenerFramesToAverage = 5 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntListenerFramesToAverage.txt
-  * DFIntSoundTunableTelemetryReportingPeriod = 30 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntSoundTunableTelemetryReportingPeriod.txt
-  * DFIntProjectedMaxBytesUsedForSoundsMB = 10 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntProjectedMaxBytesUsedForSoundsMB.txt
+  * DFIntSoundTunableTelemetryReportingPeriod = 30 (default, atual = 86400) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntSoundTunableTelemetryReportingPeriod.txt
+  * DFIntProjectedMaxBytesUsedForSoundsMB = 10 (default, atual = 128) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntProjectedMaxBytesUsedForSoundsMB.txt
   * FFlagAudioDeviceInputAddedApiEnabled = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagAudioDeviceInputAddedApiEnabled.txt
   * DFIntMaxSoundProjectionForHarmony = 100 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntMaxSoundProjectionForHarmony.txt
-  * DFIntMinSoundTunableCacheSize = 50 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntMinSoundTunableCacheSize.txt
+  * DFIntMinSoundTunableCacheSize = 50 (default, atual = 1024) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntMinSoundTunableCacheSize.txt
   * FFlagSoundJoinMemoryFixes = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagSoundJoinMemoryFixes.txt

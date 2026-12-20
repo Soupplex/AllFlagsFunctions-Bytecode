@@ -9,6 +9,7 @@ Operação  : 0x4fe9a64: mov/math reg, [flag] ; fn=0x4fe99d0..0x4fe9af0
     Classe  : RBX::CreatorConfigProviderReportingJob (RTTI Resolvido)
     Padrão  : DFIntCreatorConfigProviderReportJitterMilliseconds = 180000 (default) [int, mode=2]
     Papel   : Parâmetro de configuração lido diretamente pela rotina
+    Fórmula : call_0x4fef2b0(CreatorConfigProviderReportPeriodMilliseconds, CreatorConfigProviderReportJitterMilliseconds)
     Altera  : this->ptr_0, this->u64_1b0, this->u64_1b8, this->creatorConfigProviderReportPeriodMilliseconds_0x1c0
   
   === [Contexto do Chamador (Parent Caller Stack Trace & RCX/RDX)] ===
@@ -20,6 +21,7 @@ Operação  : 0x4fe9a64: mov/math reg, [flag] ; fn=0x4fe99d0..0x4fe9af0
     [Child @0x4fef2b0] Fórmula : CreatorConfigProviderReportJitterMilliseconds <= 0
     [Child @0x4fef2b0] Fórmula : call_0x164edc0(&local_0x20, min(CreatorConfigProviderReportJitterMilliseconds, param_1) + 1)
     [XREF #2 @0x4ff81a0] Classe  : RBX::CreatorConfigProviderReportingJob (RTTI Resolvido)
+    [XREF #2 @0x4ff81a0] Fórmula : call_0x4fef2b0(CreatorConfigProviderReportPeriodMilliseconds, CreatorConfigProviderReportJitterMilliseconds)
     [XREF #2 @0x4ff81a0] Altera  : this->creatorConfigProviderReportPeriodMilliseconds_0x1c0
   
   === [Decompilacao C++ da Funcao 0x4fe99d0..0x4fe9af0] ===
@@ -44,38 +46,38 @@ Operação  : 0x4fe9a64: mov/math reg, [flag] ; fn=0x4fe99d0..0x4fe9af0
       this->u64_1b0 = 0;
       this->u64_1b8 = 0;
     
-      if (param_2->ptr_8 != 0) {
+      if (param_2->ptr_8) {
         this->u64_1b0 = param_2->u64_0;
         this->u64_1b8 = param_2->ptr_8;
-        param_2->ptr_8->s32_c++;
+        atomic_fetch_add(&param_2->ptr_8->s32_c, 1);
       }
     
-      this->creatorConfigProviderReportPeriodMilliseconds_0x1c0 = call_0x4fef2b0();
+      this->creatorConfigProviderReportPeriodMilliseconds_0x1c0 = call_0x4fef2b0(DFIntCreatorConfigProviderReportPeriodMilliseconds, DFIntCreatorConfigProviderReportJitterMilliseconds);
     
-      if (param_2->ptr_8 != 0) {
-        int32_t atomic_3 = atomic_fetch_sub(&param_2->ptr_8->u64_8, 1);
+      if (param_2->ptr_8) {
+        int32_t atomic_3 = atomic_fetch_sub(&param_2->ptr_8->s32_8, 1);
     
         if (atomic_3 == 1) {
           void* prev_0x8_3 = param_2->ptr_8;
-          param_2->ptr_8->vfunc_0x0(prev_0x8_3);
-          int32_t atomic_5 = atomic_fetch_sub(&param_2->ptr_8->s32_c, 1);
+          prev_0x8_3->vfunc_0x0(prev_0x8_3);
+          int32_t atomic_5 = atomic_fetch_sub(&prev_0x8_3->s32_c, 1);
     
           if (atomic_5 == 1) {
-            param_2->ptr_8->vfunc_0x8(prev_0x8_3);
+            prev_0x8_3->vfunc_0x8(prev_0x8_3);
           }
         }
       }
     
-      if (param_3->ptr_8 != 0) {
-        int32_t atomic_7 = atomic_fetch_sub(&param_3->ptr_8->u64_8, 1);
+      if (param_3->ptr_8) {
+        int32_t atomic_7 = atomic_fetch_sub(&param_3->ptr_8->s32_8, 1);
     
         if (atomic_7 == 1) {
           void* prev_0x8_4 = param_3->ptr_8;
-          param_3->ptr_8->vfunc_0x0(prev_0x8_4);
-          int32_t atomic_9 = atomic_fetch_sub(&param_3->ptr_8->s32_c, 1);
+          prev_0x8_4->vfunc_0x0(prev_0x8_4);
+          int32_t atomic_9 = atomic_fetch_sub(&prev_0x8_4->s32_c, 1);
     
           if (atomic_9 == 1) {
-            param_3->ptr_8->vfunc_0x8(prev_0x8_4);
+            prev_0x8_4->vfunc_0x8(prev_0x8_4);
           }
         }
       }
@@ -182,12 +184,12 @@ Operação  : 0x4fe9a64: mov/math reg, [flag] ; fn=0x4fe99d0..0x4fe9af0
         uint64_t local_0x44 = ret_0x8b2614d_1;
         uint64_t i_eax = ret_0x8b2614d_1;
         int32_t i_edx = 1;
-        do { // L_0x4fef300
+        do {
           (*(uint32_t*)((uint8_t*)&local_0x44 + i_edx * 4)) = ((uint32_t)i_eax >> 30 ^ i_eax) * 1812433253 + i_edx;
           int32_t prev_i_edx_1 = i_edx;
           i_edx++;
           i_eax = ((uint32_t)i_eax >> 30 ^ i_eax) * 1812433253 + prev_i_edx_1;
-        } while (i_edx < 624); // loop -> L_0x4fef300
+        } while (i_edx < 624);
     
         uint64_t local_0x40 = 624;
         auto local_0x20 = &local_0x40;
@@ -261,45 +263,74 @@ Operação  : 0x4fe9a64: mov/math reg, [flag] ; fn=0x4fe99d0..0x4fe9af0
     };
     
     bool RBX::CreatorConfigProviderReportingJob::func_0x4ff8090(RBX::CreatorConfigProviderReportingJob* this, void* param_2) {
-      if (DFIntCreatorConfigProviderReportPeriodMilliseconds > 0) {
-        double v1 = (double)std::max(1.0f, (float)this->creatorConfigProviderReportPeriodMilliseconds_0x1c0 / 1000.0f);
-        auto ret_0x48e4900_1 = call_0x48e4900(this, param_2->u64_8, 1.0 / v1, 1.0f, 1.0f);
+      auto v1 = DFIntCreatorConfigProviderReportPeriodMilliseconds;
+    
+      if (v1 > 0) {
+        double v2 = (double)std::max(1.0f, (float)this->creatorConfigProviderReportPeriodMilliseconds_0x1c0 / 1000.0f);
+        auto ret_0x48e4900_1 = call_0x48e4900(this, param_2->u64_8, 1.0 / v2, 1.0f, 1.0f);
+        float local_0x70;
+        float local_0x78;
     
         if (ret_0x48e4900_1 >= 1.0) {
           uint64_t local_0x30 = 0;
           void* local_0x38 = 0;
-          void* v2;
           void* v3;
+          void* v4;
+          float mem_1_1;
+          int32_t atomic_5;
+          int32_t atomic_3;
+          int64_t ret_0x4fef2b0_7;
+          auto v5 = DFIntCreatorConfigProviderReportJitterMilliseconds;
     
-          if (this->ptr_1b8 != 0 && this->ptr_1b8->u64_8 != 0) {
+          if (this->ptr_1b8 && this->ptr_1b8->u64_8 != 0) {
             int32_t i_eax = this->ptr_1b8->u64_8;
-            do { // L_0x4ff8140
+            do {
               if (atomic_cas(&this->ptr_1b8->u64_8, i_eax, i_eax + 1)) {
                 local_0x30 = this->u64_1b0;
                 local_0x38 = this->ptr_1b8;
-                v2 = this->u64_1b0;
-                v3 = this->ptr_1b8;
-                break;
+                v3 = this->u64_1b0;
+                v4 = this->ptr_1b8;
+    
+                if (v3) {
+                  v3->vfunc_0x18();
+                }
+    
+                if (v4) {
+                  atomic_3 = atomic_fetch_sub(&v4->s32_8, 1);
+    
+                  if (atomic_3 == 1) {
+                    local_0x38->vfunc_0x0(local_0x38);
+                    atomic_5 = atomic_fetch_sub(&local_0x38->s32_c, 1);
+    
+                    if (atomic_5 == 1) {
+                    local_0x38->vfunc_0x8();
+                    }
+                  }
+                }
+    
+                ret_0x4fef2b0_7 = call_0x4fef2b0(v1, v5);
+                mem_1_1 = this->creatorConfigProviderReportPeriodMilliseconds_0x1c0;
+                this->creatorConfigProviderReportPeriodMilliseconds_0x1c0 = ret_0x4fef2b0_7;
+                local_0x70 = 1.0f;
+                local_0x78 = (float)mem_1_1 / 1000.0f;
+                return true;
               }
-            } while (i_eax != 0); // loop -> L_0x4ff8140
-    
-            v2 = local_0x30;
-            v3 = local_0x38;
-          } else {
-            v2 = local_0x30;
-            v3 = local_0x38;
+            } while (i_eax != 0);
           }
     
-          if (v2 != 0) {
-            v2->vfunc_0x18();
+          v3 = local_0x30;
+          v4 = local_0x38;
+    
+          if (v3) {
+            v3->vfunc_0x18();
           }
     
-          if (v3 != 0) {
-            int32_t atomic_3 = atomic_fetch_sub(&v3->u64_8, 1);
+          if (v4) {
+            atomic_3 = atomic_fetch_sub(&v4->s32_8, 1);
     
             if (atomic_3 == 1) {
               local_0x38->vfunc_0x0(local_0x38);
-              int32_t atomic_5 = atomic_fetch_sub(&local_0x38->s32_c, 1);
+              atomic_5 = atomic_fetch_sub(&local_0x38->s32_c, 1);
     
               if (atomic_5 == 1) {
                 local_0x38->vfunc_0x8();
@@ -307,7 +338,14 @@ Operação  : 0x4fe9a64: mov/math reg, [flag] ; fn=0x4fe99d0..0x4fe9af0
             }
           }
     
-          this->creatorConfigProviderReportPeriodMilliseconds_0x1c0 = call_0x4fef2b0();
+          ret_0x4fef2b0_7 = call_0x4fef2b0(v1, v5);
+          mem_1_1 = this->creatorConfigProviderReportPeriodMilliseconds_0x1c0;
+          this->creatorConfigProviderReportPeriodMilliseconds_0x1c0 = ret_0x4fef2b0_7;
+          local_0x70 = 1.0f;
+          local_0x78 = (float)mem_1_1 / 1000.0f;
+        } else {
+          local_0x70 = 1.0f;
+          local_0x78 = (float)this->creatorConfigProviderReportPeriodMilliseconds_0x1c0 / 1000.0f;
         }
       }
     
@@ -404,7 +442,7 @@ Operação  : 0x4fe9a64: mov/math reg, [flag] ; fn=0x4fe99d0..0x4fe9af0
     0x4ff81d8 | 48 89 4c 24 30                     | mov qword ptr [rsp + 0x30], rcx
     0x4ff81dd | 48 8b 9e b8 01 00 00               | mov rbx, qword ptr [rsi + 0x1b8]
     0x4ff81e4 | 48 89 5c 24 38                     | mov qword ptr [rsp + 0x38], rbx
-    0x4ff81e9 | e9 6e ff ff ff                     | jmp 0x4ff815c ; std::shared_ptr::_Decref
+    0x4ff81e9 | e9 6e ff ff ff                     | jmp 0x4ff815c
   
   === [Estrutura RTTI & VTable da Classe (RBX::CreatorConfigProviderReportingJob)] ===
     VTable  : 0xa5b6610 (offset +0x0, 9 slots virtuais)

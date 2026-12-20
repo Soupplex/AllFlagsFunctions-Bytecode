@@ -7,10 +7,11 @@ Operação  : 0x94fdcf2: mov/math reg, [flag] ; fn=0x94fdc00..0x94fdec6
 [Disassembly .text]
   === [Resumo do Efeito da FFlag no Engine (RBX::WaitGet)] ===
     Classe  : RBX::WaitGet (Inferido)
-    Padrão  : DFIntWaitGetInQueueTime = 200 (default) [int, mode=2]
+    Padrão  : DFIntWaitGetInQueueTime = 200 (default, atual = 1) [int, mode=2]
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
     Fórmula : WaitGetInQueueTime <= 0
     Fórmula : v_rdi_2 >= 0x7fffffffffffffff - WaitGetInQueueTime * 1000000
+    Fórmula : v_rdi_2 + WaitGetInQueueTime * 1000000
     Altera  : this->s32_28
   
   === [Decompilacao C++ da Funcao 0x94fdc00..0x94fdec6] ===
@@ -33,7 +34,7 @@ Operação  : 0x94fdcf2: mov/math reg, [flag] ; fn=0x94fdc00..0x94fdec6
         uint64_t local_0x58;
         uint64_t local_0x50;
     
-        if ((uint8_t)FLogDataStore >= 6 && (uint8_t)((uint64_t)FLogDataStore >> 8) >= 3) {
+        if (FLog::ShouldLog(FLogDataStore, 6, 3)) {
           local_0x50 = FLogDataStore;
           local_0x58 = *(uint32_t*)((uint8_t*)&FLogDataStore + 0x8);
           local_0x54 = *(uint32_t*)((uint8_t*)&FLogDataStore + 0x4);
@@ -41,10 +42,10 @@ Operação  : 0x94fdcf2: mov/math reg, [flag] ; fn=0x94fdc00..0x94fdec6
           call_0x42be260(&local_0x50, "[FLog::DataStore] RequestDataInQueue::afterRequest type:%i outstanding:%i", param_5, this->s32_28, 0);
         }
     
-        if ((param_4->u64_18 & 0xfffffffffffffffcULL & 0xfffffffffffffff8ULL) != 0) {
+        if ((param_4->u64_18 & 0xfffffffffffffff8ULL) != 0) {
           void* v1 = param_4;
     
-          if (((int8_t)(uint8_t)param_4->u64_18 >> 1 & 0x1) == 0) {
+          if (((param_4->u64_18 >> 1) & 1) == 0) {
             v1 = param_4->u64_0;
           }
     
@@ -59,23 +60,22 @@ Operação  : 0x94fdcf2: mov/math reg, [flag] ; fn=0x94fdc00..0x94fdec6
               v2 = ret_0x8b25c4c_7 * 100;
             } else {
               int64_t idx_1 = ret_0x8b25c4c_7 % ret_0x8b25c52_6 * 1000000000 / ret_0x8b25c52_6;
-              v2 = idx_1 + ret_0x8b25c4c_7 / ret_0x8b25c52_6 * 1000000000;
+              int64_t idx_2 = idx_1 + ret_0x8b25c4c_7 / ret_0x8b25c52_6 * 1000000000;
+              v2 = idx_2;
             }
     
             uint64_t v3 = v2;
     
             if (DFIntWaitGetInQueueTime > 0) {
               if (v2 < 0x7fffffffffffffff - DFIntWaitGetInQueueTime * 1000000) { // 200000000
-                v3 = v2 + DFIntWaitGetInQueueTime * 1000000; // 200000000
+                int64_t idx_3 = v2 + DFIntWaitGetInQueueTime * 1000000; // 200000000
+                v3 = idx_3;
               } else {
                 v3 = 0x7fffffffffffffff;
               }
             }
     
-            int64_t local_0x40 = param_4;
-            void* local_0x30 = &this->u64_10;
-            uint8_t local_0x38 = 1;
-            do { // L_0x94fdd76
+            do {
               auto ret_0x8b25c52_8 = MSVCP140!_Query_perf_frequency();
               auto ret_0x8b25c4c_9 = MSVCP140!_Query_perf_counter();
               int64_t v4;
@@ -83,34 +83,37 @@ Operação  : 0x94fdcf2: mov/math reg, [flag] ; fn=0x94fdc00..0x94fdec6
               if (ret_0x8b25c52_8 == 10000000) {
                 v4 = ret_0x8b25c4c_9 * 100;
               } else {
-                int64_t idx_2 = ret_0x8b25c4c_9 % ret_0x8b25c52_8 * 1000000000 / ret_0x8b25c52_8;
-                v4 = idx_2 + ret_0x8b25c4c_9 / ret_0x8b25c52_8 * 1000000000;
+                int64_t idx_4 = ret_0x8b25c4c_9 % ret_0x8b25c52_8 * 1000000000 / ret_0x8b25c52_8;
+                int64_t idx_5 = idx_4 + ret_0x8b25c4c_9 / ret_0x8b25c52_8 * 1000000000;
+                v4 = idx_5;
               }
     
               if (v4 >= v3) break;
               auto ret_0x8b25b7c_13 = MSVCP140!_Xtime_get_ticks();
-              int64_t v5 = ret_0x8b25b7c_13 * 100 + 0x311cdad160000;
+              int64_t idx_6 = ret_0x8b25b7c_13 * 100 + 0x311cdad160000;
+              int64_t v5 = idx_6;
     
               if ((double)(v3 - v4) <= 8.64e+14) {
-                v5 = ret_0x8b25b7c_13 * 100 + (v3 - v4);
+                int64_t idx_7 = ret_0x8b25b7c_13 * 100 + (v3 - v4);
+                v5 = idx_7;
               }
     
               int64_t v6 = (double)(v3 - v4) <= 8.64e+14 ? v3 - v4 + ret_0x8b25b7c_13 * 100 : ret_0x8b25b7c_13 * 100 + 0x311cdad160000;
               local_0x50 = v6 / 1000000000;
               local_0x58 = v5 - (v6 / 1000000000) * 1000000000;
-              MSVCP140!_Thrd_sleep(&local_0x50, v6 / 1000000000, v5 - (v6 / 1000000000) * 1000000000, (double)(v3 - v4) > 8.64e+14);
-            } while (true); // loop -> L_0x94fdd76
+              MSVCP140!_Thrd_sleep(&local_0x50);
+            } while (true);
           }
     
           this->s32_28--;
     
           if (this->u64_18 == 0) {
-            if ((uint8_t)FLogDataStore >= 6 && (uint8_t)((uint64_t)FLogDataStore >> 8) >= 3) {
+            if (FLog::ShouldLog(FLogDataStore, 6, 3)) {
               local_0x50 = FLogDataStore;
-              local_0x58 = *(uint32_t*)((uint8_t*)&FLogDataStore + 0x8);
               local_0x54 = *(uint32_t*)((uint8_t*)&FLogDataStore + 0x4);
+              local_0x58 = *(uint32_t*)((uint8_t*)&FLogDataStore + 0x8);
               local_0x5c = *(uint32_t*)((uint8_t*)&FLogDataStore + 0xc);
-              call_0x42be2a0(&local_0x50);
+              call_0x42be2a0(&local_0x50, "[FLog::DataStore] RequestDataInQueue::processAfterRequested waitEvent null", 0);
             }
           } else if (this->s32_28 == 0) {
             call_0x354c990(this->u64_18);
@@ -339,7 +342,7 @@ Operação  : 0x94fdcf2: mov/math reg, [flag] ; fn=0x94fdc00..0x94fdec6
   * DFIntUserRestrictionsErrorsPerMyriad = 1000 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntUserRestrictionsErrorsPerMyriad.txt
   * DFLogDynFloodChecker = 0 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFLogDynFloodChecker.txt
   * DFIntDataRequestInQueueTime = 10 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntDataRequestInQueueTime.txt
-  * DFLogSpeechToText = 6 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFLogSpeechToText.txt
+  * DFLogSpeechToText = 6 (default, atual = 0) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFLogSpeechToText.txt
   * DFFlagDebugEnableSpeechToTextMock = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagDebugEnableSpeechToTextMock.txt
   * DFFlagDebugEnableSpeechToTextMockVADCheck = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagDebugEnableSpeechToTextMockVADCheck.txt
   * DFFlagDebugSpeechToTextMockEmptyText = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagDebugSpeechToTextMockEmptyText.txt

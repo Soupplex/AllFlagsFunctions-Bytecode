@@ -9,14 +9,13 @@ Operação  : 0x3467ff0: mov/math reg, [flag] ; fn=0x3467f80..0x34680ea
     Classe  : RBX::AnalyticsMax (Inferido)
     Padrão  : DFIntAnalyticsMaxSendWaitTimeMs = 1500 (default) [int, mode=2]
     Papel   : Parâmetro de configuração lido diretamente pela rotina
-    Fórmula : call_0x3464370(&local_0x40, AnalyticsMaxSendWaitTimeMs * 1000000 + v_rax_1)
-    Fórmula : call_0x3464370(&local_0x50, AnalyticsMaxSendWaitTimeMs * 1000000 + v_rax_1)
+    Fórmula : AnalyticsMaxSendWaitTimeMs * 1000000 + v_rax_1
   
   === [Contexto do Chamador (Parent Caller Stack Trace & RCX/RDX)] ===
     Caller @0x3465f6a (in fn_0x3465f40): call 0x3467f80  [rcx = rcx (this), arg2 = rdx/xmm1 (param_2)]
     Caller @0x3465ffa (in fn_0x3465fd0): call 0x3467f80  [rcx = rcx (this), arg2 = rdx/xmm1 (param_2)]
     [XREF #2 @0x34745ff] Classe  : RBX::AnalyticsDeferred (Inferido)
-    [XREF #2 @0x34745ff] Fórmula : (DFIntAnalyticsMaxSendWaitTimeMs * 1000000 + v1 - v5) / 1000
+    [XREF #2 @0x34745ff] Fórmula : (DFIntAnalyticsMaxSendWaitTimeMs * 1000000 + v3 - v5) / 1000
   
   === [Decompilacao C++ da Funcao 0x3467f80..0x34680ea] ===
     // FFlag: DFIntAnalyticsMaxSendWaitTimeMs(1500)
@@ -26,12 +25,12 @@ Operação  : 0x3467ff0: mov/math reg, [flag] ; fn=0x3467f80..0x34680ea
     };
     
     void RBX::AnalyticsMax::func_0x3467f80(RBX::AnalyticsMax* this, int64_t param_2) {
-      if ((uint8_t)DFLogAnalyticsDeferredEphemeralReportingDiagnostic >= 6 && (uint8_t)((uint64_t)DFLogAnalyticsDeferredEphemeralReportingDiagnostic >> 8) >= 3) {
+      if (FLog::ShouldLog(DFLogAnalyticsDeferredEphemeralReportingDiagnostic, 6, 3)) {
         auto local_0x30 = DFLogAnalyticsDeferredEphemeralReportingDiagnostic;
         auto local_0x34 = *(uint32_t*)((uint8_t*)&DFLogAnalyticsDeferredEphemeralReportingDiagnostic + 0x4);
         auto local_0x38 = *(uint32_t*)((uint8_t*)&DFLogAnalyticsDeferredEphemeralReportingDiagnostic + 0x8);
         auto local_0x3c = *(uint32_t*)((uint8_t*)&DFLogAnalyticsDeferredEphemeralReportingDiagnostic + 0xc);
-        call_0x42be2a0(&local_0x30);
+        call_0x42be2a0(&local_0x30, "[DFLog::AnalyticsDeferredEphemeralReportingDiagnostic] Send now, blocking = %d", (uint8_t)param_2);
       }
     
       uint64_t local_0x20 = this->u64_0;
@@ -48,24 +47,27 @@ Operação  : 0x3467ff0: mov/math reg, [flag] ; fn=0x3467f80..0x34680ea
         if (ret_0x8b25c52_4 == 10000000) {
           v1 = ret_0x8b25c4c_5 * 100;
         } else {
-          v1 = ret_0x8b25c4c_5 % ret_0x8b25c52_4 * 1000000000 / ret_0x8b25c52_4 + ret_0x8b25c4c_5 / ret_0x8b25c52_4 * 1000000000;
+          int64_t idx_1 = ret_0x8b25c4c_5 % ret_0x8b25c52_4 * 1000000000 / ret_0x8b25c52_4 + ret_0x8b25c4c_5 / ret_0x8b25c52_4 * 1000000000;
+          v1 = idx_1;
         }
     
+        int64_t idx_2 = DFIntAnalyticsMaxSendWaitTimeMs * 1000000 + v1; // 1500000000
+    
         if (local_0x40 != 0) {
-          call_0x3464370(&local_0x40, DFIntAnalyticsMaxSendWaitTimeMs * 1000000 + v1); // 1500000000
+          call_0x3464370(&local_0x40, idx_2);
         }
     
         uint64_t local_0x50;
     
         if (local_0x50 != 0) {
-          call_0x3464370(&local_0x50, DFIntAnalyticsMaxSendWaitTimeMs * 1000000 + v1); // 1500000000
+          call_0x3464370(&local_0x50, idx_2);
         }
       }
     
       void* local_0x58;
     
-      if (local_0x58 != 0) {
-        int32_t atomic_8 = atomic_fetch_sub(&local_0x58->u64_8, 1);
+      if (local_0x58) {
+        int32_t atomic_8 = atomic_fetch_sub(&local_0x58->s32_8, 1);
     
         if (atomic_8 == 1) {
           local_0x58->vfunc_0x0(local_0x58);
@@ -79,8 +81,8 @@ Operação  : 0x3467ff0: mov/math reg, [flag] ; fn=0x3467f80..0x34680ea
     
       void* local_0x48;
     
-      if (local_0x48 != 0) {
-        int32_t atomic_12 = atomic_fetch_sub(&local_0x48->u64_8, 1);
+      if (local_0x48) {
+        int32_t atomic_12 = atomic_fetch_sub(&local_0x48->s32_8, 1);
     
         if (atomic_12 == 1) {
           local_0x48->vfunc_0x0(local_0x48);
@@ -228,7 +230,7 @@ Operação  : 0x3467ff0: mov/math reg, [flag] ; fn=0x3467f80..0x34680ea
       }
     
       uint64_t local_0x50 = 0;
-      auto ret_0x42b4530_1 = call_0x42b4530(56, param_2, param_3, param_4, 0, 0, 0);
+      auto ret_0x42b4530_1 = call_0x42b4530(56);
       ret_0x42b4530_1->u64_0 = ret_0x42b4530_1;
       ret_0x42b4530_1->u64_8 = ret_0x42b4530_1;
       uint64_t local_0x48 = ret_0x42b4530_1;
@@ -239,9 +241,9 @@ Operação  : 0x3467ff0: mov/math reg, [flag] ; fn=0x3467f80..0x34680ea
       uint64_t local_0x40 = global_0x9e0e570;
       call_0x81c150(&local_0x58, 16, ret_0x42b4530_1);
     
-      if (&param_3->ptr_0->u64_50 != &local_0x40) {
-        void* prev_50 = param_3->ptr_0->u64_50;
-        param_3->ptr_0->u64_50 = local_0x40;
+      if (&param_3->ptr_0->s32_50 != &local_0x40) {
+        auto prev_50 = param_3->ptr_0->s32_50;
+        param_3->ptr_0->s32_50 = local_0x40;
         local_0x40 = prev_50;
         void* prev_58 = param_3->ptr_0->u64_58;
         param_3->ptr_0->u64_58 = local_0x48;
@@ -271,55 +273,54 @@ Operação  : 0x3467ff0: mov/math reg, [flag] ; fn=0x3467f80..0x34680ea
       call_0x33e5b20(param_2->u64_0);
       param_2->u8_8 = 0;
       call_0x34680f0(this, &local_0x20, &local_0x40, (uint8_t)param_4);
+      int64_t idx_1 = ((int64_t)(local_0x60 - local_0x58) >> 3) * 8;
       void* v1 = local_0x58;
+      int64_t v2 = idx_1;
     
-      if (((int64_t)(local_0x60 - local_0x58) >> 3) * 8 >= 4096) {
+      if (idx_1 >= 4096) {
         if (local_0x58 - local_0x58->field_m0x8 < 8 || local_0x58 - local_0x58->field_m0x8 > 39) {
-          api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn(local_0x58->field_m0x8, ((int64_t)(local_0x60 - local_0x58) >> 3) * 8 + 0x27);
+          api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
+          return; // noreturn
         } else {
           v1 = local_0x58->field_m0x8;
+          v2 = idx_1 + 0x27;
         }
       }
     
-      call_0x42b45a0(v1);
-      call_0x86a410(&local_0x48, local_0x48);
-      call_0x42b45a0(local_0x48);
+      call_0x42b45a0(v1, v2);
+      std::_Deallocate(&local_0x48, local_0x48);
+      call_0x42b45a0(local_0x48, 56);
     
-      if (local_0x20 != 0) {
+      if (local_0x20) {
         uint8_t* i_ebx = local_0x20;
-        int64_t v2;
-        uint64_t v3;
-        void* v4 = local_0x20;
-        void* v5 = local_0x20;
     
         if (local_0x20 != local_0x28) {
-          int64_t idx_1;
-          do { // L_0x3468da1
-            i_ebx->~basic_string();
-            goto L_0x3468dd7;
-          }
+          do {
+            (uint64_t)i_ebx->~basic_string();
+            i_ebx->u64_10 = 0;
+            i_ebx->u64_18 = 15;
+            i_ebx->u64_0 = 0;
+            i_ebx += 0x28;
+          } while (i_ebx != local_0x28);
+        }
     
-          call_0x42b45a0(v5);
-          return this;
-        } while (i_ebx != local_0x28); // loop -> L_0x3468da1
+        int64_t idx_3 = (local_0x30 - local_0x20) / 40;
+        uint64_t v3 = idx_3 * 5 << 3;
+        void* v4 = local_0x20;
     
-        idx_1 = (local_0x30 - local_0x20) / 40;
-    
-        if (idx_1 * 5 << 3 >= 4096) {
+        if (idx_3 * 5 << 3 >= 4096) {
           if (local_0x20 - local_0x20->field_m0x8 < 8 || local_0x20 - local_0x20->field_m0x8 > 39) {
-            v2 = local_0x30 - local_0x20;
-            v3 = (idx_1 * 5 << 3) + 0x27;
-            v4 = local_0x20->field_m0x8;
-            goto L_0x3468e3a;
+            api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
+            return; // noreturn
           } else {
-            v5 = local_0x20->field_m0x8;
+            v3 = (idx_3 * 5 << 3) + 0x27;
+            v4 = local_0x20->field_m0x8;
           }
         }
-      } else {
-        goto L_0x3468def;
+    
+        call_0x42b45a0(v4, v3);
       }
     
-      call_0x42b45a0(v5);
       return this;
     }
   
@@ -442,7 +443,7 @@ Operação  : 0x3467ff0: mov/math reg, [flag] ; fn=0x3467f80..0x34680ea
     0x3468d67 | e8 34 b8 e4 00                     | call 0x42b45a0
     0x3468d6c | 48 8b 55 c8                        | mov rdx, qword ptr [rbp - 0x38]
     0x3468d70 | 48 8d 4d c8                        | lea rcx, [rbp - 0x38]
-    0x3468d74 | e8 97 16 40 fd                     | call 0x86a410
+    0x3468d74 | e8 97 16 40 fd                     | call 0x86a410 ; std::_Deallocate
     0x3468d79 | ba 38 00 00 00                     | mov edx, 0x38
     0x3468d7e | 48 8b 4d c8                        | mov rcx, qword ptr [rbp - 0x38]
     0x3468d82 | e8 19 b8 e4 00                     | call 0x42b45a0
@@ -523,16 +524,15 @@ Operação  : 0x3467ff0: mov/math reg, [flag] ; fn=0x3467f80..0x34680ea
     void SubObj_0x3464370::func_0x3464370(SubObj_0x3464370* this, int64_t param_2) {
       auto ret_0x34642e0_1 = call_0x34642e0(param_2);
     
-      if (this->ptr_0 == 0) {
+      if (!this->ptr_0) {
         auto v1 = api-ms-win-crt-stdio-l1-1-0!__acrt_iob_func(this->ptr_0 + 2);
-        call_0x821960(v1, "RSL PANIC: %s\\n", "Condition failed: valid()", 0);
+        call_0x821960(v1, "RSL PANIC: %s\\n", "Condition failed: valid()");
         api-ms-win-crt-runtime-l1-1-0!terminate();
-      }
+        return; // noreturn
+      } else {
+        auto* v2 = this->ptr_0;
     
-      auto* v2 = this->ptr_0;
-    
-      if (v2->u8_71 == 0) {
-        if (v2->u64_70 == 0) {
+        if (v2->u8_71 == 0 && v2->u64_70 == 0) {
           uint64_t local_0x28;
           call_0x33e5840(&local_0x28, &v2->u64_10, 0);
           call_0x33e5440();
@@ -625,47 +625,48 @@ Operação  : 0x3467ff0: mov/math reg, [flag] ; fn=0x3467f80..0x34680ea
     // FFlag: DFIntAnalyticsMaxSendWaitTimeMs(1500)
     // Co-flags: DFLogAnalyticsDeferredReporterDiagnostic(0)
     struct RBX::AnalyticsDeferred {
-      /* +0x0 */ uint64_t u64_0;
+      /* +0x0 */ void*   ptr_0;
     };
     
     void RBX::AnalyticsDeferred::func_0x3474570(RBX::AnalyticsDeferred* this) {
-      uint64_t local_0x28 = 1;
-      call_0x33e5a80(this->u64_0);
+      call_0x33e5a80(this->ptr_0);
     
-      if ((uint8_t)DFLogAnalyticsDeferredReporterDiagnostic >= 6 && (uint8_t)((uint64_t)DFLogAnalyticsDeferredReporterDiagnostic >> 8) >= 3) {
+      if (FLog::ShouldLog(DFLogAnalyticsDeferredReporterDiagnostic, 6, 3)) {
+        auto* v1 = this->ptr_0;
+        void* v2 = &v1->u64_10;
+    
+        if ((uint64_t)v1->u64_28 >= 16) {
+          v2 = v1->u64_10;
+        }
+    
         auto local_0x30 = DFLogAnalyticsDeferredReporterDiagnostic;
         auto local_0x34 = *(uint32_t*)((uint8_t*)&DFLogAnalyticsDeferredReporterDiagnostic + 0x4);
         auto local_0x38 = *(uint32_t*)((uint8_t*)&DFLogAnalyticsDeferredReporterDiagnostic + 0x8);
         auto local_0x3c = *(uint32_t*)((uint8_t*)&DFLogAnalyticsDeferredReporterDiagnostic + 0xc);
-        call_0x42be2a0(&local_0x30);
+        call_0x42be2a0(&local_0x30, "[DFLog::AnalyticsDeferredReporterDiagnostic] %s blocking flush...", v2);
       }
     
       void* local_0x40;
       call_0x3479f70(&local_0x40, this);
-      call_0x33e5b20(this->u64_0);
-      void* prev_u64_0 = this->u64_0;
-      local_0x28 = 0;
+      call_0x33e5b20(this->ptr_0);
       auto ret_0x8b25c52_5 = MSVCP140!_Query_perf_frequency();
       auto ret_0x8b25c4c_6 = MSVCP140!_Query_perf_counter();
-      int64_t v1;
+      int64_t v3;
     
       if (ret_0x8b25c52_5 == 10000000) {
-        v1 = ret_0x8b25c4c_6 * 100;
+        v3 = ret_0x8b25c4c_6 * 100;
       } else {
-        v1 = ret_0x8b25c4c_6 % ret_0x8b25c52_5 * 1000000000 / ret_0x8b25c52_5 + ret_0x8b25c4c_6 / ret_0x8b25c52_5 * 1000000000;
+        int64_t idx_1 = ret_0x8b25c4c_6 % ret_0x8b25c52_5 * 1000000000 / ret_0x8b25c52_5 + ret_0x8b25c4c_6 / ret_0x8b25c52_5 * 1000000000;
+        v3 = idx_1;
       }
     
-      void* v2 = ret_0x8b25c52_5 == 10000000 ? prev_u64_0 : ret_0x8b25c4c_6 / ret_0x8b25c52_5 * 1000000000;
       uint64_t local_0x48;
     
       if (local_0x40 != local_0x48) {
-        uint64_t i_eax = v1;
-        uint64_t i_ecx = ret_0x8b25c52_5 == 10000000 ? prev_u64_0 : ret_0x8b25c4c_6 / ret_0x8b25c52_5 * 1000000000;
+        uint64_t i_eax = v3;
         uint8_t* i_ebx = local_0x40;
-        void* v3;
-        do { // L_0x3474664
+        do {
           int64_t v4 = i_eax;
-          v3 = i_ecx;
     
           if (i_ebx->u64_0 != 0) {
             auto ret_0x8b25c52_7 = MSVCP140!_Query_perf_frequency();
@@ -675,65 +676,58 @@ Operação  : 0x3467ff0: mov/math reg, [flag] ; fn=0x3467f80..0x34680ea
             if (ret_0x8b25c52_7 == 10000000) {
               v5 = ret_0x8b25c4c_8 * 100;
             } else {
-              v5 = ret_0x8b25c4c_8 % ret_0x8b25c52_7 * 1000000000 / ret_0x8b25c52_7 + ret_0x8b25c4c_8 / ret_0x8b25c52_7 * 1000000000;
+              int64_t idx_2 = ret_0x8b25c4c_8 % ret_0x8b25c52_7 * 1000000000 / ret_0x8b25c52_7 + ret_0x8b25c4c_8 / ret_0x8b25c52_7 * 1000000000;
+              v5 = idx_2;
             }
     
-            int64_t v6 = (DFIntAnalyticsMaxSendWaitTimeMs * 1000000 + v1 - v5) / 1000; // 1500000000
+            int64_t idx_3 = (DFIntAnalyticsMaxSendWaitTimeMs * 1000000 + v3 - v5) / 1000; // 1500000000
             auto ret_0x33e55a0_9 = call_0x33e55a0();
-            v4 = call_0x3469f20(i_ebx, ret_0x33e55a0_9 + std::max(0, v6));
-            v3 = i_ebx;
+            v4 = call_0x3469f20(i_ebx, ret_0x33e55a0_9 + std::max(0, idx_3));
           }
     
           i_ebx += 0x10;
           i_eax = v4;
-          i_ecx = v3;
-        } while (i_ebx != local_0x48); // loop -> L_0x3474664
-    
-        v2 = v3;
+        } while (i_ebx != local_0x48);
       }
     
-      if (local_0x40 != 0) {
-        void* v7 = v2;
+      if (!local_0x40) return;
     
-        if (local_0x40 != local_0x48) {
-          uint64_t i_ecx_2 = v2;
-          uint8_t* i_ebx_2 = local_0x40;
-          do { // L_0x3474700
-            if (i_ebx_2->ptr_8 != 0) {
-              int32_t atomic_11 = atomic_fetch_sub(&i_ebx_2->ptr_8->u64_8, 1);
+      if (local_0x40 != local_0x48) {
+        uint8_t* i_ebx_2 = local_0x40;
+        do {
+          if (i_ebx_2->ptr_8) {
+            int32_t atomic_11 = atomic_fetch_sub(&i_ebx_2->ptr_8->s32_8, 1);
     
-              if (atomic_11 == 1) {
-                void* prev_8 = i_ebx_2->ptr_8;
-                i_ebx_2->ptr_8->vfunc_0x0(prev_8);
-                int32_t atomic_13 = atomic_fetch_sub(&i_ebx_2->ptr_8->s32_c, 1);
+            if (atomic_11 == 1) {
+              void* prev_8 = i_ebx_2->ptr_8;
+              prev_8->vfunc_0x0(prev_8);
+              int32_t atomic_13 = atomic_fetch_sub(&prev_8->s32_c, 1);
     
-                if (atomic_13 == 1) {
-                  i_ebx_2->ptr_8->vfunc_0x8(prev_8);
-                }
+              if (atomic_13 == 1) {
+                prev_8->vfunc_0x8(prev_8);
               }
             }
-    
-            i_ebx_2 += 0x10;
-          } while (i_ebx_2 != local_0x48); // loop -> L_0x3474700
-    
-          v7 = i_ecx_2;
-        }
-    
-        void* v8 = local_0x40;
-        uint64_t local_0x50;
-    
-        if ((local_0x50 - local_0x40 & 0xfffffffffffffff0ULL) >= 4096) {
-          if (local_0x40 - local_0x40->field_m0x8 < 8 || local_0x40 - local_0x40->field_m0x8 > 39) {
-            auto mem_5_5 = local_0x40->field_m0x8;
-            api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn(v7, (local_0x50 - local_0x40 & 0xfffffffffffffff0ULL) + 0x27);
-            v8 = mem_5_5;
-          } else {
-            v8 = local_0x40->field_m0x8;
           }
-        }
     
-        call_0x42b45a0(v8);
+          i_ebx_2 += 0x10;
+        } while (i_ebx_2 != local_0x48);
       }
+    
+      uint64_t local_0x50;
+      uint64_t v6 = local_0x50 - local_0x40 & 0xfffffffffffffff0ULL;
+      void* v7 = local_0x40;
+    
+      if ((local_0x50 - local_0x40 & 0xfffffffffffffff0ULL) >= 4096) {
+        if (local_0x40 - local_0x40->field_m0x8 < 8 || local_0x40 - local_0x40->field_m0x8 > 39) {
+          api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
+          return; // noreturn
+        } else {
+          v6 = (local_0x50 - local_0x40 & 0xfffffffffffffff0ULL) + 0x27;
+          v7 = local_0x40->field_m0x8;
+        }
+      }
+    
+      call_0x42b45a0(v7, v6);
     }
   
   === [Instrucoes x86-64 do XREF Runtime #2 (0x3474570..0x347479e)] ===

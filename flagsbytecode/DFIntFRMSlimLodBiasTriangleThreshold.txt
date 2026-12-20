@@ -5,12 +5,14 @@ Insn RVA  : 0x43a0c12
 Operação  : 0x43a0c12: mov/math reg, [flag] ; fn=0x43a0b30..0x43a0dd9
 
 [Disassembly .text]
-  === [Resumo do Efeito da FFlag no Engine (RBX::EngineSubsystem)] ===
-    Classe  : RBX::EngineSubsystem (Inferido)
+  === [Resumo do Efeito da FFlag no Engine (RBX::FRMSlimLod)] ===
+    Classe  : RBX::FRMSlimLod (Inferido)
     Padrão  : DFIntFRMSlimLodBiasTriangleThreshold = 0 (default) [int, mode=2]
-    Papel   : Parâmetro de configuração lido diretamente pela rotina
-    Fórmula : std::max(0, DFIntFRMSlimLodBiasTriangleThreshold)
-    Altera  : this->u8_ec, this->u8_ed, this->f64_f8, this->f64_100, this->f64_108, this->u8_d8
+    Papel   : Divisor / Taxa de frequência (Hz) usado em cálculos de intervalo e orçamento
+    Fórmula : max(0, FRMSlimLodBiasTriangleThreshold) <= 0
+    Fórmula : max(0, FRMSlimLodBiasTriangleThreshold) > 0
+    Fórmula : (double)this->field_0xf4 / (double)max(0, FRMSlimLodBiasTriangleThreshold)
+    Altera  : this->f64_100, this->u8_ec, this->u8_ed, this->f64_f8, this->f64_108, this->u8_d8
   
   === [Contexto do Chamador (Parent Caller Stack Trace & RCX/RDX)] ===
     Caller @0x439f90d (in fn_0x439f250): call 0x43a0b30  [rcx = rcx (this), arg2 = rdx/xmm1 (param_2)]
@@ -25,7 +27,7 @@ Operação  : 0x43a0c12: mov/math reg, [flag] ; fn=0x43a0b30..0x43a0dd9
   === [Decompilacao C++ da Funcao 0x43a0b30..0x43a0dd9] ===
     // FFlag: DFIntFRMSlimLodBiasTriangleThreshold(0)
     // Co-flags: FFlagFRMSlimLodBias2(false), DFIntFRMSlimLodBiasDrawCallThreshold(0), DFIntFRMSlimLodBiasRecoveryPercent(0)
-    struct RBX::EngineSubsystem {
+    struct RBX::FRMSlimLod {
       /* +0x54 */ int32_t s32_54;
       /* +0xd8 */ uint8_t u8_d8;
       /* +0xdc */ uint64_t u64_dc;
@@ -42,7 +44,7 @@ Operação  : 0x43a0c12: mov/math reg, [flag] ; fn=0x43a0b30..0x43a0dd9
       /* +0xc50 */ void*   ptr_c50;
     };
     
-    void RBX::EngineSubsystem::func_0x43a0b30(RBX::EngineSubsystem* this, int64_t param_2) {
+    void RBX::FRMSlimLod::func_0x43a0b30(RBX::FRMSlimLod* this, int64_t param_2) {
       auto* f_c50 = this->ptr_c50;
       bool v1 = (uint8_t)param_2 != 0 && FFlagFRMSlimLodBias2 && f_c50 != 0;
       this->u8_ec = v1;
@@ -61,7 +63,7 @@ Operação  : 0x43a0c12: mov/math reg, [flag] ; fn=0x43a0b30..0x43a0dd9
       if (this->u8_e4 == 0) {
         int32_t v2;
     
-        if (f_c50 == 0) {
+        if (!f_c50) {
           v2 = 0;
         } else {
           v2 = (f_c50->u8_1 * (21 - std::clamp(this->s32_54, 1, 21)) + 10) / 20;
@@ -105,9 +107,9 @@ Operação  : 0x43a0c12: mov/math reg, [flag] ; fn=0x43a0b30..0x43a0dd9
         }
     
         v7 = v5 > v4 ? &this->f64_100 : &this->f64_f8;
-        this->f64_108 = v7->u64_0;
-        this->u8_ed = v7->u64_0 > 1.0;
-        this->u8_ee = (double)std::clamp(DFIntFRMSlimLodBiasRecoveryPercent, 0, 100) * 0.01 > v7->u64_0;
+        this->f64_108 = v7->f64_0;
+        this->u8_ed = v7->f64_0 > 1.0;
+        this->u8_ee = (double)std::clamp(DFIntFRMSlimLodBiasRecoveryPercent, 0, 100) * 0.01 > v7->f64_0;
     
         if (!FFlagFRMSlimLodBias2) { // current: false
           this->u8_d8 = 0;
@@ -116,21 +118,20 @@ Operação  : 0x43a0c12: mov/math reg, [flag] ; fn=0x43a0b30..0x43a0dd9
           return;
         }
     
-        if (v7->u64_0 > 1.0) {
+        if (v7->f64_0 > 1.0) {
           this->u64_dc++;
           this->s32_e0 = 0;
     
           if (this->u64_dc >= 100) {
             this->u64_dc = 0;
     
-            if (f_c50 == 0) {
+            if (!f_c50) {
               v6 = 0;
             } else {
-              v6 = f_c50->u8_1 + 4 > 255 ? 255 : (uint8_t)(f_c50->u8_1 + 4);
+              v6 = (uint32_t)(f_c50->u8_1 + 4) > 255 ? 255 : (uint8_t)(f_c50->u8_1 + 4);
             }
     
             this->u8_d8 = (uint8_t)((uint8_t)v6 < (this->u8_d8 + 1) ? (uint8_t)v6 : (uint8_t)(this->u8_d8 + 1));
-            return;
           }
     
           return;
@@ -138,7 +139,7 @@ Operação  : 0x43a0c12: mov/math reg, [flag] ; fn=0x43a0b30..0x43a0dd9
     
         this->u64_dc = 0;
     
-        if ((double)std::clamp(DFIntFRMSlimLodBiasRecoveryPercent, 0, 100) * 0.01 > v7->u64_0) {
+        if ((double)std::clamp(DFIntFRMSlimLodBiasRecoveryPercent, 0, 100) * 0.01 > v7->f64_0) {
           this->s32_e0++;
     
           if (this->s32_e0 >= 150) {
@@ -159,52 +160,51 @@ Operação  : 0x43a0c12: mov/math reg, [flag] ; fn=0x43a0b30..0x43a0dd9
       v4 = v3;
       v5 = (double)this->s32_f4 / (double)v9;
       v7 = v5 > v4 ? &this->f64_100 : &this->f64_f8;
-      this->f64_108 = v7->u64_0;
-      this->u8_ed = v7->u64_0 > 1.0;
-      this->u8_ee = (double)std::clamp(DFIntFRMSlimLodBiasRecoveryPercent, 0, 100) * 0.01 > v7->u64_0;
+      this->f64_108 = v7->f64_0;
+      this->u8_ed = v7->f64_0 > 1.0;
+      this->u8_ee = (double)std::clamp(DFIntFRMSlimLodBiasRecoveryPercent, 0, 100) * 0.01 > v7->f64_0;
     
       if (!FFlagFRMSlimLodBias2) { // current: false
         this->u8_d8 = 0;
         this->u64_dc = 0;
         this->u8_e4 = 0;
         return;
-      } else {
-        if (v7->u64_0 > 1.0) {
-          this->u64_dc++;
-          this->s32_e0 = 0;
+      }
     
-          if (this->u64_dc >= 100) {
-            this->u64_dc = 0;
+      if (v7->f64_0 > 1.0) {
+        this->u64_dc++;
+        this->s32_e0 = 0;
     
-            if (f_c50 == 0) {
-              v6 = 0;
-            } else {
-              v6 = f_c50->u8_1 + 4 > 255 ? 255 : (uint8_t)(f_c50->u8_1 + 4);
-            }
-    
-            this->u8_d8 = (uint8_t)((uint8_t)v6 < (this->u8_d8 + 1) ? (uint8_t)v6 : (uint8_t)(this->u8_d8 + 1));
-            return;
-          } else {
-            return;
-          }
-        } else {
+        if (this->u64_dc >= 100) {
           this->u64_dc = 0;
     
-          if ((double)std::clamp(DFIntFRMSlimLodBiasRecoveryPercent, 0, 100) * 0.01 > v7->u64_0) {
-            this->s32_e0++;
-    
-            if (this->s32_e0 >= 150) {
-              this->s32_e0 = 0;
-    
-              if (this->u8_d8 != 0) {
-                this->u8_d8 = (uint8_t)(this->u8_d8 - 1);
-                return;
-              }
-            }
+          if (!f_c50) {
+            v6 = 0;
           } else {
-            goto L_0x43a0c44;
+            v6 = (uint32_t)(f_c50->u8_1 + 4) > 255 ? 255 : (uint8_t)(f_c50->u8_1 + 4);
+          }
+    
+          this->u8_d8 = (uint8_t)((uint8_t)v6 < (this->u8_d8 + 1) ? (uint8_t)v6 : (uint8_t)(this->u8_d8 + 1));
+        }
+    
+        return;
+      }
+    
+      this->u64_dc = 0;
+    
+      if ((double)std::clamp(DFIntFRMSlimLodBiasRecoveryPercent, 0, 100) * 0.01 > v7->f64_0) {
+        this->s32_e0++;
+    
+        if (this->s32_e0 >= 150) {
+          this->s32_e0 = 0;
+    
+          if (this->u8_d8 != 0) {
+            this->u8_d8 = (uint8_t)(this->u8_d8 - 1);
+            return;
           }
         }
+      } else {
+        goto L_0x43a0c44;
       }
     }
   

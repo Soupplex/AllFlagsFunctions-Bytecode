@@ -9,11 +9,10 @@ Operação  : 0x601c906: mov/math reg, [flag] ; fn=0x601c900..0x601cb2a
     Classe  : RBX::TextureTransfer (Inferido)
     Padrão  : FIntTextureTransferSoftFallOffOuterThousands = 50 (default) [int, mode=1]
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
-    Fórmula : max(1e-06f, max(0.0, (float)TextureTransferSoftFallOffInnerThousands / 1000.0f) + max(0.0, (float)TextureTransferSoftFallOffOuterThousands / 1000.0f))
     Fórmula : max(0.0, (float)TextureTransferSoftFallOffOuterThousands / 1000.0f) + 1.0f
-    Fórmula : -max(0.0, (float)TextureTransferSoftFallOffOuterThousands / 1000.0f) > param_2->field_0x0->field_0x0[i_edx]
-    Fórmula : -max(0.0, (float)TextureTransferSoftFallOffOuterThousands / 1000.0f) > param_2->field_0x0->field_0x4[i_edx]
-    Fórmula : (max(max(param_2->field_0x0->field_0x4[i_edx] - 1.0f, -param_2->field_0x0->field_0x4[i_edx]), ftmp_5) + max(0.0, (float)TextureTransferSoftFallOffInnerThousands / 1000.0f)) / max(1e-06f, ftmp_1 + max(0.0, (float)TextureTransferSoftFallOffOuterThousands / 1000.0f))
+    Fórmula : -max(0.0, (float)TextureTransferSoftFallOffOuterThousands / 1000.0f) > param_2->field_0x0[i_edx]
+    Fórmula : -max(0.0, (float)TextureTransferSoftFallOffOuterThousands / 1000.0f) > *(float*)((uint8_t*)param_2->field_0x0 + (i_edx + 4))
+    Fórmula : (ftmp_5 + max(0.0, (float)TextureTransferSoftFallOffInnerThousands / 1000.0f)) / max(1e-06f, max(0.0, (float)TextureTransferSoftFallOffInnerThousands / 1000.0f) + max(0.0, (float)TextureTransferSoftFallOffOuterThousands / 1000.0f))
   
   === [Contexto do Chamador (Parent Caller Stack Trace & RCX/RDX)] ===
     Caller @0x601c257 (in fn_0x601b750): call 0x601c900  [rcx = rcx (this), arg2 = rdx/xmm1 (param_2)]
@@ -22,67 +21,68 @@ Operação  : 0x601c906: mov/math reg, [flag] ; fn=0x601c900..0x601cb2a
     // FFlag: FIntTextureTransferSoftFallOffOuterThousands(50)
     // Co-flags: FIntTextureTransferSoftFallOffInnerThousands(50)
     struct RBX::TextureTransfer {
-      /* +0x0 */ void*   ptr_0;
+      /* +0x0 */ uint64_t u64_0;
     };
     
     void RBX::TextureTransfer::func_0x601c900(RBX::TextureTransfer* this, void* param_2) {
       float v1 = std::max(0.0, (float)FIntTextureTransferSoftFallOffInnerThousands / 1000.0f); // 0.05
       auto v2 = std::max(0.0, (float)FIntTextureTransferSoftFallOffOuterThousands / 1000.0f); // 0.05
       float v3 = v1 + v2;
+      int64_t idx_1 = (param_2->u64_8 - param_2->ptr_0) / 12;
     
-      if (((param_2->u64_8 - param_2->ptr_0) / 12) + ((uint64_t)((param_2->u64_8 - param_2->ptr_0) / 12) >> 63) != 0) {
-        uint8_t* i_edx = 0;
-        int32_t i_r9d = 0;
-        do { // L_0x601c9d0
-          auto* v4 = this->ptr_0;
+      if ((param_2->u64_8 - param_2->ptr_0) / 12 == 0) return;
+      uint8_t* i_edx = 0;
+      int32_t i_r9d = 0;
+      do {
+        if ((1 << ((uint8_t)i_r9d & 0x1f) & this->u64_0[((uint64_t)i_r9d >> 5) * 4]) != 0 || *(float*)((uint8_t*)param_2->ptr_0 + (i_edx + 8)) > 0.0) {
+          float v4 = v2 + 1.0f;
     
-          if ((1 << ((uint8_t)i_r9d & 0x1f) & v4->ptr_0[((uint64_t)i_r9d >> 5) * 4]) != 0 || param_2->ptr_0->field_0x8[i_edx] > 0.0) {
-            float v5 = v2 + 1.0f;
+          if (param_2->ptr_0[i_edx] <= v4 && -v2 <= param_2->ptr_0[i_edx]) {
+            float v5 = *(float*)((uint8_t*)param_2->ptr_0 + (i_edx + 4));
     
-            if (param_2->ptr_0->field_0x0[i_edx] <= v5 && -v2 <= param_2->ptr_0->field_0x0[i_edx] && param_2->ptr_0->field_0x4[i_edx] <= v5 && -v2 <= param_2->ptr_0->field_0x4[i_edx]) {
-              float v6 = std::max(param_2->ptr_0->field_0x4[i_edx] - 1.0f, -param_2->ptr_0->field_0x4[i_edx]);
-              float v7 = std::max(param_2->ptr_0->field_0x0[i_edx] - 1.0f, -param_2->ptr_0->field_0x0[i_edx]);
+            if (v5 <= v4 && -v2 <= v5) {
+              float v6 = std::max(std::max(v5 - 1.0f, -v5), std::max(param_2->ptr_0[i_edx] - 1.0f, -param_2->ptr_0[i_edx]));
     
-              if (-v1 <= std::max(v6, v7)) {
-                float v8 = (std::max(v6, v7) + v1) / std::max(1e-06f, v3);
-                float v9 = v8;
+              if (-v1 <= v6) {
+                float v7 = (v6 + v1) / std::max(1e-06f, v3);
+                float v8 = v7;
     
-                if (v8 > 1.0f) {
-                  v9 = 1.0f;
-                } else if (v8 < 0.0) {
-                  v9 = 0.0;
+                if (v7 > 1.0f) {
+                  v8 = 1.0f;
+                } else if (v7 < 0.0) {
+                  v8 = 0.0;
                 }
     
-                param_2->ptr_0->field_0x8[i_edx] = 1.0f - (3.0f - v9 * 2) * v9 * v9;
+                (*(float*)((uint8_t*)param_2->ptr_0 + (i_edx + 8))) = 1.0f - (3.0f - v8 * 2) * v8 * v8;
     
-                if ((1 << ((uint8_t)i_r9d & 0x1f) & v4->ptr_0[((uint64_t)i_r9d >> 5) * 4]) != 0) {
-                  float v10 = param_2->ptr_0->field_0x0[i_edx];
+                if ((1 << ((uint8_t)i_r9d & 0x1f) & this->u64_0[((uint64_t)i_r9d >> 5) * 4]) != 0) {
+                  float v9 = param_2->ptr_0[i_edx];
     
-                  if (param_2->ptr_0->field_0x0[i_edx] > 1.0f) {
+                  if (param_2->ptr_0[i_edx] > 1.0f) {
+                    v9 = 1.0f;
+                  } else if (param_2->ptr_0[i_edx] < 0.0) {
+                    v9 = 0.0;
+                  }
+    
+                  param_2->ptr_0[i_edx] = v9;
+                  float v10 = v5;
+    
+                  if (v5 > 1.0f) {
                     v10 = 1.0f;
-                  } else if (param_2->ptr_0->field_0x0[i_edx] < 0.0) {
+                  } else if (v5 < 0.0) {
                     v10 = 0.0;
                   }
     
-                  param_2->ptr_0->field_0x0[i_edx] = v10;
-                  float v11 = param_2->ptr_0->field_0x4[i_edx];
-    
-                  if (param_2->ptr_0->field_0x4[i_edx] > 1.0f) {
-                    v11 = 1.0f;
-                  } else if (param_2->ptr_0->field_0x4[i_edx] < 0.0) {
-                    v11 = 0.0;
-                  }
-    
-                  param_2->ptr_0->field_0x4[i_edx] = v11;
+                  (*(float*)((uint8_t*)param_2->ptr_0 + (i_edx + 4))) = v10;
                 }
               }
             }
           }
+        }
     
-          i_r9d++;
-          i_edx += 12;
-        } while (i_r9d < (param_2->u64_8 - param_2->ptr_0) / 12); // loop -> L_0x601c9d0
-      }
+        i_r9d++;
+        i_edx += 12;
+      } while (i_r9d < idx_1);
     }
   
   === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===

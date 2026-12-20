@@ -11,7 +11,7 @@ Operação  : 0x64dc7f0: movzx reg, byte [flag] ; fn=0x64dc7f0..0x64dc7f8
     Papel   : Chave condicional (if/else gate) que ativa ou desativa este bloco de execução
     [XREF #2 @0x64f1ccb] Classe  : RBX::CaptureService (Inferido)
     [XREF #2 @0x64f1ccb] Fórmula : CaptureServiceGalleryPermissionPromptAsync
-    [XREF #2 @0x64f1ccb] Altera  : this->f64_6e0, this->u64_158, this->field_0x308->field_0x0[(idx_2 * 5) * 8]
+    [XREF #2 @0x64f1ccb] Altera  : this->f64_6e0, this->u64_158, this->field_0x308[idx_2 * 8]
   
   === [Decompilacao C++ da Funcao 0x64dc7f0..0x64dc7f8] ===
     // FFlag: FFlagCaptureServiceGalleryPermissionPromptAsync(true)
@@ -25,7 +25,7 @@ Operação  : 0x64dc7f0: movzx reg, byte [flag] ; fn=0x64dc7f0..0x64dc7f8
   
   === [Decompilacao C++ do XREF Runtime #2: 0x64f1c20..0x64f1f92 (insn @0x64f1ccb: cmp byte [flag], imm8)] ===
     // FFlag: FFlagCaptureServiceGalleryPermissionPromptAsync(true)
-    // Co-flags: DFIntCaptureGalleryPermissionPromptCooldownSeconds(60), FFlagSplitHashNoRehashOnExistingKey(true), DFLogCaptureService(4)
+    // Co-flags: DFIntUploadApiCalledEventThrottleHundredthsPercent(10000), DFIntCaptureGalleryPermissionPromptCooldownSeconds(60), FFlagSplitHashNoRehashOnExistingKey(true), DFLogCaptureService(4)
     struct RBX::CaptureService {
       /* +0x158 */ uint64_t u64_158;
       /* +0x2e8 */ int32_t s32_2e8;
@@ -33,7 +33,7 @@ Operação  : 0x64dc7f0: movzx reg, byte [flag] ; fn=0x64dc7f0..0x64dc7f8
       /* +0x2f0 */ int32_t s32_2f0;
       /* +0x2f4 */ int32_t s32_2f4;
       /* +0x300 */ void*   ptr_300;
-      /* +0x308 */ void*   ptr_308;
+      /* +0x308 */ uint64_t u64_308;
       /* +0x6d8 */ uint8_t u8_6d8;
       /* +0x6e0 */ double  f64_6e0;
     };
@@ -41,10 +41,10 @@ Operação  : 0x64dc7f0: movzx reg, byte [flag] ; fn=0x64dc7f0..0x64dc7f8
     void RBX::CaptureService::func_0x64f1c20(RBX::CaptureService* this, int64_t param_2, int64_t param_3, int64_t param_4) {
       uint64_t local_0x40 = param_2;
       uint64_t local_0xb0;
-      call_0x87fc80(&local_0xb0, &sym_0xa8e3258, 1);
+      call_0x87fc80(&local_0xb0, &cfg_CaptureServiceUploadApiCalledEvent, 1);
       uint64_t local_0x390;
       call_0x3b30210(&local_0x390);
-      uint64_t local_0x30 = "method";
+      uint64_t local_0x30 = std::bit_cast<double>("method");
       int64_t local_0x38 = 6;
       uint64_t local_0x60 = local_0x30;
       uint64_t local_0x34;
@@ -52,6 +52,8 @@ Operação  : 0x64dc7f0: movzx reg, byte [flag] ; fn=0x64dc7f0..0x64dc7f8
       auto local_0x68 = local_0x38;
       uint64_t local_0x3c;
       auto local_0x6c = local_0x3c;
+      auto local_0x90 = param_3;
+      auto local_0x98 = param_4;
       call_0x3b29680(&local_0x390, &local_0x60, "PromptCaptureGalleryPermissionAsync", 1);
       uint64_t local_0x3d8;
       call_0x3b3afb0(&local_0x3d8);
@@ -59,8 +61,6 @@ Operação  : 0x64dc7f0: movzx reg, byte [flag] ; fn=0x64dc7f0..0x64dc7f8
     
       if (!FFlagCaptureServiceGalleryPermissionPromptAsync) { // current: true
         std::string local_0x70;
-        auto local_0x90 = param_3;
-        auto local_0x98 = param_4;
         call_0x81d870(&local_0x70, "CaptureService::PromptCaptureGalleryPermissionAsync is not enabled", 66);
         call_0x823d30(param_4, &local_0x70);
       } else {
@@ -81,14 +81,21 @@ Operação  : 0x64dc7f0: movzx reg, byte [flag] ; fn=0x64dc7f0..0x64dc7f8
     
                 if (isnan(this->f64_6e0) || this->f64_6e0 != 0.0) {
                   if ((double)DFIntCaptureGalleryPermissionPromptCooldownSeconds > local_0x30 - this->f64_6e0) {
-                    if ((uint8_t)DFLogCaptureService >= 6 && (uint8_t)((uint64_t)DFLogCaptureService >> 8) >= 4) {
+                    if (FLog::ShouldLog(DFLogCaptureService, 6, 4)) {
                     local_0x60 = "[DFLog::CaptureService] PromptCaptureGalleryPermissionAsync throttled, cooldown is {}s";
                     local_0x68 = 86;
-                    int32_t local_0x50 = 1;
+                    int32_t local_0x50 = DFIntCaptureGalleryPermissionPromptCooldownSeconds;
+                    auto mem_3_3 = local_0x50;
+                    local_0x50 = 1;
                     uint64_t local_0xa0;
                     void* local_0x58 = &local_0xa0;
                     local_0x70 = DFLogCaptureService;
-                    FLog::Log("[DFLog::CaptureService] PromptCaptureGalleryPermissionAsync throttled, cooldown is {}s", 1);
+                    FLog::Log("[DFLog::CaptureService] PromptCaptureGalleryPermissionAsync throttled, cooldown is {}s", mem_3_3);
+                    local_0xa0 = mem_3_3;
+                    uint64_t local_0x78 = *(uint32_t*)((uint8_t*)&DFLogCaptureService + 0x8);
+                    uint64_t local_0x7c = *(uint32_t*)((uint8_t*)&DFLogCaptureService + 0xc);
+                    uint64_t local_0xa8 = local_0x58;
+                    uint64_t local_0x74 = *(uint32_t*)((uint8_t*)&DFLogCaptureService + 0x4);
                     }
     
                     call_0x8b7a50(param_3, 0);
@@ -104,20 +111,25 @@ Operação  : 0x64dc7f0: movzx reg, byte [flag] ; fn=0x64dc7f0..0x64dc7f8
                     call_0x64c2a60(&this->s32_2e8, 16);
                     } else {
                     L_0x64f1ea5:
-                    idx_1 = this->ptr_300->field_0x8[1 << (uint8_t)this->s32_2f4];
+                    idx_1 = *(uint32_t*)((uint8_t*)this->ptr_300 + ((1 << (uint8_t)this->s32_2f4) * 4 + 8));
     
-                    if (this->s32_2e8 + idx_1 * 4 >= 1 << (uint8_t)this->s32_2f4) {
-                    call_0x64f2c60(&this->s32_2e8);
+                    if ((uint32_t)(this->s32_2e8 + idx_1 * 4) >= 1 << (uint8_t)this->s32_2f4) {
+                    call_0x64f2c60(&this->s32_2e8, *(uint32_t*)((uint8_t*)this->ptr_300 + ((1 << (uint8_t)this->s32_2f4) * 4 + 8)), this->s32_2e8 + idx_1 * 4);
                     }
                     }
                     } else if (this->s32_2e8 == this->s32_2ec) {
-                    v1 = std::clamp(this->s32_2ec, 16, 16384);
+                    v1 = 16384;
+    
+                    if ((uint32_t)this->s32_2ec <= 16384) {
+                    v1 = std::max<uint32_t>(this->s32_2ec, 16);
+                    }
+    
                     call_0x64c2a60(&this->s32_2e8, this->s32_2ec + v1);
                     } else if (this->s32_2ec != 0) {
-                    idx_1 = this->ptr_300->field_0x8[1 << (uint8_t)this->s32_2f4];
+                    idx_1 = *(uint32_t*)((uint8_t*)this->ptr_300 + ((1 << (uint8_t)this->s32_2f4) * 4 + 8));
     
-                    if (this->s32_2e8 + idx_1 * 4 >= 1 << (uint8_t)this->s32_2f4) {
-                    call_0x64f2c60(&this->s32_2e8);
+                    if ((uint32_t)(this->s32_2e8 + idx_1 * 4) >= 1 << (uint8_t)this->s32_2f4) {
+                    call_0x64f2c60(&this->s32_2e8, *(uint32_t*)((uint8_t*)this->ptr_300 + ((1 << (uint8_t)this->s32_2f4) * 4 + 8)), this->s32_2e8 + idx_1 * 4);
                     }
                     }
     
@@ -125,11 +137,11 @@ Operação  : 0x64dc7f0: movzx reg, byte [flag] ; fn=0x64dc7f0..0x64dc7f8
     
                     if (local_0x34 != 0) {
                     L_0x64f1eff:
-                    int64_t idx_2 = this->ptr_300->field_0x0[local_0x30 * 4] & this->s32_2f0;
-                    auto* f_308 = this->ptr_308;
-                    f_308->ptr_0[(idx_2 * 5) * 8] = local_0x48;
-                    (f_308 + (((idx_2 * 5) + 1) * 8))->u64_18 = 0;
-                    call_0x824540(f_308 + (idx_2 * 5 + 1) * 8, param_3);
+                    int64_t idx_2 = (this->ptr_300[local_0x30 * 4] & this->s32_2f0) * 5;
+                    this->u64_308[idx_2 * 8] = local_0x48;
+                    void* ptr_3 = this->u64_308 + (idx_2 + 1) * 8;
+                    ptr_3->u64_18 = 0;
+                    call_0x824540(ptr_3, param_3);
                     }
     
                     call_0xf3af60(&this->u64_108, &local_0x48, &local_0x40);
@@ -155,7 +167,12 @@ Operação  : 0x64dc7f0: movzx reg, byte [flag] ; fn=0x64dc7f0..0x64dc7f8
                   goto L_0x64f1ea5;
                 }
               } else if (this->s32_2e8 == this->s32_2ec) {
-                v1 = std::clamp(this->s32_2ec, 16, 16384);
+                v1 = 16384;
+    
+                if ((uint32_t)this->s32_2ec <= 16384) {
+                  v1 = std::max<uint32_t>(this->s32_2ec, 16);
+                }
+    
                 call_0x64c2a60(&this->s32_2e8, this->s32_2ec + v1);
               } else if (this->s32_2ec != 0) {
                 goto L_0x64f1ea5;

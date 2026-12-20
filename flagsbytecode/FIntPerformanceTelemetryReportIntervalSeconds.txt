@@ -7,10 +7,9 @@ Operação  : 0x4bf67c3: mov/math reg, [flag] ; fn=0x4bf6790..0x4bf68b7
 [Disassembly .text]
   === [Resumo do Efeito da FFlag no Engine (RBX::PerformanceTelemetry)] ===
     Classe  : RBX::PerformanceTelemetry (Inferido)
-    Padrão  : FIntPerformanceTelemetryReportIntervalSeconds = 300 (default) [int, mode=1]
+    Padrão  : FIntPerformanceTelemetryReportIntervalSeconds = 300 (default, atual = 0) [int, mode=1]
     Papel   : Parâmetro de configuração lido diretamente pela rotina
     Fórmula : call_0x4178680(i_ecx, "PerfTelemScopeDelay1", (double)PerformanceTelemetryReportIntervalSeconds, &local_0x30, this->field_0x0->field_0x38, this->field_0x0->field_0x40)
-    Altera  : this->field_0x0->field_0x40->field_0x8
   
   === [Contexto do Chamador (Parent Caller Stack Trace & RCX/RDX)] ===
     Caller @0x4bf49f9 (in fn_0x4bf49d0): call 0x4bf6790  [rcx = rcx (this), arg2 = rdx/xmm1 (param_2)]
@@ -22,29 +21,32 @@ Operação  : 0x4bf67c3: mov/math reg, [flag] ; fn=0x4bf6790..0x4bf68b7
     };
     
     void RBX::PerformanceTelemetry::func_0x4bf6790(RBX::PerformanceTelemetry* this) {
-      if (this->ptr_0->u64_40 != 0) {
-        this->ptr_0->u64_40->u64_8++;
+      auto* v1 = this->ptr_0;
+    
+      if (v1->ptr_40) {
+        atomic_fetch_add(&v1->ptr_40->u64_8, 1);
       }
     
-      uint64_t local_0x20 = this->ptr_0->u64_38;
+      uint64_t local_0x20;
+      auto* v2 = this->ptr_0;
+      local_0x20 = v2->u64_38;
       uint64_t local_0x30 = 0;
     
-      if (this->ptr_0->u64_40 != 0) {
-        this->ptr_0->u64_40->u64_8++;
+      if (v2->ptr_40) {
+        atomic_fetch_add(&v2->ptr_40->u64_8, 1);
       }
     
-      local_0x30 = this->ptr_0->u64_38;
+      local_0x30 = this->ptr_0->ptr_38;
       uint64_t local_0x90;
       uint64_t i_ecx = &local_0x90;
-      void* local_0x38 = this->ptr_0->u64_40;
-      void* local_0x28 = this->ptr_0->u64_40;
+      void* local_0x38 = this->ptr_0->ptr_40;
       uint8_t local_0x40 = 1;
-      void* prev_0x40 = this->ptr_0->u64_40;
-      void* prev_0x38 = this->ptr_0->u64_38;
-      do { // L_0x4bf6804
-        call_0x4178680(i_ecx, "PerfTelemScopeDelay1", (double)FIntPerformanceTelemetryReportIntervalSeconds, &local_0x30, this->ptr_0->u64_38, this->ptr_0->u64_40);
+      void* prev_0x40 = this->ptr_0->ptr_40;
+      void* prev_0x38 = this->ptr_0->ptr_38;
+      do {
+        call_0x4178680(i_ecx, "PerfTelemScopeDelay1", (double)FIntPerformanceTelemetryReportIntervalSeconds, &local_0x30, this->ptr_0->ptr_38, this->ptr_0->ptr_40);
     
-        if (prev_0x38 == 0) {
+        if (!prev_0x38) {
           L_0x4bf681c:
           atomic_exchange(&this->ptr_0->u8_59, 1);
           atomic_exchange(&this->ptr_0->u64_58, 1);
@@ -52,8 +54,8 @@ Operação  : 0x4bf67c3: mov/math reg, [flag] ; fn=0x4bf6790..0x4bf68b7
           uint64_t local_0x48 = 0;
           uint64_t local_0x50 = 0;
     
-          if (prev_0x40 != 0) {
-            this->ptr_0->u64_40->u64_8++;
+          if (prev_0x40) {
+            atomic_fetch_add(&this->ptr_0->ptr_40->u64_8, 1);
           }
     
           local_0x48 = local_0x20;
@@ -63,25 +65,22 @@ Operação  : 0x4bf67c3: mov/math reg, [flag] ; fn=0x4bf6790..0x4bf68b7
           i_ecx = &local_0x98;
         }
     
-        if (this->ptr_0->u64_38->s32_74 != 0) break;
+        if (this->ptr_0->ptr_38->s32_74 != 0) break;
         goto L_0x4bf681c;
-      } while (true); // loop -> L_0x4bf6804
+      } while (true);
     
-      if (prev_0x40 != 0) {
-        int32_t atomic_2 = atomic_fetch_sub(&this->ptr_0->u64_40->u64_8, 1);
+      if (!prev_0x40) return;
+      int32_t atomic_2 = atomic_fetch_sub(&this->ptr_0->ptr_40->u64_8, 1);
     
-        if (atomic_2 == 1) {
-          this->ptr_0->u64_40->vfunc_0x0(prev_0x40);
-          int32_t atomic_4 = atomic_fetch_sub(&this->ptr_0->u64_40->s32_c, 1);
+      if (atomic_2 != 1) return;
+      this->ptr_0->ptr_40->vfunc_0x0(prev_0x40);
+      int32_t atomic_4 = atomic_fetch_sub(&this->ptr_0->ptr_40->s32_c, 1);
     
-          if (atomic_4 == 1) {
-            this->ptr_0->u64_40->vfunc_0x8(prev_0x40);
-            return;
-          }
-    
-          return;
-        }
+      if (atomic_4 == 1) {
+        this->ptr_0->ptr_40->vfunc_0x8(prev_0x40);
       }
+    
+      return;
     }
   
   === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===

@@ -10,7 +10,11 @@ Operação  : 0x8b23ce: mov/math reg, [flag] ; fn=0x8b21c0..0x8b255a
     Padrão  : DFLogMemoryStore = 0 (default) [log, mode=2]
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
     Fórmula : !DFFlagMemoryStoreEnableStudioStartupLocalThrottlingForTest
-    Fórmula : (uint8_t)DFLogMemoryStore >= 6 && (uint8_t)((uint64_t)DFLogMemoryStore >> 8) >= 3
+    Fórmula : FLog::ShouldLog(DFLogMemoryStore, 6, 3)
+    Fórmula : "[DFLog::MemoryStore] Adding header to bypass universe rate limit for Memory Stores requests."
+    Fórmula : *(uint32_t*)((uint8_t*)&DFLogMemoryStore + 0x8)
+    Fórmula : *(uint32_t*)((uint8_t*)&DFLogMemoryStore + 0x4)
+    Fórmula : *(uint32_t*)((uint8_t*)&DFLogMemoryStore + 0xc)
     Altera  : this->field_0x0->field_0x26c
     Wasm    : .data=0x114b5d4 [via FIntRotBackgroundSleepMs]
     [Wasm]  : (*(7924820 + 0x0) | RotBackgroundSleepMs)
@@ -20,14 +24,14 @@ Operação  : 0x8b23ce: mov/math reg, [flag] ; fn=0x8b21c0..0x8b255a
     [XREF #2 @0x4c1dc6d] Fórmula : 1.0f / (float)DFIntMemoryStoreJobFrequencyInSeconds
     [XREF #2 @0x4c1dc6d] Fórmula : DFIntMemoryStoreJobFrequencyInSeconds != this->memoryStoreJobFrequencyInSeconds_0x1d0
     [XREF #2 @0x4c1dc6d] Fórmula : (float)DFIntMemoryStorePerPlayerPerMinuteBudget * ((float)DFIntMemoryStoreJobFrequencyInSeconds / 60.0f)
-    [XREF #2 @0x4c1dc6d] Fórmula : (uint8_t)DFLogMemoryStore >= 6 && (uint8_t)((uint64_t)DFLogMemoryStore >> 8) >= 4
-    [XREF #2 @0x4c1dc6d] Fórmula : std::min(v5 + v7->s32_dc, (float)DFIntMemoryStoreLocalThrottlingMaxBudget)
-    [XREF #2 @0x4c1dc6d] Altera  : this->memoryStoreJobFrequencyInSeconds_0x1d8, this->memoryStoreJobFrequencyInSeconds_0x1d0, this->field_0x1b0->field_0xdc
+    [XREF #2 @0x4c1dc6d] Fórmula : FLog::ShouldLog(DFLogMemoryStore, 6, 4)
+    [XREF #2 @0x4c1dc6d] Fórmula : "[DFLog::MemoryStore] Adding local throttling budget: {} (Players: {}, TimeDeltaMinutes: {}, Budget before: {})"
+    [XREF #2 @0x4c1dc6d] Fórmula : *(uint32_t*)((uint8_t*)&DFLogMemoryStore + 0x4)
+    [XREF #2 @0x4c1dc6d] Altera  : this->memoryStoreJobFrequencyInSeconds_0x1d8, this->memoryStoreJobFrequencyInSeconds_0x1d0
     [XREF #3 @0x4c1d56f] Classe  : RBX::MemoryStoreService (RTTI Resolvido)
     [XREF #3 @0x4c1d56f] Fórmula : "[DFLog::MemoryStore] Shutting down MemoryStoreService"
     [XREF #3 @0x4c1d56f] Fórmula : "[DFLog::MemoryStore] Adding initial throttling budgets."
-    [XREF #3 @0x4c1d56f] Fórmula : "[DFLog::MemoryStore] Initial local throttling budget: {}"
-    [XREF #3 @0x4c1d56f] Altera  : this->memoryStoreLocalThrottlingInitialBudget_0xdc, this->field_0x78->field_0x8, this->field_0xd0->field_0x8, this->u64_c8, this->ptr_d0, this->u8_d8
+    [XREF #3 @0x4c1d56f] Altera  : this->memoryStoreLocalThrottlingInitialBudget_0xdc, this->u64_c8, this->ptr_d0, this->u8_d8
   
   === [Decompilacao C++ da Funcao 0x8b21c0..0x8b255a] ===
     // FFlag: DFLogMemoryStore(0)
@@ -44,22 +48,28 @@ Operação  : 0x8b23ce: mov/math reg, [flag] ; fn=0x8b21c0..0x8b255a
       call_0x362aeb0(v1, 0);
       auto* v2 = this->ptr_0;
     
-      if (global_0xee00410 != 0 && DFFlagGrantTokenCarriage3 && param_3->ptr_0 != 0 && param_3->ptr_0->u64_10 != 0 && &v2->u64_248 != param_3->ptr_0) { // current: true
-        call_0x81d870(&v2->u64_248, param_3->ptr_0, param_3->ptr_0->u64_10);
+      if (global_0xee00410 != 0 && DFFlagGrantTokenCarriage3 && param_3->ptr_0 && param_3->ptr_0->u64_10 != 0 && &v2->u64_248 != param_3->ptr_0) { // current: true
+        void* v3 = param_3->ptr_0;
+    
+        if ((uint64_t)param_3->ptr_0->u64_18 >= 16) {
+          v3 = param_3->ptr_0->u64_0;
+        }
+    
+        call_0x81d870(&v2->u64_248, v3, param_3->ptr_0->u64_10);
       }
     
-      uint8_t v3;
+      uint8_t v4;
     
       if (global_0xe02ab58 < 3 || global_0xe02ab58 > 4) {
-        v3 = 0;
+        v4 = 0;
       } else {
         call_0x362abd0(this->ptr_0, std::string_view("rbx-memorystore-scope", 21), std::string_view("test", 4));
-        v3 = 1;
+        v4 = 1;
       }
     
-      void* v4 = param_2->ptr_0;
+      void* v5 = param_2->ptr_0;
     
-      if (global_0xe5367c8 > (__readgsqword(0x58)->ptr_0[global_0xefa29f8 * 8])[40]) {
+      if (global_0xe5367c8 > (__readgsqword(0x58)[global_0xefa29f8 * 8])[40]) {
         void* prev_ptr_0 = param_2->ptr_0;
         call_0x12e0(&sym_0xe5367c8);
     
@@ -67,24 +77,23 @@ Operação  : 0x8b23ce: mov/math reg, [flag] ; fn=0x8b21c0..0x8b255a
           call_0x8abbd0();
           global_0xe5367c4 = 0;
           call_0x13b0(&sym_0xe5367c8);
-          v4 = prev_ptr_0;
-        } else {
-          v4 = prev_ptr_0;
         }
+    
+        v5 = prev_ptr_0;
       }
     
       auto ret_0x8abbd0_9 = call_0x8abbd0();
-      auto ret_0x34e9e10_10 = call_0x34e9e10(&v4->u64_1f0, ret_0x8abbd0_9);
+      auto ret_0x34e9e10_10 = call_0x34e9e10(&v5->u64_1f0, ret_0x8abbd0_9);
     
       if (ret_0x34e9e10_10->u64_0 == 0) {
         auto ret_0x10cd800_11 = call_0x10cd800();
         uint64_t local_0xd0;
-        auto ret_0x34e9390_12 = call_0x34e9390(&v4->u64_1f0, &local_0xd0, ret_0x10cd800_11);
+        auto ret_0x34e9390_12 = call_0x34e9390(&v5->u64_1f0, &local_0xd0, ret_0x10cd800_11);
         call_0x856390(ret_0x34e9e10_10, ret_0x34e9390_12);
         void* local_0xd8;
     
-        if (local_0xd8 != 0) {
-          int32_t atomic_14 = atomic_fetch_sub(&local_0xd8->u64_8, 1);
+        if (local_0xd8) {
+          int32_t atomic_14 = atomic_fetch_sub(&local_0xd8->s32_8, 1);
     
           if (atomic_14 == 1) {
             local_0xd8->vfunc_0x0(local_0xd8);
@@ -97,40 +106,56 @@ Operação  : 0x8b23ce: mov/math reg, [flag] ; fn=0x8b21c0..0x8b255a
         }
       }
     
-      int64_t ret_0x8abc50_19;
       int64_t ret_0x4c1bfc0_20;
+      int64_t ret_0x8abc50_19;
     
       if (!DFFlagMemoryStoreEnableStudioStartupLocalThrottlingForTest) { // current: false
     
         if (ret_0x34e9e10_10->u64_0 != 0) {
           bool ret_0xb7c830_18 = call_0xb7c830();
     
-          if (!ret_0xb7c830_18 && v3 == 0) {
+          if (!ret_0xb7c830_18 && v4 == 0) {
             ret_0x8abc50_19 = call_0x8abc50(&param_2->ptr_0->u64_1f0);
     
             if (ret_0x8abc50_19 != 0) {
               ret_0x4c1bfc0_20 = call_0x4c1bfc0(ret_0x8abc50_19);
     
               if ((uint8_t)ret_0x4c1bfc0_20 != 0) {
-                if ((uint8_t)DFLogMemoryStore >= 6 && (uint8_t)((uint64_t)DFLogMemoryStore >> 8) >= 3) {
+                if (FLog::ShouldLog(DFLogMemoryStore, 6, 3)) {
                   L_0x8b23e1:
                   int64_t local_0x60 = 0;
                   int32_t local_0x64 = 0;
                   uint64_t local_0x130;
                   void* local_0x68 = &local_0x130;
                   FLog::Log("[DFLog::MemoryStore] Adding header to bypass universe rate limit for Memory Stores requests.");
+                  uint64_t local_0xf0 = "[DFLog::MemoryStore] Adding header to bypass universe rate limit for Memory Stores requests.";
+                  uint64_t local_0xe8 = local_0x68;
+                  uint64_t local_0xf8 = 92;
+                  uint64_t local_0x100 = DFLogMemoryStore;
+                  uint64_t local_0x108 = *(uint32_t*)((uint8_t*)&DFLogMemoryStore + 0x8);
+                  uint64_t local_0xe0 = local_0x60;
+                  uint64_t local_0xe4 = local_0x64;
+                  uint64_t local_0xec;
+                  uint64_t local_0x6c;
+                  local_0xec = local_0x6c;
+                  uint64_t local_0x104 = *(uint32_t*)((uint8_t*)&DFLogMemoryStore + 0x4);
+                  uint64_t local_0x10c = *(uint32_t*)((uint8_t*)&DFLogMemoryStore + 0xc);
                 }
     
                 L_0x8b243f:
                 call_0x362abd0(this->ptr_0, std::string_view("rbx-bypass-universe-rate-limit", 30), std::string_view("true", 4));
                 uint64_t local_0x140;
                 auto ret_0x885b10_22 = call_0x885b10(&local_0x140, &sym_0x9e1f5a8, 1);
-                void* ptr_2 = ((ret_0x885b10_22 + 8) + ret_0x885b10_22->ptr_8->s32_4)->ptr_0;
-                (*ptr_2->u64_30)();
+                void* idx_1 = ret_0x885b10_22 + 8 + ret_0x885b10_22->ptr_8->s32_4;
+                idx_1->vfunc_0x30();
                 uint64_t local_0x420;
                 call_0x881360(&local_0x420);
                 uint64_t local_0x1b0;
                 call_0x881410(&local_0x1b0);
+                uint64_t local_0x128 = 30;
+                uint64_t local_0x118 = 4;
+                uint64_t local_0x120 = "rbx-bypass-universe-rate-limit";
+                uint64_t local_0x110 = "true";
               }
             }
           }
@@ -142,7 +167,7 @@ Operação  : 0x8b23ce: mov/math reg, [flag] ; fn=0x8b21c0..0x8b255a
           ret_0x4c1bfc0_20 = call_0x4c1bfc0(ret_0x8abc50_19);
     
           if ((uint8_t)ret_0x4c1bfc0_20 != 0) {
-            if ((uint8_t)DFLogMemoryStore >= 6 && (uint8_t)((uint64_t)DFLogMemoryStore >> 8) >= 3) {
+            if (FLog::ShouldLog(DFLogMemoryStore, 6, 3)) {
               goto L_0x8b23e1;
             }
     
@@ -151,16 +176,16 @@ Operação  : 0x8b23ce: mov/math reg, [flag] ; fn=0x8b21c0..0x8b255a
         }
       }
     
-      if (param_2->ptr_8 != 0) {
-        int32_t atomic_26 = atomic_fetch_sub(&param_2->ptr_8->u64_8, 1);
+      if (param_2->ptr_8) {
+        int32_t atomic_26 = atomic_fetch_sub(&param_2->ptr_8->s32_8, 1);
     
         if (atomic_26 == 1) {
           void* prev_8 = param_2->ptr_8;
-          param_2->ptr_8->vfunc_0x0(prev_8, prev_8->ptr_0);
-          int32_t atomic_28 = atomic_fetch_sub(&param_2->ptr_8->s32_c, 1);
+          prev_8->vfunc_0x0(prev_8);
+          int32_t atomic_28 = atomic_fetch_sub(&prev_8->s32_c, 1);
     
           if (atomic_28 == 1) {
-            param_2->ptr_8->vfunc_0x8(prev_8, param_2->ptr_8->ptr_0);
+            prev_8->vfunc_0x8(prev_8);
           }
         }
       }
@@ -265,7 +290,7 @@ Operação  : 0x8b23ce: mov/math reg, [flag] ; fn=0x8b21c0..0x8b255a
     0x8b2339 | e8 52 70 c3 02                     | call 0x34e9390
     0x8b233e | 48 8b d0                           | mov rdx, rax
     0x8b2341 | 49 8b cf                           | mov rcx, r15
-    0x8b2344 | e8 47 40 fa ff                     | call 0x856390 ; std::shared_ptr::_Decref
+    0x8b2344 | e8 47 40 fa ff                     | call 0x856390
     0x8b2349 | 48 8b 5d d8                        | mov rbx, qword ptr [rbp - 0x28]
     0x8b234d | 48 85 db                           | test rbx, rbx
     0x8b2350 | 74 29                              | je 0x8b237b
@@ -289,7 +314,7 @@ Operação  : 0x8b23ce: mov/math reg, [flag] ; fn=0x8b21c0..0x8b255a
     0x8b2385 | 75 1f                              | jne 0x8b23a6
     0x8b2387 | 48 85 c9                           | test rcx, rcx
     0x8b238a | 0f 84 3d 01 00 00                  | je 0x8b24cd
-    0x8b2390 | e8 9b a4 2c 00                     | call 0xb7c830 ; RBX::Reflection::TypedPropertyDescriptor::fn_0xb7c830
+    0x8b2390 | e8 9b a4 2c 00                     | call 0xb7c830
     0x8b2395 | 84 c0                              | test al, al
     0x8b2397 | 0f 85 30 01 00 00                  | jne 0x8b24cd
     0x8b239d | 45 84 e4                           | test r12b, r12b
@@ -404,7 +429,7 @@ Operação  : 0x8b23ce: mov/math reg, [flag] ; fn=0x8b21c0..0x8b255a
   
   === [Sub-Rotina Chamada: 0x8abc50..0x8abd57 via call @0x8b23b0 (Direct Engine Sub-Call)] ===
     auto SubObj_0x8abc50::func_0x8abc50(SubObj_0x8abc50* this) {
-      if (global_0xe5367d0 > (__readgsqword(0x58)->ptr_0[global_0xefa29f8 * 8])[40]) {
+      if (global_0xe5367d0 > (__readgsqword(0x58)[global_0xefa29f8 * 8])[40]) {
         call_0x12e0(&sym_0xe5367d0);
     
         if (global_0xe5367d0 == -1) {
@@ -424,8 +449,8 @@ Operação  : 0x8b23ce: mov/math reg, [flag] ; fn=0x8b21c0..0x8b255a
         call_0x856390(ret_0x34e9e10_5, ret_0x34e9390_7);
         void* local_0x28;
     
-        if (local_0x28 != 0) {
-          int32_t atomic_9 = atomic_fetch_sub(&local_0x28->u64_8, 1);
+        if (local_0x28) {
+          int32_t atomic_9 = atomic_fetch_sub(&local_0x28->s32_8, 1);
     
           if (atomic_9 == 1) {
             local_0x28->vfunc_0x0(local_0x28);
@@ -436,8 +461,6 @@ Operação  : 0x8b23ce: mov/math reg, [flag] ; fn=0x8b21c0..0x8b255a
             }
           }
         }
-    
-        return ret_0x34e9e10_5->u64_0;
       }
     
       return ret_0x34e9e10_5->u64_0;
@@ -471,7 +494,7 @@ Operação  : 0x8b23ce: mov/math reg, [flag] ; fn=0x8b21c0..0x8b255a
     0x8abcb2 | e8 d9 d6 c3 02                     | call 0x34e9390
     0x8abcb7 | 48 8b d0                           | mov rdx, rax
     0x8abcba | 48 8b cf                           | mov rcx, rdi
-    0x8abcbd | e8 ce a6 fa ff                     | call 0x856390 ; std::shared_ptr::_Decref
+    0x8abcbd | e8 ce a6 fa ff                     | call 0x856390
     0x8abcc2 | 48 8b 5c 24 28                     | mov rbx, qword ptr [rsp + 0x28]
     0x8abcc7 | 48 85 db                           | test rbx, rbx
     0x8abcca | 74 2c                              | je 0x8abcf8
@@ -518,7 +541,7 @@ Operação  : 0x8b23ce: mov/math reg, [flag] ; fn=0x8b21c0..0x8b255a
     // FFlag: DFLogMemoryStore(0)
     // Co-flags: DFIntMemoryStorePerPlayerPerMinuteBudget(120), DFIntMemoryStoreJobFrequencyInSeconds(1), DFIntMemoryStoreLocalThrottlingMaxBudget(120)
     struct RBX::MemoryStoreJob {
-      /* +0x1b0 */ void*   ptr_1b0;
+      /* +0x1b0 */ uint64_t u64_1b0;
       /* +0x1c0 */ uint64_t u64_1c0;
       /* +0x1c8 */ void*   ptr_1c8;
       /* +0x1d0 */ int32_t memoryStoreJobFrequencyInSeconds_0x1d0;
@@ -530,83 +553,171 @@ Operação  : 0x8b23ce: mov/math reg, [flag] ; fn=0x8b21c0..0x8b255a
       void* local_0x38 = 0;
       void* v1;
       void* v2;
+      int32_t atomic_18;
+      int32_t atomic_16;
+      uint64_t local_0xe0;
+      double v3;
+      float ret_0x48e4900_2;
+      int64_t ret_0x4c1de50_3;
+      void* prev_u64_1b0;
+      int64_t ret_0x4c1c800_4;
+      auto v4 = 1.0f / (float)DFIntMemoryStoreJobFrequencyInSeconds; // 1
     
-      if (this->ptr_1c8 != 0 && this->ptr_1c8->u64_8 != 0) {
+      if (this->ptr_1c8 && this->ptr_1c8->u64_8 != 0) {
         int32_t i_eax = this->ptr_1c8->u64_8;
-        do { // L_0x4c1db20
+        do {
           if (atomic_cas(&this->ptr_1c8->u64_8, i_eax, i_eax + 1)) {
             local_0x30 = this->u64_1c0;
             local_0x38 = this->ptr_1c8;
             v1 = this->u64_1c0;
             v2 = this->ptr_1c8;
-            break;
-          }
-        } while (i_eax != 0); // loop -> L_0x4c1db20
     
-        v1 = local_0x30;
-        v2 = local_0x38;
-      } else {
-        v1 = local_0x30;
-        v2 = local_0x38;
-      }
+            if (v1) {
+              call_0x48e1c60(&local_0xe0, &v1->u64_1f0);
     
-      if (v1 != 0) {
-        uint64_t local_0xe0;
-        call_0x48e1c60(&local_0xe0, &v1->u64_1f0);
-        auto v3 = 1.0f / (float)DFIntMemoryStoreJobFrequencyInSeconds; // 1
-    
-        if (DFIntMemoryStoreJobFrequencyInSeconds != this->memoryStoreJobFrequencyInSeconds_0x1d0) {
-          this->memoryStoreJobFrequencyInSeconds_0x1d8 = (double)v3;
-          this->memoryStoreJobFrequencyInSeconds_0x1d0 = DFIntMemoryStoreJobFrequencyInSeconds;
-        }
-    
-        uint64_t local_0x20 = 1.0f;
-        auto ret_0x48e4900_2 = call_0x48e4900(this, param_2->u64_8, (double)v3, 1.0f, 1.0f);
-    
-        if (ret_0x48e4900_2 >= 1.0) {
-          bool ret_0x4c1de50_3 = call_0x4c1de50(this->ptr_1b0);
-    
-          if (ret_0x4c1de50_3) {
-            void* prev_ptr_1b0 = this->ptr_1b0;
-            auto ret_0x4c1c800_4 = call_0x4c1c800(prev_ptr_1b0);
-    
-            if (ret_0x4c1c800_4 > 0) {
-              float prev_dc = this->ptr_1b0->s32_dc;
-              uint64_t local_0x150;
-              call_0x885cd0(&local_0x150, &sym_0xa538098, 1);
-              uint64_t local_0x470;
-              call_0x3b3e3b0(&local_0x470, (double)prev_dc);
-              uint64_t local_0x450;
-              call_0x3b3e310(&local_0x450);
-              float v4 = (float)DFIntMemoryStorePerPlayerPerMinuteBudget * ((float)DFIntMemoryStoreJobFrequencyInSeconds / 60.0f); // 0.0167
-              float v5 = v4 * (float)ret_0x4c1c800_4;
-    
-              if ((uint8_t)DFLogMemoryStore >= 6 && (uint8_t)((uint64_t)DFLogMemoryStore >> 8) >= 4) {
-                float v6 = v4 * (float)ret_0x4c1c800_4;
-                int32_t local_0x80 = ret_0x4c1c800_4;
-                int64_t local_0x50 = 39193;
-                uint64_t local_0x110;
-                void* local_0x58 = &local_0x110;
-                local_0x20 = 1;
-                FLog::Log("[DFLog::MemoryStore] Adding local throttling budget: {} (Players: {}, TimeDeltaMinutes: {}, Budget before: {})", local_0x50);
-                v5 = v6;
+              if (DFIntMemoryStoreJobFrequencyInSeconds != this->memoryStoreJobFrequencyInSeconds_0x1d0) {
+                this->memoryStoreJobFrequencyInSeconds_0x1d8 = (double)v4;
+                this->memoryStoreJobFrequencyInSeconds_0x1d0 = DFIntMemoryStoreJobFrequencyInSeconds;
+                v3 = (double)v4;
+              } else {
+                v3 = this->memoryStoreJobFrequencyInSeconds_0x1d8;
               }
     
-              auto* v7 = this->ptr_1b0;
-              v7->s32_dc = std::min(v5 + v7->s32_dc, (float)DFIntMemoryStoreLocalThrottlingMaxBudget);
-              uint64_t local_0x480;
-              call_0x885b10(&local_0x480, &sym_0xa538080, 1);
-              uint64_t local_0x768;
-              call_0x3b3d5d0(&local_0x768);
-              uint64_t local_0x760;
-              call_0x881360(&local_0x760);
-              uint64_t local_0x4f0;
-              call_0x881410(&local_0x4f0);
-              uint64_t local_0x430;
-              call_0x885eb0(&local_0x430);
-              call_0x881360(&local_0x430);
-              uint64_t local_0x1c0;
-              call_0x881410(&local_0x1c0);
+              ret_0x48e4900_2 = call_0x48e4900(this, param_2->u64_8, v3, 1.0f, 1.0f);
+    
+              if (ret_0x48e4900_2 >= 1.0) {
+                ret_0x4c1de50_3 = call_0x4c1de50(this->u64_1b0, 1.0);
+    
+                if ((uint8_t)ret_0x4c1de50_3 != 0) {
+                  prev_u64_1b0 = this->u64_1b0;
+                  ret_0x4c1c800_4 = call_0x4c1c800(prev_u64_1b0);
+    
+                  if (ret_0x4c1c800_4 > 0) {
+                    L_0x4c1dc17:
+                    float prev_dc = prev_u64_1b0->f32_dc;
+                    uint64_t local_0x150;
+                    call_0x885cd0(&local_0x150, &sym_0xa538098, 1);
+                    uint64_t local_0x470;
+                    call_0x3b3e3b0(&local_0x470, (double)prev_dc);
+                    uint64_t local_0x450;
+                    call_0x3b3e310(&local_0x450);
+                    float v5 = (float)DFIntMemoryStorePerPlayerPerMinuteBudget * ((float)DFIntMemoryStoreJobFrequencyInSeconds / 60.0f); // 0.0167
+                    float v6 = v5 * (float)ret_0x4c1c800_4;
+    
+                    if (FLog::ShouldLog(DFLogMemoryStore, 6, 4)) {
+                    float v7 = v5 * (float)ret_0x4c1c800_4;
+                    int32_t local_0x80 = ret_0x4c1c800_4;
+                    float v8 = (float)DFIntMemoryStoreJobFrequencyInSeconds / 60.0f; // 0.0167
+                    FLog::Log("[DFLog::MemoryStore] Adding local throttling budget: {} (Players: {}, TimeDeltaMinutes: {}, Budget before: {})", v7, local_0x80, v8, prev_dc);
+                    v6 = v7;
+                    uint64_t local_0x68 = 110;
+                    uint64_t local_0xc0 = "[DFLog::MemoryStore] Adding local throttling budget: {} (Players: {}, TimeDeltaMinutes: {}, Budget before: {})";
+                    uint64_t local_0xb0 = 39193;
+                    uint64_t local_0x70 = v7;
+                    uint64_t local_0x60 = "[DFLog::MemoryStore] Adding local throttling budget: {} (Players: {}, TimeDeltaMinutes: {}, Budget before: {})";
+                    uint64_t local_0xa0 = prev_dc;
+                    uint64_t local_0x110;
+                    uint64_t local_0xb8 = &local_0x110;
+                    local_0x110 = v7;
+                    uint64_t local_0x114;
+                    uint64_t local_0x74;
+                    local_0x114 = local_0x74;
+                    uint64_t local_0x118;
+                    uint64_t local_0x78;
+                    local_0x118 = local_0x78;
+                    uint64_t local_0x7c;
+                    uint64_t local_0x11c = local_0x7c;
+                    uint64_t local_0xc8 = 110;
+                    uint64_t local_0x120 = local_0x80;
+                    uint64_t local_0x88;
+                    uint64_t local_0x128 = local_0x88;
+                    uint64_t local_0x90 = v8;
+                    uint64_t local_0x50 = 39193;
+                    uint64_t local_0xd0 = DFLogMemoryStore;
+                    uint64_t local_0xd4 = *(uint32_t*)((uint8_t*)&DFLogMemoryStore + 0x4);
+                    uint64_t local_0x58 = &local_0x110;
+                    uint64_t local_0xd8 = *(uint32_t*)((uint8_t*)&DFLogMemoryStore + 0x8);
+                    uint64_t local_0xdc = *(uint32_t*)((uint8_t*)&DFLogMemoryStore + 0xc);
+                    uint64_t local_0x130 = v8;
+                    uint64_t local_0x94;
+                    uint64_t local_0x134 = local_0x94;
+                    uint64_t local_0x98;
+                    uint64_t local_0x138 = local_0x98;
+                    uint64_t local_0x13c;
+                    uint64_t local_0x9c;
+                    local_0x13c = local_0x9c;
+                    uint64_t local_0x140 = prev_dc;
+                    uint64_t local_0xa8;
+                    uint64_t local_0x148 = local_0xa8;
+                    }
+    
+                    auto prev_0xdc_4 = prev_u64_1b0->f32_dc;
+                    prev_u64_1b0->f32_dc = std::min(v6 + prev_u64_1b0->f32_dc, (float)DFIntMemoryStoreLocalThrottlingMaxBudget);
+                    uint64_t local_0x480;
+                    call_0x885b10(&local_0x480, &sym_0xa538080, 1);
+                    uint64_t local_0x768;
+                    call_0x3b3d5d0(&local_0x768);
+                    uint64_t local_0x760;
+                    call_0x881360(&local_0x760);
+                    uint64_t local_0x4f0;
+                    call_0x881410(&local_0x4f0);
+                    uint64_t local_0x430;
+                    call_0x885eb0(&local_0x430);
+                    call_0x881360(&local_0x430);
+                    uint64_t local_0x1c0;
+                    call_0x881410(&local_0x1c0);
+                    float local_0x40 = (float)DFIntMemoryStoreLocalThrottlingMaxBudget;
+                    uint64_t local_0x48 = v6 + prev_0xdc_4;
+                  }
+                }
+              }
+    
+              call_0x48e1e70(&local_0xe0);
+            }
+    
+            if (v2) {
+              atomic_16 = atomic_fetch_sub(&v2->s32_8, 1);
+    
+              if (atomic_16 == 1) {
+                local_0x38->vfunc_0x0(local_0x38);
+                atomic_18 = atomic_fetch_sub(&local_0x38->s32_c, 1);
+    
+                if (atomic_18 == 1) {
+                  local_0x38->vfunc_0x8();
+                }
+              }
+            }
+    
+            return true;
+          }
+        } while (i_eax != 0);
+      }
+    
+      v1 = local_0x30;
+      v2 = local_0x38;
+    
+      if (v1) {
+        call_0x48e1c60(&local_0xe0, &v1->u64_1f0);
+    
+        if (DFIntMemoryStoreJobFrequencyInSeconds != this->memoryStoreJobFrequencyInSeconds_0x1d0) {
+          this->memoryStoreJobFrequencyInSeconds_0x1d8 = (double)v4;
+          this->memoryStoreJobFrequencyInSeconds_0x1d0 = DFIntMemoryStoreJobFrequencyInSeconds;
+          v3 = (double)v4;
+        } else {
+          v3 = this->memoryStoreJobFrequencyInSeconds_0x1d8;
+        }
+    
+        ret_0x48e4900_2 = call_0x48e4900(this, param_2->u64_8, v3, 1.0f, 1.0f);
+    
+        if (ret_0x48e4900_2 >= 1.0) {
+          ret_0x4c1de50_3 = call_0x4c1de50(this->u64_1b0, 1.0);
+    
+          if ((uint8_t)ret_0x4c1de50_3 != 0) {
+            prev_u64_1b0 = this->u64_1b0;
+            ret_0x4c1c800_4 = call_0x4c1c800(prev_u64_1b0);
+    
+            if (ret_0x4c1c800_4 > 0) {
+              goto L_0x4c1dc17;
             }
           }
         }
@@ -614,15 +725,15 @@ Operação  : 0x8b23ce: mov/math reg, [flag] ; fn=0x8b21c0..0x8b255a
         call_0x48e1e70(&local_0xe0);
       }
     
-      if (v2 != 0) {
-        int32_t atomic_16 = atomic_fetch_sub(&v2->u64_8, 1);
+      if (v2) {
+        atomic_16 = atomic_fetch_sub(&v2->s32_8, 1);
     
         if (atomic_16 == 1) {
-          local_0x38->vfunc_0x0(local_0x38, local_0x38->u64_0);
-          int32_t atomic_18 = atomic_fetch_sub(&local_0x38->s32_c, 1);
+          local_0x38->vfunc_0x0(local_0x38);
+          atomic_18 = atomic_fetch_sub(&local_0x38->s32_c, 1);
     
           if (atomic_18 == 1) {
-            local_0x38->vfunc_0x8(local_0x38, local_0x38->u64_0);
+            local_0x38->vfunc_0x8();
           }
         }
       }
@@ -854,60 +965,64 @@ Operação  : 0x8b23ce: mov/math reg, [flag] ; fn=0x8b21c0..0x8b255a
       /* +0xdc */ float   memoryStoreLocalThrottlingInitialBudget_0xdc;
     };
     
-    void RBX::MemoryStoreService::func_0x4c1d530(RBX::MemoryStoreService* this, int64_t param_2, int64_t param_3) {
-      uint64_t local_0x20;
+    auto RBX::MemoryStoreService::func_0x4c1d530(RBX::MemoryStoreService* this, int64_t param_2, int64_t param_3) {
+      uint64_t local_0xfc;
+      uint64_t local_0xf8;
+      uint64_t local_0xf4;
       uint64_t local_0xf0;
-      uint64_t local_0x50;
-      uint64_t local_0x60;
       uint64_t local_0x110;
       uint64_t local_0x48;
       uint64_t local_0x40;
       uint64_t local_0x38;
       uint64_t local_0x30;
+      auto v1 = (uint8_t*)&DFLogMemoryStore + 0x4;
+      auto v2 = (uint8_t*)&DFLogMemoryStore + 0x8;
+      auto v3 = (uint8_t*)&DFLogMemoryStore + 0xc;
     
       if (param_2 != 0) {
-        if ((uint8_t)DFLogMemoryStore >= 6) {
-          if ((uint8_t)((uint64_t)DFLogMemoryStore >> 8) >= 4) {
-            local_0x30 = "[DFLog::MemoryStore] Shutting down MemoryStoreService";
-            local_0x38 = 53;
-            local_0x40 = 0;
-            local_0x48 = &local_0x110;
-            local_0x60 = local_0x40;
-            local_0x50 = local_0x30;
-            local_0xf0 = DFLogMemoryStore;
-            local_0x20 = 1;
-            FLog::Log("[DFLog::MemoryStore] Shutting down MemoryStoreService");
-          }
+        if ((uint8_t)DFLogMemoryStore >= 6 && (uint8_t)((uint64_t)DFLogMemoryStore >> 8) >= 4) {
+          local_0x30 = "[DFLog::MemoryStore] Shutting down MemoryStoreService";
+          local_0x38 = 53;
+          local_0x40 = 0;
+          local_0x48 = &local_0x110;
+          local_0xf0 = DFLogMemoryStore;
+          FLog::Log("[DFLog::MemoryStore] Shutting down MemoryStoreService");
+          local_0xf4 = *(uint32_t*)v1;
+          local_0xf8 = *(uint32_t*)v2;
+          local_0xfc = *(uint32_t*)v3;
         }
     
-        if (this->ptr_70 != 0) {
-          if (this->ptr_78 != 0) {
-            this->ptr_78->u64_8++;
+        if (this->ptr_70) {
+          auto* f_78 = this->ptr_78;
+    
+          if (f_78) {
+            atomic_fetch_add(&f_78->u64_8, 1);
           }
     
-          void* v1 = this->ptr_70->u64_0;
+          void* v4 = this->ptr_70->u64_0;
     
           if (this->ptr_70->u64_0 != this->ptr_70->u64_8) {
             uint8_t* i_edx = this->ptr_70->u64_0;
-            do { // L_0x4c1d610
-              i_edx->ptr_0->s32_b4 = i_edx->ptr_0->s32_b4 & 0x3e;
+            do {
+              i_edx->ptr_0->u8_b4 = i_edx->ptr_0->u8_b4 & 0x3e;
               i_edx += 0x10;
-            } while (i_edx != this->ptr_70->u64_8); // loop -> L_0x4c1d610
+            } while (i_edx != this->ptr_70->u64_8);
     
-            v1 = i_edx;
+            v4 = i_edx;
           }
     
-          if (this->ptr_78 != 0) {
-            int32_t atomic_1 = atomic_fetch_add(&this->ptr_78->u64_8, -1);
+          auto* f_78_2 = this->ptr_78;
+    
+          if (f_78_2) {
+            int32_t atomic_1 = atomic_fetch_add(&f_78_2->u64_8, -1);
     
             if (atomic_1 == 1) {
-              auto* f_78 = this->ptr_78;
-              void* prev_ptr_78 = f_78;
-              f_78->vfunc_0x0(prev_ptr_78, v1, this->ptr_70->u64_8);
-              int32_t atomic_3 = atomic_fetch_add(&this->ptr_78->s32_c, -1);
+              void* prev_ptr_78 = this->ptr_78;
+              prev_ptr_78->vfunc_0x0(prev_ptr_78, v4, this->ptr_70->u64_8);
+              int32_t atomic_3 = atomic_fetch_add(&prev_ptr_78->s32_c, -1);
     
               if (atomic_3 == 1) {
-                this->ptr_78->vfunc_0x8(prev_ptr_78);
+                prev_ptr_78->vfunc_0x8(prev_ptr_78);
               }
             }
           }
@@ -921,69 +1036,45 @@ Operação  : 0x8b23ce: mov/math reg, [flag] ; fn=0x8b21c0..0x8b255a
         if (this->u8_d8 != 0) {
           uint64_t local_0x70 = 0;
     
-          if (this->ptr_d0 != 0) {
-            this->ptr_d0->u64_8++;
+          if (this->ptr_d0) {
+            atomic_fetch_add(&this->ptr_d0->u64_8, 1);
           }
     
           local_0x70 = this->u64_c8;
           auto local_0x78 = this->ptr_d0;
           call_0x3502b50(&local_0x70);
-    
-          if (local_0x78 != 0) {
-            int32_t atomic_10 = atomic_fetch_add(&local_0x78->u64_8, -1);
-    
-            if (atomic_10 == 1) {
-              local_0x78->vfunc_0x0(local_0x78);
-              int32_t atomic_12 = atomic_fetch_add(&local_0x78->s32_c, -1);
-    
-              if (atomic_12 == 1) {
-                local_0x78->vfunc_0x8(local_0x78);
-              }
-            }
-          }
-    
+          std::shared_ptr::_Decref(local_0x78);
           this->u64_c8 = 0;
           void* prev_ptr_d0 = this->ptr_d0;
           this->ptr_d0 = 0;
-    
-          if (prev_ptr_d0 != 0) {
-            int32_t atomic_14 = atomic_fetch_add(&this->ptr_d0->u64_8, -1);
-    
-            if (atomic_14 == 1) {
-              this->ptr_d0->vfunc_0x0(prev_ptr_d0);
-              int32_t atomic_16 = atomic_fetch_add(&this->ptr_d0->s32_c, -1);
-    
-              if (atomic_16 == 1) {
-                this->ptr_d0->vfunc_0x8(prev_ptr_d0);
-              }
-            }
-          }
+          std::shared_ptr::_Decref(prev_ptr_d0);
         }
     
         this->u8_d8 = 0;
       }
     
-      call_0x34a0240(this, param_2, param_3);
+      auto ret_0x34a0240_18 = call_0x34a0240(this, param_2, param_3);
     
       if (param_3 != 0) {
         auto ret_0x48d7fa0_19 = call_0x48d7fa0(this);
         this->u8_d8 = (uint8_t)ret_0x48d7fa0_19;
+        uint64_t local_0x9c;
+        uint64_t local_0x94;
+        uint64_t local_0x98;
         uint64_t local_0xa0;
     
-        if ((uint8_t)DFLogMemoryStore >= 6 && (uint8_t)((uint64_t)DFLogMemoryStore >> 8) >= 4) {
+        if (FLog::ShouldLog(DFLogMemoryStore, 6, 4)) {
           local_0xa0 = (uint8_t)ret_0x48d7fa0_19;
-          int64_t local_0xb0 = 7;
-          uint64_t local_0x100;
-          void* local_0xb8 = &local_0x100;
-          uint64_t local_0x90 = DFLogMemoryStore;
-          local_0x20 = 1;
-          FLog::Log("[DFLog::MemoryStore] Backend processing: {}", local_0xb0);
+          FLog::Log("[DFLog::MemoryStore] Backend processing: {}", local_0xa0);
+          local_0x98 = *(uint32_t*)v2;
+          local_0x94 = *(uint32_t*)v1;
+          local_0x9c = *(uint32_t*)v3;
         }
     
         if (this->u8_d8 != 0) {
           auto ret_0x42b4530_20 = call_0x42b4530(496);
           local_0xa0 = ret_0x42b4530_20;
-          void* v2 = ret_0x42b4530_20;
+          void* v5 = ret_0x42b4530_20;
     
           if (ret_0x42b4530_20 != 0) {
             memset(&ret_0x42b4530_20->u64_0, 0, 16);
@@ -992,28 +1083,28 @@ Operação  : 0x8b23ce: mov/math reg, [flag] ; fn=0x8b21c0..0x8b255a
             ret_0x42b4530_20->u64_0 = &sym_0xa5397f8;
             call_0x4c1b7d0(ret_0x42b4530_20 + 0x10, this);
           } else {
-            v2 = 0;
+            v5 = 0;
           }
     
-          if (v2 != -16 && ((v2 + 0x10)->u64_10 == 0 || ((v2 + 0x10)->u64_10)->u64_8 == 0)) {
-            int64_t v3;
-            int64_t v4;
+          if (v5 != -16 && ((v5 + 0x10)->ptr_10 == 0 || (v5 + 0x10)->ptr_10->u64_8 == 0)) {
+            int64_t v6;
+            int64_t v7;
     
-            if (v2 != 0) {
-              v2->s32_8++;
-              v2->s32_c++;
-              v3 = v2 + 0x10;
-              v4 = v2;
+            if (v5) {
+              atomic_fetch_add(&v5->s32_8, 1);
+              atomic_fetch_add(&v5->s32_c, 1);
+              v6 = v5 + 0x10;
+              v7 = v5;
             } else {
-              v3 = 0;
-              v4 = 0;
+              v6 = 0;
+              v7 = 0;
             }
     
-            (v2 + 0x10)->u64_8 = v3;
-            void* prev_10 = (v2 + 0x10)->u64_10;
-            (v2 + 0x10)->u64_10 = v4;
+            (v5 + 0x10)->u64_8 = v6;
+            void* prev_10 = (v5 + 0x10)->ptr_10;
+            (v5 + 0x10)->ptr_10 = v7;
     
-            if (prev_10 != 0) {
+            if (prev_10) {
               int32_t atomic_22 = atomic_fetch_add(&prev_10->s32_c, -1);
     
               if (atomic_22 == 1) {
@@ -1021,90 +1112,66 @@ Operação  : 0x8b23ce: mov/math reg, [flag] ; fn=0x8b21c0..0x8b255a
               }
             }
     
-            if (v2 != 0) {
-              int32_t atomic_24 = atomic_fetch_add(&v2->s32_8, -1);
-    
-              if (atomic_24 == 1) {
-                v2->vfunc_0x0(v2);
-                int32_t atomic_26 = atomic_fetch_add(&v2->s32_c, -1);
-    
-                if (atomic_26 == 1) {
-                  v2->vfunc_0x8(v2);
-                }
-              }
-            }
+            std::shared_ptr::_Decref(v5);
           }
     
-          this->u64_c8 = v2 + 0x10;
+          this->u64_c8 = v5 + 0x10;
           void* prev_0xd0_5 = this->ptr_d0;
-          this->ptr_d0 = v2;
-    
-          if (prev_0xd0_5 != 0) {
-            int32_t atomic_28 = atomic_fetch_add(&this->ptr_d0->u64_8, -1);
-    
-            if (atomic_28 == 1) {
-              this->ptr_d0->vfunc_0x0(prev_0xd0_5);
-              int32_t atomic_30 = atomic_fetch_add(&this->ptr_d0->s32_c, -1);
-    
-              if (atomic_30 == 1) {
-                this->ptr_d0->vfunc_0x8(prev_0xd0_5);
-              }
-            }
-          }
-    
+          this->ptr_d0 = v5;
+          std::shared_ptr::_Decref(prev_0xd0_5);
           uint64_t local_0x80 = 0;
     
-          if (this->ptr_d0 != 0) {
-            this->ptr_d0->u64_8++;
+          if (this->ptr_d0) {
+            atomic_fetch_add(&this->ptr_d0->u64_8, 1);
           }
     
           local_0x80 = this->u64_c8;
           auto local_0x88 = this->ptr_d0;
           call_0x35005a0(&local_0x80);
-    
-          if (local_0x88 != 0) {
-            int32_t atomic_33 = atomic_fetch_add(&local_0x88->u64_8, -1);
-    
-            if (atomic_33 == 1) {
-              local_0x88->vfunc_0x0(local_0x88);
-              int32_t atomic_35 = atomic_fetch_add(&local_0x88->s32_c, -1);
-    
-              if (atomic_35 == 1) {
-                local_0x88->vfunc_0x8(local_0x88);
-              }
-            }
-          }
+          std::shared_ptr::_Decref(local_0x88);
         }
     
-        if ((uint8_t)DFLogMemoryStore >= 6 && (uint8_t)((uint64_t)DFLogMemoryStore >> 8) >= 4) {
+        uint64_t local_0x3c;
+        uint64_t local_0x34;
+    
+        if (FLog::ShouldLog(DFLogMemoryStore, 6, 4)) {
           local_0x40 = "[DFLog::MemoryStore] Adding initial throttling budgets.";
           local_0x48 = 55;
           local_0x30 = 0;
+          local_0x38 = &local_0x110;
           local_0xf0 = local_0x30;
+          local_0xf4 = local_0x34;
+          local_0xf8 = local_0x38;
+          local_0xfc = local_0x3c;
           local_0x30 = local_0x40;
+          local_0x34 = local_0x44;
           local_0x38 = local_0x48;
+          local_0x3c = local_0x4c;
           local_0x40 = DFLogMemoryStore;
-          local_0x48 = *(uint32_t*)((uint8_t*)&DFLogMemoryStore + 0x8);
-          local_0x20 = 1;
+          local_0x48 = *(uint32_t*)v2;
           FLog::Log("[DFLog::MemoryStore] Adding initial throttling budgets.");
         }
     
-        auto v5 = std::min((float)DFIntMemoryStoreLocalThrottlingMaxBudget, (float)DFIntMemoryStoreLocalThrottlingInitialBudget + this->memoryStoreLocalThrottlingInitialBudget_0xdc);
-        this->memoryStoreLocalThrottlingInitialBudget_0xdc = v5;
+        auto v8 = std::min((float)DFIntMemoryStoreLocalThrottlingMaxBudget, (float)DFIntMemoryStoreLocalThrottlingInitialBudget + this->memoryStoreLocalThrottlingInitialBudget_0xdc);
+        this->memoryStoreLocalThrottlingInitialBudget_0xdc = v8;
     
-        if ((uint8_t)DFLogMemoryStore >= 6 && (uint8_t)((uint64_t)DFLogMemoryStore >> 8) >= 4) {
-          local_0x60 = "[DFLog::MemoryStore] Initial local throttling budget: {}";
-          local_0xf0 = v5;
-          local_0x50 = 9;
-          void* local_0x58 = &local_0xf0;
-          int64_t local_0x68 = 56;
+        if (FLog::ShouldLog(DFLogMemoryStore, 6, 4)) {
+          local_0xf0 = v8;
+          local_0xf4 = local_0x94;
+          local_0xf8 = local_0x98;
+          local_0xfc = local_0x9c;
           local_0x30 = DFLogMemoryStore;
-          local_0x38 = *(uint32_t*)((uint8_t*)&DFLogMemoryStore + 0x8);
-          local_0x20 = 1;
-          FLog::Log("[DFLog::MemoryStore] Initial local throttling budget: {}", 1);
+          local_0x34 = *(uint32_t*)v1;
+          local_0x38 = *(uint32_t*)v2;
+          local_0x3c = *(uint32_t*)v3;
+          FLog::Log("[DFLog::MemoryStore] Initial local throttling budget: {}", v8);
           return;
         }
+    
+        return (uint64_t)DFLogMemoryStore >> 8;
       }
+    
+      return ret_0x34a0240_18;
     }
   
   === [Instrucoes x86-64 do XREF Runtime #3 (0x4c1d530..0x4c1dab1)] ===
@@ -1258,7 +1325,7 @@ Operação  : 0x8b23ce: mov/math reg, [flag] ; fn=0x8b21c0..0x8b255a
     0x4c1d747 | 4d 8b c6                           | mov r8, r14
     0x4c1d74a | 49 8b d7                           | mov rdx, r15
     0x4c1d74d | 48 8b cf                           | mov rcx, rdi
-    0x4c1d750 | e8 eb 2a 88 fe                     | call 0x34a0240 ; RBX::Instance::fn_0x34a0240
+    0x4c1d750 | e8 eb 2a 88 fe                     | call 0x34a0240
     0x4c1d755 | 4d 85 f6                           | test r14, r14
     0x4c1d758 | 0f 84 35 03 00 00                  | je 0x4c1da93
     0x4c1d75e | 48 8b cf                           | mov rcx, rdi
@@ -1531,7 +1598,7 @@ Operação  : 0x8b23ce: mov/math reg, [flag] ; fn=0x8b21c0..0x8b255a
   * FIntRotBackgroundSleepMs = 1000 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntRotBackgroundSleepMs.txt
   * DFFlagRotHardenLifecycle = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagRotHardenLifecycle.txt
   * DFFlagRotUseSimpleTimer = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagRotUseSimpleTimer.txt
-  * DFLogCaptureStorage = 6 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFLogCaptureStorage.txt
+  * DFLogCaptureStorage = 6 (default, atual = 0) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFLogCaptureStorage.txt
   * DFFlagDebugCleanUpVideoCaptureOnStart2 = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagDebugCleanUpVideoCaptureOnStart2.txt
-  * DFIntFreeSpaceRequiredForHttpKiloBytes = 4194304 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntFreeSpaceRequiredForHttpKiloBytes.txt
+  * DFIntFreeSpaceRequiredForHttpKiloBytes = 4194304 (default, atual = 1) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntFreeSpaceRequiredForHttpKiloBytes.txt
   * DFIntFreeSpaceRequiredForScreenshotCaptureKiloBytes = 61440 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntFreeSpaceRequiredForScreenshotCaptureKiloBytes.txt

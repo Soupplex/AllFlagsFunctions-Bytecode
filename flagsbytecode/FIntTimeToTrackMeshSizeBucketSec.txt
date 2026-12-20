@@ -1,6 +1,6 @@
 FFlag     : FIntTimeToTrackMeshSizeBucketSec
 RVA .data : 0xe111970
-XREFs     : 3 total (3 em runtime)
+XREFs     : 2 total (2 em runtime)
 Insn RVA  : 0x54a273a
 Operação  : 0x54a273a: cmp dword [flag], imm ; fn=0x54a1b60..0x54a2acf
 
@@ -8,7 +8,8 @@ Operação  : 0x54a273a: cmp dword [flag], imm ; fn=0x54a1b60..0x54a2acf
   === [Resumo do Efeito da FFlag no Engine (RBX::SupportOrtho)] ===
     Classe  : RBX::SupportOrtho (Inferido)
     Padrão  : FIntTimeToTrackMeshSizeBucketSec = 30 (default) [int, mode=1]
-    Papel   : Parâmetro de configuração lido diretamente pela rotina
+    Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
+    Fórmula : FFlagTelemetryTimeToTrackMeshSizeBuckets2 && FIntTimeToTrackMeshSizeBucketSec > 0
     Altera  : this->s32_1d4, this->s32_1d0, this->u8_80
   
   === [Contexto do Chamador (Parent Caller Stack Trace & RCX/RDX)] ===
@@ -17,8 +18,7 @@ Operação  : 0x54a273a: cmp dword [flag], imm ; fn=0x54a1b60..0x54a2acf
   === [Mapeamento de Campos da Struct (RTTI & Cross-Function Linker)] ===
     this->field_0x1d4 (offset +0x1d4) <- FFlagRenderFixShadowOnMeshStreamIn = false (@0x54a231c)
     [XREF #2 @0x9411612] Classe  : RBX::Time (Inferido)
-    [XREF #2 @0x9411612] Fórmula : (double)FIntTimeToTrackMeshSizeBucketSec <= ret_0x42c3ba0_1 - this->f64_8
-    [XREF #3 @0x9410ba3] Classe  : RBX::RobloxTelemetry (Inferido)
+    [XREF #2 @0x9411612] Fórmula : call_0x42c3ba0(ret_0x42c3ba0_1 - this->f64_8, (double)FIntTimeToTrackMeshSizeBucketSec)
   
   === [Decompilacao C++ da Funcao 0x54a1b60..0x54a2acf] ===
     // FFlag: FIntTimeToTrackMeshSizeBucketSec(30)
@@ -26,7 +26,7 @@ Operação  : 0x54a273a: cmp dword [flag], imm ; fn=0x54a1b60..0x54a2acf
     struct RBX::SupportOrtho {
       /* +0x8 */ void*   ptr_8;
       /* +0x10 */ int32_t s32_10;
-      /* +0x70 */ uint64_t u64_70;
+      /* +0x70 */ void*   ptr_70;
       /* +0x80 */ uint8_t u8_80;
       /* +0x88 */ uint8_t u8_88;
       /* +0x8c */ int32_t s32_8c;
@@ -48,319 +48,900 @@ Operação  : 0x54a273a: cmp dword [flag], imm ; fn=0x54a1b60..0x54a2acf
     };
     
     void RBX::SupportOrtho::func_0x54a1b60(RBX::SupportOrtho* this, void* param_2, void* param_3, int64_t param_4) {
-      uint64_t local_0x68 = param_2;
+      void* local_0x68 = param_2;
     
-      if ((param_3->s32_80 & 1ULL << this->s32_10) != 0) {
-        if ((uint8_t)(this->u8_80 & 0x18) == 24) {
-          int32_t v1 = 0;
-          auto* f_8 = this->ptr_8;
-          void* v2 = f_8->u64_10;
+      if ((param_3->s32_80 & 1ULL << this->s32_10) == 0) return;
     
-          if (((uint8_t)this->u8_80 & 0x6) != 0) {
-            void* prev_s32_10 = f_8->u64_10;
-            call_0x54a2dd0(this);
-            v1 = (this->u8_80 & 0x2) != 0;
-            v2 = prev_s32_10;
-          }
+      if ((uint8_t)(this->u8_80 & 0x18) == 24) {
+        int32_t v1 = 0;
+        auto* f_8 = this->ptr_8;
+        void* v2 = f_8->u64_10;
     
-          uint64_t local_0x60 = 0;
-          uint8_t v3 = 0;
+        if (((uint8_t)this->u8_80 & 0x6) != 0) {
+          void* prev_s32_10 = f_8->u64_10;
+          call_0x54a2dd0(this, param_2, this->s32_10, param_4);
+          v1 = (this->u8_80 & 0x2) != 0;
+          v2 = prev_s32_10;
+        }
     
-          if (DFFlagFixInvisibleHighlightSunReflections2) { // current: false
-            local_0x60 = param_3->s32_8 >= 14 && param_3->s32_8 <= 18;
-            v3 = param_3->s32_8 >= 14 && param_3->s32_8 <= 18;
-          }
+        uint64_t local_0x60 = 0;
+        uint8_t v3 = 0;
     
-          uint8_t v4;
+        if (DFFlagFixInvisibleHighlightSunReflections2) { // current: false
+          local_0x60 = param_3->s32_8 >= 14 && param_3->s32_8 <= 18;
+          v3 = param_3->s32_8 >= 14 && param_3->s32_8 <= 18;
+        }
     
-          if ((param_3->s32_c & param_3->s32_10) != 0) {
-            if ((uint8_t)this->s32_94 != 0 && param_3->ptr_88->u64_0[(uint8_t)this->s32_94] != 0) {
-              v4 = v3;
+        uint8_t v4;
     
-              if (DFFlagFixInvisibleHighlightSunReflections2) { // current: false
-                uint8_t v5;
-                int32_t v6;
+        if ((param_3->s32_c & param_3->s32_10) != 0) {
+          if ((uint8_t)this->s32_94 != 0 && param_3->ptr_88[(uint8_t)this->s32_94] != 0) {
+            v4 = v3;
     
-                if ((this->u8_88 & 0x10) != 0) {
-                  if (((param_3->s32_c & param_3->s32_10) != 0 || v3 != 0) && this->s32_94 != 0) {
-                    L_0x54a1c7f:
-                    if (v4 != 0) {
+            if (DFFlagFixInvisibleHighlightSunReflections2) { // current: false
+              int32_t v5;
+              uint8_t v6;
+    
+              if ((this->u8_88 & 0x10) != 0) {
+                if (((param_3->s32_c & param_3->s32_10) != 0 || v3 != 0) && this->s32_94 != 0) {
+                  L_0x54a1c7f:
+                  if (v4 != 0) {
                     if ((this->s32_94 & 0x1eff00) != 0) {
-                    int64_t ret_0x5350d40_8;
                     int32_t v7;
-                    void* v8;
-                    int64_t ret_0x5350d40_3;
-                    void* v9;
-                    void* v10;
-                    int64_t ret_0x55e5840_2;
-                    int32_t i_edx;
                     int32_t i_r12d;
-                    void* prev_0xc10;
-                    uint64_t local_0xd8;
-                    int32_t i_ebx;
-                    int32_t v11;
-                    bool cond_29;
-                    int64_t idx_3;
-                    void* v12;
-                    int64_t ret_0x549ff30_27;
+                    bool cond_27;
+                    int32_t i_edx;
                     uint64_t local_0xe8;
+                    int64_t ret_0x55e5840_2;
+                    void* v8;
+                    int32_t v9;
+                    uint8_t* i_ecx;
+                    int32_t i_r9d;
+                    void* v10;
+                    void* v11;
+                    void* v12;
+                    int64_t ret_0x5350d40_3;
+                    int32_t v13;
+                    void* v14;
+                    void* v15;
+                    void* v16;
+                    int32_t v17;
+                    void* v18;
+                    void* v19;
+                    int32_t i_ebx_2;
+                    void* prev_0xc10;
+                    int32_t i_ebx;
+                    int32_t v20;
+                    int64_t idx_3;
+                    int32_t v21;
+                    void* v22;
+                    void* v23;
+                    void* v24;
+                    int64_t ret_0x549ff30_27;
+                    int32_t i_r15d;
+                    void* v25;
+                    uint64_t local_0xd8;
     
                     if (param_3->s32_8 == 14) {
-                    v6 = (uint32_t)this->s32_94 >> 19;
+                    v5 = (uint32_t)this->s32_94 >> 19;
                     L_0x54a1cd1:
-                    v5 = (uint8_t)v6 & 1;
+                    v6 = (uint8_t)v5 & 1;
                     L_0x54a1cd4:
-                    if (v5 != 0) {
+                    if (v6 != 0) {
                     L_0x54a1cdc:
-                    ret_0x55e5840_2 = call_0x55e5840(this->u64_70, param_3->s32_7c, param_3->s32_8, param_3->s32_84);
+                    ret_0x55e5840_2 = call_0x55e5840(this->ptr_70, param_3->s32_7c, param_3->s32_8, param_3->s32_84);
                     local_0xe8 = ret_0x55e5840_2;
     
                     if (ret_0x55e5840_2 != 0) {
+                    uint64_t local_0xe0;
+                    uint64_t local_0xc8;
+                    uint64_t local_0xcc;
+                    uint64_t local_0xd0;
+                    uint64_t local_0xdc;
+    
                     if ((uint8_t)v1 != 0) {
                     auto* f_98 = this->ptr_98;
     
-                    if (f_98 != 0) {
-                    uint64_t local_0x20;
-    
+                    if (f_98) {
                     if (f_98->u64_30 == 2 && param_3->s32_8 == 0) {
                     if ((int64_t)(this->u64_1a8 - this->u64_1a0) >> 2 != 0) {
                     i_edx = 0;
                     i_r12d = 0;
                     prev_0xc10 = v2->ptr_c10;
                     L_0x54a1dc0:
-                    do { // L_0x54a1dc0
-                    auto* v13 = this->ptr_148;
-                    local_0xd8 = v13->ptr_30[i_edx * 112];
-                    uint64_t local_0xdc = v13->ptr_34[i_edx * 112];
-                    uint64_t local_0xe0 = v13->ptr_38[i_edx * 112];
+                    do {
+                    local_0xd8 = *(float*)((uint8_t*)this->ptr_148 + ((i_edx * 112) + 0x30));
+                    local_0xdc = *(float*)((uint8_t*)this->ptr_148 + ((i_edx * 112) + 0x34));
+                    local_0xe0 = *(float*)((uint8_t*)this->ptr_148 + ((i_edx * 112) + 0x38));
                     uint8_t* i_eax_2 = &local_0xd8;
                     uint8_t* i_ecx_3 = &local_0xdc;
-                    void* v14;
-                    do { // L_0x54a1e00
-                    v14 = i_ecx_3->f32_0 > i_eax_2->f32_0 ? i_ecx_3 : i_eax_2;
+                    void* v26;
+                    do {
+                    v26 = i_ecx_3->f32_0 > i_eax_2->f32_0 ? i_ecx_3 : i_eax_2;
                     i_ecx_3 += 4;
-                    i_eax_2 = v14;
+                    i_eax_2 = v26;
                     uint64_t local_0xe4;
-                    } while (i_ecx_3 != &local_0xe4); // loop -> L_0x54a1e00
+                    } while (i_ecx_3 != &local_0xe4);
     
-                    auto* v15 = this->ptr_160;
-                    float v16 = v15->ptr_c[i_edx * 3 * 8];
-                    float v17 = v15->ptr_10[i_edx * 3 * 8];
-                    float v18 = v15->ptr_14[i_edx * 3 * 8];
-                    float v19 = v15->ptr_0[i_edx * 3 * 8];
-                    float v20 = v15->ptr_4[i_edx * 3 * 8];
-                    float v21 = v15->ptr_8[i_edx * 3 * 8];
-                    local_0xe8 = v16 - v19;
-                    uint64_t local_0xec = v17 - v20;
-                    uint64_t local_0xf0 = v18 - v21;
+                    float v27 = *(float*)((uint8_t*)this->ptr_160 + ((i_edx * 3) * 8 + 12));
+                    float v28 = *(float*)((uint8_t*)this->ptr_160 + ((i_edx * 3) * 8 + 0x10));
+                    float v29 = *(float*)((uint8_t*)this->ptr_160 + ((i_edx * 3) * 8 + 0x14));
+                    float v30 = this->ptr_160[i_edx * 3 * 8];
+                    float v31 = *(float*)((uint8_t*)this->ptr_160 + ((i_edx * 3) * 8 + 4));
+                    float v32 = *(float*)((uint8_t*)this->ptr_160 + ((i_edx * 3) * 8 + 8));
+                    local_0xe8 = v27 - v30;
+                    uint64_t local_0xec = v28 - v31;
+                    uint64_t local_0xf0 = v29 - v32;
                     uint8_t* i_eax_3 = &local_0xe8;
                     uint8_t* i_ecx_4 = &local_0xec;
-                    void* v22;
-                    do { // L_0x54a1e90
-                    v22 = i_ecx_4->f32_0 > i_eax_3->f32_0 ? i_ecx_4 : i_eax_3;
+                    void* v33;
+                    do {
+                    v33 = i_ecx_4->f32_0 > i_eax_3->f32_0 ? i_ecx_4 : i_eax_3;
                     i_ecx_4 += 4;
-                    i_eax_3 = v22;
+                    i_eax_3 = v33;
                     uint64_t local_0xf4;
-                    } while (i_ecx_4 != &local_0xf4); // loop -> L_0x54a1e90
+                    } while (i_ecx_4 != &local_0xf4);
     
-                    local_0x68 = (v19 + v16) * 0.5f;
-                    double local_0x6c = (v20 + v17) * 0.5f;
-                    double local_0x70 = (v21 + v18) * 0.5f;
-                    double local_0xc8 = (v16 - v19) * 0.5f;
-                    double local_0xcc = (v17 - v20) * 0.5f;
-                    double local_0xd0 = (v18 - v21) * 0.5f;
-                    float prev_0 = v22->u64_0;
+                    local_0x68 = (v30 + v27) * 0.5f;
+                    double local_0x6c = (v31 + v28) * 0.5f;
+                    double local_0x70 = (v32 + v29) * 0.5f;
+                    local_0xc8 = (v27 - v30) * 0.5f;
+                    local_0xcc = (v28 - v31) * 0.5f;
+                    local_0xd0 = (v29 - v32) * 0.5f;
+                    float prev_0 = v33->f32_0;
                     auto ret_0x3b01b50_25 = call_0x3b01b50(&param_3->ptr_0->u64_c0, &local_0x68, &local_0xc8);
-                    local_0x20 = ret_0x3b01b50_25;
-                    float v23 = prev_0 * prev_0 / std::max(0.0001f, ret_0x3b01b50_25);
-                    v2->ptr_c10->vfunc_0x88(prev_0xc10, this->ptr_98, (v14->u64_0 * v14->u64_0), v23, ret_0x3b01b50_25);
+                    float v34 = prev_0 * prev_0 / std::max(0.0001f, ret_0x3b01b50_25);
+                    v2->ptr_c10->vfunc_0x88(prev_0xc10, this->ptr_98, (v26->f32_0 * v26->f32_0), v34, ret_0x3b01b50_25);
                     i_r12d++;
                     i_edx = i_r12d;
-                    } while (i_edx < (int64_t)(this->u64_1a8 - this->u64_1a0) >> 2); // loop -> L_0x54a1dc0
+                    } while (i_edx < (int64_t)(this->u64_1a8 - this->u64_1a0) >> 2);
                     }
                     } else {
-                    v2->ptr_c10->vfunc_0x80(v2->ptr_c10, this->ptr_98, -1, param_3->s32_84);
+                    v2->ptr_c10->vfunc_0x80(v2->ptr_c10, this->ptr_98, -1);
                     }
     
                     ret_0x549ff30_27 = call_0x549ff30(param_3->s32_8, this->s32_10);
     
                     if ((uint8_t)ret_0x549ff30_27 != 0) {
                     L_0x54a1fbb:
-                    double local_0x38 = 0.0;
-                    uint64_t local_0x30 = param_2->u8_68;
-                    uint64_t local_0x28 = global_0x9e28438;
-                    local_0x20 = 1;
                     call_0x54c66b0(v2->u64_b88, 6, param_3->s32_c, ret_0x55e5840_2, 1, global_0x9e28438, param_2->u8_68, 0.0);
                     }
                     }
                     } else {
-                    v12 = 0;
+                    v24 = 0;
+                    v23 = param_2;
+                    v21 = -1;
+                    void* v35;
     
                     if ((param_3->s32_c & param_3->s32_14) != 0) {
                     if ((this->u8_80 & 0x20) != 0) {
-                    int64_t ret_0x5350d40_9;
-                    int32_t v24;
-                    void* v25;
+                    void* v36;
+                    void* v37;
+                    void* v38;
+                    bool cond_38;
                     uint64_t i_ebx_5;
-                    int32_t v26;
-                    bool cond_41;
-                    int64_t prev_ptr_8;
-                    uint8_t v27;
+                    void* v39;
+                    int32_t v40;
+                    int32_t v41;
+                    uint8_t v42;
+                    int64_t ret_0x5350d40_9;
+                    void* prev_0x98_9;
     
                     if (FFlagRenderFixShadowOnMeshStreamIn) { // current: false
-                    auto v28 = this->ptr_98->u8_ff, this->ptr_98->u8_31;
-                    idx_3 = (uint8_t)std::max<uint32_t>v28;
-                    v11 = this->s32_1d4 < (uint8_t)std::max<uint32_t>v28 ? this->s32_1d4 : idx_3 - 1;
+                    auto v43 = this->ptr_98->u8_ff, this->ptr_98->u8_31;
+                    idx_3 = (uint8_t)std::max<uint32_t>v43;
+                    v20 = this->s32_1d4 < (uint8_t)std::max<uint32_t>v43 ? this->s32_1d4 : idx_3 - 1;
     
-                    if ((this->s32_1d4 < (uint8_t)std::max<uint32_t>v28 ? this->s32_1d4 : idx_3 - 1) < idx_3) {
-                    i_ebx = this->s32_1d4 < (uint8_t)std::max<uint32_t>v28 ? this->s32_1d4 : idx_3 - 1;
+                    if ((this->s32_1d4 < (uint8_t)std::max<uint32_t>v43 ? this->s32_1d4 : idx_3 - 1) < idx_3) {
+                    i_ebx = this->s32_1d4 < (uint8_t)std::max<uint32_t>v43 ? this->s32_1d4 : idx_3 - 1;
                     L_0x54a2070:
-                    do { // L_0x54a2070
-                    } while (i_ebx < idx_3); // loop -> L_0x54a2070
-    
-                    cond_29 = i_ebx == idx_3;
-                    v11 = i_ebx;
-                    } else {
-                    cond_29 = (this->s32_1d4 < (uint8_t)std::max<uint32_t>v28 ? this->s32_1d4 : idx_3 - 1) == idx_3;
+                    do {
+                    if (*(uint64_t*)((uint8_t*)this->ptr_98 + ((i_ebx * 5) * 8 + 0x340)) != 0 && *(uint32_t*)((uint8_t*)this->ptr_98 + ((i_ebx * 5) * 8 + 0x360)) != 0) {
+                    if (*(uint32_t*)((uint8_t*)this->ptr_98 + ((i_ebx * 5) * 8 + 0x35c)) != 0) break;
                     }
     
-                    if (cond_29 != 1) {
-                    v12 = v11;
+                    i_ebx++;
+                    } while (i_ebx < idx_3);
+    
+                    cond_27 = i_ebx == idx_3;
+                    v20 = i_ebx;
+                    } else {
+                    cond_27 = (this->s32_1d4 < (uint8_t)std::max<uint32_t>v43 ? this->s32_1d4 : idx_3 - 1) == idx_3;
+                    }
+    
+                    if (cond_27 != 1) {
+                    v24 = v20;
+                    v22 = &this->ptr_98->u64_340;
                     L_0x54a232b:
+                    v36 = v24;
+    
                     if ((this->u8_80 & 0x20) != 0) {
-                    ret_0x5350d40_9 = call_0x5350d40(this->ptr_98);
-                    v24 = v27 - 1;
-                    v25 = v12;
-                    i_ebx_5 = v25;
-                    v26 = v27 - 1;
-                    } else {
-                    L_0x54a266b:
-                    prev_ptr_8 = param_3->s32_8;
-                    call_0x549ff30(prev_ptr_8, this->s32_10);
-                    }
-                    }
-                    } else {
+                    prev_0x98_9 = this->ptr_98;
+                    ret_0x5350d40_9 = call_0x5350d40(prev_0x98_9);
                     auto* f_98_2 = this->ptr_98;
     
-                    if (param_2->s32_214 >= 0) {
-                    if (param_2->s32_214 < f_98_2->u64_100) {
-                    v12 = param_2->s32_214;
-                    } else {
-                    v12 = f_98_2->u64_100 - 1;
-                    }
-                    }
-    
-                    if ((this->u8_80 & 0x20) != 0) {
-                    ret_0x5350d40_9 = call_0x5350d40(f_98_2);
-    
                     if ((uint8_t)ret_0x5350d40_9 != 0) {
-                    v27 = this->ptr_98->u8_31;
+                    v42 = f_98_2->u8_31;
+                    } else if ((this->u8_88 & 0x40) != 0) {
+                    v42 = f_98_2->u8_ff;
+                    } else {
+                    v42 = f_98_2->u64_100;
                     }
     
-                    v24 = v27 - 1;
-                    v25 = v12;
-                    i_ebx_5 = v25;
-                    v26 = v27 - 1;
+                    v41 = v42 - 1;
+                    v37 = v24;
+                    i_ebx_5 = v37;
+                    v40 = v42 - 1;
+                    void* ptr_4;
+                    int32_t v44;
+                    int64_t prev_ptr_8;
+                    int64_t ret_0x549ff30_10;
     
-                    if (v27 - 1 >= v12) {
-                    do { // L_0x54a2610
-                    } while (i_ebx_5 >= 0); // loop -> L_0x54a2610
+                    if (v42 - 1 < v24) {
+                    int32_t i_ebx_4;
     
-                    v26 = v24;
-    
-                    if (v26 + 1 >= v27) {
-                    cond_41 = v26 + 1 == v27;
+                    if (v42 - 1 >= 0) {
+                    v37 = v42 - 1;
+                    L_0x54a2610:
+                    do {
+                    if (v22[i_ebx_5 * 5 * 8] != 0 && *(uint32_t*)((uint8_t*)v22 + ((i_ebx_5 * 5) * 8 + 0x20)) != 0) {
+                    if (*(uint32_t*)((uint8_t*)v22 + ((i_ebx_5 * 5) * 8 + 0x1c)) != 0) {
+                    if (i_ebx_5 < 0) {
+                    v40 = v41;
+                    L_0x54a2636:
+                    if (v40 + 1 < v42) {
+                    i_ebx_4 = v40 + 1;
+                    L_0x54a2640:
+                    do {
+                    if (v22[i_ebx_4 * 5 * 8] != 0 && *(uint32_t*)((uint8_t*)v22 + ((i_ebx_4 * 5) * 8 + 0x20)) != 0) {
+                    if (*(uint32_t*)((uint8_t*)v22 + ((i_ebx_4 * 5) * 8 + 0x1c)) != 0) {
+                    v39 = i_ebx_4;
+                    break;
                     }
                     }
     
-                    if (cond_41 != 1) {
+                    i_ebx_4++;
+                    } while (i_ebx_4 < v42);
+    
+                    v39 = i_ebx_4;
+                    cond_38 = v39 == v42;
+                    v38 = v39;
+                    } else {
+                    cond_38 = v40 + 1 == v42;
+                    v38 = v40 + 1;
+                    }
+                    } else {
+                    v39 = i_ebx_5;
+                    cond_38 = v39 == v42;
+                    v38 = v39;
+                    }
+    
+                    break;
+                    }
+    
+                    i_ebx_5--;
+                    L_0x54a2630:
+                    v40 = v41;
+                    break;
+                    }
+    
+                    i_ebx_5--;
+                    v40 = v41;
+                    break;
+                    L_0x54a2665:
+                    if (cond_38 == 1) {
+                    L_0x54a2a7d:
+                    L_0x54a2a9e:
+                    L_0x54a2aae:
+                    return;
+                    }
+    
+                    L_0x54a266b:
                     prev_ptr_8 = param_3->s32_8;
-                    call_0x549ff30(prev_ptr_8, this->s32_10);
+                    ret_0x549ff30_10 = call_0x549ff30(prev_ptr_8, this->s32_10);
+                    v44 = prev_ptr_8;
+    
+                    if ((uint8_t)ret_0x549ff30_10 == 0) {
+                    if (v44 == 0) {
+                    this->s32_1d0 = v36;
+                    }
+    
+                    ptr_4 = v22 + v36 * 5 * 8;
+    
+                    if (v22[v36 * 5 * 8] != 0 && ptr_4->s32_20 != 0 && ptr_4->s32_1c != 0) {
+                    L_0x54a26d7:
+                    uint64_t local_0x88 = ptr_4;
+                    uint64_t local_0x90 = 0;
+                    uint64_t local_0x98 = std::bit_cast<double>(this->s32_90);
+                    uint64_t local_0x9c = 67437312;
+                    uint64_t local_0x78 = this;
+                    uint64_t local_0x94 = 0;
+                    int64_t v45 = v36 * 5;
+    
+                    if (DFIntRobloxTelemetryThrottlingRenderFidelityOnTime != 0) {
+                    uint64_t local_0x9e = (uint8_t)v36;
+                    int32_t v46 = ((uint8_t)this->u8_88 & 0x20) != 0 ? 1 : (uint8_t)((uint32_t)this->u8_88 >> 5) & 0x2;
+                    uint64_t local_0x9d = (uint8_t)v46;
+                    v45 = this->u8_88;
+                    }
+    
+                    int64_t v47 = v45;
+                    int32_t v48 = 4;
+    
+                    if (FFlagTelemetryTimeToTrackMeshSizeBuckets2 && FIntTimeToTrackMeshSizeBucketSec > 0) { // current: true
+                    uint64_t local_0x9f;
+                    auto* f_98_3 = this->ptr_98;
+    
+                    if (f_98_3->u64_108 >= 2 && f_98_3->u64_108 <= 8) {
+                    local_0x9f = 2;
+                    v47 = f_98_3->u64_108;
+                    } else if ((f_98_3->u64_108 < 10 || f_98_3->u64_108 > 12) && f_98_3->u64_108 != 16) {
+                    if (f_98_3->u64_108 >= 13 && f_98_3->u64_108 <= 15) {
+                    local_0x9f = 1;
+                    v47 = f_98_3->u64_108;
+                    } else {
+                    local_0x9f = (uint8_t)(f_98_3->u64_108 == 17 ? 3 : 4);
+                    v47 = f_98_3->u64_108;
+                    v48 = 3;
+                    }
+                    } else {
+                    local_0x9f = 0;
+                    v47 = f_98_3->u64_108;
+                    }
+                    }
+    
+                    uint8_t v49;
+                    uint8_t v50;
+                    float v51 = 0.0;
+                    float v52;
+                    float v53;
+    
+                    if (param_3->s32_8 == 3 && ((uint8_t)this->u8_88 & 0x3) == 0) {
+                    v49 = 1;
+                    L_0x54a27c5:
+                    v53 = 0.0;
+    
+                    if ((this->u8_88 & 0x2) != 0) {
+                    v53 = -0.01f;
+                    }
+    
+                    L_0x54a27d9:
+                    local_0xc8 = (this->f32_b8 + this->f32_c4) * 0.5f;
+                    local_0xcc = (this->f32_c8 + this->f32_bc) * 0.5f;
+                    local_0xd0 = (this->f32_cc + this->f32_c0) * 0.5f;
+                    auto ret_0x55e6450_14 = call_0x55e6450(param_3->ptr_0, &local_0xc8, v53);
+                    local_0x90 = ret_0x55e6450_14;
+                    v50 = v49;
+                    v51 = ret_0x55e6450_14;
+                    v52 = v53;
+                    } else if (((uint8_t)this->u8_88 & 0x1) == 0 && (param_3->s32_10 & param_3->s32_c) == 0) {
+                    bool ret_0x5436960_12 = call_0x5436960(v47, v48);
+    
+                    if (!ret_0x5436960_12) {
+                    bool ret_0x8cac300_13 = call_0x8cac300();
+    
+                    if (ret_0x8cac300_13) {
+                    v49 = 0;
+                    v53 = 0.0;
+    
+                    if ((this->u8_88 & 0x2) != 0) {
+                    v53 = -0.01f;
+                    }
+    
+                    goto L_0x54a27d9;
+                    }
+    
+                    v50 = 0;
+                    v52 = 0.0;
+                    } else {
+                    v49 = 0;
+                    goto L_0x54a27c5;
+                    }
+                    } else {
+                    v49 = 0;
+                    goto L_0x54a27c5;
+                    }
+    
+                    if ((this->u8_88 & 0x1) == 0) {
+                    bool ret_0x5436960_15 = call_0x5436960();
+    
+                    if (ret_0x5436960_15) {
+                    L_0x54a2850:
+                    float v54 = this->f32_cc - this->f32_c0;
+                    float v55 = this->f32_c8 - this->f32_bc;
+                    float v56 = this->f32_c4 - this->f32_b8;
+                    float v57 = v55 * v55 + v56 * v56;
+                    float v58;
+    
+                    if (v57 + v54 * v54 >= 0.0) {
+                    v58 = sqrtf(v57 + v54 * v54);
+                    } else {
+                    v58 = api-ms-win-crt-math-l1-1-0!sqrtf(v57 + v54 * v54);
+                    }
+    
+                    local_0x94 = v58 * 0.5f - v52;
+                    }
+                    } else {
+                    goto L_0x54a2850;
+                    }
+    
+                    if (v50 != 0) {
+                    auto ret_0x55e64d0_17 = call_0x55e64d0(v51);
+                    local_0x98 = std::bit_cast<double>(ret_0x55e64d0_17);
+                    }
+    
+                    void* local_0x80 = local_0xe8;
+    
+                    if (param_3->s32_8 == 0) {
+                    uint64_t local_0xa8;
+                    int64_t local_0xbc;
+                    int64_t local_0xb8;
+                    uint64_t local_0x8c;
+                    uint64_t local_0xc0;
+                    uint64_t local_0xb0;
+                    int64_t local_0xb4;
+                    uint64_t local_0xa0;
+    
+                    if (this->s32_10 == 8) {
+                    bool ret_0x3260030_18 = call_0x3260030(local_0xe8);
+    
+                    if (!ret_0x3260030_18) {
+                    auto ret_0x55e5840_19 = call_0x55e5840(this->ptr_70, param_3->s32_7c, 1, param_3->s32_84);
+    
+                    if (ret_0x55e5840_19 != 0) {
+                    local_0xa0 = local_0x78;
+                    local_0xa8 = ret_0x55e5840_19;
+                    local_0xb0 = local_0x88;
+                    local_0xc0 = std::bit_cast<double>(local_0x98);
+    
+                    if (v23->ptr_128 != v23->u64_130) {
+                    memcpy(&v23->ptr_128->u64_0, &local_0xa0, 16);
+                    memcpy(&v23->ptr_128->u64_10, &local_0x88, 16);
+                    v23->ptr_128->u64_20 = local_0x98;
+                    v23->ptr_128 = v23->ptr_128 + 0x28;
+                    local_0xb4 = local_0x8c;
+                    local_0xb8 = local_0x90;
+                    local_0xbc = local_0x94;
+                    } else {
+                    local_0xb4 = local_0x8c;
+                    local_0xb8 = local_0x90;
+                    local_0xbc = local_0x94;
+                    call_0x5393a00(&v23->u64_120, v23->ptr_128, &local_0xa0);
+                    }
+                    }
+                    }
+                    }
+    
+                    auto* f_70 = this->ptr_70;
+    
+                    if ((f_70->s32_1c & 0x1) != 0) {
+                    auto ret_0x55e5840_21 = call_0x55e5840(f_70, param_3->s32_7c, 7, param_3->s32_84);
+    
+                    if (ret_0x55e5840_21 != 0) {
+                    local_0xa0 = local_0x78;
+                    local_0xa8 = ret_0x55e5840_21;
+                    local_0xb0 = local_0x88;
+                    local_0xb4 = local_0x8c;
+                    local_0xbc = local_0x94;
+                    int64_t idx_6 = (this->s32_10 + 5) * 3;
+                    local_0xc0 = std::bit_cast<double>(local_0x98);
+                    local_0xb8 = local_0x90 + 0.0001f;
+    
+                    if ((idx_6 * 8 + v23)->u64_8 != (idx_6 * 8 + v23)->u64_10) {
+                    memcpy(&(((idx_6 * 8) + v23)->u64_8)->u64_0, &local_0xa0, 16);
+                    memcpy(&(((idx_6 * 8) + v23)->u64_8)->u64_10, &local_0xb0, 16);
+                    (((idx_6 * 8) + v23)->u64_8)->u64_20 = local_0x98;
+                    ((idx_6 * 8) + v23)->u64_8 = (idx_6 * 8 + v23)->u64_8 + 0x28;
+                    } else {
+                    call_0x5393a00(idx_6 * 8 + v23, (idx_6 * 8 + v23)->u64_8, &local_0xa0);
+                    }
+                    }
+                    }
+                    }
+    
+                    if (local_0x60 != 0 && (this->s32_94 & 0xe0000) != 0) {
+                    local_0x90 = -99999.0f;
+                    }
+    
+                    int64_t idx_7 = (this->s32_10 + 5) * 3;
+    
+                    if ((idx_7 * 8 + v23)->u64_8 != (idx_7 * 8 + v23)->u64_10) {
+                    memcpy(&(((idx_7 * 8) + v23)->u64_8)->u64_0, &local_0x78, 16);
+                    memcpy(&(((idx_7 * 8) + v23)->u64_8)->u64_10, &local_0x88, 16);
+                    (((idx_7 * 8) + v23)->u64_8)->u64_20 = local_0x98;
+                    ((idx_7 * 8) + v23)->u64_8 = (idx_7 * 8 + v23)->u64_8 + 0x28;
+                    } else {
+                    call_0x5393a00(idx_7 * 8 + v23, (idx_7 * 8 + v23)->u64_8, &local_0x78);
+                    }
+    
+                    v23->s32_210 = v23->s32_210 | this->s32_8c;
+                    } else {
+                    this->u8_80 = this->u8_80 | 0x2;
+                    }
+    
+                    return;
+                    }
+    
+                    call_0x549b670(this, v23, param_3, local_0xe8, v21, param_3->s32_18, param_3->s32_1c, std::max(1e-05f, v35->f32_0 * v35->f32_0), FIntDebugRenderMeshSelectionLogic, param_3->s32_74, param_3->s32_78);
+                    v44 = param_3->s32_8;
+                    break;
+                    } while (i_ebx_5 >= 0);
+    
+                    goto L_0x54a2630;
+                    } else if (v40 + 1 < v42) {
+                    i_ebx_4 = v40 + 1;
+                    goto L_0x54a2640;
+                    } else {
+                    cond_38 = v40 + 1 == v42;
+                    v38 = v40 + 1;
+                    }
+                    } else {
+                    if (v24 < 0) {
+                    v41 = 0;
+                    v37 = 0;
+                    } else {
+                    v41 = v24;
+                    }
+    
+                    goto L_0x54a2610;
+                    }
+    
+                    if (cond_38 != 1) {
+                    v36 = v38;
+                    prev_ptr_8 = param_3->s32_8;
+                    ret_0x549ff30_10 = call_0x549ff30(prev_ptr_8, this->s32_10);
+                    v44 = prev_ptr_8;
+    
+                    if ((uint8_t)ret_0x549ff30_10 != 0) {
+                    call_0x549b670(this, v23, param_3, local_0xe8, v21, param_3->s32_18, param_3->s32_1c, std::max(1e-05f, v35->f32_0 * v35->f32_0), FIntDebugRenderMeshSelectionLogic, param_3->s32_74, param_3->s32_78);
+                    v44 = param_3->s32_8;
+                    }
+    
+                    if (v44 == 0) {
+                    this->s32_1d0 = v36;
+                    }
+    
+                    ptr_4 = v22 + v36 * 5 * 8;
+    
+                    if (v22[v36 * 5 * 8] != 0 && ptr_4->s32_20 != 0 && ptr_4->s32_1c != 0) {
+                    goto L_0x54a26d7;
+                    }
+    
+                    this->u8_80 = this->u8_80 | 0x2;
                     }
                     } else {
                     goto L_0x54a266b;
                     }
                     }
                     } else {
+                    auto* f_98_4 = this->ptr_98;
+    
+                    if (param_2->s32_214 >= 0) {
+                    if (param_2->s32_214 < f_98_4->u64_100) {
+                    v24 = param_2->s32_214;
+                    } else {
+                    v24 = f_98_4->u64_100 - 1;
+                    }
+                    }
+    
+                    v22 = &f_98_4->u64_340;
+                    v36 = v24;
+    
+                    if ((this->u8_80 & 0x20) != 0) {
+                    prev_0x98_9 = f_98_4;
+                    ret_0x5350d40_9 = call_0x5350d40(prev_0x98_9);
+    
+                    if ((uint8_t)ret_0x5350d40_9 != 0) {
+                    v42 = this->ptr_98->u8_31;
+                    } else if ((this->u8_88 & 0x40) != 0) {
+                    v42 = this->ptr_98->u8_ff;
+                    } else {
+                    v42 = this->ptr_98->u64_100;
+                    }
+    
+                    v41 = v42 - 1;
+                    v37 = v24;
+                    i_ebx_5 = v37;
+                    v40 = v42 - 1;
+    
+                    if (v42 - 1 < v24) {
+                    if (v42 - 1 >= 0) {
+                    v37 = v42 - 1;
+                    goto L_0x54a2610;
+                    }
+    
+                    goto L_0x54a2636;
+                    }
+    
+                    if (v24 < 0) {
+                    v41 = 0;
+                    v37 = 0;
+                    } else {
+                    v41 = v24;
+                    }
+    
+                    goto L_0x54a2610;
+                    goto L_0x54a2665;
+                    }
+    
+                    goto L_0x54a266b;
+                    }
+                    } else {
+                    v22 = &this->ptr_98->u64_340;
                     goto L_0x54a232b;
                     }
                     } else {
-                    auto* f_98_3 = this->ptr_98;
-                    local_0xd8 = &f_98_3->u64_1b0;
-                    v10 = 0;
+                    local_0xd8 = &this->ptr_98->u64_1b0;
+                    v25 = 0;
+                    v19 = param_2;
+                    v18 = &this->ptr_98->u64_1b0;
+                    v17 = -1;
     
                     if ((this->u8_80 & 0x20) != 0) {
-                    v9 = param_2->s32_214;
+                    v16 = param_2->s32_214;
+                    v15 = param_2;
+                    v14 = &this->ptr_98->u64_1b0;
+                    v13 = -1;
+                    int32_t v59;
+                    int64_t ret_0x5350d40_8;
+                    int32_t v60;
     
                     if (param_2->s32_214 < 0) {
-                    ret_0x5350d40_3 = call_0x5350d40(f_98_3);
+                    ret_0x5350d40_3 = call_0x5350d40(this->ptr_98);
+                    v12 = param_2;
+                    auto* f_98_5 = this->ptr_98;
+                    v11 = &f_98_5->u64_1b0;
     
                     if ((uint8_t)ret_0x5350d40_3 != 0) {
-                    v7 = this->ptr_98->u8_31 - 1;
+                    v9 = f_98_5->u8_31 - 1;
+                    v10 = &f_98_5->u64_1b0;
     
                     if ((int64_t)(this->u64_1a8 - this->u64_1a0) >> 2 != 0) {
-                    int32_t i_r9d = 0;
-                    uint8_t* i_ecx = this->u64_1a0;
-                    do { // L_0x54a2141
-                    } while (i_r9d < (int64_t)(this->u64_1a8 - i_ecx) >> 2); // loop -> L_0x54a2141
+                    i_r9d = 0;
+                    i_ecx = this->u64_1a0;
+                    i_ebx_2 = f_98_5->u8_31 - 1;
+                    i_r15d = 0;
+                    L_0x54a2141:
+                    int32_t v61;
+                    do {
+                    v61 = i_ebx_2;
+                    uint8_t* i_ecx_2;
+                    uint8_t* i_eax;
     
-                    v7 = v_rbx_10;
-                    }
+                    if (local_0x68->ptr_70) {
+                    if ((uint32_t)(i_ecx[i_r9d * 4] + local_0x68->ptr_70->s32_1c & local_0x68->ptr_70->s32_20) < local_0x68->ptr_70->s32_10) {
+                    int64_t idx_1 = (uint64_t)(i_ecx[i_r9d * 4] + local_0x68->ptr_70->s32_1c & local_0x68->ptr_70->s32_20) >> 6;
+                    int64_t v62 = (uint64_t)local_0x68->ptr_70->ptr_8[idx_1 * 8] >> (uint8_t)(((i_ecx[i_r9d * 4] + local_0x68->ptr_70->s32_1c) & local_0x68->ptr_70->s32_20) & 0x3f);
     
-                    v8 = v7;
+                    if (((uint8_t)v62 & 0x1) != 0) {
+                    local_0xc8 = *(float*)((uint8_t*)this->ptr_148 + ((i_r9d * 112) + 0x30));
+                    local_0xcc = *(float*)((uint8_t*)this->ptr_148 + ((i_r9d * 112) + 0x34));
+                    local_0xd0 = *(float*)((uint8_t*)this->ptr_148 + ((i_r9d * 112) + 0x38));
+                    i_eax = &local_0xc8;
+                    i_ecx_2 = &local_0xcc;
+                    L_0x54a21b0:
+                    do {
+                    v35 = i_ecx_2->f32_0 > i_eax->f32_0 ? i_ecx_2 : i_eax;
+                    i_ecx_2 += 4;
+                    i_eax = v35;
+                    uint64_t local_0xd4;
+                    } while (i_ecx_2 != &local_0xd4);
+    
+                    int64_t v63;
+    
+                    if (!DFFlagSupportOrthoCamera4 && !FFlagSupportOrthoCameraApi2) { // current: FFlagSupportOrthoCameraApi2=false, DFFlagSupportOrthoCamera4=false
+                    v63 = call_0x549f980(&this->u8_88, this->ptr_8, &param_3->ptr_0->u64_c0, this->ptr_160 + i_r9d * 3 * 8, param_3->ptr_0->f32_e4, param_3->s32_18, param_3->s32_1c, std::max(1e-05f, v35->f32_0 * v35->f32_0), FIntDebugRenderMeshSelectionLogic, param_3->s32_74, param_3->s32_78);
                     } else {
-                    if (DFFlagSupportOrthoCamera4 || FFlagSupportOrthoCameraApi2) { // current: FFlagSupportOrthoCameraApi2=false, DFFlagSupportOrthoCamera4=false
-                    v8 = param_3->s32_60;
-                    }
+                    v63 = call_0x549f710(param_3, &this->u8_88, this->ptr_8, this->ptr_160 + i_r9d * 3 * 8, std::max(1e-05f, v35->f32_0 * v35->f32_0), FIntDebugRenderMeshSelectionLogic);
                     }
     
-                    v9 = v8;
+                    v61 = std::min(i_ebx_2, v63);
+                    }
+                    }
+                    } else {
+                    local_0xc8 = *(float*)((uint8_t*)this->ptr_148 + ((i_r9d * 112) + 0x30));
+                    local_0xcc = *(float*)((uint8_t*)this->ptr_148 + ((i_r9d * 112) + 0x34));
+                    local_0xd0 = *(float*)((uint8_t*)this->ptr_148 + ((i_r9d * 112) + 0x38));
+                    i_eax = &local_0xc8;
+                    i_ecx_2 = &local_0xcc;
+                    goto L_0x54a21b0;
                     }
     
-                    if (this->ptr_98 != 0) {
+                    i_r15d++;
+                    i_r9d = i_r15d;
+                    i_ecx = this->u64_1a0;
+                    i_ebx_2 = v61;
+                    } while (i_r9d < (int64_t)(this->u64_1a8 - i_ecx) >> 2);
+    
+                    v9 = v61;
+                    v10 = local_0xd8;
+                    }
+    
+                    v8 = v9;
+                    v12 = local_0x68;
+                    v11 = v10;
+                    } else if (!DFFlagSupportOrthoCamera4 && !FFlagSupportOrthoCameraApi2) { // current: FFlagSupportOrthoCameraApi2=false, DFFlagSupportOrthoCamera4=false
+                    auto* f_8_2 = this->ptr_8;
+    
+                    if (f_8_2->ptr_10->ptr_c48->u64_18 != 0) {
+                    v8 = std::clamp(global_0xeeb3cb0 - 1, 0, f_8_2->ptr_10->ptr_c48->u64_18 - 1);
+                    } else {
+                    L_0x54a23a6:
+                    local_0xc8 = (this->f32_c4 - this->f32_b8) * 0.5f;
+                    local_0xcc = (this->f32_c8 - this->f32_bc) * 0.5f;
+                    local_0xd0 = (this->f32_cc - this->f32_c0) * 0.5f;
+                    local_0xd8 = (this->f32_b8 + this->f32_c4) * 0.5f;
+                    local_0xe0 = (this->f32_c0 + this->f32_cc) * 0.5f;
+                    local_0xdc = (this->f32_bc + this->f32_c8) * 0.5f;
+                    void* prev_0x0_3 = param_3->ptr_0;
+                    auto ret_0x3b01b50_5 = call_0x3b01b50(&param_3->ptr_0->u64_c0, &local_0xd8, &local_0xc8);
+    
+                    if (global_0xeeb3cb0 > 1) {
+                    if (global_0xeeb3cb0 != 1) {
+                    int32_t i_ebx_3 = 0;
+                    do {
+                    double v64 = (double)sym_0xeeb3cb8[i_ebx_3 * 8] * (double)(global_0xeeb3ca8 * prev_0x0_3->f32_e4);
+    
+                    if (v64 * v64 > (double)ret_0x3b01b50_5) {
+                    v8 = i_ebx_3;
+                    L_0x54a22b3:
+                    v16 = v8;
+                    v15 = v12;
+                    v14 = v11;
+                    v13 = v8;
+                    L_0x54a22b6:
+                    if (this->ptr_98) {
                     ret_0x5350d40_8 = call_0x5350d40(this->ptr_98);
     
                     if ((uint8_t)ret_0x5350d40_8 != 0) {
-                    if (this->ptr_8->u64_10->field_0xc48->u64_18 != 0) {
-                    v10 = v9;
+                    v59 = v13;
+                    auto* f_98_6 = this->ptr_98;
+    
+                    if (v15->s32_214 >= 0) {
+                    v59 = std::min(v15->s32_214, f_98_6->u8_31 - 1);
+                    }
+    
+                    auto* f_8_3 = this->ptr_8;
+    
+                    if (f_8_3->ptr_10->ptr_c48->u64_18 != 0) {
+                    v60 = f_98_6->u8_31 <= f_8_3->ptr_10->ptr_c48->u64_18 - 1 ? f_98_6->u8_31 : f_8_3->ptr_10->ptr_c48->u64_18;
+                    v25 = v16;
+                    v19 = v15;
+                    v18 = v14;
+                    v17 = v60 - 1;
                     } else {
-                    v10 = v9;
+                    v25 = v16;
+                    v19 = v15;
+                    v18 = v14;
+                    v17 = v59;
                     }
                     } else {
-                    v10 = v9;
+                    v25 = v16;
+                    v19 = v15;
+                    v18 = v14;
+                    v17 = v13;
                     }
                     } else {
-                    v10 = v9;
+                    v25 = v16;
+                    v19 = v15;
+                    v18 = v14;
+                    v17 = v13;
+                    }
+    
+                    L_0x54a231c:
+                    if (FFlagRenderFixShadowOnMeshStreamIn) { // current: false
+                    this->s32_1d4 = v25;
+                    }
+    
+                    v24 = v25;
+                    v23 = v19;
+                    v22 = v18;
+                    v21 = v17;
+                    goto L_0x54a232b;
+                    }
+    
+                    i_ebx_3++;
+                    } while (i_ebx_3 < global_0xeeb3cb0 - 1);
+                    }
+    
+                    v8 = global_0xeeb3cb0 - 1;
+                    } else {
+                    v8 = 0;
+                    }
+                    }
+                    } else {
+                    v7 = param_3->s32_60;
+    
+                    if (param_3->s32_60 < 0) {
+                    L_0x54a24e3:
+                    local_0xc8 = (this->f32_c4 - this->f32_b8) * 0.5f;
+                    local_0xcc = (this->f32_c8 - this->f32_bc) * 0.5f;
+                    local_0xd0 = (this->f32_cc - this->f32_c0) * 0.5f;
+                    local_0xd8 = (this->f32_b8 + this->f32_c4) * 0.5f;
+                    local_0xe0 = (this->f32_c0 + this->f32_cc) * 0.5f;
+                    local_0xdc = (this->f32_bc + this->f32_c8) * 0.5f;
+                    auto ret_0x3b01b50_4 = call_0x3b01b50(&param_3->ptr_0->u64_c0, &local_0xd8, &local_0xc8);
+                    float v65 = (param_3->u64_30 < ret_0x3b01b50_4) + (param_3->u64_40 < ret_0x3b01b50_4) + (param_3->u64_50 < ret_0x3b01b50_4);
+                    v7 = -v65;
+                    }
+    
+                    v8 = v7;
+                    }
+    
+                    v16 = v8;
+                    v15 = v12;
+                    v14 = v11;
+                    v13 = v8;
+                    }
+    
+                    if (this->ptr_98) {
+                    ret_0x5350d40_8 = call_0x5350d40(this->ptr_98);
+    
+                    if ((uint8_t)ret_0x5350d40_8 != 0) {
+                    v59 = v13;
+                    auto* f_98_7 = this->ptr_98;
+    
+                    if (v15->s32_214 >= 0) {
+                    v59 = std::min(v15->s32_214, f_98_7->u8_31 - 1);
+                    }
+    
+                    auto* f_8_4 = this->ptr_8;
+    
+                    if (f_8_4->ptr_10->ptr_c48->u64_18 != 0) {
+                    v60 = f_98_7->u8_31 <= f_8_4->ptr_10->ptr_c48->u64_18 - 1 ? f_98_7->u8_31 : f_8_4->ptr_10->ptr_c48->u64_18;
+                    v25 = v16;
+                    v19 = v15;
+                    v18 = v14;
+                    v17 = v60 - 1;
+                    } else {
+                    v25 = v16;
+                    v19 = v15;
+                    v18 = v14;
+                    v17 = v59;
+                    }
+                    } else {
+                    v25 = v16;
+                    v19 = v15;
+                    v18 = v14;
+                    v17 = v13;
+                    }
+                    } else {
+                    v25 = v16;
+                    v19 = v15;
+                    v18 = v14;
+                    v17 = v13;
                     }
                     }
     
                     if (FFlagRenderFixShadowOnMeshStreamIn) { // current: false
-                    this->s32_1d4 = v10;
-                    v12 = v10;
-                    } else {
-                    v12 = v10;
+                    this->s32_1d4 = v25;
                     }
     
+                    v24 = v25;
+                    v23 = v19;
+                    v22 = v18;
+                    v21 = v17;
                     goto L_0x54a232b;
                     }
                     }
-                    }
-                    }
-                    } else {
-                    if (param_3->s32_8 == 15) {
-                    v6 = (uint32_t)this->s32_94 >> 18;
-                    v5 = (uint8_t)v6 & 1;
     
-                    if (v5 != 0) {
-                    ret_0x55e5840_2 = call_0x55e5840(this->u64_70, param_3->s32_7c, param_3->s32_8, param_3->s32_84);
+                    goto L_0x54a2a7d;
+                    }
+                    }
+                    } else if (param_3->s32_8 == 15) {
+                    v5 = (uint32_t)this->s32_94 >> 18;
+                    v6 = (uint8_t)v5 & 1;
+    
+                    if (v6 != 0) {
+                    ret_0x55e5840_2 = call_0x55e5840(this->ptr_70, param_3->s32_7c, param_3->s32_8, param_3->s32_84);
                     local_0xe8 = ret_0x55e5840_2;
     
                     if (ret_0x55e5840_2 != 0) {
                     if ((uint8_t)v1 != 0) {
-                    auto* f_98_4 = this->ptr_98;
+                    auto* f_98_8 = this->ptr_98;
     
-                    if (f_98_4 != 0) {
-                    if (f_98_4->u64_30 == 2 && param_3->s32_8 == 0) {
+                    if (f_98_8) {
+                    if (f_98_8->u64_30 == 2 && param_3->s32_8 == 0) {
                     if ((int64_t)(this->u64_1a8 - this->u64_1a0) >> 2 != 0) {
                     i_edx = 0;
                     i_r12d = 0;
@@ -368,7 +949,7 @@ Operação  : 0x54a273a: cmp dword [flag], imm ; fn=0x54a1b60..0x54a2acf
                     goto L_0x54a1dc0;
                     }
                     } else {
-                    v2->ptr_c10->vfunc_0x80(v2->ptr_c10, f_98_4, -1, param_3->s32_84);
+                    v2->ptr_c10->vfunc_0x80(v2->ptr_c10, f_98_8, -1);
                     }
     
                     ret_0x549ff30_27 = call_0x549ff30(param_3->s32_8, this->s32_10);
@@ -378,125 +959,125 @@ Operação  : 0x54a273a: cmp dword [flag], imm ; fn=0x54a1b60..0x54a2acf
                     }
                     }
                     } else {
-                    v12 = 0;
-                    auto* f_98_5 = this->ptr_98;
+                    v24 = 0;
+                    v23 = param_2;
+                    v21 = -1;
+                    auto* f_98_9 = this->ptr_98;
     
                     if ((param_3->s32_c & param_3->s32_14) != 0) {
                     if ((this->u8_80 & 0x20) != 0) {
                     if (FFlagRenderFixShadowOnMeshStreamIn) { // current: false
-                    auto v29 = f_98_5->u8_ff, f_98_5->u8_31;
-                    idx_3 = (uint8_t)std::max<uint32_t>v29;
-                    v11 = this->s32_1d4 < (uint8_t)std::max<uint32_t>v29 ? this->s32_1d4 : idx_3 - 1;
+                    auto v66 = f_98_9->u8_ff, f_98_9->u8_31;
+                    idx_3 = (uint8_t)std::max<uint32_t>v66;
+                    v20 = this->s32_1d4 < (uint8_t)std::max<uint32_t>v66 ? this->s32_1d4 : idx_3 - 1;
     
-                    if ((this->s32_1d4 < (uint8_t)std::max<uint32_t>v29 ? this->s32_1d4 : idx_3 - 1) < idx_3) {
-                    i_ebx = this->s32_1d4 < (uint8_t)std::max<uint32_t>v29 ? this->s32_1d4 : idx_3 - 1;
+                    if ((this->s32_1d4 < (uint8_t)std::max<uint32_t>v66 ? this->s32_1d4 : idx_3 - 1) < idx_3) {
+                    i_ebx = this->s32_1d4 < (uint8_t)std::max<uint32_t>v66 ? this->s32_1d4 : idx_3 - 1;
                     goto L_0x54a2070;
-                    } else {
-                    cond_29 = (this->s32_1d4 < (uint8_t)std::max<uint32_t>v29 ? this->s32_1d4 : idx_3 - 1) == idx_3;
                     }
     
-                    if (cond_29 != 1) {
-                    v12 = v11;
+                    cond_27 = (this->s32_1d4 < (uint8_t)std::max<uint32_t>v66 ? this->s32_1d4 : idx_3 - 1) == idx_3;
+    
+                    if (cond_27 != 1) {
+                    v24 = v20;
+                    v22 = &f_98_9->u64_340;
                     goto L_0x54a232b;
                     }
                     } else {
+                    if (param_2->s32_214 >= 0) {
+                    if (param_2->s32_214 < f_98_9->u64_100) {
+                    v24 = param_2->s32_214;
+                    } else {
+                    v24 = f_98_9->u64_100 - 1;
+                    }
+                    }
+    
+                    v22 = &f_98_9->u64_340;
                     goto L_0x54a232b;
                     }
                     } else {
+                    v22 = &f_98_9->u64_340;
                     goto L_0x54a232b;
                     }
                     } else {
-                    local_0xd8 = &f_98_5->u64_1b0;
-                    v10 = 0;
+                    local_0xd8 = &f_98_9->u64_1b0;
+                    v25 = 0;
+                    v19 = param_2;
+                    v18 = &f_98_9->u64_1b0;
+                    v17 = -1;
     
                     if ((this->u8_80 & 0x20) != 0) {
-                    v9 = param_2->s32_214;
+                    v16 = param_2->s32_214;
+                    v15 = param_2;
+                    v14 = &f_98_9->u64_1b0;
+                    v13 = -1;
     
                     if (param_2->s32_214 < 0) {
-                    ret_0x5350d40_3 = call_0x5350d40(f_98_5);
+                    ret_0x5350d40_3 = call_0x5350d40(f_98_9);
+                    v12 = param_2;
+                    auto* f_98_10 = this->ptr_98;
+                    v11 = &f_98_10->u64_1b0;
     
                     if ((uint8_t)ret_0x5350d40_3 != 0) {
-                    v7 = this->ptr_98->u8_31 - 1;
+                    v9 = f_98_10->u8_31 - 1;
+                    v10 = &f_98_10->u64_1b0;
+    
+                    if ((int64_t)(this->u64_1a8 - this->u64_1a0) >> 2 != 0) {
+                    i_r9d = 0;
+                    i_ecx = this->u64_1a0;
+                    i_ebx_2 = f_98_10->u8_31 - 1;
+                    i_r15d = 0;
+                    goto L_0x54a2141;
+                    }
+    
+                    v8 = v9;
+                    v12 = local_0x68;
+                    v11 = v10;
+                    } else if (!DFFlagSupportOrthoCamera4 && !FFlagSupportOrthoCameraApi2) { // current: FFlagSupportOrthoCameraApi2=false, DFFlagSupportOrthoCamera4=false
+                    auto* f_8_5 = this->ptr_8;
+    
+                    if (f_8_5->ptr_10->ptr_c48->u64_18 != 0) {
+                    v8 = std::clamp(global_0xeeb3cb0 - 1, 0, f_8_5->ptr_10->ptr_c48->u64_18 - 1);
+                    } else {
+                    goto L_0x54a23a6;
+                    }
+                    } else {
+                    v7 = param_3->s32_60;
+    
+                    if (param_3->s32_60 < 0) {
+                    goto L_0x54a24e3;
+                    }
+    
                     v8 = v7;
                     }
     
-                    v9 = v8;
+                    goto L_0x54a22b3;
                     }
     
-                    if (this->ptr_98 != 0) {
-                    ret_0x5350d40_8 = call_0x5350d40(this->ptr_98);
+                    goto L_0x54a22b6;
+                    }
     
-                    if ((uint8_t)ret_0x5350d40_8 != 0) {
-                    if (this->ptr_8->u64_10->field_0xc48->u64_18 == 0) {
-                    v10 = v9;
-                    }
-                    } else {
-                    v10 = v9;
-                    }
-                    } else {
-                    v10 = v9;
+                    goto L_0x54a231c;
                     }
                     }
     
-                    if (FFlagRenderFixShadowOnMeshStreamIn) { // current: false
-                    this->s32_1d4 = v10;
-                    v12 = v10;
-                    } else {
-                    v12 = v10;
-                    }
-    
-                    goto L_0x54a232b;
-                    }
-                    }
+                    goto L_0x54a2a7d;
                     }
                     }
                     } else {
                     if (param_3->s32_8 == 16) {
-                    v6 = (uint32_t)this->s32_94 >> 17;
+                    v5 = (uint32_t)this->s32_94 >> 17;
                     goto L_0x54a1cd1;
-                    } else {
+                    }
+    
                     if (param_3->s32_8 == 17) {
-                    v5 = (this->s32_94 & 0xff00) != 0;
+                    v6 = (this->s32_94 & 0xff00) != 0;
                     goto L_0x54a1cd4;
-                    } else {
+                    }
+    
                     if (param_3->s32_8 == 18) {
-                    v6 = (uint32_t)this->s32_94 >> 20;
+                    v5 = (uint32_t)this->s32_94 >> 20;
                     goto L_0x54a1cd1;
-                    }
-                    }
-                    }
-                    }
-                    }
-                    }
-                    } else {
-                    goto L_0x54a1cdc;
-                    }
-                  }
-                } else {
-                  if (v4 != 0) {
-                    if ((this->s32_94 & 0x1eff00) != 0) {
-                    if (param_3->s32_8 == 14) {
-                    v6 = (uint32_t)this->s32_94 >> 19;
-                    goto L_0x54a1cd1;
-                    } else {
-                    if (param_3->s32_8 == 15) {
-                    v6 = (uint32_t)this->s32_94 >> 18;
-                    goto L_0x54a1cd1;
-                    } else {
-                    if (param_3->s32_8 == 16) {
-                    v6 = (uint32_t)this->s32_94 >> 17;
-                    goto L_0x54a1cd1;
-                    } else {
-                    if (param_3->s32_8 == 17) {
-                    v5 = (this->s32_94 & 0xff00) != 0;
-                    goto L_0x54a1cd4;
-                    } else {
-                    if (param_3->s32_8 == 18) {
-                    v6 = (uint32_t)this->s32_94 >> 20;
-                    goto L_0x54a1cd1;
-                    }
-                    }
-                    }
                     }
                     }
                     }
@@ -505,24 +1086,36 @@ Operação  : 0x54a273a: cmp dword [flag], imm ; fn=0x54a1b60..0x54a2acf
                   }
                 }
               } else {
-                local_0x60 = param_3->s32_8 >= 14 && param_3->s32_8 <= 18;
-                v4 = param_3->s32_8 >= 14 && param_3->s32_8 <= 18;
-                goto L_0x54a1c7f;
-              }
-            }
-          } else {
-            v4 = v3;
-    
-            if (DFFlagFixInvisibleHighlightSunReflections2) { // current: false
-    
-              if ((this->u8_88 & 0x10) != 0) {
-                if ((param_3->s32_c & param_3->s32_10) != 0 || v3 != 0) {
-                  if (this->s32_94 != 0) {
-                    goto L_0x54a1c7f;
+                if (v4 != 0) {
+                  if ((this->s32_94 & 0x1eff00) != 0) {
+                    if (param_3->s32_8 == 14) {
+                    v5 = (uint32_t)this->s32_94 >> 19;
+                    goto L_0x54a1cd1;
+                    } else {
+                    if (param_3->s32_8 == 15) {
+                    v5 = (uint32_t)this->s32_94 >> 18;
+                    goto L_0x54a1cd1;
+                    } else {
+                    if (param_3->s32_8 == 16) {
+                    v5 = (uint32_t)this->s32_94 >> 17;
+                    goto L_0x54a1cd1;
+                    } else {
+                    if (param_3->s32_8 == 17) {
+                    v6 = (this->s32_94 & 0xff00) != 0;
+                    goto L_0x54a1cd4;
+                    } else {
+                    if (param_3->s32_8 == 18) {
+                    v5 = (uint32_t)this->s32_94 >> 20;
+                    goto L_0x54a1cd1;
+                    }
+                    }
+                    }
+                    }
+                    }
                   }
+                } else {
+                  goto L_0x54a1cdc;
                 }
-              } else {
-                goto L_0x54a1c7f;
               }
             } else {
               local_0x60 = param_3->s32_8 >= 14 && param_3->s32_8 <= 18;
@@ -530,8 +1123,31 @@ Operação  : 0x54a273a: cmp dword [flag], imm ; fn=0x54a1b60..0x54a2acf
               goto L_0x54a1c7f;
             }
           }
+        } else {
+          v4 = v3;
+    
+          if (DFFlagFixInvisibleHighlightSunReflections2) { // current: false
+    
+            if ((this->u8_88 & 0x10) != 0) {
+              if ((param_3->s32_c & param_3->s32_10) != 0 || v3 != 0) {
+                if (this->s32_94 != 0) {
+                  goto L_0x54a1c7f;
+                }
+              }
+            } else {
+              goto L_0x54a1c7f;
+            }
+          } else {
+            local_0x60 = param_3->s32_8 >= 14 && param_3->s32_8 <= 18;
+            v4 = param_3->s32_8 >= 14 && param_3->s32_8 <= 18;
+            goto L_0x54a1c7f;
+          }
         }
+    
+        goto L_0x54a2a9e;
       }
+    
+      goto L_0x54a2aae;
     }
   
   === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===
@@ -1555,8 +2171,6 @@ Operação  : 0x54a273a: cmp dword [flag], imm ; fn=0x54a1b60..0x54a2acf
     };
     
     void SubObj_0x54a2dd0::func_0x54a2dd0(SubObj_0x54a2dd0* this) {
-      uint64_t local_0x20;
-    
       if ((this->u8_80 & 0x2) != 0 && this->u64_98 != 0) {
         bool ret_0x534ef10_1 = call_0x534ef10(this->u64_98);
     
@@ -1564,18 +2178,17 @@ Operação  : 0x54a273a: cmp dword [flag], imm ; fn=0x54a1b60..0x54a2acf
           auto* f_98 = this->u64_98;
     
           if (f_98->s32_2c == 0) {
-            atomic_exchange(&f_98->s32_f4, this->ptr_8->u64_10->field_0xb40->u64_30);
-            auto* f_98_2 = this->u64_98;
-            local_0x20 = f_98_2->u64_760;
+            atomic_exchange(&f_98->s32_f4, this->ptr_8->ptr_10->ptr_b40->u64_30);
             uint64_t local_0x88;
             auto* f_8 = this->ptr_8;
+            auto* f_98_2 = this->u64_98;
             auto* f_8_10 = f_8->u64_10;
             auto* f_8_10_c10 = f_8_10->u64_c10;
             f_8_10_c10->vfunc_0x20(f_8_10_c10, &local_0x88, &f_98_2->u64_108, 0, f_98_2->u64_760);
             void* local_0x90;
     
-            if (local_0x90 != 0) {
-              int32_t atomic_5 = atomic_fetch_sub(&local_0x90->u64_8, 1);
+            if (local_0x90) {
+              int32_t atomic_5 = atomic_fetch_sub(&local_0x90->s32_8, 1);
     
               if (atomic_5 == 1) {
                 local_0x90->vfunc_0x0(local_0x90);
@@ -1586,51 +2199,63 @@ Operação  : 0x54a273a: cmp dword [flag], imm ; fn=0x54a1b60..0x54a2acf
                 }
               }
             }
-          } else if (this->u64_98->s32_2c == 5 && this->ptr_8->u64_10->field_0xb40->u64_30 - this->u64_98->s32_f4 > ((uint64_t)this->u64_98 >> 4 & 0x7) + (this->u64_98->u64_f8 + 1) * FIntRenderMeshRetryStuckFrames && atomic_cas(&this->u64_98->s32_2c, 5, 0)) {
-            atomic_exchange(&this->u64_98->s32_f4, this->ptr_8->u64_10->field_0xb40->u64_30);
-            this->u64_98->u64_f8++;
+          } else if (this->u64_98->s32_2c == 5 && (uint32_t)(this->ptr_8->ptr_10->ptr_b40->u64_30 - this->u64_98->s32_f4) > ((uint64_t)this->u64_98 >> 4 & 0x7) + (this->u64_98->u64_f8 + 1) * FIntRenderMeshRetryStuckFrames && atomic_cas(&this->u64_98->s32_2c, 5, 0)) {
+            atomic_exchange(&this->u64_98->s32_f4, this->ptr_8->ptr_10->ptr_b40->u64_30);
+            atomic_fetch_add(&this->u64_98->u64_f8, 1);
           }
         }
       }
     
-      if ((this->u8_80 & 0x2) != 0 && this->u64_98 != 0 && this->u64_98->s32_2c == 4) {
+      auto* f_98_3 = this->u64_98;
+    
+      if ((this->u8_80 & 0x2) != 0 && f_98_3 && f_98_3->s32_2c == 4) {
         this->u8_80 = this->u8_80 & 0xfffffffd;
         auto* f_8_2 = this->ptr_8;
         auto* f_8_2_10 = f_8_2->u64_10;
         f_8_2->s32_3c = f_8_2_10->ptr_b40->u64_30 + 1;
-        call_0x54d9a20(f_8_2_10->ptr_b40, &this->u64_b8, 1);
-        bool ret_0x5479ab0_10 = call_0x5479ab0(this->ptr_8->u64_10);
+        call_0x54d9a20(f_8_2_10->ptr_b40, &this->u64_b8, 1, 4, f_98_3->u64_760);
+        bool ret_0x5479ab0_10 = call_0x5479ab0(this->ptr_8->ptr_10);
     
         if (ret_0x5479ab0_10) {
-          call_0x547c030(this->ptr_8->u64_10->field_0xbe8->u64_780, &this->u64_b8);
+          call_0x547c030(this->ptr_8->ptr_10->ptr_be8->u64_780, &this->u64_b8);
         }
     
         if (FFlagRenderFixShadowOnMeshStreamIn) { // current: false
-          uint64_t local_0x70;
-          uint64_t local_0x60;
-          uint64_t local_0x50;
+          uint64_t local_0x68;
+          uint64_t local_0x58;
+          uint64_t local_0x78;
           uint64_t local_0x48;
-          uint64_t local_0x30;
           uint64_t local_0x38;
-          uint64_t local_0x40;
           auto* f_8_3 = this->ptr_8;
     
-          if (f_8_3->ptr_10->field_0xbe8->u64_7b8 != 0) {
-            void* v1 = f_8_3->ptr_10->field_0xbe8->u64_7b8;
+          if (f_8_3->ptr_10->ptr_be8->u64_7b8 != 0) {
+            void* v1 = f_8_3->ptr_10->ptr_be8->u64_7b8;
     
-            if ((uint8_t)FLogGraphics >= 6 && (uint8_t)((uint64_t)FLogGraphics >> 8) >= 4) {
-              local_0x40 = "[FLog::Graphics] RenderFixShadowOnMeshStreamIn: mesh ready, queuing shadow invalidation bounds=({},{},{})-({},{},{})";
+            if (FLog::ShouldLog(FLogGraphics, 6, 4)) {
               uint64_t local_0xf0;
               local_0x38 = &local_0xf0;
-              local_0x30 = 10066329;
               local_0x48 = 116;
-              local_0x20 = 1;
-              local_0x70 = local_0x30;
-              local_0x50 = FLogGraphics;
-              local_0x60 = local_0x40;
-              void* prev_7b8 = f_8_3->ptr_10->field_0xbe8->u64_7b8;
-              FLog::Log("[FLog::Graphics] RenderFixShadowOnMeshStreamIn: mesh ready, queuing shadow invalidation bounds=({},{},{})-({},{},{})", local_0x30);
+              void* prev_7b8 = f_8_3->ptr_10->ptr_be8->u64_7b8;
+              FLog::Log("[FLog::Graphics] RenderFixShadowOnMeshStreamIn: mesh ready, queuing shadow invalidation bounds=({},{},{})-({},{},{})", this->u64_b8, this->s32_bc, this->u64_c0, this->s32_c4, this->s32_c8, this->s32_cc);
               v1 = prev_7b8;
+              local_0x78 = local_0x38;
+              uint64_t local_0x130 = this->s32_c8;
+              local_0xf0 = this->u64_b8;
+              uint64_t local_0x110 = this->u64_c0;
+              uint64_t local_0x128 = local_0x58;
+              uint64_t local_0x120 = this->s32_c4;
+              uint64_t local_0xc0;
+              uint64_t local_0x118 = local_0xc0;
+              uint64_t local_0xa0;
+              uint64_t local_0xf8 = local_0xa0;
+              uint64_t local_0x138 = local_0x68;
+              uint64_t local_0x100 = this->s32_bc;
+              uint64_t local_0x140 = this->s32_cc;
+              uint64_t local_0xb0;
+              uint64_t local_0x108 = local_0xb0;
+              uint64_t local_0x148 = local_0x78;
+              local_0x58 = *(uint32_t*)((uint8_t*)&FLogGraphics + 0x8);
+              local_0x68 = local_0x48;
             }
     
             auto local_0xd0 = this->u64_b8;
@@ -1641,51 +2266,45 @@ Operação  : 0x54a273a: cmp dword [flag], imm ; fn=0x54a1b60..0x54a2acf
             auto local_0xec = this->s32_cc;
             call_0x5586110(v1, &local_0xd0, 1);
           } else if ((uint8_t)FLogGraphics >= 6 && (uint8_t)((uint64_t)FLogGraphics >> 8) >= 3) {
-            local_0x40 = 0;
-            local_0x30 = "[FLog::Graphics] RenderFixShadowOnMeshStreamIn: mesh ready but DispatchScene is null";
             local_0x38 = 84;
             uint64_t local_0xb8;
             local_0x48 = &local_0xb8;
-            local_0x70 = local_0x40;
-            local_0x20 = 1;
-            local_0x60 = local_0x30;
-            local_0x50 = FLogGraphics;
             FLog::Log("[FLog::Graphics] RenderFixShadowOnMeshStreamIn: mesh ready but DispatchScene is null");
+            local_0x78 = local_0x48;
+            local_0x58 = *(uint32_t*)((uint8_t*)&FLogGraphics + 0x8);
+            local_0x68 = local_0x38;
           }
         }
     
-        auto* f_98_3 = this->u64_98;
+        auto* f_98_4 = this->u64_98;
     
-        if ((this->u8_88 & 0x20) == 0 && f_98_3->u8_ff > 1) {
+        if ((this->u8_88 & 0x20) == 0 && f_98_4->u8_ff > 1) {
           this->u8_80 = this->u8_80 | 0x20;
         }
     
-        bool ret_0x5350d40_13 = call_0x5350d40(f_98_3);
+        bool ret_0x5350d40_13 = call_0x5350d40(f_98_4);
     
         if (ret_0x5350d40_13) {
           this->u8_80 = this->u8_80 | 0x20;
         }
       }
     
-      if ((this->u8_80 & 0x4) != 0) {
-        bool ret_0x55e59a0_14 = call_0x55e59a0(this->u64_a8);
+      if ((this->u8_80 & 0x4) == 0) return;
+      bool ret_0x55e59a0_14 = call_0x55e59a0(this->u64_a8);
     
-        if (ret_0x55e59a0_14) {
-          this->u8_80 = this->u8_80 & 0xfffffffb;
-          auto* f_8_4 = this->ptr_8;
-          auto* f_8_4_10 = f_8_4->u64_10;
-          f_8_4->s32_3c = f_8_4_10->ptr_b40->u64_30 + 1;
-          call_0x54d9a20(f_8_4_10->ptr_b40, &this->u64_b8, 1);
-          bool ret_0x5479ab0_16 = call_0x5479ab0(this->ptr_8->u64_10);
+      if (!ret_0x55e59a0_14) return;
+      this->u8_80 = this->u8_80 & 0xfffffffb;
+      auto* f_8_4 = this->ptr_8;
+      auto* f_8_4_10 = f_8_4->u64_10;
+      f_8_4->s32_3c = f_8_4_10->ptr_b40->u64_30 + 1;
+      call_0x54d9a20(f_8_4_10->ptr_b40, &this->u64_b8, 1, 4, this->u64_98->u64_760);
+      bool ret_0x5479ab0_16 = call_0x5479ab0(this->ptr_8->ptr_10);
     
-          if (ret_0x5479ab0_16) {
-            call_0x547c030(this->ptr_8->u64_10->field_0xbe8->u64_780, &this->u64_b8);
-            return;
-          }
-    
-          return;
-        }
+      if (ret_0x5479ab0_16) {
+        call_0x547c030(this->ptr_8->ptr_10->ptr_be8->u64_780, &this->u64_b8);
       }
+    
+      return;
     }
   
   === [Instrucoes x86-64 da Sub-Rotina Chamada (0x54a2dd0..0x54a32c4)] ===
@@ -1979,8 +2598,10 @@ Operação  : 0x54a273a: cmp dword [flag], imm ; fn=0x54a1b60..0x54a2acf
       void* i_eax = this->u64_0;
     
       while (i_eax != this->u64_8) {
-        if (i_eax->s32_4 == param_3 && i_eax->s32_0 >= param_2 && (i_eax->s32_8 & param_4) == i_eax->s32_8) {
-          return i_eax;
+        if (i_eax->s32_4 == param_3 && (uint32_t)i_eax->s32_0 >= param_2) {
+          if ((i_eax->s32_8 & param_4) == i_eax->s32_8) {
+            return i_eax;
+          }
         }
     
         i_eax = i_eax + 0x88;
@@ -2048,19 +2669,13 @@ Operação  : 0x54a273a: cmp dword [flag], imm ; fn=0x54a1b60..0x54a2acf
   
   === [Sub-Rotina Chamada: 0x54c66b0..0x54c679a via call @0x54a1ff3 (Direct Engine Sub-Call)] ===
     void SubObj_0x54c66b0::func_0x54c66b0(SubObj_0x54c66b0* this, int64_t param_2, int64_t param_3, void* param_4, int64_t param_5, int64_t param_6, int64_t param_7, int64_t param_8) {
-      if (param_4 != 0) {
-        if ((int64_t)(param_4->u64_48 - param_4->u64_40) >> 5 != 0) {
-          int32_t i_edi = 0;
-          do { // L_0x54c6730
-            auto ret_0x55e5900_1 = call_0x55e5900(param_4, i_edi);
-            uint64_t local_0x38 = param_8;
-            uint64_t local_0x30 = param_7;
-            uint64_t local_0x28 = param_6;
-            uint64_t local_0x20 = param_5;
-            call_0x54c67a0(this, param_2, param_3, ret_0x55e5900_1, param_5, param_6, param_7, param_8);
-            i_edi++;
-          } while (i_edi <= ((int64_t)(param_4->u64_48 - param_4->u64_40) >> 5) - 1); // loop -> L_0x54c6730
-        }
+      if (param_4 != 0 && (int64_t)(param_4->u64_48 - param_4->u64_40) >> 5 != 0) {
+        int32_t i_edi = 0;
+        do {
+          auto ret_0x55e5900_1 = call_0x55e5900(param_4, i_edi);
+          call_0x54c67a0(this, param_2, param_3, ret_0x55e5900_1, param_5, param_6, param_7, param_8);
+          i_edi++;
+        } while (i_edi <= ((int64_t)(param_4->u64_48 - param_4->u64_40) >> 5) - 1);
       }
     }
   
@@ -2134,32 +2749,33 @@ Operação  : 0x54a273a: cmp dword [flag], imm ; fn=0x54a1b60..0x54a2acf
     };
     
     void RBX::Time::func_0x94115e0(RBX::Time* this, int64_t param_2, int64_t param_3, int64_t param_4) {
-      if (FFlagTelemetryTimeToTrackMeshSizeBuckets2) { // current: true
-        auto ret_0x42c3ba0_1 = call_0x42c3ba0();
+      if (!FFlagTelemetryTimeToTrackMeshSizeBuckets2) return; // current: true
+      auto ret_0x42c3ba0_1 = call_0x42c3ba0();
     
-        if ((double)FIntTimeToTrackMeshSizeBucketSec <= ret_0x42c3ba0_1 - this->f64_8) {
-          auto ret_0x42c3ba0_2 = call_0x42c3ba0();
+      if ((double)FIntTimeToTrackMeshSizeBucketSec > ret_0x42c3ba0_1 - this->f64_8) return;
+      auto ret_0x42c3ba0_2 = call_0x42c3ba0(ret_0x42c3ba0_1 - this->f64_8, (double)FIntTimeToTrackMeshSizeBucketSec);
     
-          if (ret_0x42c3ba0_2 - this->f64_8 < (double)FIntTimeToStopTrackMeshSizeBucketSec && (uint32_t)param_3 / 3 < 20000) {
-            int32_t i_eax = 1;
-            int64_t v1;
-            do { // L_0x9411665
-              if ((uint32_t)param_3 / 3 <= __ImageBase->ptr_c277620[i_eax]) {
-                v1 = i_eax * 8 - 8;
-                break;
-              }
-    
-              i_eax++;
-            } while (i_eax < 10); // loop -> L_0x9411665
-    
-            v1 = 0;
-            __ImageBase->ptr_efad6c0[v1 + ((uint8_t)param_2 * 8 + (uint8_t)param_2) * 8] = __ImageBase->ptr_efad6c0[v1 + ((uint8_t)param_2 * 8 + (uint8_t)param_2) * 8] + param_4;
+      if (ret_0x42c3ba0_2 - this->f64_8 < (double)FIntTimeToStopTrackMeshSizeBucketSec && (uint32_t)param_3 / 3 < 20000) {
+        int32_t i_eax = 1;
+        int64_t v1;
+        int64_t idx_1;
+        do {
+          if ((uint32_t)param_3 / 3 <= *(uint64_t*)((uint8_t*)__ImageBase + (i_eax * 8 + 0xc277620))) {
+            v1 = i_eax * 8 - 8;
+            idx_1 = (uint8_t)param_2 * 8 + (uint8_t)param_2;
+            (*(uint64_t*)((uint8_t*)__ImageBase + ((v1 + (idx_1 * 8)) + 0xefad6c0))) = *(uint64_t*)((uint8_t*)__ImageBase + ((v1 + (idx_1 * 8)) + 0xefad6c0)) + param_4;
             return;
           }
     
-          return;
-        }
+          i_eax++;
+        } while (i_eax < 10);
+    
+        v1 = 0;
+        idx_1 = (uint8_t)param_2 * 8 + (uint8_t)param_2;
+        (*(uint64_t*)((uint8_t*)__ImageBase + ((v1 + (idx_1 * 8)) + 0xefad6c0))) = *(uint64_t*)((uint8_t*)__ImageBase + ((v1 + (idx_1 * 8)) + 0xefad6c0)) + param_4;
       }
+    
+      return;
     }
   
   === [Instrucoes x86-64 do XREF Runtime #2 (0x94115e0..0x94116b0)] ===
@@ -2217,397 +2833,6 @@ Operação  : 0x54a273a: cmp dword [flag], imm ; fn=0x54a1b60..0x54a2acf
     0x94116ae | 5f                                 | pop rdi
     0x94116af | c3                                 | ret
   
-  === [Decompilacao C++ do XREF Runtime #3: 0x9410b60..0x9410f74 (insn @0x9410ba3: lea reg, [flag])] ===
-    // Flags: DFIntRobloxTelemetryThrottlingTimeToTrackMeshSizeBuckets(10)
-    void RBX::RobloxTelemetry::func_0x9410b60(RBX::RobloxTelemetry* this) {
-      void* local_0x30 = this;
-      uint64_t local_0x60;
-      call_0x87fc80(&local_0x60, &sym_0xc277278, 1);
-      std::string local_0x40;
-      uint64_t local_0x340;
-      call_0x3b2dc70(&local_0x340, &local_0x40);
-      local_0x40.~basic_string();
-      call_0x3b2e890(&local_0x340);
-      call_0x3b2da60(&local_0x340);
-      int32_t i_r12d_2 = 0;
-      int32_t i_r15d_2 = 0;
-      int64_t local_0x48;
-      uint64_t local_0x28;
-      uint64_t local_0x20;
-      do { // L_0x9410c50
-        uint8_t* i_ebx = __ImageBase + 0xefad440 + i_r15d_2;
-        int32_t i_edi = 0;
-        do { // L_0x9410c70
-          int64_t v1;
-          void* v2 = (&sym_0xc277380 + (i_r15d_2 - ((__ImageBase + 0xefad440) + i_r15d_2)))[i_ebx];
-    
-          if ((&sym_0xc277380 + (i_r15d_2 - ((__ImageBase + 0xefad440) + i_r15d_2)))[i_ebx] != 0) {
-            uint64_t i_eax = -1;
-            void* ptr_1;
-            do { // L_0x9410c80
-              i_eax++;
-              ptr_1 = (&sym_0xc277380 + (i_r15d_2 - ((__ImageBase + 0xefad440) + i_r15d_2)))[i_ebx];
-            } while (ptr_1[i_eax] != 0); // loop -> L_0x9410c80
-    
-            v1 = i_eax;
-            v2 = ptr_1;
-          } else {
-            v1 = 0;
-          }
-    
-          local_0x20 = v2;
-          local_0x28 = v1;
-          local_0x40 = local_0x20;
-          local_0x48 = local_0x28;
-          call_0x3b29970(&local_0x340, &local_0x40, i_ebx->u64_0, 1);
-          i_edi++;
-          i_ebx += 8;
-        } while (i_edi < 8); // loop -> L_0x9410c70
-    
-        i_r12d_2++;
-        i_r15d_2 += 0x40;
-      } while (i_r12d_2 < 4); // loop -> L_0x9410c50
-    
-      int32_t i_r12d = 0;
-      int32_t i_r15d = 0;
-      do { // L_0x9410cf0
-        uint8_t* i_ebx_2 = __ImageBase + 0xefad540 + i_r15d;
-        int32_t i_edi_2 = 0;
-        do { // L_0x9410d13
-          int64_t v3;
-          void* v4 = (&sym_0xc277480 + (i_r15d - ((__ImageBase + 0xefad540) + i_r15d)))[i_ebx_2];
-    
-          if ((&sym_0xc277480 + (i_r15d - ((__ImageBase + 0xefad540) + i_r15d)))[i_ebx_2] != 0) {
-            uint64_t i_eax_2 = -1;
-            void* ptr_3;
-            do { // L_0x9410d20
-              i_eax_2++;
-              ptr_3 = (&sym_0xc277480 + (i_r15d - ((__ImageBase + 0xefad540) + i_r15d)))[i_ebx_2];
-            } while (ptr_3[i_eax_2] != 0); // loop -> L_0x9410d20
-    
-            v3 = i_eax_2;
-            v4 = ptr_3;
-          } else {
-            v3 = 0;
-          }
-    
-          local_0x20 = v4;
-          local_0x28 = v3;
-          local_0x40 = local_0x20;
-          local_0x48 = local_0x28;
-          call_0x3b29970(&local_0x340, &local_0x40, i_ebx_2->u64_0, 1);
-          i_edi_2++;
-          i_ebx_2 += 8;
-        } while (i_edi_2 < 8); // loop -> L_0x9410d13
-    
-        i_r12d++;
-        i_r15d += 0x40;
-      } while (i_r12d < 6); // loop -> L_0x9410cf0
-    
-      uint64_t i_eax_3 = -1;
-      do { // L_0x9410d82
-        i_eax_3++;
-      } while ("FrameCounter"[i_eax_3] != 0); // loop -> L_0x9410d82
-    
-      local_0x20 = "FrameCounter";
-      local_0x28 = i_eax_3;
-      local_0x40 = local_0x20;
-      local_0x48 = local_0x28;
-      call_0x3b29970(&local_0x340, &local_0x40, local_0x30->u64_8, 1);
-      uint64_t i_esi = -1;
-      do { // L_0x9410dc2
-        i_esi++;
-      } while ("DrawCallCounter"[i_esi] != 0); // loop -> L_0x9410dc2
-    
-      local_0x20 = "DrawCallCounter";
-      local_0x28 = i_esi;
-      local_0x40 = local_0x20;
-      local_0x48 = local_0x28;
-      call_0x3b29970(&local_0x340, &local_0x40, local_0x30->u64_10, 1);
-      uint64_t local_0x388;
-      call_0x3b3afb0(&local_0x388);
-      memset(&global_0xefad440, 0, 16);
-      memset(&global_0xefad450, 0, 16);
-      memset(&global_0xefad460, 0, 16);
-      memset(&global_0xefad470, 0, 16);
-      memset(&global_0xefad480, 0, 16);
-      memset(&global_0xefad490, 0, 16);
-      memset(&global_0xefad4a0, 0, 16);
-      memset(&global_0xefad4b0, 0, 16);
-      memset(&global_0xefad4c0, 0, 16);
-      memset(&global_0xefad4d0, 0, 16);
-      memset(&global_0xefad4e0, 0, 16);
-      memset(&global_0xefad4f0, 0, 16);
-      memset(&global_0xefad500, 0, 16);
-      memset(&global_0xefad510, 0, 16);
-      memset(&global_0xefad520, 0, 16);
-      memset(&global_0xefad530, 0, 16);
-      memset(&global_0xefad540, 0, 16);
-      memset(&global_0xefad550, 0, 16);
-      memset(&global_0xefad560, 0, 16);
-      memset(&global_0xefad570, 0, 16);
-      memset(&global_0xefad580, 0, 16);
-      memset(&global_0xefad590, 0, 16);
-      memset(&global_0xefad5a0, 0, 16);
-      memset(&global_0xefad5b0, 0, 16);
-      memset(&global_0xefad5c0, 0, 16);
-      memset(&global_0xefad5d0, 0, 16);
-      memset(&global_0xefad5e0, 0, 16);
-      memset(&global_0xefad5f0, 0, 16);
-      memset(&global_0xefad600, 0, 16);
-      memset(&global_0xefad610, 0, 16);
-      memset(&global_0xefad620, 0, 16);
-      memset(&global_0xefad630, 0, 16);
-      memset(&global_0xefad640, 0, 16);
-      memset(&global_0xefad650, 0, 16);
-      memset(&global_0xefad660, 0, 16);
-      memset(&global_0xefad670, 0, 16);
-      memset(&global_0xefad680, 0, 16);
-      memset(&global_0xefad690, 0, 16);
-      memset(&global_0xefad6a0, 0, 16);
-      memset(&global_0xefad6b0, 0, 16);
-      local_0x30->u64_0 = call_0x42c3ba0();
-      local_0x30->u64_8 = 0;
-      local_0x30->u64_10 = 0;
-      call_0x881550(&local_0x60);
-    }
-  
-  === [Instrucoes x86-64 do XREF Runtime #3 (0x9410b60..0x9410f74)] ===
-    0x9410b60 | 48 89 5c 24 10                     | mov qword ptr [rsp + 0x10], rbx
-    0x9410b65 | 48 89 74 24 18                     | mov qword ptr [rsp + 0x18], rsi
-    0x9410b6a | 48 89 7c 24 20                     | mov qword ptr [rsp + 0x20], rdi
-    0x9410b6f | 55                                 | push rbp
-    0x9410b70 | 41 54                              | push r12
-    0x9410b72 | 41 55                              | push r13
-    0x9410b74 | 41 56                              | push r14
-    0x9410b76 | 41 57                              | push r15
-    0x9410b78 | 48 8d ac 24 40 fd ff ff            | lea rbp, [rsp - 0x2c0]
-    0x9410b80 | 48 81 ec c0 03 00 00               | sub rsp, 0x3c0
-    0x9410b87 | 48 8b 05 6a f7 ce 04               | mov rax, qword ptr [rip + 0x4cef76a] ; __security_cookie (0xe1002f8)
-    0x9410b8e | 48 33 c4                           | xor rax, rsp
-    0x9410b91 | 48 89 85 b8 02 00 00               | mov qword ptr [rbp + 0x2b8], rax
-    0x9410b98 | 48 89 4c 24 30                     | mov qword ptr [rsp + 0x30], rcx
-    0x9410b9d | 41 b8 01 00 00 00                  | mov r8d, 0x1
-    0x9410ba3 | 48 8d 15 ce 66 e6 02               | lea rdx, [rip + 0x2e666ce] ; [0xc277278]
-    0x9410baa | 48 8d 4c 24 60                     | lea rcx, [rsp + 0x60]
-    0x9410baf | e8 cc f0 46 f7                     | call 0x87fc80
-    0x9410bb4 | 90                                 | nop
-    0x9410bb5 | 33 c0                              | xor eax, eax
-    0x9410bb7 | 48 89 44 24 40                     | mov qword ptr [rsp + 0x40], rax
-    0x9410bbc | 48 c7 44 24 58 0f 00 00 00         | mov qword ptr [rsp + 0x58], 0xf
-    0x9410bc5 | 48 89 44 24 50                     | mov qword ptr [rsp + 0x50], rax
-    0x9410bca | 88 44 24 40                        | mov byte ptr [rsp + 0x40], al
-    0x9410bce | 48 8d 54 24 40                     | lea rdx, [rsp + 0x40]
-    0x9410bd3 | 48 8d 8d 40 02 00 00               | lea rcx, [rbp + 0x240]
-    0x9410bda | e8 91 d0 71 fa                     | call 0x3b2dc70
-    0x9410bdf | 90                                 | nop
-    0x9410be0 | 48 8b 54 24 58                     | mov rdx, qword ptr [rsp + 0x58]
-    0x9410be5 | 48 83 fa 10                        | cmp rdx, 0x10
-    0x9410be9 | 72 35                              | jb 0x9410c20
-    0x9410beb | 48 ff c2                           | inc rdx
-    0x9410bee | 48 8b 4c 24 40                     | mov rcx, qword ptr [rsp + 0x40]
-    0x9410bf3 | 48 8b c1                           | mov rax, rcx
-    0x9410bf6 | 48 81 fa 00 10 00 00               | cmp rdx, 0x1000
-    0x9410bfd | 72 1c                              | jb 0x9410c1b
-    0x9410bff | 48 83 c2 27                        | add rdx, 0x27
-    0x9410c03 | 48 8b 49 f8                        | mov rcx, qword ptr [rcx - 0x8]
-    0x9410c07 | 48 2b c1                           | sub rax, rcx
-    0x9410c0a | 48 83 c0 f8                        | add rax, -0x8
-    0x9410c0e | 48 83 f8 1f                        | cmp rax, 0x1f
-    0x9410c12 | 76 07                              | jbe 0x9410c1b
-    0x9410c14 | ff 15 9e a8 9a 00                  | call qword ptr [rip + 0x9aa89e] ; api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn (0x9dbb4b8)
-    L_0x9410c1b:
-    0x9410c1b | e8 80 39 ea fa                     | call 0x42b45a0
-    L_0x9410c20:
-    0x9410c20 | 48 8d 8d 40 02 00 00               | lea rcx, [rbp + 0x240]
-    0x9410c27 | e8 64 dc 71 fa                     | call 0x3b2e890
-    0x9410c2c | 48 8d 8d 40 02 00 00               | lea rcx, [rbp + 0x240]
-    0x9410c33 | e8 28 ce 71 fa                     | call 0x3b2da60
-    0x9410c38 | 45 33 e4                           | xor r12d, r12d
-    0x9410c3b | 45 33 ff                           | xor r15d, r15d
-    0x9410c3e | 4c 8d 2d bb f3 be f6               | lea r13, [rip - 0x9410c45] ; [0x0]
-    0x9410c45 | 49 8d 74 24 ff                     | lea rsi, [r12 - 0x1]
-    0x9410c4a | 66 0f 1f 44 00 00                  | nop
-    L_0x9410c50:
-    0x9410c50 | 33 ff                              | xor edi, edi
-    0x9410c52 | 49 8d 9d 40 d4 fa 0e               | lea rbx, [r13 + 0xefad440]
-    0x9410c59 | 49 03 df                           | add rbx, r15
-    0x9410c5c | 49 8b c7                           | mov rax, r15
-    0x9410c5f | 48 2b c3                           | sub rax, rbx
-    0x9410c62 | 4d 8d b5 80 73 27 0c               | lea r14, [r13 + 0xc277380]
-    0x9410c69 | 4c 03 f0                           | add r14, rax
-    0x9410c6c | 0f 1f 40 00                        | nop
-    L_0x9410c70:
-    0x9410c70 | 49 8b 0c 1e                        | mov rcx, qword ptr [r14 + rbx]
-    0x9410c74 | 48 85 c9                           | test rcx, rcx
-    0x9410c77 | 74 12                              | je 0x9410c8b
-    0x9410c79 | 48 8b c6                           | mov rax, rsi
-    0x9410c7c | 0f 1f 40 00                        | nop
-    L_0x9410c80:
-    0x9410c80 | 48 ff c0                           | inc rax
-    0x9410c83 | 80 3c 01 00                        | cmp byte ptr [rcx + rax], 0x0
-    0x9410c87 | 75 f7                              | jne 0x9410c80
-    0x9410c89 | eb 02                              | jmp 0x9410c8d
-    L_0x9410c8b:
-    0x9410c8b | 33 c0                              | xor eax, eax
-    L_0x9410c8d:
-    0x9410c8d | 48 89 4c 24 20                     | mov qword ptr [rsp + 0x20], rcx
-    0x9410c92 | 48 89 44 24 28                     | mov qword ptr [rsp + 0x28], rax
-    0x9410c97 | 0f 28 44 24 20                     | movaps xmm0, xmmword ptr [rsp + 0x20]
-    0x9410c9c | 66 0f 7f 44 24 40                  | movdqa xmmword ptr [rsp + 0x40], xmm0
-    0x9410ca2 | 41 b9 01 00 00 00                  | mov r9d, 0x1
-    0x9410ca8 | 4c 8b 03                           | mov r8, qword ptr [rbx]
-    0x9410cab | 48 8d 54 24 40                     | lea rdx, [rsp + 0x40]
-    0x9410cb0 | 48 8d 8d 40 02 00 00               | lea rcx, [rbp + 0x240]
-    0x9410cb7 | e8 b4 8c 71 fa                     | call 0x3b29970
-    0x9410cbc | ff c7                              | inc edi
-    0x9410cbe | 48 83 c3 08                        | add rbx, 0x8
-    0x9410cc2 | 83 ff 08                           | cmp edi, 0x8
-    0x9410cc5 | 72 a9                              | jb 0x9410c70
-    0x9410cc7 | 41 ff c4                           | inc r12d
-    0x9410cca | 49 83 c7 40                        | add r15, 0x40
-    0x9410cce | 41 83 fc 04                        | cmp r12d, 0x4
-    0x9410cd2 | 0f 82 78 ff ff ff                  | jb 0x9410c50
-    0x9410cd8 | 45 33 e4                           | xor r12d, r12d
-    0x9410cdb | 45 33 ff                           | xor r15d, r15d
-    0x9410cde | 4c 8b 6c 24 30                     | mov r13, qword ptr [rsp + 0x30]
-    0x9410ce3 | 0f 1f 40 00                        | nop
-    0x9410ce7 | 66 0f 1f 84 00 00 00 00 00         | nop
-    L_0x9410cf0:
-    0x9410cf0 | 33 ff                              | xor edi, edi
-    0x9410cf2 | 48 8d 0d 07 f3 be f6               | lea rcx, [rip - 0x9410cf9] ; [0x0]
-    0x9410cf9 | 48 8d 99 40 d5 fa 0e               | lea rbx, [rcx + 0xefad540]
-    0x9410d00 | 49 03 df                           | add rbx, r15
-    0x9410d03 | 49 8b c7                           | mov rax, r15
-    0x9410d06 | 48 2b c3                           | sub rax, rbx
-    0x9410d09 | 4c 8d b1 80 74 27 0c               | lea r14, [rcx + 0xc277480]
-    0x9410d10 | 4c 03 f0                           | add r14, rax
-    L_0x9410d13:
-    0x9410d13 | 49 8b 0c 1e                        | mov rcx, qword ptr [r14 + rbx]
-    0x9410d17 | 48 85 c9                           | test rcx, rcx
-    0x9410d1a | 74 0f                              | je 0x9410d2b
-    0x9410d1c | 48 8b c6                           | mov rax, rsi
-    0x9410d1f | 90                                 | nop
-    L_0x9410d20:
-    0x9410d20 | 48 ff c0                           | inc rax
-    0x9410d23 | 80 3c 01 00                        | cmp byte ptr [rcx + rax], 0x0
-    0x9410d27 | 75 f7                              | jne 0x9410d20
-    0x9410d29 | eb 02                              | jmp 0x9410d2d
-    L_0x9410d2b:
-    0x9410d2b | 33 c0                              | xor eax, eax
-    L_0x9410d2d:
-    0x9410d2d | 48 89 4c 24 20                     | mov qword ptr [rsp + 0x20], rcx
-    0x9410d32 | 48 89 44 24 28                     | mov qword ptr [rsp + 0x28], rax
-    0x9410d37 | 0f 28 44 24 20                     | movaps xmm0, xmmword ptr [rsp + 0x20]
-    0x9410d3c | 66 0f 7f 44 24 40                  | movdqa xmmword ptr [rsp + 0x40], xmm0
-    0x9410d42 | 41 b9 01 00 00 00                  | mov r9d, 0x1
-    0x9410d48 | 4c 8b 03                           | mov r8, qword ptr [rbx]
-    0x9410d4b | 48 8d 54 24 40                     | lea rdx, [rsp + 0x40]
-    0x9410d50 | 48 8d 8d 40 02 00 00               | lea rcx, [rbp + 0x240]
-    0x9410d57 | e8 14 8c 71 fa                     | call 0x3b29970
-    0x9410d5c | ff c7                              | inc edi
-    0x9410d5e | 48 83 c3 08                        | add rbx, 0x8
-    0x9410d62 | 83 ff 08                           | cmp edi, 0x8
-    0x9410d65 | 72 ac                              | jb 0x9410d13
-    0x9410d67 | 41 ff c4                           | inc r12d
-    0x9410d6a | 49 83 c7 40                        | add r15, 0x40
-    0x9410d6e | 41 83 fc 06                        | cmp r12d, 0x6
-    0x9410d72 | 0f 82 78 ff ff ff                  | jb 0x9410cf0
-    0x9410d78 | 48 8d 0d 81 68 e6 02               | lea rcx, [rip + 0x2e66881] ; "FrameCounter"
-    0x9410d7f | 48 8b c6                           | mov rax, rsi
-    L_0x9410d82:
-    0x9410d82 | 48 ff c0                           | inc rax
-    0x9410d85 | 80 3c 01 00                        | cmp byte ptr [rcx + rax], 0x0
-    0x9410d89 | 75 f7                              | jne 0x9410d82
-    0x9410d8b | 48 89 4c 24 20                     | mov qword ptr [rsp + 0x20], rcx
-    0x9410d90 | 48 89 44 24 28                     | mov qword ptr [rsp + 0x28], rax
-    0x9410d95 | 0f 28 44 24 20                     | movaps xmm0, xmmword ptr [rsp + 0x20]
-    0x9410d9a | 66 0f 7f 44 24 40                  | movdqa xmmword ptr [rsp + 0x40], xmm0
-    0x9410da0 | 41 b9 01 00 00 00                  | mov r9d, 0x1
-    0x9410da6 | 4d 8b 45 08                        | mov r8, qword ptr [r13 + 0x8]
-    0x9410daa | 48 8d 54 24 40                     | lea rdx, [rsp + 0x40]
-    0x9410daf | 48 8d 8d 40 02 00 00               | lea rcx, [rbp + 0x240]
-    0x9410db6 | e8 b5 8b 71 fa                     | call 0x3b29970
-    0x9410dbb | 48 8d 05 4e 68 e6 02               | lea rax, [rip + 0x2e6684e] ; "DrawCallCounter"
-    L_0x9410dc2:
-    0x9410dc2 | 48 ff c6                           | inc rsi
-    0x9410dc5 | 80 3c 30 00                        | cmp byte ptr [rax + rsi], 0x0
-    0x9410dc9 | 75 f7                              | jne 0x9410dc2
-    0x9410dcb | 48 89 44 24 20                     | mov qword ptr [rsp + 0x20], rax
-    0x9410dd0 | 48 89 74 24 28                     | mov qword ptr [rsp + 0x28], rsi
-    0x9410dd5 | 0f 28 44 24 20                     | movaps xmm0, xmmword ptr [rsp + 0x20]
-    0x9410dda | 66 0f 7f 44 24 40                  | movdqa xmmword ptr [rsp + 0x40], xmm0
-    0x9410de0 | 41 b9 01 00 00 00                  | mov r9d, 0x1
-    0x9410de6 | 4d 8b 45 10                        | mov r8, qword ptr [r13 + 0x10]
-    0x9410dea | 48 8d 54 24 40                     | lea rdx, [rsp + 0x40]
-    0x9410def | 48 8d 8d 40 02 00 00               | lea rcx, [rbp + 0x240]
-    0x9410df6 | e8 75 8b 71 fa                     | call 0x3b29970
-    0x9410dfb | 48 8d 8d 88 02 00 00               | lea rcx, [rbp + 0x288]
-    0x9410e02 | e8 a9 a1 72 fa                     | call 0x3b3afb0
-    0x9410e07 | 0f 57 c0                           | xorps xmm0, xmm0
-    0x9410e0a | 0f 29 05 2f c6 b9 05               | movaps xmmword ptr [rip + 0x5b9c62f], xmm0 ; [0xefad440]
-    0x9410e11 | 0f 29 05 38 c6 b9 05               | movaps xmmword ptr [rip + 0x5b9c638], xmm0 ; [0xefad450]
-    0x9410e18 | 0f 29 05 41 c6 b9 05               | movaps xmmword ptr [rip + 0x5b9c641], xmm0 ; [0xefad460]
-    0x9410e1f | 0f 29 05 4a c6 b9 05               | movaps xmmword ptr [rip + 0x5b9c64a], xmm0 ; [0xefad470]
-    0x9410e26 | 0f 29 05 53 c6 b9 05               | movaps xmmword ptr [rip + 0x5b9c653], xmm0 ; [0xefad480]
-    0x9410e2d | 0f 29 05 5c c6 b9 05               | movaps xmmword ptr [rip + 0x5b9c65c], xmm0 ; [0xefad490]
-    0x9410e34 | 0f 29 05 65 c6 b9 05               | movaps xmmword ptr [rip + 0x5b9c665], xmm0 ; [0xefad4a0]
-    0x9410e3b | 0f 29 05 6e c6 b9 05               | movaps xmmword ptr [rip + 0x5b9c66e], xmm0 ; [0xefad4b0]
-    0x9410e42 | 0f 29 05 77 c6 b9 05               | movaps xmmword ptr [rip + 0x5b9c677], xmm0 ; [0xefad4c0]
-    0x9410e49 | 0f 29 05 80 c6 b9 05               | movaps xmmword ptr [rip + 0x5b9c680], xmm0 ; [0xefad4d0]
-    0x9410e50 | 0f 29 05 89 c6 b9 05               | movaps xmmword ptr [rip + 0x5b9c689], xmm0 ; [0xefad4e0]
-    0x9410e57 | 0f 29 05 92 c6 b9 05               | movaps xmmword ptr [rip + 0x5b9c692], xmm0 ; [0xefad4f0]
-    0x9410e5e | 0f 29 05 9b c6 b9 05               | movaps xmmword ptr [rip + 0x5b9c69b], xmm0 ; [0xefad500]
-    0x9410e65 | 0f 29 05 a4 c6 b9 05               | movaps xmmword ptr [rip + 0x5b9c6a4], xmm0 ; [0xefad510]
-    0x9410e6c | 0f 29 05 ad c6 b9 05               | movaps xmmword ptr [rip + 0x5b9c6ad], xmm0 ; [0xefad520]
-    0x9410e73 | 0f 29 05 b6 c6 b9 05               | movaps xmmword ptr [rip + 0x5b9c6b6], xmm0 ; [0xefad530]
-    0x9410e7a | 0f 57 c9                           | xorps xmm1, xmm1
-    0x9410e7d | 0f 29 0d bc c6 b9 05               | movaps xmmword ptr [rip + 0x5b9c6bc], xmm1 ; [0xefad540]
-    0x9410e84 | 0f 29 0d c5 c6 b9 05               | movaps xmmword ptr [rip + 0x5b9c6c5], xmm1 ; [0xefad550]
-    0x9410e8b | 0f 29 0d ce c6 b9 05               | movaps xmmword ptr [rip + 0x5b9c6ce], xmm1 ; [0xefad560]
-    0x9410e92 | 0f 29 0d d7 c6 b9 05               | movaps xmmword ptr [rip + 0x5b9c6d7], xmm1 ; [0xefad570]
-    0x9410e99 | 0f 29 0d e0 c6 b9 05               | movaps xmmword ptr [rip + 0x5b9c6e0], xmm1 ; [0xefad580]
-    0x9410ea0 | 0f 29 0d e9 c6 b9 05               | movaps xmmword ptr [rip + 0x5b9c6e9], xmm1 ; [0xefad590]
-    0x9410ea7 | 0f 29 0d f2 c6 b9 05               | movaps xmmword ptr [rip + 0x5b9c6f2], xmm1 ; [0xefad5a0]
-    0x9410eae | 0f 29 0d fb c6 b9 05               | movaps xmmword ptr [rip + 0x5b9c6fb], xmm1 ; [0xefad5b0]
-    0x9410eb5 | 0f 29 0d 04 c7 b9 05               | movaps xmmword ptr [rip + 0x5b9c704], xmm1 ; [0xefad5c0]
-    0x9410ebc | 0f 29 0d 0d c7 b9 05               | movaps xmmword ptr [rip + 0x5b9c70d], xmm1 ; [0xefad5d0]
-    0x9410ec3 | 0f 29 0d 16 c7 b9 05               | movaps xmmword ptr [rip + 0x5b9c716], xmm1 ; [0xefad5e0]
-    0x9410eca | 0f 29 0d 1f c7 b9 05               | movaps xmmword ptr [rip + 0x5b9c71f], xmm1 ; [0xefad5f0]
-    0x9410ed1 | 0f 29 0d 28 c7 b9 05               | movaps xmmword ptr [rip + 0x5b9c728], xmm1 ; [0xefad600]
-    0x9410ed8 | 0f 29 0d 31 c7 b9 05               | movaps xmmword ptr [rip + 0x5b9c731], xmm1 ; [0xefad610]
-    0x9410edf | 0f 29 0d 3a c7 b9 05               | movaps xmmword ptr [rip + 0x5b9c73a], xmm1 ; [0xefad620]
-    0x9410ee6 | 0f 29 0d 43 c7 b9 05               | movaps xmmword ptr [rip + 0x5b9c743], xmm1 ; [0xefad630]
-    0x9410eed | 0f 29 0d 4c c7 b9 05               | movaps xmmword ptr [rip + 0x5b9c74c], xmm1 ; [0xefad640]
-    0x9410ef4 | 0f 29 0d 55 c7 b9 05               | movaps xmmword ptr [rip + 0x5b9c755], xmm1 ; [0xefad650]
-    0x9410efb | 0f 29 0d 5e c7 b9 05               | movaps xmmword ptr [rip + 0x5b9c75e], xmm1 ; [0xefad660]
-    0x9410f02 | 0f 29 0d 67 c7 b9 05               | movaps xmmword ptr [rip + 0x5b9c767], xmm1 ; [0xefad670]
-    0x9410f09 | 0f 29 0d 70 c7 b9 05               | movaps xmmword ptr [rip + 0x5b9c770], xmm1 ; [0xefad680]
-    0x9410f10 | 0f 29 0d 79 c7 b9 05               | movaps xmmword ptr [rip + 0x5b9c779], xmm1 ; [0xefad690]
-    0x9410f17 | 0f 29 0d 82 c7 b9 05               | movaps xmmword ptr [rip + 0x5b9c782], xmm1 ; [0xefad6a0]
-    0x9410f1e | 0f 29 0d 8b c7 b9 05               | movaps xmmword ptr [rip + 0x5b9c78b], xmm1 ; [0xefad6b0]
-    0x9410f25 | e8 76 2c eb fa                     | call 0x42c3ba0
-    0x9410f2a | f2 41 0f 11 45 00                  | movsd qword ptr [r13], xmm0
-    0x9410f30 | 33 c0                              | xor eax, eax
-    0x9410f32 | 49 89 45 08                        | mov qword ptr [r13 + 0x8], rax
-    0x9410f36 | 49 89 45 10                        | mov qword ptr [r13 + 0x10], rax
-    0x9410f3a | 48 8d 4c 24 60                     | lea rcx, [rsp + 0x60]
-    0x9410f3f | e8 0c 06 47 f7                     | call 0x881550
-    0x9410f44 | 48 8b 8d b8 02 00 00               | mov rcx, qword ptr [rbp + 0x2b8]
-    0x9410f4b | 48 33 cc                           | xor rcx, rsp
-    0x9410f4e | e8 4d 42 71 ff                     | call 0x8b251a0 ; __security_check_cookie
-    0x9410f53 | 4c 8d 9c 24 c0 03 00 00            | lea r11, [rsp + 0x3c0]
-    0x9410f5b | 49 8b 5b 38                        | mov rbx, qword ptr [r11 + 0x38]
-    0x9410f5f | 49 8b 73 40                        | mov rsi, qword ptr [r11 + 0x40]
-    0x9410f63 | 49 8b 7b 48                        | mov rdi, qword ptr [r11 + 0x48]
-    0x9410f67 | 49 8b e3                           | mov rsp, r11
-    0x9410f6a | 41 5f                              | pop r15
-    0x9410f6c | 41 5e                              | pop r14
-    0x9410f6e | 41 5d                              | pop r13
-    0x9410f70 | 41 5c                              | pop r12
-    0x9410f72 | 5d                                 | pop rbp
-    0x9410f73 | c3                                 | ret
-  
   === [Estrutura RTTI & VTable da Classe (RBX::Graphics::InstancedCluster2)] ===
     VTable  : 0xa612a30 (offset +0x0, 3 slots virtuais)
     Herança : RBX::Graphics::RenderNode, RBX::Graphics::CullableSceneNode
@@ -2616,8 +2841,6 @@ Operação  : 0x54a273a: cmp dword [flag], imm ; fn=0x54a1b60..0x54a2acf
     +0x10 -> fn_0x140c360
 
 [Strings .rdata na função]
-  * "FrameCounter"  [@rdata 0xc277600, ref @0x9410d78, key/identifier]
-  * "DrawCallCounter"  [@rdata 0xc277610, ref @0x9410dbb, key/identifier]
   * "[FLog::Graphics] RenderFixShadowOnMeshStreamIn: mesh ready, queuing shadow invalidation bounds=("  [@rdata 0xa613850, ref @0x54a3043, FLog format]
   * "[FLog::Graphics] RenderFixShadowOnMeshStreamIn: mesh ready but DispatchScene is null"  [@rdata 0xa6138d0, ref @0x54a3174, FLog format]
 
@@ -2637,4 +2860,4 @@ Operação  : 0x54a273a: cmp dword [flag], imm ; fn=0x54a1b60..0x54a2acf
   * DFIntRobloxTelemetryThrottlingTimeToTrackMeshSizeBuckets = 10 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRobloxTelemetryThrottlingTimeToTrackMeshSizeBuckets.txt
   * DFIntLocalLightCountsInCompatibilityThrottlePerTenThousand = 0 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntLocalLightCountsInCompatibilityThrottlePerTenThousand.txt
   * FFlagEditableMeshOnRenderShapeChanged = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagEditableMeshOnRenderShapeChanged.txt
-  * DFIntGraphicsLQMDistanceMinStuds = 0 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntGraphicsLQMDistanceMinStuds.txt
+  * DFIntGraphicsLQMDistanceMinStuds = 0 (default, atual = 100000) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntGraphicsLQMDistanceMinStuds.txt

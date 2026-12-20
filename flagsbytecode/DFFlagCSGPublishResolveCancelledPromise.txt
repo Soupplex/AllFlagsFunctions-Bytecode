@@ -59,14 +59,12 @@ Operação  : 0xc68bd9: cmp byte [flag], imm8 ; fn=0xc68b90..0xc68dd4
     
         uint64_t local_0x50;
     
-        if ((uint8_t)FLogCSG3Errors >= 6 && (uint8_t)((uint64_t)FLogCSG3Errors >> 8) >= 2) {
+        if (FLog::ShouldLog(FLogCSG3Errors, 6, 2)) {
           local_0x30 = "[FLog::CSG3Errors] Upload CSG failed. Status Code: {}";
           local_0x150 = v2;
           local_0x40 = 1;
-          void* local_0x48 = &local_0x150;
-          int64_t local_0x38 = 53;
           local_0x50 = FLogCSG3Errors;
-          FLog::Log("[FLog::CSG3Errors] Upload CSG failed. Status Code: {}", 1);
+          FLog::Log("[FLog::CSG3Errors] Upload CSG failed. Status Code: {}", local_0x150);
         }
     
         if (DFFlagCSGPublishCounterEnabled) { // current: true
@@ -403,7 +401,7 @@ Operação  : 0xc68bd9: cmp byte [flag], imm8 ; fn=0xc68b90..0xc68dd4
     struct SubObj_0xc758e0 {
       /* +0x0 */ uint64_t u64_0;
       /* +0x8 */ void*   ptr_8;
-      /* +0x28 */ void*   ptr_28;
+      /* +0x28 */ uint64_t u64_28;
       /* +0x30 */ uint64_t u64_30;
       /* +0x80 */ uint8_t u8_80;
     };
@@ -414,111 +412,126 @@ Operação  : 0xc68bd9: cmp byte [flag], imm8 ; fn=0xc68b90..0xc68dd4
     
       if (!ret_0x8b25b64_1) {
         auto v1 = api-ms-win-crt-stdio-l1-1-0!__acrt_iob_func(2);
-        call_0x821960(v1, "RSL PANIC: %s\\n", "Condition failed: static_cast<bool>(e)", 0);
+        call_0x821960(v1, "RSL PANIC: %s\\n", "Condition failed: static_cast<bool>(e)");
         api-ms-win-crt-runtime-l1-1-0!terminate();
-      }
-    
-      void* v2 = this->ptr_8;
-      void* local_0x38;
-      uint64_t local_0x30;
-    
-      if (this->ptr_8 != 0) {
-        this->ptr_8->s32_c++;
-        local_0x30 = 0;
-        local_0x38 = 0;
-    
-        if (this->ptr_8->u64_8 != 0) {
-          int32_t i_eax = this->ptr_8->u64_8;
-          do { // L_0xc75970
-            if (atomic_cas(&this->ptr_8->u64_8, i_eax, i_eax + 1)) {
-              local_0x30 = this->u64_0;
-              local_0x38 = this->ptr_8;
-              break;
-            }
-          } while (i_eax != 0); // loop -> L_0xc75970
-        }
+        return; // noreturn
       } else {
-        local_0x30 = 0;
-        local_0x38 = 0;
-        v2 = 0;
-      }
+        void* v2 = this->ptr_8;
+        uint64_t local_0x78;
+        uint64_t local_0x50;
+        uint64_t local_0x48;
+        int32_t atomic_2;
+        void* local_0x38;
+        auto* f_8 = this->ptr_8;
     
-      if (v2 != 0) {
-        int32_t atomic_5 = atomic_fetch_sub(&v2->s32_c, 1);
+        if (f_8) {
+          atomic_fetch_add(&f_8->s32_c, 1);
+          local_0x38 = 0;
     
-        if (atomic_5 == 1) {
-          v2->vfunc_0x8(v2);
+          if (this->ptr_8->u64_8 != 0) {
+            int32_t i_eax = this->ptr_8->u64_8;
+            do {
+              if (atomic_cas(&this->ptr_8->u64_8, i_eax, i_eax + 1)) {
+                local_0x38 = this->ptr_8;
+    
+                if (v2) {
+                  atomic_2 = atomic_fetch_sub(&v2->s32_c, 1);
+    
+                  if (atomic_2 == 1) {
+                    v2->vfunc_0x8(v2);
+                  }
+                }
+    
+                local_0x48 = 0;
+                local_0x50 = 0;
+                call_0x33e5840(&local_0x78, &this->u64_10, 0);
+    
+                if (this->u8_80 == 0) {
+                  L_0xc759df:
+                  MSVCP140!?__ExceptionPtrAssign@@YAXPEAXPEBX@Z(&this->u64_48, param_2);
+                  this->u8_80 = 1;
+                  call_0x33e5820(&this->u64_18);
+                  void* prev_u64_30 = this->u64_30;
+                  this->u64_30 = 0;
+                  local_0x50 = prev_u64_30;
+                  local_0x48 = this->u64_28;
+                  void* prev_u64_28 = this->u64_28;
+                  call_0x33e58b0(&local_0x78);
+    
+                  if (prev_u64_30) {
+                    call_0x33e5780(prev_u64_30);
+                  }
+    
+                  if (prev_u64_30) {
+                    if (prev_u64_28) {
+                    local_0x40 = prev_u64_30;
+                    call_0x33e56c0(prev_u64_30);
+                    void* prev_0x30_4 = prev_u64_28->ptr_0->u64_30;
+                    auto ret_0x33e54b0_13 = call_0x33e54b0();
+                    auto local_0x68 = 160;
+                    auto local_0x70 = 16;
+                    auto local_0x58 = 0;
+                    auto v3 = (*prev_0x30_4)(prev_u64_28, &local_0x40, &local_0x68, &local_0x58, ret_0x33e54b0_13);
+    
+                    if (v3 != 0) {
+                    auto v4 = prev_u64_28->vfunc_0x20(prev_u64_28, v3);
+                    auto v5 = api-ms-win-crt-stdio-l1-1-0!__acrt_iob_func(2);
+                    call_0x821960(v5, "RSL PANIC: %s\\n", v4);
+                    api-ms-win-crt-runtime-l1-1-0!terminate();
+                    return; // noreturn
+                    }
+                    } else {
+                    call_0x33e56c0(prev_u64_30);
+                    call_0x42b45a0(prev_u64_30);
+                    }
+                  }
+    
+                  if (local_0x38) {
+                    int32_t atomic_15 = atomic_fetch_sub(&local_0x38->s32_8, 1);
+    
+                    if (atomic_15 == 1) {
+                    local_0x38->vfunc_0x0(local_0x38);
+                    int32_t atomic_17 = atomic_fetch_sub(&local_0x38->s32_c, 1);
+    
+                    if (atomic_17 == 1) {
+                    local_0x38->vfunc_0x8();
+                    }
+                    }
+                  }
+    
+                  MSVCP140!?__ExceptionPtrDestroy@@YAXPEAX@Z(param_2);
+                  return;
+                }
+    
+                call_0x33e6030(2);
+                return; // noreturn
+              }
+            } while (i_eax != 0);
+          }
+        } else {
+          local_0x38 = 0;
+          v2 = 0;
         }
-      }
     
-      uint64_t local_0x48 = 0;
-      uint64_t local_0x50 = 0;
-      uint64_t local_0x78;
-      call_0x33e5840(&local_0x78, &this->u64_10, 0);
+        if (v2) {
+          atomic_2 = atomic_fetch_sub(&v2->s32_c, 1);
     
-      if (this->u8_80 == 0) {
-        MSVCP140!?__ExceptionPtrAssign@@YAXPEAXPEBX@Z(&this->u64_48, param_2);
-        this->u8_80 = 1;
-        call_0x33e5820(&this->u64_18);
-        void* prev_u64_30 = this->u64_30;
-        this->u64_30 = 0;
-        local_0x50 = prev_u64_30;
-        local_0x48 = this->ptr_28;
-        void* prev_ptr_28 = this->ptr_28;
-        call_0x33e58b0(&local_0x78);
-    
-        if (prev_u64_30 != 0) {
-          call_0x33e5780(prev_u64_30);
-        }
-    
-        if (prev_u64_30 != 0) {
-          void* v3 = prev_u64_30;
-    
-          if (prev_ptr_28 != 0) {
-            local_0x40 = prev_u64_30;
-            call_0x33e56c0(prev_u64_30);
-            void* prev_0x30_4 = this->ptr_28->field_0x0->u64_30;
-            auto ret_0x33e54b0_14 = call_0x33e54b0();
-            auto local_0x68 = 160;
-            auto local_0x70 = 16;
-            auto local_0x58 = 0;
-            auto v4 = (*prev_0x30_4)(prev_ptr_28, &local_0x40, &local_0x68, &local_0x58, ret_0x33e54b0_14);
-    
-            if (v4 != 0) {
-              auto* f_28 = this->ptr_28;
-              auto v5 = f_28->vfunc_0x20(prev_ptr_28, v4, f_28->ptr_0->u64_20);
-              auto v6 = api-ms-win-crt-stdio-l1-1-0!__acrt_iob_func(2);
-              call_0x821960(v6, "RSL PANIC: %s\\n", v5, 0);
-              api-ms-win-crt-runtime-l1-1-0!terminate();
-              v3 = prev_0x30_4;
-              call_0x33e56c0(prev_u64_30);
-              call_0x42b45a0(v3);
-            }
-          } else {
-            call_0x33e56c0(prev_u64_30);
-            call_0x42b45a0(v3);
+          if (atomic_2 == 1) {
+            v2->vfunc_0x8(v2);
           }
         }
     
-        if (local_0x38 != 0) {
-          int32_t atomic_22 = atomic_fetch_sub(&local_0x38->u64_8, 1);
+        local_0x48 = 0;
+        local_0x50 = 0;
+        call_0x33e5840(&local_0x78, &this->u64_10, 0);
     
-          if (atomic_22 == 1) {
-            local_0x38->vfunc_0x0(local_0x38);
-            int32_t atomic_24 = atomic_fetch_sub(&local_0x38->s32_c, 1);
-    
-            if (atomic_24 == 1) {
-              local_0x38->vfunc_0x8();
-            }
-          }
+        if (this->u8_80 == 0) {
+          goto L_0xc759df;
         }
     
-        MSVCP140!?__ExceptionPtrDestroy@@YAXPEAX@Z(param_2);
-        return;
+        call_0x33e6030(2);
+        return; // noreturn
       }
-    
-      call_0x33e6030(2);
-      return; // noreturn
     }
   
   === [Instrucoes x86-64 da Sub-Rotina Chamada (0xc758e0..0xc75b45)] ===

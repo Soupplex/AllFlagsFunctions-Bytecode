@@ -7,20 +7,21 @@ Operação  : 0x1659ddd: mov/math reg, [flag] ; fn=0x1659330..0x165a334
 [Disassembly .text]
   === [Resumo do Efeito da FFlag no Engine (RBX::MarketplaceService)] ===
     Classe  : RBX::MarketplaceService (Inferido)
-    Padrão  : DFLogGetUsersPriceLevels = 6 (default) [log, mode=2]
+    Padrão  : DFLogGetUsersPriceLevels = 6 (default, atual = 0) [log, mode=2]
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
-    Fórmula : (param_2->field_0x0->field_0x8 - param_2->field_0x0->field_0x0) / 80 <= GetUsersPriceLevelsMaxUserIdCount
-    Fórmula : GetUsersPriceLevelsThrottleMaxCallsPerMinute <= 0
-    Fórmula : call_0x81d870(&local_0x110, "MarketplaceService:GetUsersPriceLevelsAsync() can only be called on the server", 78)
-    Fórmula : !GetUsersPriceLevelsReturnOnValidationError
-    Fórmula : "MarketplaceService:GetUsersPriceLevelsAsync(): Expected numeric UserID at index {}, received {} '{}'"
+    Fórmula : idx_1 > DFIntGetUsersPriceLevelsMaxUserIdCount
+    Fórmula : "MarketplaceService:GetUsersPriceLevelsAsync() must have fewer than {} user IDs"
+    Fórmula : DFIntGetUsersPriceLevelsThrottleMaxCallsPerMinute > 0
+    Fórmula : "MarketplaceService:GetUsersPriceLevelsAsync() request was throttled. This API is limited to {} requests per minute."
+    Fórmula : !DFFlagGetUsersPriceLevelsReturnOnValidationError
     Fórmula : "MarketplaceService:GetUsersPriceLevelsAsync(): Expected numeric UserID at index {}, received nil"
     Altera  : this->f64_700, this->s32_6dc, this->s32_6d8
-    [XREF #2 @0x165b186] Classe  : RBX::GetUsers (Inferido)
-    [XREF #2 @0x165b186] Fórmula : (uint8_t)GetUsersPriceLevels < 6
-    [XREF #2 @0x165b186] Fórmula : (uint8_t)((uint64_t)GetUsersPriceLevels >> 8) < 2
-    [XREF #3 @0x165ae85] Classe  : RBX::GetUsers (Inferido)
-    [XREF #3 @0x165ae85] Fórmula : "[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseError failed. DataModel is null."
+    [XREF #2 @0x165ae85] Classe  : RBX::GetUsers (Inferido)
+    [XREF #2 @0x165ae85] Fórmula : "[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseError failed. DataModel is null."
+    [XREF #2 @0x165ae85] Fórmula : "[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseError failed. No write lock."
+    [XREF #3 @0x165b186] Classe  : RBX::GetUsers (Inferido)
+    [XREF #3 @0x165b186] Fórmula : "[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseSuccess failed. DataModel is null."
+    [XREF #3 @0x165b186] Fórmula : "[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseSuccess failed. No write lock."
   
   === [Decompilacao C++ da Funcao 0x1659330..0x165a334] ===
     // FFlag: DFLogGetUsersPriceLevels(6)
@@ -38,36 +39,40 @@ Operação  : 0x1659ddd: mov/math reg, [flag] ; fn=0x1659330..0x165a334
     
     void RBX::MarketplaceService::func_0x1659330(RBX::MarketplaceService* this, void* param_2, int64_t param_3, int64_t param_4) {
       uint64_t local_0x30 = param_3;
+      int64_t idx_1 = (param_2->ptr_0->u64_8 - param_2->ptr_0->u64_0) / 80;
+      int64_t local_0x210 = param_2;
+      int64_t local_0x368 = param_3;
+      int64_t local_0x360 = param_4;
       void* v1;
-      int64_t local_0xe8;
-      uint64_t local_0xf0;
-      uint64_t local_0x9c;
-      int64_t local_0xec;
-      uint64_t local_0xcc;
-      uint64_t local_0xc0;
-      uint64_t local_0xc8;
-      uint64_t local_0xd0;
-      uint64_t local_0x410;
-      int64_t local_0x418;
-      uint64_t local_0x90;
-      uint64_t local_0x98;
       uint64_t local_0xe0;
       uint64_t local_0x390;
       uint64_t local_0xc4;
       int64_t local_0xe4;
       uint64_t local_0x94;
+      int64_t local_0xe8;
+      int64_t local_0xec;
+      uint64_t local_0x9c;
       int64_t local_0x414;
       uint64_t local_0xd4;
+      int64_t local_0x418;
+      uint64_t local_0xf0;
       void* local_0xd8;
       int64_t local_0x41c;
+      uint64_t local_0xcc;
       uint64_t local_0xdc;
+      uint64_t local_0xc0;
+      uint64_t local_0xc8;
+      uint64_t local_0xd0;
+      uint64_t local_0x410;
+      uint64_t local_0x90;
+      uint64_t local_0x98;
     
-      if ((param_2->ptr_0->u64_8 - param_2->ptr_0->u64_0) / 80 > DFIntGetUsersPriceLevelsMaxUserIdCount) {
+      if (idx_1 > DFIntGetUsersPriceLevelsMaxUserIdCount) {
         local_0xc0 = "MarketplaceService:GetUsersPriceLevelsAsync() must have fewer than {} user IDs";
         local_0xc8 = 78;
         local_0xd0 = DFIntGetUsersPriceLevelsMaxUserIdCount;
         local_0x410 = local_0xd0;
-        local_0x90 = 1;
+        local_0x90 = std::bit_cast<double>(1);
         local_0x98 = &local_0x410;
         local_0xe0 = local_0x90;
         local_0x390 = local_0xc0;
@@ -77,46 +82,46 @@ Operação  : 0x1659ddd: mov/math reg, [flag] ; fn=0x1659330..0x165a334
         local_0xe4 = local_0x94;
         local_0xe8 = local_0x98;
         local_0xec = local_0x9c;
-        call_0x3687ea0(&local_0xf0, &local_0x390, &local_0xe0);
-        call_0x823d30(param_4, &local_0xf0);
-    
-        if (param_2->ptr_8 != 0) {
-          int32_t atomic_91 = atomic_fetch_sub(&param_2->ptr_8->u64_8, 1);
-    
-          if (atomic_91 == 1) {
-            void* prev_8 = param_2->ptr_8;
-            param_2->ptr_8->vfunc_0x0(prev_8);
-            int32_t atomic_93 = atomic_fetch_sub(&param_2->ptr_8->s32_c, 1);
-    
-            if (atomic_93 == 1) {
-              param_2->ptr_8->vfunc_0x8(prev_8);
-            }
-          }
-        }
-    
         local_0x414 = local_0xd4;
         local_0x418 = local_0xd8;
         local_0x41c = local_0xdc;
+        call_0x3687ea0(&local_0xf0, &local_0x390, &local_0xe0);
+        call_0x823d30(param_4, &local_0xf0);
+    
+        if (param_2->ptr_8) {
+          int32_t atomic_91 = atomic_fetch_sub(&param_2->ptr_8->s32_8, 1);
+    
+          if (atomic_91 == 1) {
+            void* prev_8 = param_2->ptr_8;
+            prev_8->vfunc_0x0(prev_8);
+            int32_t atomic_93 = atomic_fetch_sub(&prev_8->s32_c, 1);
+    
+            if (atomic_93 == 1) {
+              prev_8->vfunc_0x8(prev_8);
+            }
+          }
+        }
       } else {
         void* v2;
         void* v3 = param_3;
+        local_0x210 = param_2;
     
-        if ((param_2->ptr_0->u64_8 - param_2->ptr_0->u64_0) / 80 == 0) {
+        if (idx_1 == 0) {
           std::string local_0x390;
           call_0x81d870(&local_0x390, "MarketplaceService:GetUsersPriceLevelsAsync() must have at least one user ID", 76);
           v2 = &local_0x390;
           call_0x823d30(param_4, v2);
-          std::shared_ptr::_Decref(param_2);
+          call_0x8174f0(param_2);
           return;
         }
     
         if (DFIntGetUsersPriceLevelsThrottleMaxCallsPerMinute > 0) {
           uint64_t local_0xa0 = 0;
-          call_0x42c3b80(&local_0x90);
+          call_0x42c3b80(&local_0x90, idx_1);
           int32_t v4 = 60;
           auto* f_6f8 = this->ptr_6f8;
     
-          if (f_6f8 != 0) {
+          if (f_6f8) {
             v4 = f_6f8->u64_0;
           }
     
@@ -138,11 +143,11 @@ Operação  : 0x1659ddd: mov/math reg, [flag] ; fn=0x1659330..0x165a334
             v6 = this->u64_6e0;
           }
     
-          int32_t v7 = v6->u64_0;
+          int32_t v7 = v6->s32_0;
           auto* f_6e8 = this->ptr_6e8;
     
-          if (f_6e8 != 0) {
-            v7 = v6->u64_0 + this->s32_6dc * f_6e8->u64_0;
+          if (f_6e8) {
+            v7 = v6->s32_0 + this->s32_6dc * f_6e8->u64_0;
           }
     
           if (v5 + 1 > v7) {
@@ -162,7 +167,7 @@ Operação  : 0x1659ddd: mov/math reg, [flag] ; fn=0x1659330..0x165a334
             call_0x3687ea0(&local_0xf0, &local_0x410, &local_0xe0);
             v2 = &local_0xf0;
             call_0x823d30(param_4, v2);
-            std::shared_ptr::_Decref(param_2);
+            call_0x8174f0(param_2);
             return;
           }
         }
@@ -171,695 +176,691 @@ Operação  : 0x1659ddd: mov/math reg, [flag] ; fn=0x1659330..0x165a334
         uint64_t local_0x70;
         call_0x890cf0(&local_0x70, ret_0x48d81a0_2);
         void* local_0x40 = 0;
-        void* stk_6;
+        void* stk_10;
         void* local_0x78;
+        int64_t ret_0x48da560_4;
     
-        if (local_0x78 != 0 && local_0x78->u64_8 != 0) {
-          int32_t i_eax = local_0x78->u64_8;
-          do { // L_0x1659640
-            if (atomic_cas(&local_0x78->u64_8, i_eax, i_eax + 1)) {
+        if (local_0x78 && local_0x78->s32_8 != 0) {
+          int32_t i_eax = local_0x78->s32_8;
+          do {
+            if (atomic_cas(&local_0x78->s32_8, i_eax, i_eax + 1)) {
               local_0x40 = local_0x70;
-              stk_6 = local_0x78;
-              break;
-            }
-          } while (i_eax != 0); // loop -> L_0x1659640
+              stk_10 = local_0x78;
+              local_0x210 = param_2;
+              void* local_0x48;
     
-          stk_6 = 0;
-        } else {
-          stk_6 = 0;
-        }
+              if (!local_0x40) {
+                L_0x1659665:
+                std::string local_0x1f0;
+                local_0x210 = param_2;
+                call_0x81d870(&local_0x1f0, "MarketplaceService:GetUsersPriceLevelsAsync() DataModel is null", local_0x40 + 0x3f);
+                call_0x823d30(param_4, &local_0x1f0);
+              } else {
+                ret_0x48da560_4 = call_0x48da560(local_0x40);
     
-        int32_t atomic_79;
-        int32_t atomic_81;
-        int64_t local_0x210;
-        void* v8;
-        int32_t atomic_83;
+                if ((uint8_t)ret_0x48da560_4 == 0) {
+                  L_0x16596b6:
+                  std::string local_0x110;
+                  call_0x81d870(&local_0x110, "MarketplaceService:GetUsersPriceLevelsAsync() can only be called on the server", 78);
+                  call_0x823d30(param_4, &local_0x110);
     
-        if (local_0x40 == 0) {
-          std::string local_0x1f0;
-          local_0x210 = param_2;
-          call_0x81d870(&local_0x1f0, "MarketplaceService:GetUsersPriceLevelsAsync() DataModel is null", local_0x40 + 0x3f);
-          call_0x823d30(param_4, &local_0x1f0);
-          v8 = param_3;
+                  if (!DFFlagGetUsersPriceLevelsReturnOnValidationError) { // current: false
+                    L_0x1659761:
+                    void* local_0x50 = 0;
+                    void* local_0x58 = 0;
+                    uint64_t local_0x60 = 0;
+                    int64_t idx_3 = (param_2->ptr_0->u64_8 - param_2->ptr_0->u64_0) / 80;
     
-          if (stk_6 != 0) {
-            atomic_79 = atomic_fetch_sub(&stk_6->u64_8, 1);
+                    if ((param_2->ptr_0->u64_8 - param_2->ptr_0->u64_0) / 80 != 0) {
+                    if (idx_3 <= 0x1fffffffffffffff) {
+                    call_0xa72fa0(&local_0x50, idx_3);
+                    } else {
+                    std::vector::_Xlength_error(param_2->ptr_0->u64_8 - param_2->ptr_0->u64_0, idx_3);
+                    return; // noreturn
+                    }
+                    }
     
-            if (atomic_79 == 1) {
-              stk_6->vfunc_0x0(stk_6);
-              atomic_81 = atomic_fetch_sub(&stk_6->s32_c, 1);
+                    int64_t idx_4 = (param_2->ptr_0->u64_8 - param_2->ptr_0->u64_0) / 80;
+                    int64_t v8 = idx_4;
+                    local_0x48 = stk_10;
+                    local_0x210 = param_2;
+                    local_0x368 = param_3;
+                    local_0x360 = param_4;
     
-              if (atomic_81 == 1) {
-                stk_6->vfunc_0x8();
-              }
+                    if ((param_2->ptr_0->u64_8 - param_2->ptr_0->u64_0) / 80 != 0) {
+                    void* i_ebx = 0x6666666666666667;
+                    void* i_r8d = param_2->ptr_0;
+                    int32_t i_r9d = 0;
+                    int32_t i_r14d = 0;
+                    local_0x48 = stk_10;
+                    local_0x210 = param_2;
+                    local_0x368 = param_3;
+                    local_0x360 = param_4;
+                    int64_t idx_8;
+                    do {
+                    int64_t idx_5 = ((int64_t)mulhi(i_ebx, i_r8d->u64_8 - i_r8d->u64_0) >> 5) + ((uint64_t)((int64_t)mulhi(i_ebx, i_r8d->u64_8 - i_r8d->u64_0) >> 5) >> 63);
     
-              v8 = local_0x30;
-            }
-          }
+                    if (idx_5 <= i_r9d) {
+                    call_0x89f930(i_r8d->u64_8 - i_r8d->u64_0, idx_5, i_r8d, i_r9d);
+                    return; // noreturn
+                    }
     
-          if (local_0x78 != 0) {
-            atomic_83 = atomic_fetch_sub(&local_0x78->s32_c, 1);
+                    void* ptr_6 = (i_r9d * 5 << 4) + i_r8d->u64_0;
+                    void* local_0x490 = ptr_6->u64_0;
+                    void* local_0x498 = 0;
+                    void* v9 = ptr_6->u64_0;
+                    uint64_t local_0x4a0;
     
-            if (atomic_83 == 1) {
-              local_0x78->vfunc_0x8();
-              v3 = v8;
-              std::shared_ptr::_Decref(param_2);
-              return;
-            }
+                    if (ptr_6->ptr_8) {
+                    (*ptr_6->ptr_8->u64_0)(&ptr_6->u64_10, &local_0x4a0);
+                    v9 = local_0x490;
+                    }
     
-            v3 = v8;
-          } else {
-            v3 = v8;
-          }
+                    local_0x498 = ptr_6->ptr_8;
+                    uint64_t local_0x88;
+                    int64_t ret_0x8552f0_23;
+                    int32_t atomic_74;
+                    int32_t atomic_70;
+                    int32_t atomic_72;
     
-          std::shared_ptr::_Decref(param_2);
-          v1 = v3;
-          L_0x1659461:
-          call_0x81eca0(v1);
-          call_0x81eca0(param_4);
-          return;
-        }
+                    if (v9->s32_30 == 0) {
+                    uint64_t local_0x140 = "MarketplaceService:GetUsersPriceLevelsAsync(): Expected numeric UserID at index {}, received nil";
+                    uint64_t local_0x148 = 96;
+                    uint64_t local_0x220 = i_r14d;
+                    uint64_t local_0x4e0 = local_0x220;
+                    uint64_t local_0x130 = 4;
+                    uint64_t local_0x138 = &local_0x4e0;
+                    uint64_t local_0x240 = local_0x130;
+                    uint64_t local_0x250 = local_0x140;
+                    auto local_0x258 = local_0x148;
+                    auto local_0x248 = local_0x138;
+                    uint64_t local_0x228;
+                    auto local_0x4e8 = local_0x228;
+                    uint64_t local_0x320;
+                    call_0x3687ea0(&local_0x320, &local_0x250, &local_0x240);
+                    call_0x823d30(param_4, &local_0x320);
     
-        bool ret_0x48da560_4 = call_0x48da560(local_0x40);
+                    if (DFFlagGetUsersPriceLevelsReturnOnValidationError) { // current: false
     
-        if (!ret_0x48da560_4) {
-          std::string local_0x110;
-          call_0x81d870(&local_0x110, "MarketplaceService:GetUsersPriceLevelsAsync() can only be called on the server", 78);
-          call_0x823d30(param_4, &local_0x110);
+                    if (!local_0x498) {
+                    if (local_0x50) {
+                    int64_t idx_11 = ((int64_t)(local_0x60 - local_0x50) >> 3) * 8;
+                    void* v10 = local_0x50;
+                    int64_t v11 = idx_11;
     
-          if (DFFlagGetUsersPriceLevelsReturnOnValidationError) { // current: false
-            v8 = param_3;
+                    if (idx_11 >= 4096) {
+                    if (local_0x50 - local_0x50->field_m0x8 < 8 || local_0x50 - local_0x50->field_m0x8 > 39) {
+                    api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
+                    return; // noreturn
+                    } else {
+                    v10 = local_0x50->field_m0x8;
+                    v11 = idx_11 + 0x27;
+                    }
+                    }
     
-            if (stk_6 != 0) {
-              atomic_79 = atomic_fetch_sub(&stk_6->u64_8, 1);
-    
-              if (atomic_79 == 1) {
-                stk_6->vfunc_0x0(stk_6);
-                atomic_81 = atomic_fetch_sub(&stk_6->s32_c, 1);
-    
-                if (atomic_81 == 1) {
-                  stk_6->vfunc_0x8();
-                }
-    
-                v8 = local_0x30;
-              }
-            }
-    
-            if (local_0x78 != 0) {
-              atomic_83 = atomic_fetch_sub(&local_0x78->s32_c, 1);
-    
-              if (atomic_83 == 1) {
-                local_0x78->vfunc_0x8();
-                v3 = v8;
-                std::shared_ptr::_Decref(param_2);
-                return;
-              }
-    
-              v3 = v8;
-            } else {
-              v3 = v8;
-            }
-    
-            std::shared_ptr::_Decref(param_2);
-            v1 = v3;
-            call_0x81eca0(v1);
-            call_0x81eca0(param_4);
-            return;
-          }
-        }
-    
-        void* local_0x50 = 0;
-        void* local_0x58 = 0;
-        uint64_t local_0x60 = 0;
-    
-        if ((param_2->ptr_0->u64_8 - param_2->ptr_0->u64_0) / 80 != 0) {
-          if ((param_2->ptr_0->u64_8 - param_2->ptr_0->u64_0) / 80 <= 0x1fffffffffffffff) {
-            call_0xa72fa0(&local_0x50, (param_2->ptr_0->u64_8 - param_2->ptr_0->u64_0) / 80);
-          } else {
-            std::vector::_Xlength_error(param_2->ptr_0->u64_8 - param_2->ptr_0->u64_0, (param_2->ptr_0->u64_8 - param_2->ptr_0->u64_0) / 80);
-            return; // noreturn
-          }
-        }
-    
-        void* local_0x48;
-    
-        if ((param_2->ptr_0->u64_8 - param_2->ptr_0->u64_0) / 80 != 0) {
-          void* i_ebx = 0x6666666666666667;
-          void* i_r8d = param_2->ptr_0;
-          int32_t i_r9d = 0;
-          int32_t i_r14d = 0;
-          local_0x48 = stk_6;
-          local_0x210 = param_2;
-          int64_t local_0x360 = param_4;
-          int64_t local_0x368 = param_3;
-          do { // L_0x16597e2
-            int64_t v9 = ((int64_t)mulhi(i_ebx, i_r8d->u64_8 - i_r8d->u64_0) >> 5) + ((uint64_t)((int64_t)mulhi(i_ebx, i_r8d->u64_8 - i_r8d->u64_0) >> 5) >> 63);
-    
-            if (v9 <= i_r9d) {
-              call_0x89f930(i_r8d->u64_8 - i_r8d->u64_0, v9, i_r8d, i_r9d);
-              return; // noreturn
-            }
-    
-            void* local_0x490 = (((i_r9d * 5) << 4) + i_r8d->u64_0)->u64_0;
-            void* local_0x498 = 0;
-            void* v10 = (((i_r9d * 5) << 4) + i_r8d->u64_0)->u64_0;
-            uint64_t local_0x4a0;
-    
-            if ((((i_r9d * 5) << 4) + i_r8d->u64_0)->u64_8 != 0) {
-              (*((((i_r9d * 5) << 4) + i_r8d->u64_0)->u64_8)->u64_0)(((((i_r9d * 5) << 4) + i_r8d->u64_0) + 0x10), &local_0x4a0);
-              v10 = local_0x490;
-            }
-    
-            local_0x498 = (((i_r9d * 5) << 4) + i_r8d->u64_0)->u64_8;
-            void* v11 = this;
-            void* v12;
-            void* v13;
-            void* v14;
-            int64_t ret_0x8552f0_22;
-            uint64_t local_0x88;
-            int32_t atomic_70;
-            int32_t atomic_72;
-            int32_t atomic_74;
-    
-            if (v10->s32_30 == 0) {
-              uint64_t local_0x140 = "MarketplaceService:GetUsersPriceLevelsAsync(): Expected numeric UserID at index {}, received nil";
-              uint64_t local_0x148 = 96;
-              uint64_t local_0x220 = i_r14d;
-              uint64_t local_0x4e0 = local_0x220;
-              uint64_t local_0x130 = 4;
-              uint64_t local_0x138 = &local_0x4e0;
-              uint64_t local_0x240 = local_0x130;
-              uint64_t local_0x250 = local_0x140;
-              auto local_0x258 = local_0x148;
-              auto local_0x248 = local_0x138;
-              uint64_t local_0x320;
-              call_0x3687ea0(&local_0x320, &local_0x250, &local_0x240);
-              call_0x823d30(param_4, &local_0x320);
-              uint64_t local_0x228;
-              uint64_t local_0x4e8;
-    
-              if (DFFlagGetUsersPriceLevelsReturnOnValidationError) { // current: false
-    
-                if (local_0x498 == 0) {
-                  if (local_0x50 != 0) {
-                    void* v15 = local_0x50;
-    
-                    if (((int64_t)(local_0x60 - local_0x50) >> 3) * 8 >= 4096) {
-                    if (local_0x50 - local_0x50->field_m0x8 >= 8 && local_0x50 - local_0x50->field_m0x8 <= 39) {
-                    v15 = local_0x50->field_m0x8;
-                    L_0x1659948:
-                    call_0x42b45a0(v15);
+                    call_0x42b45a0(v10, v11);
                     local_0x50 = 0;
                     local_0x58 = 0;
                     local_0x60 = 0;
-                    v14 = -1;
-                    local_0x4e8 = local_0x228;
-                    } else {
-                    local_0x4e8 = local_0x228;
-                    api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn(local_0x50->field_m0x8, ((int64_t)(local_0x60 - local_0x50) >> 3) * 8 + 0x27);
-                    v13 = v11;
-                    L_0x1659c81:
-                    call_0x42b45a0(v12);
-                    local_0x50 = 0;
-                    local_0x58 = 0;
-                    local_0x60 = 0;
-                    v14 = v13;
                     }
-                    } else {
-                    goto L_0x1659948;
-                    }
-                  } else {
-                    v14 = -1;
-                    local_0x4e8 = local_0x228;
-                  }
     
-                  if (local_0x48 != 0) {
-                    atomic_70 = atomic_fetch_add(&local_0x48->u64_8, v14);
+                    if (local_0x48) {
+                    atomic_70 = atomic_fetch_sub(&local_0x48->s32_8, 1);
     
                     if (atomic_70 == 1) {
                     local_0x48->vfunc_0x0(local_0x48);
-                    atomic_72 = atomic_fetch_add(&local_0x48->s32_c, v14);
+                    atomic_72 = atomic_fetch_sub(&local_0x48->s32_c, 1);
     
                     if (atomic_72 == 1) {
                     local_0x48->vfunc_0x8();
                     }
                     }
-                  }
+                    }
     
-                  if (local_0x78 != 0) {
-                    atomic_74 = atomic_fetch_add(&local_0x78->s32_c, v14);
+                    if (local_0x78) {
+                    atomic_74 = atomic_fetch_sub(&local_0x78->s32_c, 1);
     
                     if (atomic_74 == 1) {
                     local_0x78->vfunc_0x8();
-                    std::shared_ptr::_Decref(param_2);
+                    call_0x8174f0(param_2);
                     return;
                     }
-                  }
-    
-                  std::shared_ptr::_Decref(param_2);
-                  v1 = local_0x30;
-                  goto L_0x1659461;
-                }
-    
-                (*local_0x498->u64_10)(&local_0x4a0);
-                break;
-              } else {
-                local_0x4e8 = local_0x228;
-                ret_0x8552f0_22 = call_0x8552f0(&local_0x490);
-                local_0x88 = ret_0x8552f0_22;
-    
-                if (local_0x58 != local_0x60) {
-                  local_0x58->u64_0 = ret_0x8552f0_22;
-                  local_0x58 = local_0x58 + 8;
-                } else {
-                  call_0x9c2dd0(&local_0x50, local_0x58, &local_0x88);
-                }
-    
-                if (local_0x498 != 0) {
-                  (*local_0x498->u64_10)(&local_0x4a0);
-                }
-    
-                i_r14d++;
-                i_ebx = 0x6666666666666667;
-                i_r8d = param_2->ptr_0;
-                i_r9d = i_r14d;
-              }
-            } else {
-              if (v10->u8_35 == 0) {
-                double local_0x3b8 = 0.0;
-                double local_0x3c8 = 0.0;
-                uint64_t local_0x3d0 = 0;
-                auto local_0x3b0 = 257;
-                auto local_0x3bc = 0.0;
-                auto local_0x3c0 = 0.0;
-                auto local_0x3c4 = 0.0;
-                auto local_0x3cc = 0.0;
-                auto local_0x3d4 = 0.0;
-                auto local_0x3d8 = 1;
-                auto local_0x3dc = 256;
-                auto local_0x3e0 = -1;
-                uint64_t local_0x470;
-                auto ret_0x85d880_11 = call_0x85d880(&local_0x470, &local_0x490, &local_0x3b0, 0);
-                void* v16 = local_0x490->ptr_8;
-    
-                if (local_0x490->ptr_8->u64_18 >= 16) {
-                  v16 = local_0x490->ptr_8->u64_0;
-                }
-    
-                uint64_t local_0x170 = "MarketplaceService:GetUsersPriceLevelsAsync(): Expected numeric UserID at index {}, received {} '{}'";
-                uint64_t local_0x260 = i_r14d;
-                uint64_t local_0x270 = v16;
-                void* v17 = ret_0x85d880_11;
-    
-                if (ret_0x85d880_11->u64_18 >= 16) {
-                  v17 = ret_0x85d880_11->u64_0;
-                }
-    
-                void* local_0x150 = v17;
-                void* local_0x158 = ret_0x85d880_11->u64_10;
-                int64_t local_0x160 = 3524;
-                uint64_t local_0x500;
-                void* local_0x168 = &local_0x500;
-                int64_t local_0x178 = 100;
-                auto local_0x290 = local_0x170;
-                auto local_0x298 = local_0x178;
-                auto local_0x280 = local_0x160;
-                auto local_0x288 = local_0x168;
-                uint64_t local_0x340;
-                call_0x3687ea0(&local_0x340, &local_0x290, &local_0x280);
-                call_0x823d30(param_4, &local_0x340);
-                local_0x470.~basic_string();
-                uint64_t local_0x488 = 15;
-                local_0x470 = 0;
-    
-                if ((local_0x3d0 & 0xfffffffffffffffcULL & 0xfffffffffffffff8ULL) != 0) {
-                  uint64_t v18;
-    
-                  if (((uint8_t)(~((int8_t)(uint8_t)(local_0x3d0 & 0xfffffffffffffffcULL) >> 2)) & 0x1) != 0) {
-                    v18 = 0;
-                  } else {
-                    v18 = ((local_0x3d0 & 0xfffffffffffffffcULL) & 0xfffffffffffffff8ULL)->u64_18;
-                  }
-    
-                  auto mem_5_5 = local_0x3d0;
-                  local_0x3d0 = 0;
-    
-                  if (((int8_t)mem_5_5 >> 1 & 0x1) != 0) {
-                    if (v18 != 0) {
-                    (*v18)(&local_0x3b8, v18);
-                    }
-                  } else {
-                    if (v18 != 0) {
-                    (*v18)(local_0x3b8, v18);
                     }
     
-                    call_0x42b45b0(local_0x3b8);
-                  }
-                }
+                    call_0x8174f0(param_2);
+                    v1 = local_0x30;
+                    L_0x1659461:
+                    call_0x81eca0(v1);
+                    call_0x81eca0(param_4);
+                    return;
+                    }
     
-                if (local_0x498 != 0) {
-                  (*local_0x498->u64_10)(&local_0x4a0);
-                }
+                    (*local_0x498->u64_10)(&local_0x4a0);
+                    break;
+                    }
     
-                if (local_0x50 != 0) {
-                  uint64_t local_0x508;
-                  uint64_t local_0x518;
-                  uint64_t local_0x520;
-                  uint64_t local_0x528;
-                  uint64_t local_0x510;
-                  uint64_t local_0x278;
-                  uint64_t local_0x480;
-                  uint64_t local_0x268;
+                    ret_0x8552f0_23 = call_0x8552f0(&local_0x490);
+                    local_0x88 = ret_0x8552f0_23;
     
-                  if (((int64_t)(local_0x60 - local_0x50) >> 3) * 8 >= 4096) {
-                    if (local_0x50 - local_0x50->field_m0x8 < 8 || local_0x50 - local_0x50->field_m0x8 > 39) {
-                    v11 = -1;
-                    api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn(local_0x50->field_m0x8, ((int64_t)(local_0x60 - local_0x50) >> 3) * 8 + 0x27);
-                    v13 = v11;
+                    if (local_0x58 != local_0x60) {
+                    local_0x58->u64_0 = ret_0x8552f0_23;
+                    local_0x58 = local_0x58 + 8;
                     } else {
-                    v12 = local_0x50->field_m0x8;
-                    v13 = -1;
-                    local_0x510 = local_0x270;
-                    local_0x518 = local_0x278;
-                    local_0x480 = 0;
-                    local_0x500 = local_0x260;
-                    local_0x508 = local_0x268;
-                    local_0x520 = local_0x150;
-                    local_0x528 = local_0x158;
+                    call_0x9c2dd0(&local_0x50, local_0x58, &local_0x88);
                     }
-                  } else {
-                    v12 = local_0x50;
-                    v13 = -1;
-                    local_0x510 = local_0x270;
-                    local_0x518 = local_0x278;
-                    local_0x480 = 0;
+    
+                    if (local_0x498) {
+                    (*local_0x498->u64_10)(&local_0x4a0);
+                    }
+    
+                    i_r14d++;
+                    idx_8 = (param_2->ptr_0->u64_8 - param_2->ptr_0->u64_0) / 80;
+                    i_ebx = 0x6666666666666667;
+                    i_r8d = param_2->ptr_0;
+                    i_r9d = i_r14d;
+                    } else {
+                    if (v9->u8_35 == 0) {
+                    double local_0x3b8 = 0.0;
+                    double local_0x3c8 = 0.0;
+                    uint64_t local_0x3d0 = 0;
+                    auto local_0x3b0 = 257;
+                    auto local_0x3bc = 0.0;
+                    auto local_0x3c0 = 0.0;
+                    auto local_0x3c4 = 0.0;
+                    auto local_0x3cc = 0.0;
+                    auto local_0x3d4 = 0.0;
+                    auto local_0x3d8 = 1;
+                    auto local_0x3dc = 256;
+                    auto local_0x3e0 = -1;
+                    uint64_t local_0x470;
+                    auto ret_0x85d880_11 = call_0x85d880(&local_0x470, &local_0x490, &local_0x3b0, 0);
+                    void* v12 = local_0x490->ptr_8;
+    
+                    if ((uint64_t)local_0x490->ptr_8->u64_18 >= 16) {
+                    v12 = local_0x490->ptr_8->u64_0;
+                    }
+    
+                    uint64_t local_0x170 = "MarketplaceService:GetUsersPriceLevelsAsync(): Expected numeric UserID at index {}, received {} '{}'";
+                    uint64_t local_0x260 = i_r14d;
+                    uint64_t local_0x270 = v12;
+                    void* v13 = ret_0x85d880_11;
+    
+                    if ((uint64_t)ret_0x85d880_11->u64_18 >= 16) {
+                    v13 = ret_0x85d880_11->u64_0;
+                    }
+    
+                    int64_t local_0x178 = 100;
+                    auto local_0x290 = local_0x170;
+                    auto local_0x298 = local_0x178;
+                    auto local_0x280 = 3524;
+                    int64_t local_0x500;
+                    auto local_0x288 = &local_0x500;
                     local_0x500 = local_0x260;
-                    local_0x508 = local_0x268;
-                    local_0x520 = local_0x150;
-                    local_0x528 = local_0x158;
-                  }
+                    uint64_t local_0x268;
+                    auto local_0x508 = local_0x268;
+                    auto local_0x510 = local_0x270;
+                    uint64_t local_0x278;
+                    auto local_0x518 = local_0x278;
+                    auto local_0x520 = v13;
+                    auto local_0x528 = ret_0x85d880_11->u64_10;
+                    uint64_t local_0x340;
+                    call_0x3687ea0(&local_0x340, &local_0x290, &local_0x280);
+                    call_0x823d30(param_4, &local_0x340);
+                    local_0x470.~basic_string();
+                    uint64_t local_0x488 = 15;
+                    local_0x470 = 0;
     
-                  goto L_0x1659c81;
-                } else {
-                  v14 = -1;
-                }
+                    if ((local_0x3d0 & 0xfffffffffffffff8ULL) != 0) {
+                    auto mem_4_4 = local_0x3d0;
+                    local_0x3d0 = 0;
+                    auto v14 = ((mem_4_4 & 0xfffffffffffffffcULL) >> 2) & 1;
     
-                if (local_0x48 != 0) {
-                  atomic_70 = atomic_fetch_add(&local_0x48->u64_8, v14);
+                    if (((mem_4_4 >> 1) & 1) != 0) {
+                    if ((mem_4_4 >> 2 & 1) != 0 && (mem_4_4 & 0xfffffffffffffff8ULL)->u64_18 != 0) {
+                    (*(v14 == 0 ? 0 : (mem_4_4 & 0xfffffffffffffff8ULL)->u64_18))(&local_0x3b8);
+                    }
+                    } else {
+                    if ((mem_4_4 >> 2 & 1) != 0 && (mem_4_4 & 0xfffffffffffffff8ULL)->u64_18 != 0) {
+                    (*(v14 == 0 ? 0 : (mem_4_4 & 0xfffffffffffffff8ULL)->u64_18))(local_0x3b8);
+                    }
     
-                  if (atomic_70 == 1) {
+                    call_0x42b45b0(local_0x3b8, local_0x3c8);
+                    }
+                    }
+    
+                    if (local_0x498) {
+                    (*local_0x498->u64_10)(&local_0x4a0);
+                    }
+    
+                    uint64_t local_0x158;
+                    uint64_t local_0x480;
+                    uint64_t local_0x168;
+                    uint64_t local_0x160;
+                    uint64_t local_0x150;
+    
+                    if (local_0x50) {
+                    int64_t idx_7 = ((int64_t)(local_0x60 - local_0x50) >> 3) * 8;
+                    void* v15 = local_0x50;
+                    int64_t v16 = idx_7;
+    
+                    if (idx_7 >= 4096) {
+                    if (local_0x50 - local_0x50->field_m0x8 < 8 || local_0x50 - local_0x50->field_m0x8 > 39) {
+                    local_0x160 = 3524;
+                    local_0x150 = v13;
+                    local_0x168 = &local_0x500;
+                    local_0x480 = 0;
+                    local_0x158 = ret_0x85d880_11->u64_10;
+                    api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
+                    return; // noreturn
+                    } else {
+                    v15 = local_0x50->field_m0x8;
+                    v16 = idx_7 + 0x27;
+                    }
+                    }
+    
+                    call_0x42b45a0(v15, v16);
+                    local_0x50 = 0;
+                    local_0x58 = 0;
+                    local_0x60 = 0;
+                    }
+    
+                    local_0x160 = 3524;
+                    local_0x150 = v13;
+                    local_0x168 = &local_0x500;
+                    local_0x480 = 0;
+                    local_0x158 = ret_0x85d880_11->u64_10;
+    
+                    if (local_0x48) {
+                    atomic_70 = atomic_fetch_sub(&local_0x48->s32_8, 1);
+    
+                    if (atomic_70 == 1) {
                     local_0x48->vfunc_0x0(local_0x48);
-                    atomic_72 = atomic_fetch_add(&local_0x48->s32_c, v14);
+                    atomic_72 = atomic_fetch_sub(&local_0x48->s32_c, 1);
     
                     if (atomic_72 == 1) {
                     local_0x48->vfunc_0x8();
                     }
-                  }
-                }
+                    }
+                    }
     
-                if (local_0x78 != 0) {
-                  atomic_74 = atomic_fetch_add(&local_0x78->s32_c, v14);
+                    if (local_0x78) {
+                    atomic_74 = atomic_fetch_sub(&local_0x78->s32_c, 1);
     
-                  if (atomic_74 == 1) {
+                    if (atomic_74 == 1) {
                     local_0x78->vfunc_0x8();
-                    std::shared_ptr::_Decref(param_2);
+                    call_0x8174f0(param_2);
                     return;
+                    }
+                    }
+    
+                    call_0x8174f0(param_2);
+                    v1 = local_0x30;
+                    call_0x81eca0(v1);
+                    call_0x81eca0(param_4);
+                    return;
+                    }
+    
+                    ret_0x8552f0_23 = call_0x8552f0(&local_0x490);
+                    local_0x88 = ret_0x8552f0_23;
+    
+                    if (local_0x58 != local_0x60) {
+                    local_0x58->u64_0 = ret_0x8552f0_23;
+                    local_0x58 = local_0x58 + 8;
+                    } else {
+                    call_0x9c2dd0(&local_0x50, local_0x58, &local_0x88);
+                    }
+    
+                    if (local_0x498) {
+                    (*local_0x498->u64_10)(&local_0x4a0);
+                    }
+    
+                    i_r14d++;
+                    idx_8 = (param_2->ptr_0->u64_8 - param_2->ptr_0->u64_0) / 80;
+                    i_ebx = 0x6666666666666667;
+                    i_r8d = param_2->ptr_0;
+                    i_r9d = i_r14d;
+                    }
+                    } while (i_r9d < idx_8);
+    
+                    v8 = idx_8;
+                    }
+    
+                    void* v17;
+    
+                    if (this != 0) {
+                    auto* f_60 = this->ptr_60;
+                    void* v18 = f_60;
+    
+                    if (f_60) {
+                    if (f_60->u64_60 != 0) {
+                    v18 = call_0x870510(f_60->u64_60, v8);
+                    }
+                    } else {
+                    v18 = this;
+                    }
+    
+                    if (v18) {
+                    void* prev_18 = v18->u64_18;
+                    auto ret_0x34ea020_27 = call_0x34ea020();
+                    void* v19 = (uint32_t)(prev_18->u16_1c0 - ret_0x34ea020_27->u16_1c0) <= ret_0x34ea020_27->u16_1c2 ? v18 : 0;
+    
+                    if (v19) {
+                    auto ret_0x9822c0_28 = call_0x9822c0(v19, prev_18->u16_1c0 - ret_0x34ea020_27->u16_1c0);
+                    v17 = ret_0x9822c0_28->u64_0;
+                    } else {
+                    L_0x1659d42:
+                    v17 = 0;
+                    }
+                    } else {
+                    v17 = 0;
+                    }
+                    } else {
+                    goto L_0x1659d42;
+                    }
+    
+                    auto local_0x2a0 = global_0xa02c858;
+                    auto local_0x2a4 = *(uint32_t*)((uint8_t*)&global_0xa02c858 + 0x4);
+                    auto local_0x2a8 = *(uint32_t*)((uint8_t*)&global_0xa02c858 + 0x8);
+                    auto local_0x2ac = *(uint32_t*)((uint8_t*)&global_0xa02c858 + 0xc);
+                    auto local_0x230 = local_0x50;
+                    auto local_0x238 = (int64_t)(local_0x58 - local_0x50) >> 3;
+                    call_0x4c5bab0(&local_0x2a0, &local_0x230, v17);
+                    auto local_0x2b0 = local_0x50;
+                    auto local_0x2b8 = (int64_t)(local_0x58 - local_0x50) >> 3;
+                    uint64_t local_0x370;
+                    call_0x163d640(&local_0x370, local_0x40->u64_3b0, &local_0x2b0);
+                    uint64_t local_0x380;
+    
+                    if (FLog::ShouldLog(DFLogGetUsersPriceLevels, 6, 4)) {
+                    FLog::Log("[DFLog::GetUsersPriceLevels] GetUsersPriceLevels: fetchUrl: {}", local_0x370.c_str());
+                    uint64_t local_0x2e8 = *(uint32_t*)((uint8_t*)&DFLogGetUsersPriceLevels + 0x8);
+                    uint64_t local_0x2e0 = DFLogGetUsersPriceLevels;
+                    double local_0x1a0 = local_0x370.c_str();
+                    uint64_t local_0x1a8 = local_0x380;
+                    uint64_t local_0x1c0 = "[DFLog::GetUsersPriceLevels] GetUsersPriceLevels: fetchUrl: {}";
+                    uint64_t local_0x1c8 = 62;
+                    uint64_t local_0x1b0 = 13;
+                    uint64_t local_0x1b8;
+                    double local_0x4f0;
+                    local_0x1b8 = &local_0x4f0;
+                    uint64_t local_0x2e4 = *(uint32_t*)((uint8_t*)&DFLogGetUsersPriceLevels + 0x4);
+                    uint64_t local_0x2ec = *(uint32_t*)((uint8_t*)&DFLogGetUsersPriceLevels + 0xc);
+                    uint64_t local_0x2c0 = 13;
+                    local_0x4f0 = local_0x370.c_str();
+                    uint64_t local_0x4f8 = local_0x380;
+                    uint64_t local_0x2c8 = &local_0x4f0;
+                    uint64_t local_0x2d0 = "[DFLog::GetUsersPriceLevels] GetUsersPriceLevels: fetchUrl: {}";
+                    uint64_t local_0x2d8 = 62;
+                    }
+    
+                    void* local_0xa8;
+                    call_0x3627200(&local_0xa8, 0);
+                    auto local_0x2f0 = local_0x370.c_str();
+                    auto local_0x2f8 = local_0x380;
+                    call_0x362b360(local_0xa8, &local_0x2f0);
+                    call_0x362ae30(local_0xa8, param_2, param_3, param_4, 1);
+                    call_0x362aeb0(local_0xa8, 1);
+                    local_0xd0 = global_0xe0362e8.c_str();
+                    local_0xd8 = global_0xe0362f8;
+                    auto local_0x310 = local_0xd0;
+                    auto local_0x314 = local_0xd4;
+                    auto local_0x318 = local_0xd8;
+                    auto local_0x31c = local_0xdc;
+                    auto local_0x300 = global_0xe0367a8.c_str();
+                    auto local_0x308 = global_0xe0367b8;
+                    call_0x362abd0(local_0xa8, &local_0x310, &local_0x300);
+                    void* local_0x428 = local_0x78;
+                    void* mem_9_9 = local_0x70;
+                    local_0x70 = 0;
+                    local_0x78 = 0;
+                    uint64_t local_0x448 = 0;
+                    void* prev_0x8_11 = local_0xa8->ptr_0->u64_8;
+                    uint64_t local_0x430;
+                    call_0x824540(&local_0x430, local_0x30);
+                    uint64_t local_0x468 = 0;
+                    uint64_t local_0x450;
+                    call_0x824540(&local_0x450, param_4);
+                    uint64_t local_0x400 = 0;
+                    auto local_0x420 = mem_9_9;
+                    uint64_t local_0x3e8;
+                    call_0x81dd30(&local_0x3e8, 80, 8, &local_0x420, &sym_0xa0314f0, &sym_0x8bc7b0);
+                    (*prev_0x8_11)(local_0xa8, &local_0x3e8);
+    
+                    if ((local_0x400 & 0xfffffffffffffff8ULL) != 0) {
+                    auto mem_12_12 = local_0x400;
+                    local_0x400 = 0;
+                    auto v20 = ((mem_12_12 & 0xfffffffffffffffcULL) >> 2) & 1;
+    
+                    if (((mem_12_12 >> 1) & 1) != 0) {
+                    if ((mem_12_12 >> 2 & 1) != 0 && (mem_12_12 & 0xfffffffffffffff8ULL)->u64_18 != 0) {
+                    (*(v20 == 0 ? 0 : (mem_12_12 & 0xfffffffffffffff8ULL)->u64_18))(&local_0x3e8);
+                    }
+                    } else {
+                    if ((mem_12_12 >> 2 & 1) != 0 && (mem_12_12 & 0xfffffffffffffff8ULL)->u64_18 != 0) {
+                    (*(v20 == 0 ? 0 : (mem_12_12 & 0xfffffffffffffff8ULL)->u64_18))(local_0x3e8);
+                    }
+    
+                    uint64_t local_0x3f8;
+                    call_0x42b45b0(local_0x3e8, local_0x3f8);
+                    }
+                    }
+    
+                    if ((local_0x468 & 0xfffffffffffffff8ULL) != 0) {
+                    auto mem_13_13 = local_0x468;
+                    local_0x468 = 0;
+                    auto v21 = ((mem_13_13 & 0xfffffffffffffffcULL) >> 2) & 1;
+    
+                    if (((mem_13_13 >> 1) & 1) != 0) {
+                    if ((mem_13_13 >> 2 & 1) != 0 && (mem_13_13 & 0xfffffffffffffff8ULL)->u64_18 != 0) {
+                    (*(v21 == 0 ? 0 : (mem_13_13 & 0xfffffffffffffff8ULL)->u64_18))(&local_0x450);
+                    }
+                    } else {
+                    if ((mem_13_13 >> 2 & 1) != 0 && (mem_13_13 & 0xfffffffffffffff8ULL)->u64_18 != 0) {
+                    (*(v21 == 0 ? 0 : (mem_13_13 & 0xfffffffffffffff8ULL)->u64_18))(local_0x450);
+                    }
+    
+                    uint64_t local_0x460;
+                    call_0x42b45b0(local_0x450, local_0x460);
+                    }
+                    }
+    
+                    if ((local_0x448 & 0xfffffffffffffff8ULL) != 0) {
+                    auto mem_14_14 = local_0x448;
+                    local_0x448 = 0;
+                    auto v22 = ((mem_14_14 & 0xfffffffffffffffcULL) >> 2) & 1;
+    
+                    if (((mem_14_14 >> 1) & 1) != 0) {
+                    if ((mem_14_14 >> 2 & 1) != 0 && (mem_14_14 & 0xfffffffffffffff8ULL)->u64_18 != 0) {
+                    (*(v22 == 0 ? 0 : (mem_14_14 & 0xfffffffffffffff8ULL)->u64_18))(&local_0x430);
+                    }
+                    } else {
+                    if ((mem_14_14 >> 2 & 1) != 0 && (mem_14_14 & 0xfffffffffffffff8ULL)->u64_18 != 0) {
+                    (*(v22 == 0 ? 0 : (mem_14_14 & 0xfffffffffffffff8ULL)->u64_18))(local_0x430);
+                    }
+    
+                    uint64_t local_0x440;
+                    call_0x42b45b0(local_0x430, local_0x440);
+                    }
+                    }
+    
+                    if (local_0x428) {
+                    int32_t atomic_49 = atomic_fetch_sub(&local_0x428->s32_c, 1);
+    
+                    if (atomic_49 == 1) {
+                    local_0x428->vfunc_0x8();
+                    }
+                    }
+    
+                    void* local_0xb0;
+    
+                    if (local_0xb0) {
+                    int32_t atomic_51 = atomic_fetch_sub(&local_0xb0->s32_8, 1);
+    
+                    if (atomic_51 == 1) {
+                    local_0xb0->vfunc_0x0(local_0xb0);
+                    int32_t atomic_53 = atomic_fetch_sub(&local_0xb0->s32_c, 1);
+    
+                    if (atomic_53 == 1) {
+                    local_0xb0->vfunc_0x8(local_0xb0);
+                    }
+                    }
+                    }
+    
+                    local_0x370.~basic_string();
+                    void* mem_15_15 = local_0x380;
+                    local_0x380 = 0;
+                    uint64_t local_0x388 = 15;
+                    void* mem_17_17 = local_0x370;
+                    local_0x370 = 0;
+                    void* stk_26;
+                    int64_t stk_27;
+    
+                    if (local_0x50) {
+                    int64_t idx_10 = ((int64_t)(local_0x60 - local_0x50) >> 3) * 8;
+                    void* v23 = local_0x50;
+                    int64_t v24 = idx_10;
+    
+                    if (idx_10 >= 4096) {
+                    if (local_0x50 - local_0x50->field_m0x8 < 8 || local_0x50 - local_0x50->field_m0x8 > 39) {
+                    api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
+                    return; // noreturn
+                    } else {
+                    v23 = local_0x50->field_m0x8;
+                    v24 = idx_10 + 0x27;
+                    }
+                    }
+    
+                    call_0x42b45a0(v23, v24);
+                    void* mem_18_18 = local_0x50;
+                    local_0x50 = 0;
+                    auto mem_19_19 = local_0x58;
+                    local_0x58 = 0;
+                    local_0x60 = 0;
+                    stk_26 = mem_18_18;
+                    stk_27 = (int64_t)(mem_19_19 - mem_18_18) >> 3;
+                    } else {
+                    stk_26 = local_0x50;
+                    stk_27 = (int64_t)(local_0x58 - local_0x50) >> 3;
+                    }
+    
+                    if (local_0x48) {
+                    int32_t atomic_57 = atomic_fetch_sub(&local_0x48->s32_8, 1);
+    
+                    if (atomic_57 == 1) {
+                    local_0x48->vfunc_0x0(local_0x48);
+                    int32_t atomic_59 = atomic_fetch_sub(&local_0x48->s32_c, 1);
+    
+                    if (atomic_59 == 1) {
+                    local_0x48->vfunc_0x8();
+                    }
+                    }
+                    }
+    
+                    uint64_t local_0x180;
+                    uint64_t local_0x190;
+                    double local_0x1d0;
+                    uint64_t local_0x188;
+                    uint64_t local_0x1d8;
+                    uint64_t local_0x198;
+    
+                    if (param_2->ptr_8) {
+                    int32_t atomic_61 = atomic_fetch_sub(&param_2->ptr_8->s32_8, 1);
+    
+                    if (atomic_61 == 1) {
+                    void* prev_0x8_20 = param_2->ptr_8;
+                    prev_0x8_20->vfunc_0x0(prev_0x8_20);
+                    int32_t atomic_63 = atomic_fetch_sub(&prev_0x8_20->s32_c, 1);
+    
+                    if (atomic_63 == 1) {
+                    prev_0x8_20->vfunc_0x8(prev_0x8_20);
+                    local_0x190 = stk_26;
+                    local_0x1d0 = mem_17_17.c_str();
+                    } else {
+                    local_0x190 = stk_26;
+                    local_0x1d0 = mem_17_17.c_str();
+                    }
+    
+                    local_0x180 = stk_26;
+                    } else {
+                    local_0x190 = stk_26;
+                    local_0x1d0 = mem_17_17.c_str();
+                    local_0x180 = stk_26;
+                    }
+                    } else {
+                    local_0x190 = stk_26;
+                    local_0x1d0 = mem_17_17.c_str();
+                    local_0x180 = stk_26;
+                    }
+    
+                    local_0x188 = stk_27;
+                    local_0x1d8 = mem_15_15;
+                    local_0x198 = stk_27;
+                    double local_0x1e0 = global_0xe0367a8.c_str();
+                    uint64_t local_0x1e8 = global_0xe0367b8;
+                    v1 = local_0x30;
+                    goto L_0x1659461;
                   }
+                } else {
+                  goto L_0x1659761;
+                }
+              }
+    
+              void* v25 = param_3;
+    
+              if (stk_10) {
+                int32_t atomic_79 = atomic_fetch_sub(&stk_10->s32_8, 1);
+    
+                if (atomic_79 == 1) {
+                  stk_10->vfunc_0x0(stk_10);
+                  int32_t atomic_81 = atomic_fetch_sub(&stk_10->s32_c, 1);
+    
+                  if (atomic_81 == 1) {
+                    stk_10->vfunc_0x8();
+                  }
+    
+                  v25 = local_0x30;
+                }
+              }
+    
+              if (local_0x78) {
+                int32_t atomic_83 = atomic_fetch_sub(&local_0x78->s32_c, 1);
+    
+                if (atomic_83 == 1) {
+                  local_0x78->vfunc_0x8();
+                  v3 = v25;
+                  local_0x48 = stk_10;
+                  call_0x8174f0(param_2);
+                  return;
                 }
     
-                std::shared_ptr::_Decref(param_2);
-                v1 = local_0x30;
-                goto L_0x1659461;
-              }
-    
-              ret_0x8552f0_22 = call_0x8552f0(&local_0x490);
-              local_0x88 = ret_0x8552f0_22;
-    
-              if (local_0x58 != local_0x60) {
-                local_0x58->u64_0 = ret_0x8552f0_22;
-                local_0x58 = local_0x58 + 8;
+                v3 = v25;
+                local_0x48 = stk_10;
               } else {
-                call_0x9c2dd0(&local_0x50, local_0x58, &local_0x88);
+                v3 = v25;
+                local_0x48 = stk_10;
               }
     
-              if (local_0x498 != 0) {
-                (*local_0x498->u64_10)(&local_0x4a0);
-              }
-    
-              i_r14d++;
-              i_ebx = 0x6666666666666667;
-              i_r8d = param_2->ptr_0;
-              i_r9d = i_r14d;
+              call_0x8174f0(param_2);
+              v1 = v3;
+              goto L_0x1659461;
             }
-          } while (i_r9d < (i_r8d->u64_8 - i_r8d->u64_0) / 80); // loop -> L_0x16597e2
+          } while (i_eax != 0);
         }
     
-        void* v19;
+        stk_10 = 0;
+        local_0x210 = param_2;
     
-        if (this != 0) {
-          auto* f_60 = this->ptr_60;
-          void* v20 = f_60;
-    
-          if (f_60 != 0) {
-            if (f_60->u64_60 != 0) {
-              void* prev_ptr_60 = f_60;
-              v20 = call_0x870510(prev_ptr_60->u64_60);
-            }
-          } else {
-            v20 = this;
-          }
-    
-          if (v20 != 0) {
-            auto ret_0x34ea020_26 = call_0x34ea020();
-            void* v21 = v20->ptr_18->u64_1c0 - ret_0x34ea020_26->u16_1c0 <= ret_0x34ea020_26->u16_1c2 ? v20 : 0;
-    
-            if (v21 != 0) {
-              auto ret_0x9822c0_27 = call_0x9822c0(v21);
-              v19 = ret_0x9822c0_27->u64_0;
-            } else {
-              L_0x1659d42:
-              v19 = 0;
-            }
-          } else {
-            v19 = 0;
-          }
-        } else {
-          goto L_0x1659d42;
+        if (!local_0x40) {
+          goto L_0x1659665;
         }
     
-        void* local_0x180 = local_0x50;
-        int64_t local_0x188 = (int64_t)(local_0x58 - local_0x50) >> 3;
-        auto local_0x2a0 = global_0xa02c858;
-        auto local_0x2a4 = *(uint32_t*)((uint8_t*)&global_0xa02c858 + 0x4);
-        auto local_0x2a8 = *(uint32_t*)((uint8_t*)&global_0xa02c858 + 0x8);
-        auto local_0x2ac = *(uint32_t*)((uint8_t*)&global_0xa02c858 + 0xc);
-        auto local_0x230 = local_0x180;
-        auto local_0x238 = local_0x188;
-        call_0x4c5bab0(&local_0x2a0, &local_0x230, v19);
-        void* local_0x190 = local_0x50;
-        int64_t local_0x198 = (int64_t)(local_0x58 - local_0x50) >> 3;
-        auto local_0x2b0 = local_0x190;
-        auto local_0x2b8 = local_0x198;
-        uint64_t local_0x370;
-        call_0x163d640(&local_0x370, local_0x40->u64_3b0, &local_0x2b0);
-        uint64_t local_0x20;
-        uint64_t local_0x380;
+        ret_0x48da560_4 = call_0x48da560(local_0x40);
     
-        if ((uint8_t)DFLogGetUsersPriceLevels >= 6 && (uint8_t)((uint64_t)DFLogGetUsersPriceLevels >> 8) >= 4) {
-          void* local_0x1a0 = local_0x370.c_str();
-          void* local_0x1a8 = local_0x380;
-          int64_t local_0x1b0 = 13;
-          uint64_t local_0x4f0;
-          void* local_0x1b8 = &local_0x4f0;
-          local_0x20 = 1;
-          FLog::Log("[DFLog::GetUsersPriceLevels] GetUsersPriceLevels: fetchUrl: {}", local_0x1b0);
+        if ((uint8_t)ret_0x48da560_4 == 0) {
+          goto L_0x16596b6;
         }
     
-        void* local_0xa8;
-        call_0x3627200(&local_0xa8, 0);
-        void* local_0x1d0 = local_0x370.c_str();
-        void* local_0x1d8 = local_0x380;
-        auto local_0x2f0 = local_0x1d0;
-        auto local_0x2f8 = local_0x1d8;
-        call_0x362b360(local_0xa8, &local_0x2f0);
-        call_0x362ae30(local_0xa8);
-        call_0x362aeb0(local_0xa8, 1);
-        local_0xd0 = global_0xe0362e8.c_str();
-        void* local_0x1e0 = global_0xe0367a8.c_str();
-        void* local_0x1e8 = global_0xe0367b8;
-        local_0xd8 = global_0xe0362f8;
-        auto local_0x310 = local_0xd0;
-        auto local_0x314 = local_0xd4;
-        auto local_0x318 = local_0xd8;
-        auto local_0x31c = local_0xdc;
-        auto local_0x300 = local_0x1e0;
-        auto local_0x308 = local_0x1e8;
-        call_0x362abd0(local_0xa8, &local_0x310, &local_0x300);
-        void* local_0x428 = local_0x78;
-        auto mem_9_9 = local_0x70;
-        local_0x70 = 0;
-        local_0x78 = 0;
-        uint64_t local_0x448 = 0;
-        void* prev_0x8_11 = local_0xa8->ptr_0->u64_8;
-        uint64_t local_0x430;
-        call_0x824540(&local_0x430, local_0x30);
-        uint64_t local_0x468 = 0;
-        uint64_t local_0x450;
-        call_0x824540(&local_0x450, param_4);
-        uint64_t local_0x400 = 0;
-        local_0x20 = &sym_0xa0314f0;
-        auto local_0x420 = mem_9_9;
-        uint64_t local_0x3e8;
-        call_0x81dd30(&local_0x3e8, 80, 8, &local_0x420, &sym_0xa0314f0, &sym_0x8bc7b0);
-        (*prev_0x8_11)(local_0xa8, &local_0x3e8);
-    
-        if ((local_0x400 & 0xfffffffffffffffcULL & 0xfffffffffffffff8ULL) != 0) {
-          uint64_t v22;
-    
-          if (((uint8_t)(~((int8_t)(uint8_t)(local_0x400 & 0xfffffffffffffffcULL) >> 2)) & 0x1) != 0) {
-            v22 = 0;
-          } else {
-            v22 = ((local_0x400 & 0xfffffffffffffffcULL) & 0xfffffffffffffff8ULL)->u64_18;
-          }
-    
-          auto mem_12_12 = local_0x400;
-          local_0x400 = 0;
-          auto v23 = ~((int8_t)(uint8_t)(mem_12_12 & 0xfffffffffffffffcULL) >> 2);
-    
-          if (((int8_t)(uint8_t)mem_12_12 >> 1 & 0x1) != 0) {
-            if (v22 != 0) {
-              (*v22)(&local_0x3e8, (uint8_t)v23);
-            }
-          } else {
-            if (v22 != 0) {
-              (*v22)(local_0x3e8, (uint8_t)v23);
-            }
-    
-            call_0x42b45b0(local_0x3e8);
-          }
-        }
-    
-        if ((local_0x468 & 0xfffffffffffffffcULL & 0xfffffffffffffff8ULL) != 0) {
-          uint64_t v24;
-    
-          if (((uint8_t)(~((int8_t)(uint8_t)(local_0x468 & 0xfffffffffffffffcULL) >> 2)) & 0x1) != 0) {
-            v24 = 0;
-          } else {
-            v24 = ((local_0x468 & 0xfffffffffffffffcULL) & 0xfffffffffffffff8ULL)->u64_18;
-          }
-    
-          auto mem_13_13 = local_0x468;
-          local_0x468 = 0;
-    
-          if (((int8_t)(uint8_t)mem_13_13 >> 1 & 0x1) != 0) {
-            if (v24 != 0) {
-              (*v24)(&local_0x450, ((int8_t)(uint8_t)mem_13_13 >> 1));
-            }
-          } else {
-            if (v24 != 0) {
-              (*v24)(local_0x450, ((int8_t)(uint8_t)mem_13_13 >> 1));
-            }
-    
-            call_0x42b45b0(local_0x450);
-          }
-        }
-    
-        if ((local_0x448 & 0xfffffffffffffffcULL & 0xfffffffffffffff8ULL) != 0) {
-          uint64_t v25;
-    
-          if (((uint8_t)(~((int8_t)(uint8_t)(local_0x448 & 0xfffffffffffffffcULL) >> 2)) & 0x1) != 0) {
-            v25 = 0;
-          } else {
-            v25 = ((local_0x448 & 0xfffffffffffffffcULL) & 0xfffffffffffffff8ULL)->u64_18;
-          }
-    
-          auto mem_14_14 = local_0x448;
-          local_0x448 = 0;
-    
-          if (((int8_t)(uint8_t)mem_14_14 >> 1 & 0x1) != 0) {
-            if (v25 != 0) {
-              (*v25)(&local_0x430, ((int8_t)(uint8_t)mem_14_14 >> 1));
-            }
-          } else {
-            if (v25 != 0) {
-              (*v25)(local_0x430, ((int8_t)(uint8_t)mem_14_14 >> 1));
-            }
-    
-            call_0x42b45b0(local_0x430);
-          }
-        }
-    
-        if (local_0x428 != 0) {
-          int32_t atomic_48 = atomic_fetch_sub(&local_0x428->s32_c, 1);
-    
-          if (atomic_48 == 1) {
-            local_0x428->vfunc_0x8();
-          }
-        }
-    
-        void* local_0xb0;
-    
-        if (local_0xb0 != 0) {
-          int32_t atomic_50 = atomic_fetch_sub(&local_0xb0->u64_8, 1);
-    
-          if (atomic_50 == 1) {
-            local_0xb0->vfunc_0x0(local_0xb0);
-            int32_t atomic_52 = atomic_fetch_sub(&local_0xb0->s32_c, 1);
-    
-            if (atomic_52 == 1) {
-              local_0xb0->vfunc_0x8(local_0xb0);
-            }
-          }
-        }
-    
-        local_0x370.~basic_string();
-        local_0x380 = 0;
-        uint64_t local_0x388 = 15;
-        local_0x370 = 0;
-    
-        if (local_0x50 != 0) {
-          void* v26 = local_0x50;
-    
-          if (((int64_t)(local_0x60 - local_0x50) >> 3) * 8 >= 4096) {
-            if (local_0x50 - local_0x50->field_m0x8 < 8 || local_0x50 - local_0x50->field_m0x8 > 39) {
-              api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn(local_0x50->field_m0x8, ((int64_t)(local_0x60 - local_0x50) >> 3) * 8 + 0x27);
-            } else {
-              v26 = local_0x50->field_m0x8;
-            }
-          }
-    
-          call_0x42b45a0(v26);
-          local_0x50 = 0;
-          local_0x58 = 0;
-          local_0x60 = 0;
-        }
-    
-        if (local_0x48 != 0) {
-          int32_t atomic_58 = atomic_fetch_sub(&local_0x48->u64_8, 1);
-    
-          if (atomic_58 == 1) {
-            local_0x48->vfunc_0x0(local_0x48);
-            int32_t atomic_60 = atomic_fetch_sub(&local_0x48->s32_c, 1);
-    
-            if (atomic_60 == 1) {
-              local_0x48->vfunc_0x8();
-            }
-          }
-        }
-    
-        if (param_2->ptr_8 != 0) {
-          int32_t atomic_62 = atomic_fetch_sub(&param_2->ptr_8->u64_8, 1);
-    
-          if (atomic_62 == 1) {
-            void* prev_0x8_17 = param_2->ptr_8;
-            param_2->ptr_8->vfunc_0x0(prev_0x8_17);
-            int32_t atomic_64 = atomic_fetch_sub(&param_2->ptr_8->s32_c, 1);
-    
-            if (atomic_64 == 1) {
-              param_2->ptr_8->vfunc_0x8(prev_0x8_17);
-            }
-          }
-        }
+        goto L_0x1659761;
       }
     
       v1 = local_0x30;
@@ -978,7 +979,7 @@ Operação  : 0x1659ddd: mov/math reg, [flag] ; fn=0x1659330..0x165a334
     0x16594d8 | 90                                 | nop
     L_0x16594d9:
     0x16594d9 | 49 8b cc                           | mov rcx, r12
-    0x16594dc | e8 0f e0 1b ff                     | call 0x8174f0 ; std::shared_ptr::_Decref
+    0x16594dc | e8 0f e0 1b ff                     | call 0x8174f0
     0x16594e1 | 90                                 | nop
     0x16594e2 | 48 8b cb                           | mov rcx, rbx
     0x16594e5 | e9 77 ff ff ff                     | jmp 0x1659461
@@ -1492,7 +1493,7 @@ Operação  : 0x1659ddd: mov/math reg, [flag] ; fn=0x1659330..0x165a334
     0x1659cee | 90                                 | nop
     L_0x1659cef:
     0x1659cef | 49 8b cc                           | mov rcx, r12
-    0x1659cf2 | e8 f9 d7 1b ff                     | call 0x8174f0 ; std::shared_ptr::_Decref
+    0x1659cf2 | e8 f9 d7 1b ff                     | call 0x8174f0
     0x1659cf7 | 90                                 | nop
     0x1659cf8 | 48 8b 4c 24 30                     | mov rcx, qword ptr [rsp + 0x30]
     0x1659cfd | e9 5f f7 ff ff                     | jmp 0x1659461
@@ -1526,7 +1527,7 @@ Operação  : 0x1659ddd: mov/math reg, [flag] ; fn=0x1659330..0x165a334
     0x1659d5d | 48 89 8d 88 00 00 00               | mov qword ptr [rbp + 0x88], rcx
     0x1659d64 | 0f 28 85 80 00 00 00               | movaps xmm0, xmmword ptr [rbp + 0x80]
     0x1659d6b | 66 0f 7f 85 30 01 00 00            | movdqa xmmword ptr [rbp + 0x130], xmm0
-    0x1659d73 | 0f 10 0d de 2a 9d 08               | movups xmm1, xmmword ptr [rip + 0x89d2ade] ; {0x7ff6f5a6d718, 0x1f} [0xa02c858]
+    0x1659d73 | 0f 10 0d de 2a 9d 08               | movups xmm1, xmmword ptr [rip + 0x89d2ade] ; {0x7ff769ddd718, 0x1f} [0xa02c858]
     0x1659d7a | 0f 29 8d a0 01 00 00               | movaps xmmword ptr [rbp + 0x1a0], xmm1
     0x1659d81 | 48 8d 95 30 01 00 00               | lea rdx, [rbp + 0x130]
     0x1659d88 | 48 8d 8d a0 01 00 00               | lea rcx, [rbp + 0x1a0]
@@ -1898,20 +1899,19 @@ Operação  : 0x1659ddd: mov/math reg, [flag] ; fn=0x1659330..0x165a334
       call_0x3687ea0(&local_0xa0, &local_0x50, &local_0x60);
       std::string local_0x80;
       call_0x860300(&local_0x80);
+      void* ptr_1 = param_3->u64_0 + param_3->u64_8 * 8;
       uint64_t local_0x78;
     
-      if (param_3->u64_0 != param_3->u64_0 + param_3->u64_8 * 8) {
+      if (param_3->u64_0 != ptr_1) {
         local_0x30 = "userIds";
         local_0x38 = 7;
         uint8_t* i_edi = param_3->u64_0;
-        void* prev_0;
-        do { // L_0x163d711
+        do {
           local_0x70 = local_0x30;
           local_0x78 = local_0x38;
-          prev_0 = param_3->u64_0;
           call_0x34ec9a0(&local_0x80, &local_0x70, i_edi->u64_0);
           i_edi += 8;
-        } while (i_edi != prev_0 + param_3->u64_8 * 8); // loop -> L_0x163d711
+        } while (i_edi != ptr_1);
       }
     
       local_0x30 = &sym_0x9e0d270;
@@ -1924,7 +1924,7 @@ Operação  : 0x1659ddd: mov/math reg, [flag] ; fn=0x1659330..0x165a334
       local_0x58 = local_0xb0;
       uint64_t local_0xc0;
       auto ret_0x35108e0_4 = call_0x35108e0(&local_0xc0);
-      local_0x60 = ret_0x35108e0_4->u64_18 >= 16 ? ret_0x35108e0_4->u64_0 : ret_0x35108e0_4;
+      local_0x60 = (uint64_t)ret_0x35108e0_4->u64_18 >= 16 ? ret_0x35108e0_4->u64_0 : ret_0x35108e0_4;
       local_0x68 = ret_0x35108e0_4->u64_10;
       local_0x70 = "https";
       local_0x78 = 5;
@@ -1935,7 +1935,7 @@ Operação  : 0x1659ddd: mov/math reg, [flag] ; fn=0x1659330..0x165a334
       local_0xc0.~basic_string();
       uint64_t local_0xd8 = 15;
       local_0xc0 = 0;
-      call_0x812680(&local_0x80);
+      local_0x80.~basic_string();
       local_0xa0.~basic_string();
     }
   
@@ -2071,7 +2071,7 @@ Operação  : 0x1659ddd: mov/math reg, [flag] ; fn=0x1659330..0x165a334
     0x163d86f | 48 c7 45 d8 0f 00 00 00            | mov qword ptr [rbp - 0x28], 0xf
     0x163d877 | c6 45 c0 00                        | mov byte ptr [rbp - 0x40], 0x0
     0x163d87b | 48 8d 4d 80                        | lea rcx, [rbp - 0x80]
-    0x163d87f | e8 fc 4d 1d ff                     | call 0x812680 ; Luau::FrontendModuleResolver::fn_0x812680
+    0x163d87f | e8 fc 4d 1d ff                     | call 0x812680 ; std::string::~basic_string
     0x163d884 | 90                                 | nop
     0x163d885 | 48 8b 55 b8                        | mov rdx, qword ptr [rbp - 0x48]
     0x163d889 | 48 83 fa 10                        | cmp rdx, 0x10
@@ -2103,7 +2103,499 @@ Operação  : 0x1659ddd: mov/math reg, [flag] ; fn=0x1659330..0x165a334
     0x163d8ee | 5d                                 | pop rbp
     0x163d8ef | c3                                 | ret
   
-  === [Decompilacao C++ do XREF Runtime #2: 0x165b100..0x165b458 (insn @0x165b186: mov/math reg, [flag])] ===
+  === [Decompilacao C++ do XREF Runtime #2: 0x165ae00..0x165b0f2 (insn @0x165ae85: mov/math reg, [flag])] ===
+    // FFlag: DFLogGetUsersPriceLevels(6)
+    struct RBX::GetUsers {
+      /* +0x0 */ uint64_t u64_0;
+      /* +0x8 */ void*   ptr_8;
+    };
+    
+    void RBX::GetUsers::func_0x165ae00(RBX::GetUsers* this, int64_t param_2, void* param_3) {
+      uint64_t local_0x30 = 0;
+      void* local_0x38 = 0;
+      void* v1;
+      void* v2;
+      uint64_t local_0xe4;
+      uint64_t local_0x6c;
+      uint64_t local_0xc8;
+      uint64_t local_0x78;
+      uint64_t local_0xe8;
+      uint64_t local_0x70;
+      uint64_t local_0xd8;
+      uint64_t local_0xc0;
+      uint64_t local_0xd0;
+      uint64_t local_0xe0;
+      uint64_t local_0x130;
+      void* local_0x68;
+      int32_t local_0x64;
+      int64_t local_0x60;
+      int64_t ret_0x48e2060_1;
+      int64_t local_0x118;
+      uint64_t local_0xc4;
+      uint64_t local_0xbc;
+      uint64_t local_0xec;
+      uint64_t local_0xb8;
+      uint64_t local_0xb4;
+      uint64_t local_0xcc;
+      uint64_t local_0xa8;
+      uint64_t local_0x48;
+      uint64_t local_0x50;
+      uint64_t local_0x58;
+      uint64_t local_0x120;
+      uint64_t local_0x98;
+      uint64_t local_0x90;
+      uint64_t local_0xa0;
+      uint64_t local_0xb0;
+      int64_t local_0x110;
+      void* v3;
+      void* v4;
+      uint64_t local_0x40;
+      void* v5;
+      auto v6 = (uint8_t*)&DFLogGetUsersPriceLevels + 0x4;
+      auto v7 = (uint8_t*)&DFLogGetUsersPriceLevels + 0x8;
+      auto v8 = (uint8_t*)&DFLogGetUsersPriceLevels + 0xc;
+      auto v9 = (uint64_t)DFLogGetUsersPriceLevels >> 8;
+    
+      if (this->ptr_8 && this->ptr_8->u64_8 != 0) {
+        int32_t i_eax = this->ptr_8->u64_8;
+        do {
+          if (atomic_cas(&this->ptr_8->u64_8, i_eax, i_eax + 1)) {
+            local_0x30 = this->u64_0;
+            local_0x38 = this->ptr_8;
+            v1 = this->u64_0;
+            v2 = this->ptr_8;
+            local_0x110 = param_2;
+            local_0x118 = param_3;
+            int32_t atomic_17;
+            int32_t atomic_15;
+            int32_t atomic_13;
+    
+            if (!v1) {
+              if ((uint8_t)DFLogGetUsersPriceLevels >= 6 && (uint8_t)v9 >= 2) {
+                v5 = &local_0xb0;
+                v4 = &local_0xa0;
+                v3 = &local_0x90;
+                local_0x90 = v1;
+                local_0x98 = &local_0x120;
+                local_0x40 = v1;
+                local_0x58 = 94;
+                local_0x50 = "[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseError failed. DataModel is null.";
+                local_0x48 = &local_0x120;
+                local_0xa0 = "[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseError failed. DataModel is null.";
+                local_0xa8 = 94;
+                local_0xb0 = DFLogGetUsersPriceLevels;
+                local_0xb4 = *(uint32_t*)v6;
+                local_0xb8 = *(uint32_t*)v7;
+                local_0xbc = *(uint32_t*)v8;
+                L_0x165af7b:
+                call_0x42be820(v5, 2, v4, v3, 1);
+              }
+    
+              L_0x165af88:
+              if (v2) {
+                atomic_13 = atomic_fetch_sub(&v2->s32_8, 1);
+    
+                if (atomic_13 == 1) {
+                  local_0x38->vfunc_0x0(local_0x38);
+                  atomic_15 = atomic_fetch_sub(&local_0x38->s32_c, 1);
+    
+                  if (atomic_15 == 1) {
+                    local_0x38->vfunc_0x8();
+                  }
+                }
+              }
+    
+              auto* f_8 = this->ptr_8;
+    
+              if (f_8) {
+                atomic_17 = atomic_fetch_sub(&f_8->s32_c, 1);
+    
+                if (atomic_17 == 1) {
+                  this->ptr_8->vfunc_0x8();
+                }
+              }
+    
+              call_0x81eca0(param_2);
+              param_3->~basic_string();
+            } else {
+              ret_0x48e2060_1 = call_0x48e2060(v1);
+    
+              if ((uint8_t)ret_0x48e2060_1 == 0) {
+                if ((uint8_t)DFLogGetUsersPriceLevels >= 6 && (uint8_t)v9 >= 2) {
+                  local_0x60 = 0;
+                  local_0x64 = 0;
+                  local_0x68 = &local_0x130;
+                  v5 = &local_0xe0;
+                  v4 = &local_0xd0;
+                  v3 = &local_0xc0;
+                  local_0xc0 = local_0x60;
+                  local_0xd0 = "[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseError failed. No write lock.";
+                  local_0xd8 = 90;
+                  local_0x70 = "[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseError failed. No write lock.";
+                  local_0xe0 = DFLogGetUsersPriceLevels;
+                  local_0xe8 = *(uint32_t*)v7;
+                  local_0x78 = 90;
+                  local_0xc4 = local_0x64;
+                  local_0xc8 = local_0x68;
+                  local_0xcc = local_0x6c;
+                  local_0xe4 = *(uint32_t*)v6;
+                  local_0xec = *(uint32_t*)v8;
+                  call_0x42be820(v5, 2, v4, v3, 1);
+                }
+    
+                if (v2) {
+                  atomic_13 = atomic_fetch_sub(&v2->s32_8, 1);
+    
+                  if (atomic_13 == 1) {
+                    local_0x38->vfunc_0x0(local_0x38);
+                    atomic_15 = atomic_fetch_sub(&local_0x38->s32_c, 1);
+    
+                    if (atomic_15 == 1) {
+                    local_0x38->vfunc_0x8();
+                    }
+                  }
+                }
+    
+                auto* f_8_2 = this->ptr_8;
+    
+                if (f_8_2) {
+                  atomic_17 = atomic_fetch_sub(&f_8_2->s32_c, 1);
+    
+                  if (atomic_17 == 1) {
+                    this->ptr_8->vfunc_0x8();
+                  }
+                }
+    
+                call_0x81eca0(param_2);
+                param_3->~basic_string();
+              } else {
+                L_0x165aff3:
+                auto prev_10 = param_3->u64_10;
+                param_3->u64_10 = 0;
+                auto prev_18 = param_3->u64_18;
+                param_3->u64_18 = 15;
+                auto prev_u64_0 = param_3->u64_0;
+                param_3->u64_0 = 0;
+                auto local_0xf0 = prev_u64_0;
+                auto local_0xf8 = param_3->u64_8;
+                auto local_0x100 = prev_10;
+                auto local_0x108 = prev_18;
+                local_0x110 = param_2;
+                local_0x118 = param_3;
+                call_0x823d30(param_2, &local_0xf0);
+    
+                if (v2) {
+                  int32_t atomic_3 = atomic_fetch_sub(&v2->s32_8, 1);
+    
+                  if (atomic_3 == 1) {
+                    local_0x38->vfunc_0x0(local_0x38);
+                    int32_t atomic_5 = atomic_fetch_sub(&local_0x38->s32_c, 1);
+    
+                    if (atomic_5 == 1) {
+                    local_0x38->vfunc_0x8();
+                    }
+                  }
+                }
+    
+                auto* f_8_3 = this->ptr_8;
+    
+                if (f_8_3) {
+                  int32_t atomic_7 = atomic_fetch_sub(&f_8_3->s32_c, 1);
+    
+                  if (atomic_7 == 1) {
+                    this->ptr_8->vfunc_0x8();
+                  }
+                }
+    
+                call_0x81eca0(param_2);
+                (uint64_t)param_3->~basic_string();
+                param_3->u64_10 = 0;
+                param_3->u64_18 = 15;
+                param_3->u64_0 = 0;
+              }
+            }
+    
+            return;
+          }
+        } while (i_eax != 0);
+      }
+    
+      v1 = local_0x30;
+      v2 = local_0x38;
+      local_0x110 = param_2;
+      local_0x118 = param_3;
+    
+      if (!v1) {
+        if ((uint8_t)DFLogGetUsersPriceLevels >= 6 && (uint8_t)v9 >= 2) {
+          v5 = &local_0xb0;
+          v4 = &local_0xa0;
+          v3 = &local_0x90;
+          local_0x90 = v1;
+          local_0x98 = &local_0x120;
+          local_0x40 = v1;
+          local_0x58 = 94;
+          local_0x50 = "[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseError failed. DataModel is null.";
+          local_0x48 = &local_0x120;
+          local_0xa0 = "[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseError failed. DataModel is null.";
+          local_0xa8 = 94;
+          local_0xb0 = DFLogGetUsersPriceLevels;
+          local_0xb4 = *(uint32_t*)v6;
+          local_0xb8 = *(uint32_t*)v7;
+          local_0xbc = *(uint32_t*)v8;
+          goto L_0x165af7b;
+        }
+    
+        goto L_0x165af88;
+      }
+    
+      ret_0x48e2060_1 = call_0x48e2060(v1);
+    
+      if ((uint8_t)ret_0x48e2060_1 == 0) {
+        if ((uint8_t)DFLogGetUsersPriceLevels >= 6 && (uint8_t)v9 >= 2) {
+          local_0x60 = 0;
+          local_0x64 = 0;
+          local_0x68 = &local_0x130;
+          v5 = &local_0xe0;
+          v4 = &local_0xd0;
+          v3 = &local_0xc0;
+          local_0xc0 = local_0x60;
+          local_0xd0 = "[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseError failed. No write lock.";
+          local_0xd8 = 90;
+          local_0x70 = "[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseError failed. No write lock.";
+          local_0xe0 = DFLogGetUsersPriceLevels;
+          local_0xe8 = *(uint32_t*)v7;
+          local_0x78 = 90;
+          local_0xc4 = local_0x64;
+          local_0xc8 = local_0x68;
+          local_0xcc = local_0x6c;
+          local_0xe4 = *(uint32_t*)v6;
+          local_0xec = *(uint32_t*)v8;
+          goto L_0x165af7b;
+        }
+    
+        goto L_0x165af88;
+      }
+    
+      goto L_0x165aff3;
+      goto L_0x165af7b;
+    }
+  
+  === [Instrucoes x86-64 do XREF Runtime #2 (0x165ae00..0x165b0f2)] ===
+    0x165ae00 | 48 89 5c 24 20                     | mov qword ptr [rsp + 0x20], rbx
+    0x165ae05 | 55                                 | push rbp
+    0x165ae06 | 56                                 | push rsi
+    0x165ae07 | 57                                 | push rdi
+    0x165ae08 | 41 54                              | push r12
+    0x165ae0a | 41 56                              | push r14
+    0x165ae0c | 48 8d 6c 24 b0                     | lea rbp, [rsp - 0x50]
+    0x165ae11 | 48 81 ec 50 01 00 00               | sub rsp, 0x150
+    0x165ae18 | 48 8b 05 d9 54 aa 0c               | mov rax, qword ptr [rip + 0xcaa54d9] ; __security_cookie (0xe1002f8)
+    0x165ae1f | 48 33 c4                           | xor rax, rsp
+    0x165ae22 | 48 89 45 40                        | mov qword ptr [rbp + 0x40], rax
+    0x165ae26 | 49 8b f0                           | mov rsi, r8
+    0x165ae29 | 4c 8b e2                           | mov r12, rdx
+    0x165ae2c | 4c 8b f1                           | mov r14, rcx
+    0x165ae2f | 48 89 4d 80                        | mov qword ptr [rbp - 0x80], rcx
+    0x165ae33 | 48 89 55 10                        | mov qword ptr [rbp + 0x10], rdx
+    0x165ae37 | 4c 89 45 18                        | mov qword ptr [rbp + 0x18], r8
+    0x165ae3b | 0f 57 c0                           | xorps xmm0, xmm0
+    0x165ae3e | f3 0f 7f 44 24 30                  | movdqu xmmword ptr [rsp + 0x30], xmm0
+    0x165ae44 | 48 8b 51 08                        | mov rdx, qword ptr [rcx + 0x8]
+    0x165ae48 | 48 85 d2                           | test rdx, rdx
+    0x165ae4b | 74 25                              | je 0x165ae72
+    0x165ae4d | 8b 42 08                           | mov eax, dword ptr [rdx + 0x8]
+    0x165ae50 | 85 c0                              | test eax, eax
+    0x165ae52 | 74 1e                              | je 0x165ae72
+    0x165ae54 | 0f 1f 40 00                        | nop
+    0x165ae58 | 0f 1f 84 00 00 00 00 00            | nop
+    L_0x165ae60:
+    0x165ae60 | 8d 48 01                           | lea ecx, [rax + 0x1]
+    0x165ae63 | f0 0f b1 4a 08                     | lock cmpxchg dword ptr [rdx + 0x8], ecx
+    0x165ae68 | 0f 84 85 00 00 00                  | je 0x165aef3
+    0x165ae6e | 85 c0                              | test eax, eax
+    0x165ae70 | 75 ee                              | jne 0x165ae60
+    L_0x165ae72:
+    0x165ae72 | 48 8b 4c 24 30                     | mov rcx, qword ptr [rsp + 0x30]
+    0x165ae77 | 48 8b 5c 24 38                     | mov rbx, qword ptr [rsp + 0x38]
+    L_0x165ae7c:
+    0x165ae7c | 48 85 c9                           | test rcx, rcx
+    0x165ae7f | 0f 85 84 00 00 00                  | jne 0x165af09
+    0x165ae85 | 48 8b 05 b4 e1 9b 0c               | mov rax, qword ptr [rip + 0xc9be1b4] ; DFLogGetUsersPriceLevels
+    0x165ae8c | 3c 06                              | cmp al, 0x6
+    0x165ae8e | 0f 82 f4 00 00 00                  | jb 0x165af88
+    0x165ae94 | 48 c1 e8 08                        | shr rax, 0x8
+    0x165ae98 | 3c 02                              | cmp al, 0x2
+    0x165ae9a | 0f 82 e8 00 00 00                  | jb 0x165af88
+    0x165aea0 | 48 8d 05 c9 53 9d 08               | lea rax, [rip + 0x89d53c9] ; "[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseError failed. DataModel is null."
+    0x165aea7 | 48 89 44 24 50                     | mov qword ptr [rsp + 0x50], rax
+    0x165aeac | 48 c7 44 24 58 5e 00 00 00         | mov qword ptr [rsp + 0x58], 0x5e
+    0x165aeb5 | 48 89 4c 24 40                     | mov qword ptr [rsp + 0x40], rcx
+    0x165aeba | 48 8d 45 20                        | lea rax, [rbp + 0x20]
+    0x165aebe | 48 89 44 24 48                     | mov qword ptr [rsp + 0x48], rax
+    0x165aec3 | 0f 28 44 24 40                     | movaps xmm0, xmmword ptr [rsp + 0x40]
+    0x165aec8 | 66 0f 7f 45 90                     | movdqa xmmword ptr [rbp - 0x70], xmm0
+    0x165aecd | 0f 28 4c 24 50                     | movaps xmm1, xmmword ptr [rsp + 0x50]
+    0x165aed2 | 66 0f 7f 4d a0                     | movdqa xmmword ptr [rbp - 0x60], xmm1
+    0x165aed7 | 0f 10 05 62 e1 9b 0c               | movups xmm0, xmmword ptr [rip + 0xc9be162] ; DFLogGetUsersPriceLevels
+    0x165aede | 0f 29 45 b0                        | movaps xmmword ptr [rbp - 0x50], xmm0
+    0x165aee2 | 4c 8d 4d 90                        | lea r9, [rbp - 0x70]
+    0x165aee6 | 4c 8d 45 a0                        | lea r8, [rbp - 0x60]
+    0x165aeea | 48 8d 4d b0                        | lea rcx, [rbp - 0x50]
+    0x165aeee | e9 88 00 00 00                     | jmp 0x165af7b
+    L_0x165aef3:
+    0x165aef3 | 49 8b 0e                           | mov rcx, qword ptr [r14]
+    0x165aef6 | 48 89 4c 24 30                     | mov qword ptr [rsp + 0x30], rcx
+    0x165aefb | 49 8b 5e 08                        | mov rbx, qword ptr [r14 + 0x8]
+    0x165aeff | 48 89 5c 24 38                     | mov qword ptr [rsp + 0x38], rbx
+    0x165af04 | e9 73 ff ff ff                     | jmp 0x165ae7c
+    L_0x165af09:
+    0x165af09 | e8 52 71 28 03                     | call 0x48e2060
+    0x165af0e | 84 c0                              | test al, al
+    0x165af10 | 0f 85 dd 00 00 00                  | jne 0x165aff3
+    0x165af16 | 48 8b 05 23 e1 9b 0c               | mov rax, qword ptr [rip + 0xc9be123] ; DFLogGetUsersPriceLevels
+    0x165af1d | 3c 06                              | cmp al, 0x6
+    0x165af1f | 72 67                              | jb 0x165af88
+    0x165af21 | 48 c1 e8 08                        | shr rax, 0x8
+    0x165af25 | 3c 02                              | cmp al, 0x2
+    0x165af27 | 72 5f                              | jb 0x165af88
+    0x165af29 | 48 8d 05 a0 53 9d 08               | lea rax, [rip + 0x89d53a0] ; "[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseError failed. No write lock."
+    0x165af30 | 48 89 44 24 70                     | mov qword ptr [rsp + 0x70], rax
+    0x165af35 | 48 c7 44 24 78 5a 00 00 00         | mov qword ptr [rsp + 0x78], 0x5a
+    0x165af3e | 48 c7 44 24 60 00 00 00 00         | mov qword ptr [rsp + 0x60], 0x0
+    0x165af47 | 48 8d 45 30                        | lea rax, [rbp + 0x30]
+    0x165af4b | 48 89 44 24 68                     | mov qword ptr [rsp + 0x68], rax
+    0x165af50 | 0f 28 44 24 60                     | movaps xmm0, xmmword ptr [rsp + 0x60]
+    0x165af55 | 66 0f 7f 45 c0                     | movdqa xmmword ptr [rbp - 0x40], xmm0
+    0x165af5a | 0f 28 4c 24 70                     | movaps xmm1, xmmword ptr [rsp + 0x70]
+    0x165af5f | 66 0f 7f 4d d0                     | movdqa xmmword ptr [rbp - 0x30], xmm1
+    0x165af64 | 0f 10 05 d5 e0 9b 0c               | movups xmm0, xmmword ptr [rip + 0xc9be0d5] ; DFLogGetUsersPriceLevels
+    0x165af6b | 0f 29 45 e0                        | movaps xmmword ptr [rbp - 0x20], xmm0
+    0x165af6f | 4c 8d 4d c0                        | lea r9, [rbp - 0x40]
+    0x165af73 | 4c 8d 45 d0                        | lea r8, [rbp - 0x30]
+    0x165af77 | 48 8d 4d e0                        | lea rcx, [rbp - 0x20]
+    L_0x165af7b:
+    0x165af7b | c6 44 24 20 01                     | mov byte ptr [rsp + 0x20], 0x1
+    0x165af80 | b2 02                              | mov dl, 0x2
+    0x165af82 | e8 99 38 c6 02                     | call 0x42be820
+    0x165af87 | 90                                 | nop
+    L_0x165af88:
+    0x165af88 | 48 85 db                           | test rbx, rbx
+    0x165af8b | bf ff ff ff ff                     | mov edi, 0xffffffff
+    0x165af90 | 74 31                              | je 0x165afc3
+    0x165af92 | 8b c7                              | mov eax, edi
+    0x165af94 | f0 0f c1 43 08                     | lock xadd dword ptr [rbx + 0x8], eax
+    0x165af99 | 83 f8 01                           | cmp eax, 0x1
+    0x165af9c | 75 25                              | jne 0x165afc3
+    0x165af9e | 48 8b 5c 24 38                     | mov rbx, qword ptr [rsp + 0x38]
+    0x165afa3 | 48 8b 03                           | mov rax, qword ptr [rbx]
+    0x165afa6 | 48 8b cb                           | mov rcx, rbx
+    0x165afa9 | ff 10                              | call qword ptr [rax]
+    0x165afab | 8b c7                              | mov eax, edi
+    0x165afad | f0 0f c1 43 0c                     | lock xadd dword ptr [rbx + 0xc], eax
+    0x165afb2 | 83 f8 01                           | cmp eax, 0x1
+    0x165afb5 | 75 0c                              | jne 0x165afc3
+    0x165afb7 | 48 8b 4c 24 38                     | mov rcx, qword ptr [rsp + 0x38]
+    0x165afbc | 48 8b 01                           | mov rax, qword ptr [rcx]
+    0x165afbf | ff 50 08                           | call qword ptr [rax + 0x8]
+    0x165afc2 | 90                                 | nop
+    L_0x165afc3:
+    0x165afc3 | 49 8b 4e 08                        | mov rcx, qword ptr [r14 + 0x8]
+    0x165afc7 | 48 85 c9                           | test rcx, rcx
+    0x165afca | 74 11                              | je 0x165afdd
+    0x165afcc | f0 0f c1 79 0c                     | lock xadd dword ptr [rcx + 0xc], edi
+    0x165afd1 | 83 ff 01                           | cmp edi, 0x1
+    0x165afd4 | 75 07                              | jne 0x165afdd
+    0x165afd6 | 48 8b 01                           | mov rax, qword ptr [rcx]
+    0x165afd9 | ff 50 08                           | call qword ptr [rax + 0x8]
+    0x165afdc | 90                                 | nop
+    L_0x165afdd:
+    0x165afdd | 49 8b cc                           | mov rcx, r12
+    0x165afe0 | e8 bb 3c 1c ff                     | call 0x81eca0
+    0x165afe5 | 90                                 | nop
+    0x165afe6 | 48 8b ce                           | mov rcx, rsi
+    0x165afe9 | e8 92 76 1b ff                     | call 0x812680 ; std::string::~basic_string
+    0x165afee | e9 d6 00 00 00                     | jmp 0x165b0c9
+    L_0x165aff3:
+    0x165aff3 | 0f 10 06                           | movups xmm0, xmmword ptr [rsi]
+    0x165aff6 | 0f 11 45 f0                        | movups xmmword ptr [rbp - 0x10], xmm0
+    0x165affa | 0f 10 4e 10                        | movups xmm1, xmmword ptr [rsi + 0x10]
+    0x165affe | 0f 11 4d 00                        | movups xmmword ptr [rbp], xmm1
+    0x165b002 | 48 c7 46 10 00 00 00 00            | mov qword ptr [rsi + 0x10], 0x0
+    0x165b00a | 48 c7 46 18 0f 00 00 00            | mov qword ptr [rsi + 0x18], 0xf
+    0x165b012 | c6 06 00                           | mov byte ptr [rsi], 0x0
+    0x165b015 | 48 8d 55 f0                        | lea rdx, [rbp - 0x10]
+    0x165b019 | 49 8b cc                           | mov rcx, r12
+    0x165b01c | e8 0f 8d 1c ff                     | call 0x823d30
+    0x165b021 | 90                                 | nop
+    0x165b022 | bf ff ff ff ff                     | mov edi, 0xffffffff
+    0x165b027 | 48 85 db                           | test rbx, rbx
+    0x165b02a | 74 31                              | je 0x165b05d
+    0x165b02c | 8b c7                              | mov eax, edi
+    0x165b02e | f0 0f c1 43 08                     | lock xadd dword ptr [rbx + 0x8], eax
+    0x165b033 | 83 f8 01                           | cmp eax, 0x1
+    0x165b036 | 75 25                              | jne 0x165b05d
+    0x165b038 | 48 8b 5c 24 38                     | mov rbx, qword ptr [rsp + 0x38]
+    0x165b03d | 48 8b 03                           | mov rax, qword ptr [rbx]
+    0x165b040 | 48 8b cb                           | mov rcx, rbx
+    0x165b043 | ff 10                              | call qword ptr [rax]
+    0x165b045 | 8b c7                              | mov eax, edi
+    0x165b047 | f0 0f c1 43 0c                     | lock xadd dword ptr [rbx + 0xc], eax
+    0x165b04c | 83 f8 01                           | cmp eax, 0x1
+    0x165b04f | 75 0c                              | jne 0x165b05d
+    0x165b051 | 48 8b 4c 24 38                     | mov rcx, qword ptr [rsp + 0x38]
+    0x165b056 | 48 8b 01                           | mov rax, qword ptr [rcx]
+    0x165b059 | ff 50 08                           | call qword ptr [rax + 0x8]
+    0x165b05c | 90                                 | nop
+    L_0x165b05d:
+    0x165b05d | 49 8b 4e 08                        | mov rcx, qword ptr [r14 + 0x8]
+    0x165b061 | 48 85 c9                           | test rcx, rcx
+    0x165b064 | 74 11                              | je 0x165b077
+    0x165b066 | f0 0f c1 79 0c                     | lock xadd dword ptr [rcx + 0xc], edi
+    0x165b06b | 83 ff 01                           | cmp edi, 0x1
+    0x165b06e | 75 07                              | jne 0x165b077
+    0x165b070 | 48 8b 01                           | mov rax, qword ptr [rcx]
+    0x165b073 | ff 50 08                           | call qword ptr [rax + 0x8]
+    0x165b076 | 90                                 | nop
+    L_0x165b077:
+    0x165b077 | 49 8b cc                           | mov rcx, r12
+    0x165b07a | e8 21 3c 1c ff                     | call 0x81eca0
+    0x165b07f | 90                                 | nop
+    0x165b080 | 48 8b 56 18                        | mov rdx, qword ptr [rsi + 0x18]
+    0x165b084 | 48 83 fa 10                        | cmp rdx, 0x10
+    0x165b088 | 72 2c                              | jb 0x165b0b6
+    0x165b08a | 48 ff c2                           | inc rdx
+    0x165b08d | 48 8b 0e                           | mov rcx, qword ptr [rsi]
+    0x165b090 | 48 81 fa 00 10 00 00               | cmp rdx, 0x1000
+    0x165b097 | 72 18                              | jb 0x165b0b1
+    0x165b099 | 48 83 c2 27                        | add rdx, 0x27
+    0x165b09d | 4c 8b 41 f8                        | mov r8, qword ptr [rcx - 0x8]
+    0x165b0a1 | 49 2b c8                           | sub rcx, r8
+    0x165b0a4 | 48 8d 41 f8                        | lea rax, [rcx - 0x8]
+    0x165b0a8 | 48 83 f8 1f                        | cmp rax, 0x1f
+    0x165b0ac | 77 3e                              | ja 0x165b0ec
+    0x165b0ae | 49 8b c8                           | mov rcx, r8
+    L_0x165b0b1:
+    0x165b0b1 | e8 ea 94 c5 02                     | call 0x42b45a0
+    L_0x165b0b6:
+    0x165b0b6 | 48 c7 46 10 00 00 00 00            | mov qword ptr [rsi + 0x10], 0x0
+    0x165b0be | 48 c7 46 18 0f 00 00 00            | mov qword ptr [rsi + 0x18], 0xf
+    0x165b0c6 | c6 06 00                           | mov byte ptr [rsi], 0x0
+    L_0x165b0c9:
+    0x165b0c9 | 48 8b 4d 40                        | mov rcx, qword ptr [rbp + 0x40]
+    0x165b0cd | 48 33 cc                           | xor rcx, rsp
+    0x165b0d0 | e8 cb a0 4c 07                     | call 0x8b251a0 ; __security_check_cookie
+    0x165b0d5 | 48 8b 9c 24 98 01 00 00            | mov rbx, qword ptr [rsp + 0x198]
+    0x165b0dd | 48 81 c4 50 01 00 00               | add rsp, 0x150
+    0x165b0e4 | 41 5e                              | pop r14
+    0x165b0e6 | 41 5c                              | pop r12
+    0x165b0e8 | 5f                                 | pop rdi
+    0x165b0e9 | 5e                                 | pop rsi
+    0x165b0ea | 5d                                 | pop rbp
+    0x165b0eb | c3                                 | ret
+    L_0x165b0ec:
+    0x165b0ec | ff 15 c6 03 76 08                  | call qword ptr [rip + 0x87603c6] ; api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn (0x9dbb4b8)
+  
+  === [Decompilacao C++ do XREF Runtime #3: 0x165b100..0x165b458 (insn @0x165b186: mov/math reg, [flag])] ===
     // FFlag: DFLogGetUsersPriceLevels(6)
     struct RBX::GetUsers {
       /* +0x0 */ uint64_t u64_0;
@@ -2115,61 +2607,256 @@ Operação  : 0x1659ddd: mov/math reg, [flag] ; fn=0x1659330..0x165a334
       void* local_0x38 = 0;
       void* v1;
       void* v2;
+      int32_t atomic_21;
+      int32_t atomic_24;
+      int32_t atomic_11;
+      int32_t atomic_9;
+      uint64_t local_0x108;
+      uint64_t local_0x100;
+      uint64_t local_0xf8;
+      uint64_t local_0xf0;
+      uint64_t local_0x88;
+      uint64_t local_0x90;
+      uint64_t local_0x80;
+      uint64_t local_0x98;
+      uint64_t local_0xe8;
+      uint64_t local_0xe0;
+      int64_t ret_0x48e2060_1;
+      uint64_t local_0x140;
+      uint64_t local_0xdc;
+      uint64_t local_0x104;
+      uint64_t local_0xd8;
+      uint64_t local_0xd4;
+      uint64_t local_0x10c;
+      int32_t atomic_13;
+      uint64_t local_0xd0;
+      int32_t atomic_17;
+      uint64_t local_0xc8;
+      uint64_t local_0xc0;
+      uint64_t local_0xb8;
+      uint64_t local_0xb0;
+      uint64_t local_0x130;
+      uint64_t local_0x68;
+      void* prev_ptr_8;
+      uint64_t local_0x70;
+      uint64_t local_0x60;
+      int32_t atomic_19;
+      uint64_t local_0x78;
+      void* v3;
+      int32_t atomic_26;
+      auto v4 = (uint8_t*)&DFLogGetUsersPriceLevels + 0x4;
+      auto v5 = (uint8_t*)&DFLogGetUsersPriceLevels + 0x8;
+      auto v6 = (uint8_t*)&DFLogGetUsersPriceLevels + 0xc;
+      auto v7 = (uint64_t)DFLogGetUsersPriceLevels >> 8;
     
-      if (this->ptr_8 != 0) {
+      if (this->ptr_8) {
         int32_t i_eax = this->ptr_8->u64_8;
     
         if (this->ptr_8->u64_8 != 0) {
-          do { // L_0x165b161
+          do {
             if (atomic_cas(&this->ptr_8->u64_8, i_eax, i_eax + 1)) {
               local_0x30 = this->u64_0;
               local_0x38 = this->ptr_8;
               v1 = this->u64_0;
               v2 = this->ptr_8;
-              break;
-            }
-          } while (i_eax != 0); // loop -> L_0x165b161
+              v3 = v2;
     
-          L_0x165b173:
-          v1 = local_0x30;
-          v2 = local_0x38;
-        } else {
-          v1 = local_0x30;
-          v2 = local_0x38;
+              if (!v1) {
+                if ((uint8_t)DFLogGetUsersPriceLevels >= 6 && (uint8_t)v7 >= 2) {
+                  FLog::Log("[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseSuccess failed. DataModel is null.");
+                  local_0x78 = 96;
+                  local_0x60 = 0;
+                  local_0x70 = "[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseSuccess failed. DataModel is null.";
+                  local_0x68 = &local_0x130;
+                  local_0xb0 = 0;
+                  local_0xb8 = &local_0x130;
+                  local_0xc0 = "[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseSuccess failed. DataModel is null.";
+                  local_0xc8 = 96;
+                  local_0xd0 = DFLogGetUsersPriceLevels;
+                  local_0xd4 = *(uint32_t*)v4;
+                  local_0xd8 = *(uint32_t*)v5;
+                  local_0xdc = *(uint32_t*)v6;
+                }
+              } else {
+                ret_0x48e2060_1 = call_0x48e2060(v1);
+    
+                if ((uint8_t)ret_0x48e2060_1 == 0) {
+                  if ((uint8_t)DFLogGetUsersPriceLevels >= 6 && (uint8_t)v7 >= 2) {
+                    FLog::Log("[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseSuccess failed. No write lock.");
+                    local_0xe0 = 0;
+                    local_0xe8 = &local_0x140;
+                    local_0x98 = 92;
+                    local_0x80 = 0;
+                    local_0x90 = "[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseSuccess failed. No write lock.";
+                    local_0x88 = &local_0x140;
+                    local_0xf0 = "[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseSuccess failed. No write lock.";
+                    local_0xf8 = 92;
+                    local_0x100 = DFLogGetUsersPriceLevels;
+                    local_0x104 = *(uint32_t*)v4;
+                    local_0x108 = *(uint32_t*)v5;
+                    local_0x10c = *(uint32_t*)v6;
+                  }
+    
+                  if (v2) {
+                    atomic_9 = atomic_fetch_sub(&v2->s32_8, 1);
+    
+                    if (atomic_9 == 1) {
+                    local_0x38->vfunc_0x0(local_0x38);
+                    atomic_11 = atomic_fetch_sub(&local_0x38->s32_c, 1);
+    
+                    if (atomic_11 == 1) {
+                    local_0x38->vfunc_0x8();
+                    }
+                    }
+                  }
+    
+                  auto* f_8 = this->ptr_8;
+    
+                  if (f_8) {
+                    atomic_13 = atomic_fetch_sub(&f_8->s32_c, 1);
+    
+                    if (atomic_13 == 1) {
+                    this->ptr_8->vfunc_0x8();
+                    }
+                  }
+    
+                  call_0x81eca0(param_2);
+                  call_0x8174f0(param_3);
+                  return;
+                }
+    
+                L_0x165b2f8:
+                uint64_t local_0x40 = param_3->u64_0;
+                void* local_0x48 = param_3->ptr_8;
+                param_3->u64_0 = 0;
+                param_3->ptr_8 = 0;
+    
+                if ((param_2->u64_18 & 0xfffffffffffffff8ULL) != 0) {
+                  void* v8 = param_2;
+    
+                  if (((param_2->u64_18 >> 1) & 1) == 0) {
+                    v8 = param_2->u64_0;
+                  }
+    
+                  auto local_0x50 = &local_0x40;
+                  (*(param_2->u64_18 & 0xfffffffffffffff8ULL)->u64_0)(v8, &local_0x40);
+    
+                  if (local_0x48) {
+                    int32_t atomic_5 = atomic_fetch_sub(&local_0x48->s32_8, 1);
+    
+                    if (atomic_5 == 1) {
+                    local_0x48->vfunc_0x0(local_0x48);
+                    int32_t atomic_7 = atomic_fetch_sub(&local_0x48->s32_c, 1);
+    
+                    if (atomic_7 == 1) {
+                    local_0x48->vfunc_0x8(local_0x48);
+                    }
+                    }
+    
+                    v3 = local_0x38;
+                  }
+                } else {
+                  auto local_0x128 = param_2;
+                  uint64_t local_0x110;
+                  call_0x817300(&local_0x110);
+                  VCRUNTIME140!_CxxThrowException(&local_0x110, &sym_0xdfb3f18);
+                  return; // noreturn
+                }
+              }
+    
+              if (v3) {
+                atomic_17 = atomic_fetch_sub(&v3->s32_8, 1);
+    
+                if (atomic_17 == 1) {
+                  local_0x38->vfunc_0x0(local_0x38);
+                  atomic_19 = atomic_fetch_sub(&local_0x38->s32_c, 1);
+    
+                  if (atomic_19 == 1) {
+                    local_0x38->vfunc_0x8();
+                  }
+                }
+              }
+    
+              auto* f_8_2 = this->ptr_8;
+    
+              if (f_8_2) {
+                atomic_21 = atomic_fetch_sub(&f_8_2->s32_c, 1);
+    
+                if (atomic_21 == 1) {
+                  this->ptr_8->vfunc_0x8();
+                }
+              }
+    
+              call_0x81eca0(param_2);
+    
+              if (param_3->ptr_8) {
+                atomic_24 = atomic_fetch_sub(&param_3->ptr_8->s32_8, 1);
+    
+                if (atomic_24 == 1) {
+                  prev_ptr_8 = param_3->ptr_8;
+                  prev_ptr_8->vfunc_0x0(prev_ptr_8);
+                  atomic_26 = atomic_fetch_sub(&prev_ptr_8->s32_c, 1);
+    
+                  if (atomic_26 == 1) {
+                    prev_ptr_8->vfunc_0x8(prev_ptr_8);
+                  }
+    
+                  return;
+                }
+              }
+    
+              return;
+            }
+          } while (i_eax != 0);
         }
-      } else {
-        goto L_0x165b173;
       }
     
-      void* v3 = v2;
-      uint64_t local_0x20;
+      v1 = local_0x30;
+      v2 = local_0x38;
+      v3 = v2;
     
-      if (v1 == 0) {
-        if ((uint8_t)DFLogGetUsersPriceLevels >= 6 && (uint8_t)((uint64_t)DFLogGetUsersPriceLevels >> 8) >= 2) {
-          int64_t local_0x60 = 0;
-          uint64_t local_0x130;
-          void* local_0x68 = &local_0x130;
-          local_0x20 = 1;
+      if (!v1) {
+        if ((uint8_t)DFLogGetUsersPriceLevels >= 6 && (uint8_t)v7 >= 2) {
           FLog::Log("[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseSuccess failed. DataModel is null.");
+          local_0x78 = 96;
+          local_0x60 = 0;
+          local_0x70 = "[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseSuccess failed. DataModel is null.";
+          local_0x68 = &local_0x130;
+          local_0xb0 = 0;
+          local_0xb8 = &local_0x130;
+          local_0xc0 = "[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseSuccess failed. DataModel is null.";
+          local_0xc8 = 96;
+          local_0xd0 = DFLogGetUsersPriceLevels;
+          local_0xd4 = *(uint32_t*)v4;
+          local_0xd8 = *(uint32_t*)v5;
+          local_0xdc = *(uint32_t*)v6;
         }
       } else {
-        bool ret_0x48e2060_1 = call_0x48e2060(v1);
+        ret_0x48e2060_1 = call_0x48e2060(v1);
     
-        if (!ret_0x48e2060_1) {
-          if ((uint8_t)DFLogGetUsersPriceLevels >= 6 && (uint8_t)((uint64_t)DFLogGetUsersPriceLevels >> 8) >= 2) {
-            int64_t local_0x80 = 0;
-            uint64_t local_0x140;
-            void* local_0x88 = &local_0x140;
-            local_0x20 = 1;
+        if ((uint8_t)ret_0x48e2060_1 == 0) {
+          if ((uint8_t)DFLogGetUsersPriceLevels >= 6 && (uint8_t)v7 >= 2) {
             FLog::Log("[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseSuccess failed. No write lock.");
+            local_0xe0 = 0;
+            local_0xe8 = &local_0x140;
+            local_0x98 = 92;
+            local_0x80 = 0;
+            local_0x90 = "[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseSuccess failed. No write lock.";
+            local_0x88 = &local_0x140;
+            local_0xf0 = "[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseSuccess failed. No write lock.";
+            local_0xf8 = 92;
+            local_0x100 = DFLogGetUsersPriceLevels;
+            local_0x104 = *(uint32_t*)v4;
+            local_0x108 = *(uint32_t*)v5;
+            local_0x10c = *(uint32_t*)v6;
           }
     
-          if (v2 != 0) {
-            int32_t atomic_9 = atomic_fetch_sub(&v2->u64_8, 1);
+          if (v2) {
+            atomic_9 = atomic_fetch_sub(&v2->s32_8, 1);
     
             if (atomic_9 == 1) {
               local_0x38->vfunc_0x0(local_0x38);
-              int32_t atomic_11 = atomic_fetch_sub(&local_0x38->s32_c, 1);
+              atomic_11 = atomic_fetch_sub(&local_0x38->s32_c, 1);
     
               if (atomic_11 == 1) {
                 local_0x38->vfunc_0x8();
@@ -2177,10 +2864,10 @@ Operação  : 0x1659ddd: mov/math reg, [flag] ; fn=0x1659330..0x165a334
             }
           }
     
-          auto* f_8 = this->ptr_8;
+          auto* f_8_3 = this->ptr_8;
     
-          if (f_8 != 0) {
-            int32_t atomic_13 = atomic_fetch_sub(&f_8->s32_c, 1);
+          if (f_8_3) {
+            atomic_13 = atomic_fetch_sub(&f_8_3->s32_c, 1);
     
             if (atomic_13 == 1) {
               this->ptr_8->vfunc_0x8();
@@ -2188,54 +2875,19 @@ Operação  : 0x1659ddd: mov/math reg, [flag] ; fn=0x1659330..0x165a334
           }
     
           call_0x81eca0(param_2);
-          std::shared_ptr::_Decref(param_3);
+          call_0x8174f0(param_3);
           return;
         }
     
-        uint64_t local_0x40 = param_3->u64_0;
-        void* local_0x48 = param_3->ptr_8;
-        param_3->u64_0 = 0;
-        param_3->ptr_8 = 0;
-    
-        if ((param_2->u64_18 & 0xfffffffffffffffcULL & 0xfffffffffffffff8ULL) != 0) {
-          void* v4 = param_2;
-    
-          if (((int8_t)(uint8_t)param_2->u64_18 >> 1 & 0x1) == 0) {
-            v4 = param_2->u64_0;
-          }
-    
-          auto local_0x50 = &local_0x40;
-          (*(param_2->u64_18 & 0xfffffffffffffff8ULL)->u64_0)(v4, &local_0x40);
-    
-          if (local_0x48 != 0) {
-            int32_t atomic_5 = atomic_fetch_sub(&local_0x48->u64_8, 1);
-    
-            if (atomic_5 == 1) {
-              local_0x48->vfunc_0x0(local_0x48);
-              int32_t atomic_7 = atomic_fetch_sub(&local_0x48->s32_c, 1);
-    
-              if (atomic_7 == 1) {
-                local_0x48->vfunc_0x8(local_0x48);
-              }
-            }
-    
-            v3 = local_0x38;
-          }
-        } else {
-          auto local_0x128 = param_2;
-          uint64_t local_0x110;
-          call_0x817300(&local_0x110);
-          VCRUNTIME140!_CxxThrowException(&local_0x110, &sym_0xdfb3f18);
-          return; // noreturn
-        }
+        goto L_0x165b2f8;
       }
     
-      if (v3 != 0) {
-        int32_t atomic_17 = atomic_fetch_sub(&v3->u64_8, 1);
+      if (v3) {
+        atomic_17 = atomic_fetch_sub(&v3->s32_8, 1);
     
         if (atomic_17 == 1) {
           local_0x38->vfunc_0x0(local_0x38);
-          int32_t atomic_19 = atomic_fetch_sub(&local_0x38->s32_c, 1);
+          atomic_19 = atomic_fetch_sub(&local_0x38->s32_c, 1);
     
           if (atomic_19 == 1) {
             local_0x38->vfunc_0x8();
@@ -2243,10 +2895,10 @@ Operação  : 0x1659ddd: mov/math reg, [flag] ; fn=0x1659330..0x165a334
         }
       }
     
-      auto* f_8_2 = this->ptr_8;
+      auto* f_8_4 = this->ptr_8;
     
-      if (f_8_2 != 0) {
-        int32_t atomic_21 = atomic_fetch_sub(&f_8_2->s32_c, 1);
+      if (f_8_4) {
+        atomic_21 = atomic_fetch_sub(&f_8_4->s32_c, 1);
     
         if (atomic_21 == 1) {
           this->ptr_8->vfunc_0x8();
@@ -2255,25 +2907,22 @@ Operação  : 0x1659ddd: mov/math reg, [flag] ; fn=0x1659330..0x165a334
     
       call_0x81eca0(param_2);
     
-      if (param_3->ptr_8 != 0) {
-        int32_t atomic_24 = atomic_fetch_sub(&param_3->ptr_8->u64_8, 1);
+      if (!param_3->ptr_8) return;
+      atomic_24 = atomic_fetch_sub(&param_3->ptr_8->s32_8, 1);
     
-        if (atomic_24 == 1) {
-          void* prev_ptr_8 = param_3->ptr_8;
-          param_3->ptr_8->vfunc_0x0(prev_ptr_8);
-          int32_t atomic_26 = atomic_fetch_sub(&param_3->ptr_8->s32_c, 1);
+      if (atomic_24 != 1) return;
+      prev_ptr_8 = param_3->ptr_8;
+      prev_ptr_8->vfunc_0x0(prev_ptr_8);
+      atomic_26 = atomic_fetch_sub(&prev_ptr_8->s32_c, 1);
     
-          if (atomic_26 == 1) {
-            param_3->ptr_8->vfunc_0x8(prev_ptr_8);
-            return;
-          }
-    
-          return;
-        }
+      if (atomic_26 == 1) {
+        prev_ptr_8->vfunc_0x8(prev_ptr_8);
       }
+    
+      return;
     }
   
-  === [Instrucoes x86-64 do XREF Runtime #2 (0x165b100..0x165b458)] ===
+  === [Instrucoes x86-64 do XREF Runtime #3 (0x165b100..0x165b458)] ===
     0x165b100 | 4c 89 44 24 18                     | mov qword ptr [rsp + 0x18], r8
     0x165b105 | 48 89 54 24 10                     | mov qword ptr [rsp + 0x10], rdx
     0x165b10a | 48 89 4c 24 08                     | mov qword ptr [rsp + 0x8], rcx
@@ -2415,7 +3064,7 @@ Operação  : 0x1659ddd: mov/math reg, [flag] ; fn=0x1659330..0x165a334
     0x165b2e5 | e8 b6 39 1c ff                     | call 0x81eca0
     0x165b2ea | 90                                 | nop
     0x165b2eb | 49 8b cc                           | mov rcx, r12
-    0x165b2ee | e8 fd c1 1b ff                     | call 0x8174f0 ; std::shared_ptr::_Decref
+    0x165b2ee | e8 fd c1 1b ff                     | call 0x8174f0
     0x165b2f3 | e9 29 01 00 00                     | jmp 0x165b421
     L_0x165b2f8:
     0x165b2f8 | 49 8b 04 24                        | mov rax, qword ptr [r12]
@@ -2534,400 +3183,6 @@ Operação  : 0x1659ddd: mov/math reg, [flag] ; fn=0x1659330..0x165a334
     0x165b448 | 48 8d 15 c9 8a 95 0c               | lea rdx, [rip + 0xc958ac9] ; [0xdfb3f18]
     0x165b44f | 48 8d 4d 10                        | lea rcx, [rbp + 0x10]
     0x165b453 | e8 c0 b6 4c 07                     | call 0x8b26b18 ; VCRUNTIME140!_CxxThrowException
-  
-  === [Decompilacao C++ do XREF Runtime #3: 0x165ae00..0x165b0f2 (insn @0x165ae85: mov/math reg, [flag])] ===
-    // FFlag: DFLogGetUsersPriceLevels(6)
-    struct RBX::GetUsers {
-      /* +0x0 */ uint64_t u64_0;
-      /* +0x8 */ void*   ptr_8;
-    };
-    
-    void RBX::GetUsers::func_0x165ae00(RBX::GetUsers* this, int64_t param_2, void* param_3) {
-      uint64_t local_0x30 = 0;
-      void* local_0x38 = 0;
-      void* v1;
-      void* v2;
-    
-      if (this->ptr_8 != 0 && this->ptr_8->u64_8 != 0) {
-        int32_t i_eax = this->ptr_8->u64_8;
-        do { // L_0x165ae60
-          if (atomic_cas(&this->ptr_8->u64_8, i_eax, i_eax + 1)) {
-            local_0x30 = this->u64_0;
-            local_0x38 = this->ptr_8;
-            v1 = this->u64_0;
-            v2 = this->ptr_8;
-            break;
-          }
-        } while (i_eax != 0); // loop -> L_0x165ae60
-    
-        v1 = local_0x30;
-        v2 = local_0x38;
-      } else {
-        v1 = local_0x30;
-        v2 = local_0x38;
-      }
-    
-      void* v3;
-      void* v4;
-      void* v5;
-      int32_t atomic_17;
-      int32_t atomic_15;
-      int32_t atomic_13;
-    
-      if (v1 == 0) {
-        if ((uint8_t)DFLogGetUsersPriceLevels >= 6 && (uint8_t)((uint64_t)DFLogGetUsersPriceLevels >> 8) >= 2) {
-          void* local_0x40 = v1;
-          uint64_t local_0x120;
-          void* local_0x48 = &local_0x120;
-          uint64_t local_0xb0;
-          v3 = &local_0xb0;
-          uint64_t local_0xa0;
-          v4 = &local_0xa0;
-          uint64_t local_0x90;
-          v5 = &local_0x90;
-          local_0x90 = local_0x40;
-          uint64_t local_0x98 = local_0x48;
-          uint64_t local_0x58 = 94;
-          uint64_t local_0x50 = "[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseError failed. DataModel is null.";
-          local_0xa0 = "[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseError failed. DataModel is null.";
-          uint64_t local_0xa8 = 94;
-          local_0xb0 = DFLogGetUsersPriceLevels;
-          uint64_t local_0xb4 = *(uint32_t*)((uint8_t*)&DFLogGetUsersPriceLevels + 0x4);
-          uint64_t local_0xb8 = *(uint32_t*)((uint8_t*)&DFLogGetUsersPriceLevels + 0x8);
-          uint64_t local_0xbc = *(uint32_t*)((uint8_t*)&DFLogGetUsersPriceLevels + 0xc);
-          call_0x42be820(v3, 2, v4, v5, 1);
-        }
-    
-        if (v2 != 0) {
-          atomic_13 = atomic_fetch_sub(&v2->u64_8, 1);
-    
-          if (atomic_13 == 1) {
-            local_0x38->vfunc_0x0(local_0x38);
-            atomic_15 = atomic_fetch_sub(&local_0x38->s32_c, 1);
-    
-            if (atomic_15 == 1) {
-              local_0x38->vfunc_0x8();
-            }
-          }
-        }
-    
-        auto* f_8 = this->ptr_8;
-    
-        if (f_8 != 0) {
-          atomic_17 = atomic_fetch_sub(&f_8->s32_c, 1);
-    
-          if (atomic_17 == 1) {
-            this->ptr_8->vfunc_0x8();
-          }
-        }
-    
-        call_0x81eca0(param_2);
-        call_0x812680(param_3);
-        return;
-      }
-    
-      bool ret_0x48e2060_1 = call_0x48e2060(v1);
-    
-      if (!ret_0x48e2060_1) {
-        if ((uint8_t)DFLogGetUsersPriceLevels >= 6 && (uint8_t)((uint64_t)DFLogGetUsersPriceLevels >> 8) >= 2) {
-          int64_t local_0x60 = 0;
-          int32_t local_0x64 = 0;
-          uint64_t local_0x130;
-          void* local_0x68 = &local_0x130;
-          uint64_t local_0xe0;
-          v3 = &local_0xe0;
-          uint64_t local_0xd0;
-          v4 = &local_0xd0;
-          uint64_t local_0xc0;
-          v5 = &local_0xc0;
-          call_0x42be820(v3, 2, v4, v5, 1);
-        }
-    
-        if (v2 != 0) {
-          atomic_13 = atomic_fetch_sub(&v2->u64_8, 1);
-    
-          if (atomic_13 == 1) {
-            local_0x38->vfunc_0x0(local_0x38);
-            atomic_15 = atomic_fetch_sub(&local_0x38->s32_c, 1);
-    
-            if (atomic_15 == 1) {
-              local_0x38->vfunc_0x8();
-            }
-          }
-        }
-    
-        auto* f_8_2 = this->ptr_8;
-    
-        if (f_8_2 != 0) {
-          atomic_17 = atomic_fetch_sub(&f_8_2->s32_c, 1);
-    
-          if (atomic_17 == 1) {
-            this->ptr_8->vfunc_0x8();
-          }
-        }
-    
-        call_0x81eca0(param_2);
-        call_0x812680(param_3);
-        return;
-      }
-    
-      void* prev_10 = param_3->u64_10;
-      param_3->u64_10 = 0;
-      void* prev_18 = param_3->u64_18;
-      param_3->u64_18 = 15;
-      void* prev_u64_0 = param_3->u8_0;
-      param_3->u8_0 = 0;
-      auto local_0xf0 = prev_u64_0;
-      auto local_0xf8 = param_3->u64_8;
-      auto local_0x100 = prev_10;
-      auto local_0x108 = prev_18;
-      auto local_0x110 = param_2;
-      auto local_0x118 = param_3;
-      call_0x823d30(param_2, &local_0xf0);
-    
-      if (v2 != 0) {
-        int32_t atomic_3 = atomic_fetch_sub(&v2->u64_8, 1);
-    
-        if (atomic_3 == 1) {
-          local_0x38->vfunc_0x0(local_0x38);
-          int32_t atomic_5 = atomic_fetch_sub(&local_0x38->s32_c, 1);
-    
-          if (atomic_5 == 1) {
-            local_0x38->vfunc_0x8();
-          }
-        }
-      }
-    
-      auto* f_8_3 = this->ptr_8;
-    
-      if (f_8_3 != 0) {
-        int32_t atomic_7 = atomic_fetch_sub(&f_8_3->s32_c, 1);
-    
-        if (atomic_7 == 1) {
-          this->ptr_8->vfunc_0x8();
-        }
-      }
-    
-      call_0x81eca0(param_2);
-      param_3->~basic_string();
-      param_3->u64_18 = 15;
-      param_3->u8_0 = 0;
-    }
-  
-  === [Instrucoes x86-64 do XREF Runtime #3 (0x165ae00..0x165b0f2)] ===
-    0x165ae00 | 48 89 5c 24 20                     | mov qword ptr [rsp + 0x20], rbx
-    0x165ae05 | 55                                 | push rbp
-    0x165ae06 | 56                                 | push rsi
-    0x165ae07 | 57                                 | push rdi
-    0x165ae08 | 41 54                              | push r12
-    0x165ae0a | 41 56                              | push r14
-    0x165ae0c | 48 8d 6c 24 b0                     | lea rbp, [rsp - 0x50]
-    0x165ae11 | 48 81 ec 50 01 00 00               | sub rsp, 0x150
-    0x165ae18 | 48 8b 05 d9 54 aa 0c               | mov rax, qword ptr [rip + 0xcaa54d9] ; __security_cookie (0xe1002f8)
-    0x165ae1f | 48 33 c4                           | xor rax, rsp
-    0x165ae22 | 48 89 45 40                        | mov qword ptr [rbp + 0x40], rax
-    0x165ae26 | 49 8b f0                           | mov rsi, r8
-    0x165ae29 | 4c 8b e2                           | mov r12, rdx
-    0x165ae2c | 4c 8b f1                           | mov r14, rcx
-    0x165ae2f | 48 89 4d 80                        | mov qword ptr [rbp - 0x80], rcx
-    0x165ae33 | 48 89 55 10                        | mov qword ptr [rbp + 0x10], rdx
-    0x165ae37 | 4c 89 45 18                        | mov qword ptr [rbp + 0x18], r8
-    0x165ae3b | 0f 57 c0                           | xorps xmm0, xmm0
-    0x165ae3e | f3 0f 7f 44 24 30                  | movdqu xmmword ptr [rsp + 0x30], xmm0
-    0x165ae44 | 48 8b 51 08                        | mov rdx, qword ptr [rcx + 0x8]
-    0x165ae48 | 48 85 d2                           | test rdx, rdx
-    0x165ae4b | 74 25                              | je 0x165ae72
-    0x165ae4d | 8b 42 08                           | mov eax, dword ptr [rdx + 0x8]
-    0x165ae50 | 85 c0                              | test eax, eax
-    0x165ae52 | 74 1e                              | je 0x165ae72
-    0x165ae54 | 0f 1f 40 00                        | nop
-    0x165ae58 | 0f 1f 84 00 00 00 00 00            | nop
-    L_0x165ae60:
-    0x165ae60 | 8d 48 01                           | lea ecx, [rax + 0x1]
-    0x165ae63 | f0 0f b1 4a 08                     | lock cmpxchg dword ptr [rdx + 0x8], ecx
-    0x165ae68 | 0f 84 85 00 00 00                  | je 0x165aef3
-    0x165ae6e | 85 c0                              | test eax, eax
-    0x165ae70 | 75 ee                              | jne 0x165ae60
-    L_0x165ae72:
-    0x165ae72 | 48 8b 4c 24 30                     | mov rcx, qword ptr [rsp + 0x30]
-    0x165ae77 | 48 8b 5c 24 38                     | mov rbx, qword ptr [rsp + 0x38]
-    L_0x165ae7c:
-    0x165ae7c | 48 85 c9                           | test rcx, rcx
-    0x165ae7f | 0f 85 84 00 00 00                  | jne 0x165af09
-    0x165ae85 | 48 8b 05 b4 e1 9b 0c               | mov rax, qword ptr [rip + 0xc9be1b4] ; DFLogGetUsersPriceLevels
-    0x165ae8c | 3c 06                              | cmp al, 0x6
-    0x165ae8e | 0f 82 f4 00 00 00                  | jb 0x165af88
-    0x165ae94 | 48 c1 e8 08                        | shr rax, 0x8
-    0x165ae98 | 3c 02                              | cmp al, 0x2
-    0x165ae9a | 0f 82 e8 00 00 00                  | jb 0x165af88
-    0x165aea0 | 48 8d 05 c9 53 9d 08               | lea rax, [rip + 0x89d53c9] ; "[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseError failed. DataModel is null."
-    0x165aea7 | 48 89 44 24 50                     | mov qword ptr [rsp + 0x50], rax
-    0x165aeac | 48 c7 44 24 58 5e 00 00 00         | mov qword ptr [rsp + 0x58], 0x5e
-    0x165aeb5 | 48 89 4c 24 40                     | mov qword ptr [rsp + 0x40], rcx
-    0x165aeba | 48 8d 45 20                        | lea rax, [rbp + 0x20]
-    0x165aebe | 48 89 44 24 48                     | mov qword ptr [rsp + 0x48], rax
-    0x165aec3 | 0f 28 44 24 40                     | movaps xmm0, xmmword ptr [rsp + 0x40]
-    0x165aec8 | 66 0f 7f 45 90                     | movdqa xmmword ptr [rbp - 0x70], xmm0
-    0x165aecd | 0f 28 4c 24 50                     | movaps xmm1, xmmword ptr [rsp + 0x50]
-    0x165aed2 | 66 0f 7f 4d a0                     | movdqa xmmword ptr [rbp - 0x60], xmm1
-    0x165aed7 | 0f 10 05 62 e1 9b 0c               | movups xmm0, xmmword ptr [rip + 0xc9be162] ; DFLogGetUsersPriceLevels
-    0x165aede | 0f 29 45 b0                        | movaps xmmword ptr [rbp - 0x50], xmm0
-    0x165aee2 | 4c 8d 4d 90                        | lea r9, [rbp - 0x70]
-    0x165aee6 | 4c 8d 45 a0                        | lea r8, [rbp - 0x60]
-    0x165aeea | 48 8d 4d b0                        | lea rcx, [rbp - 0x50]
-    0x165aeee | e9 88 00 00 00                     | jmp 0x165af7b
-    L_0x165aef3:
-    0x165aef3 | 49 8b 0e                           | mov rcx, qword ptr [r14]
-    0x165aef6 | 48 89 4c 24 30                     | mov qword ptr [rsp + 0x30], rcx
-    0x165aefb | 49 8b 5e 08                        | mov rbx, qword ptr [r14 + 0x8]
-    0x165aeff | 48 89 5c 24 38                     | mov qword ptr [rsp + 0x38], rbx
-    0x165af04 | e9 73 ff ff ff                     | jmp 0x165ae7c
-    L_0x165af09:
-    0x165af09 | e8 52 71 28 03                     | call 0x48e2060
-    0x165af0e | 84 c0                              | test al, al
-    0x165af10 | 0f 85 dd 00 00 00                  | jne 0x165aff3
-    0x165af16 | 48 8b 05 23 e1 9b 0c               | mov rax, qword ptr [rip + 0xc9be123] ; DFLogGetUsersPriceLevels
-    0x165af1d | 3c 06                              | cmp al, 0x6
-    0x165af1f | 72 67                              | jb 0x165af88
-    0x165af21 | 48 c1 e8 08                        | shr rax, 0x8
-    0x165af25 | 3c 02                              | cmp al, 0x2
-    0x165af27 | 72 5f                              | jb 0x165af88
-    0x165af29 | 48 8d 05 a0 53 9d 08               | lea rax, [rip + 0x89d53a0] ; "[DFLog::GetUsersPriceLevels] handleGetUsersPriceLevelsResponseError failed. No write lock."
-    0x165af30 | 48 89 44 24 70                     | mov qword ptr [rsp + 0x70], rax
-    0x165af35 | 48 c7 44 24 78 5a 00 00 00         | mov qword ptr [rsp + 0x78], 0x5a
-    0x165af3e | 48 c7 44 24 60 00 00 00 00         | mov qword ptr [rsp + 0x60], 0x0
-    0x165af47 | 48 8d 45 30                        | lea rax, [rbp + 0x30]
-    0x165af4b | 48 89 44 24 68                     | mov qword ptr [rsp + 0x68], rax
-    0x165af50 | 0f 28 44 24 60                     | movaps xmm0, xmmword ptr [rsp + 0x60]
-    0x165af55 | 66 0f 7f 45 c0                     | movdqa xmmword ptr [rbp - 0x40], xmm0
-    0x165af5a | 0f 28 4c 24 70                     | movaps xmm1, xmmword ptr [rsp + 0x70]
-    0x165af5f | 66 0f 7f 4d d0                     | movdqa xmmword ptr [rbp - 0x30], xmm1
-    0x165af64 | 0f 10 05 d5 e0 9b 0c               | movups xmm0, xmmword ptr [rip + 0xc9be0d5] ; DFLogGetUsersPriceLevels
-    0x165af6b | 0f 29 45 e0                        | movaps xmmword ptr [rbp - 0x20], xmm0
-    0x165af6f | 4c 8d 4d c0                        | lea r9, [rbp - 0x40]
-    0x165af73 | 4c 8d 45 d0                        | lea r8, [rbp - 0x30]
-    0x165af77 | 48 8d 4d e0                        | lea rcx, [rbp - 0x20]
-    L_0x165af7b:
-    0x165af7b | c6 44 24 20 01                     | mov byte ptr [rsp + 0x20], 0x1
-    0x165af80 | b2 02                              | mov dl, 0x2
-    0x165af82 | e8 99 38 c6 02                     | call 0x42be820
-    0x165af87 | 90                                 | nop
-    L_0x165af88:
-    0x165af88 | 48 85 db                           | test rbx, rbx
-    0x165af8b | bf ff ff ff ff                     | mov edi, 0xffffffff
-    0x165af90 | 74 31                              | je 0x165afc3
-    0x165af92 | 8b c7                              | mov eax, edi
-    0x165af94 | f0 0f c1 43 08                     | lock xadd dword ptr [rbx + 0x8], eax
-    0x165af99 | 83 f8 01                           | cmp eax, 0x1
-    0x165af9c | 75 25                              | jne 0x165afc3
-    0x165af9e | 48 8b 5c 24 38                     | mov rbx, qword ptr [rsp + 0x38]
-    0x165afa3 | 48 8b 03                           | mov rax, qword ptr [rbx]
-    0x165afa6 | 48 8b cb                           | mov rcx, rbx
-    0x165afa9 | ff 10                              | call qword ptr [rax]
-    0x165afab | 8b c7                              | mov eax, edi
-    0x165afad | f0 0f c1 43 0c                     | lock xadd dword ptr [rbx + 0xc], eax
-    0x165afb2 | 83 f8 01                           | cmp eax, 0x1
-    0x165afb5 | 75 0c                              | jne 0x165afc3
-    0x165afb7 | 48 8b 4c 24 38                     | mov rcx, qword ptr [rsp + 0x38]
-    0x165afbc | 48 8b 01                           | mov rax, qword ptr [rcx]
-    0x165afbf | ff 50 08                           | call qword ptr [rax + 0x8]
-    0x165afc2 | 90                                 | nop
-    L_0x165afc3:
-    0x165afc3 | 49 8b 4e 08                        | mov rcx, qword ptr [r14 + 0x8]
-    0x165afc7 | 48 85 c9                           | test rcx, rcx
-    0x165afca | 74 11                              | je 0x165afdd
-    0x165afcc | f0 0f c1 79 0c                     | lock xadd dword ptr [rcx + 0xc], edi
-    0x165afd1 | 83 ff 01                           | cmp edi, 0x1
-    0x165afd4 | 75 07                              | jne 0x165afdd
-    0x165afd6 | 48 8b 01                           | mov rax, qword ptr [rcx]
-    0x165afd9 | ff 50 08                           | call qword ptr [rax + 0x8]
-    0x165afdc | 90                                 | nop
-    L_0x165afdd:
-    0x165afdd | 49 8b cc                           | mov rcx, r12
-    0x165afe0 | e8 bb 3c 1c ff                     | call 0x81eca0
-    0x165afe5 | 90                                 | nop
-    0x165afe6 | 48 8b ce                           | mov rcx, rsi
-    0x165afe9 | e8 92 76 1b ff                     | call 0x812680 ; Luau::FrontendModuleResolver::fn_0x812680
-    0x165afee | e9 d6 00 00 00                     | jmp 0x165b0c9
-    L_0x165aff3:
-    0x165aff3 | 0f 10 06                           | movups xmm0, xmmword ptr [rsi]
-    0x165aff6 | 0f 11 45 f0                        | movups xmmword ptr [rbp - 0x10], xmm0
-    0x165affa | 0f 10 4e 10                        | movups xmm1, xmmword ptr [rsi + 0x10]
-    0x165affe | 0f 11 4d 00                        | movups xmmword ptr [rbp], xmm1
-    0x165b002 | 48 c7 46 10 00 00 00 00            | mov qword ptr [rsi + 0x10], 0x0
-    0x165b00a | 48 c7 46 18 0f 00 00 00            | mov qword ptr [rsi + 0x18], 0xf
-    0x165b012 | c6 06 00                           | mov byte ptr [rsi], 0x0
-    0x165b015 | 48 8d 55 f0                        | lea rdx, [rbp - 0x10]
-    0x165b019 | 49 8b cc                           | mov rcx, r12
-    0x165b01c | e8 0f 8d 1c ff                     | call 0x823d30
-    0x165b021 | 90                                 | nop
-    0x165b022 | bf ff ff ff ff                     | mov edi, 0xffffffff
-    0x165b027 | 48 85 db                           | test rbx, rbx
-    0x165b02a | 74 31                              | je 0x165b05d
-    0x165b02c | 8b c7                              | mov eax, edi
-    0x165b02e | f0 0f c1 43 08                     | lock xadd dword ptr [rbx + 0x8], eax
-    0x165b033 | 83 f8 01                           | cmp eax, 0x1
-    0x165b036 | 75 25                              | jne 0x165b05d
-    0x165b038 | 48 8b 5c 24 38                     | mov rbx, qword ptr [rsp + 0x38]
-    0x165b03d | 48 8b 03                           | mov rax, qword ptr [rbx]
-    0x165b040 | 48 8b cb                           | mov rcx, rbx
-    0x165b043 | ff 10                              | call qword ptr [rax]
-    0x165b045 | 8b c7                              | mov eax, edi
-    0x165b047 | f0 0f c1 43 0c                     | lock xadd dword ptr [rbx + 0xc], eax
-    0x165b04c | 83 f8 01                           | cmp eax, 0x1
-    0x165b04f | 75 0c                              | jne 0x165b05d
-    0x165b051 | 48 8b 4c 24 38                     | mov rcx, qword ptr [rsp + 0x38]
-    0x165b056 | 48 8b 01                           | mov rax, qword ptr [rcx]
-    0x165b059 | ff 50 08                           | call qword ptr [rax + 0x8]
-    0x165b05c | 90                                 | nop
-    L_0x165b05d:
-    0x165b05d | 49 8b 4e 08                        | mov rcx, qword ptr [r14 + 0x8]
-    0x165b061 | 48 85 c9                           | test rcx, rcx
-    0x165b064 | 74 11                              | je 0x165b077
-    0x165b066 | f0 0f c1 79 0c                     | lock xadd dword ptr [rcx + 0xc], edi
-    0x165b06b | 83 ff 01                           | cmp edi, 0x1
-    0x165b06e | 75 07                              | jne 0x165b077
-    0x165b070 | 48 8b 01                           | mov rax, qword ptr [rcx]
-    0x165b073 | ff 50 08                           | call qword ptr [rax + 0x8]
-    0x165b076 | 90                                 | nop
-    L_0x165b077:
-    0x165b077 | 49 8b cc                           | mov rcx, r12
-    0x165b07a | e8 21 3c 1c ff                     | call 0x81eca0
-    0x165b07f | 90                                 | nop
-    0x165b080 | 48 8b 56 18                        | mov rdx, qword ptr [rsi + 0x18]
-    0x165b084 | 48 83 fa 10                        | cmp rdx, 0x10
-    0x165b088 | 72 2c                              | jb 0x165b0b6
-    0x165b08a | 48 ff c2                           | inc rdx
-    0x165b08d | 48 8b 0e                           | mov rcx, qword ptr [rsi]
-    0x165b090 | 48 81 fa 00 10 00 00               | cmp rdx, 0x1000
-    0x165b097 | 72 18                              | jb 0x165b0b1
-    0x165b099 | 48 83 c2 27                        | add rdx, 0x27
-    0x165b09d | 4c 8b 41 f8                        | mov r8, qword ptr [rcx - 0x8]
-    0x165b0a1 | 49 2b c8                           | sub rcx, r8
-    0x165b0a4 | 48 8d 41 f8                        | lea rax, [rcx - 0x8]
-    0x165b0a8 | 48 83 f8 1f                        | cmp rax, 0x1f
-    0x165b0ac | 77 3e                              | ja 0x165b0ec
-    0x165b0ae | 49 8b c8                           | mov rcx, r8
-    L_0x165b0b1:
-    0x165b0b1 | e8 ea 94 c5 02                     | call 0x42b45a0
-    L_0x165b0b6:
-    0x165b0b6 | 48 c7 46 10 00 00 00 00            | mov qword ptr [rsi + 0x10], 0x0
-    0x165b0be | 48 c7 46 18 0f 00 00 00            | mov qword ptr [rsi + 0x18], 0xf
-    0x165b0c6 | c6 06 00                           | mov byte ptr [rsi], 0x0
-    L_0x165b0c9:
-    0x165b0c9 | 48 8b 4d 40                        | mov rcx, qword ptr [rbp + 0x40]
-    0x165b0cd | 48 33 cc                           | xor rcx, rsp
-    0x165b0d0 | e8 cb a0 4c 07                     | call 0x8b251a0 ; __security_check_cookie
-    0x165b0d5 | 48 8b 9c 24 98 01 00 00            | mov rbx, qword ptr [rsp + 0x198]
-    0x165b0dd | 48 81 c4 50 01 00 00               | add rsp, 0x150
-    0x165b0e4 | 41 5e                              | pop r14
-    0x165b0e6 | 41 5c                              | pop r12
-    0x165b0e8 | 5f                                 | pop rdi
-    0x165b0e9 | 5e                                 | pop rsi
-    0x165b0ea | 5d                                 | pop rbp
-    0x165b0eb | c3                                 | ret
-    L_0x165b0ec:
-    0x165b0ec | ff 15 c6 03 76 08                  | call qword ptr [rip + 0x87603c6] ; api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn (0x9dbb4b8)
   
   === [Estrutura RTTI & VTable da Classe (RBX::MarketplaceService)] ===
     VTable  : 0xa02d840 (offset +0x0, 76 slots virtuais)

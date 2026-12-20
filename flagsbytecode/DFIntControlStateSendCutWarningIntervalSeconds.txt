@@ -23,8 +23,6 @@ Operação  : 0x6d29b57: cmp [flag], reg ; fn=0x6d29b20..0x6d29cf7
     };
     
     void RBX::ControlState::func_0x6d29b20(RBX::ControlState* this, void* param_2) {
-      uint64_t local_0x30 = 0;
-    
       if (this->u8_210 != 0) {
         uint64_t local_0x50;
         auto ret_0x42c2f50_1 = call_0x42c2f50(&local_0x50);
@@ -41,58 +39,89 @@ Operação  : 0x6d29b57: cmp [flag], reg ; fn=0x6d29b20..0x6d29cf7
       uint64_t local_0x38 = 0;
       void* local_0x40 = 0;
       void* v1;
+      int32_t atomic_8;
+      void* v2;
+      void* v3;
+      void* v4;
+      std::string local_0x58;
+      int32_t atomic_6;
     
-      if (param_2->ptr_18 != 0 && param_2->ptr_18->u64_8 != 0) {
-        int32_t i_eax = param_2->ptr_18->u64_8;
-        do { // L_0x6d29bd0
-          if (atomic_cas(&param_2->ptr_18->u64_8, i_eax, i_eax + 1)) {
+      if (param_2->ptr_18 && param_2->ptr_18->s32_8 != 0) {
+        int32_t i_eax = param_2->ptr_18->s32_8;
+        do {
+          if (atomic_cas(&param_2->ptr_18->s32_8, i_eax, i_eax + 1)) {
             local_0x38 = param_2->u64_10;
             local_0x40 = param_2->ptr_18;
             v1 = param_2->u64_10;
-            break;
-          }
-        } while (i_eax != 0); // loop -> L_0x6d29bd0
     
-        v1 = local_0x38;
-      } else {
-        v1 = local_0x38;
-      }
+            if (v1) {
+              v3 = v1->vfunc_0xb0(v1, &local_0x58);
     
-      void* v2;
-      std::string local_0x58;
+              if ((uint64_t)v3->u64_18 >= 16) {
+                v4 = v3->u64_0;
+              } else {
+                v4 = v3;
+              }
+            } else {
+              v4 = "a removed ControlState";
+            }
     
-      if (v1 != 0) {
-        auto v3 = v1->vfunc_0xb0(v1, &local_0x58);
-        local_0x30 = 1;
+            v2 = "ControlState: only %u of %u owned ControlStates fit the %u-byte input budget; %s and the ones after it were not sent, so their server state lags the client. Reduce ControlState fields or instances for this player.";
+            call_0x344f140(2, v2, param_2->s32_4, param_2->s32_8, param_2->s32_c, v4, 1);
+            std::string::_Tidy_deallocate(local_0x58);
     
-        if (v3->u64_18 >= 16) {
-          v2 = v3->u64_0;
-        } else {
-          v2 = v3;
-        }
-      } else {
-        v2 = "a removed ControlState";
-      }
+            if (local_0x40) {
+              atomic_6 = atomic_fetch_sub(&local_0x40->s32_8, 1);
     
-      void* v4 = "ControlState: only %u of %u owned ControlStates fit the %u-byte input budget; %s and the ones after it were not sent, so their server state lags the client. Reduce ControlState fields or instances for this player.";
-      call_0x344f140(2, v4, param_2->s32_4, param_2->s32_8, param_2->s32_c, v2, 1);
-      std::string::_Tidy_deallocate(local_0x58);
+              if (atomic_6 == 1) {
+                local_0x40->vfunc_0x0(local_0x40);
+                atomic_8 = atomic_fetch_sub(&local_0x40->s32_c, 1);
     
-      if (local_0x40 != 0) {
-        int32_t atomic_7 = atomic_fetch_sub(&local_0x40->u64_8, 1);
+                if (atomic_8 == 1) {
+                  local_0x40->vfunc_0x8();
+                }
     
-        if (atomic_7 == 1) {
-          local_0x40->vfunc_0x0(local_0x40);
-          int32_t atomic_9 = atomic_fetch_sub(&local_0x40->s32_c, 1);
+                return;
+              }
+            }
     
-          if (atomic_9 == 1) {
-            local_0x40->vfunc_0x8();
             return;
           }
+        } while (i_eax != 0);
+      }
     
+      v1 = local_0x38;
+    
+      if (v1) {
+        v3 = v1->vfunc_0xb0(v1, &local_0x58);
+    
+        if ((uint64_t)v3->u64_18 >= 16) {
+          v4 = v3->u64_0;
+        } else {
+          v4 = v3;
+        }
+      } else {
+        v4 = "a removed ControlState";
+      }
+    
+      v2 = "ControlState: only %u of %u owned ControlStates fit the %u-byte input budget; %s and the ones after it were not sent, so their server state lags the client. Reduce ControlState fields or instances for this player.";
+      call_0x344f140(2, v2, param_2->s32_4, param_2->s32_8, param_2->s32_c, v4, 1);
+      std::string::_Tidy_deallocate(local_0x58);
+    
+      if (!local_0x40) return;
+      atomic_6 = atomic_fetch_sub(&local_0x40->s32_8, 1);
+    
+      if (atomic_6 == 1) {
+        local_0x40->vfunc_0x0(local_0x40);
+        atomic_8 = atomic_fetch_sub(&local_0x40->s32_c, 1);
+    
+        if (atomic_8 == 1) {
+          local_0x40->vfunc_0x8();
           return;
         }
       }
+    
+      return;
     }
   
   === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===
@@ -248,9 +277,9 @@ Operação  : 0x6d29b57: cmp [flag], reg ; fn=0x6d29b20..0x6d29cf7
 [Co-Flags na mesma função]
   * DFFlagFixInputReplicatorStepIdDeltaOverflow = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagFixInputReplicatorStepIdDeltaOverflow.txt
   * FFlagInputReplicatorMetrics = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagInputReplicatorMetrics.txt
-  * DFIntPlayerControlStateMaxAggregateWireBytes = 1024 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntPlayerControlStateMaxAggregateWireBytes.txt
+  * DFIntPlayerControlStateMaxAggregateWireBytes = 1024 (default, atual = 65536) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntPlayerControlStateMaxAggregateWireBytes.txt
   * FFlagControlStateSendBudgetChecks = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagControlStateSendBudgetChecks.txt
   * DFFlagAuroraSharedInputValueCodec = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagAuroraSharedInputValueCodec.txt
-  * FFlagDebugNextGenReplicatorEnabledWriteCFrameColor = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagDebugNextGenReplicatorEnabledWriteCFrameColor.txt
-  * FFlagISRWhiteListOptimization = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagISRWhiteListOptimization.txt
+  * FFlagDebugNextGenReplicatorEnabledWriteCFrameColor = false (default, atual = true) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagDebugNextGenReplicatorEnabledWriteCFrameColor.txt
+  * FFlagISRWhiteListOptimization = false (default, atual = true) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagISRWhiteListOptimization.txt
   * DFFlagEarlyReturnForPhysicsProperties = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagEarlyReturnForPhysicsProperties.txt

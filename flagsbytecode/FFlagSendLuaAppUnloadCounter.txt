@@ -1,6 +1,6 @@
 FFlag     : FFlagSendLuaAppUnloadCounter
 RVA .data : 0xe0d2438
-XREFs     : 3 total (3 em runtime)
+XREFs     : 2 total (2 em runtime)
 Insn RVA  : 0x77cee98
 Operação  : 0x77cee98: cmp byte [flag], imm8 ; fn=0x77cee80..0x77cef42
 
@@ -12,7 +12,6 @@ Operação  : 0x77cee98: cmp byte [flag], imm8 ; fn=0x77cee80..0x77cef42
     Fórmula : !SendLuaAppUnloadCounter
     [XREF #2 @0x77d2656] Classe  : RBX::SendLua (Inferido)
     [XREF #2 @0x77d2656] Fórmula : !SendLuaAppUnloadCounter
-    [XREF #3 @0x7859941] Classe  : RBX::LowMemory (Inferido)
   
   === [Decompilacao C++ da Funcao 0x77cee80..0x77cef42] ===
     // FFlag: FFlagSendLuaAppUnloadCounter(false)
@@ -27,11 +26,7 @@ Operação  : 0x77cee98: cmp byte [flag], imm8 ; fn=0x77cee80..0x77cef42
         call_0x7859c10(this);
       }
     
-      if ((uint8_t)FLogLuaAppExperienceController >= 6 && (uint8_t)((uint64_t)FLogLuaAppExperienceController >> 8) >= 3) {
-        int64_t local_0x30 = 0;
-        int32_t local_0x34 = 0;
-        uint64_t local_0x60;
-        void* local_0x38 = &local_0x60;
+      if (FLog::ShouldLog(FLogLuaAppExperienceController, 6, 3)) {
         FLog::Log("[FLog::LuaAppExperienceController] processLowMemoryWarning ... (Low Memory) sending low memory telemetry event");
       }
     
@@ -87,11 +82,7 @@ Operação  : 0x77cee98: cmp byte [flag], imm8 ; fn=0x77cee80..0x77cef42
   === [Sub-Rotina Chamada: 0x7859c10..0x7859d13 via call @0x77ceea4 (Direct Engine Sub-Call)] ===
     // Flags: FLogLowMemoryWarning(6)
     void func_0x7859c10() {
-      if ((uint8_t)FLogLowMemoryWarning >= 6 && (uint8_t)((uint64_t)FLogLowMemoryWarning >> 8) >= 3) {
-        int64_t local_0x30 = 0;
-        int32_t local_0x34 = 0;
-        uint64_t local_0x60;
-        void* local_0x38 = &local_0x60;
+      if (FLog::ShouldLog(FLogLowMemoryWarning, 6, 3)) {
         FLog::Log("[FLog::LowMemoryWarning] Sending ExecuteUnloadLuaAppCounter counter event.");
       }
     
@@ -162,26 +153,24 @@ Operação  : 0x77cee98: cmp byte [flag], imm8 ; fn=0x77cee80..0x77cef42
   === [Sub-Rotina Chamada: 0x7859d20..0x7859ec5 via call @0x77cef27 (Direct Engine Sub-Call)] ===
     // Flags: FLogLowMemoryWarning(6), DFIntLowMemoryTelemetryDelay(5)
     void SubObj_0x7859d20::func_0x7859d20(SubObj_0x7859d20* this, int64_t param_2) {
+      void* local_0x38;
       uint64_t local_0x30;
     
-      if ((uint8_t)FLogLowMemoryWarning >= 6 && (uint8_t)((uint64_t)FLogLowMemoryWarning >> 8) >= 3) {
+      if (FLog::ShouldLog(FLogLowMemoryWarning, 6, 3)) {
         local_0x30 = DFIntLowMemoryTelemetryDelay;
-        int64_t local_0x40 = 1;
-        uint64_t local_0xb0;
-        void* local_0x48 = &local_0xb0;
-        FLog::Log("[FLog::LowMemoryWarning] Low memory warning received. Telemetry will be collected and sent after {} seconds.", local_0x40);
+        FLog::Log("[FLog::LowMemoryWarning] Low memory warning received. Telemetry will be collected and sent after {} seconds.", local_0x30);
       }
     
       local_0x30 = this;
-      void* local_0x38 = param_2;
+      local_0x38 = param_2;
       uint64_t local_0xa0 = 0;
       uint64_t local_0x90 = local_0x30;
       uint64_t local_0xa8 = &sym_0xaab6da0 & 0xfffffffffffffffbULL | 0x2ULL;
       auto local_0x98 = local_0x38;
       call_0x3512110(&local_0x30, &local_0x90, (double)DFIntLowMemoryTelemetryDelay);
     
-      if (local_0x38 != 0) {
-        int32_t atomic_2 = atomic_fetch_sub(&local_0x38->u64_8, 1);
+      if (local_0x38) {
+        int32_t atomic_2 = atomic_fetch_sub(&local_0x38->s32_8, 1);
     
         if (atomic_2 == 1) {
           local_0x38->vfunc_0x0(local_0x38);
@@ -193,30 +182,22 @@ Operação  : 0x77cee98: cmp byte [flag], imm8 ; fn=0x77cee80..0x77cef42
         }
       }
     
-      if ((local_0xa8 & 0xfffffffffffffffcULL & 0xfffffffffffffff8ULL) != 0) {
-        uint64_t v1;
+      if ((local_0xa8 & 0xfffffffffffffff8ULL) == 0) return;
+      auto mem_1_1 = local_0xa8;
+      local_0xa8 = 0;
+      auto v1 = ((mem_1_1 & 0xfffffffffffffffcULL) >> 2) & 1;
+      auto v2 = mem_1_1 & 0xfffffffffffffff8ULL;
     
-        if (((uint8_t)(~((int8_t)(uint8_t)(local_0xa8 & 0xfffffffffffffffcULL) >> 2)) & 0x1) != 0) {
-          v1 = 0;
-        } else {
-          v1 = ((local_0xa8 & 0xfffffffffffffffcULL) & 0xfffffffffffffff8ULL)->u64_18;
+      if (((mem_1_1 >> 1) & 1) != 0) {
+        if ((mem_1_1 >> 2 & 1) != 0 && v2->u64_18 != 0) {
+          (*(v1 == 0 ? 0 : v2->u64_18))(&local_0x90);
+        }
+      } else {
+        if ((mem_1_1 >> 2 & 1) != 0 && v2->u64_18 != 0) {
+          (*(v1 == 0 ? 0 : v2->u64_18))(local_0x90);
         }
     
-        auto mem_1_1 = local_0xa8;
-        local_0xa8 = 0;
-        auto v2 = ~((int8_t)(uint8_t)(mem_1_1 & 0xfffffffffffffffcULL) >> 2);
-    
-        if (((int8_t)(uint8_t)mem_1_1 >> 1 & 0x1) != 0) {
-          if (v1 != 0) {
-            (*v1)(&local_0x90, (uint8_t)v2);
-          }
-        } else {
-          if (v1 != 0) {
-            (*v1)(local_0x90, (uint8_t)v2);
-          }
-    
-          call_0x42b45b0(local_0x90);
-        }
+        call_0x42b45b0(local_0x90, local_0xa0);
       }
     }
   
@@ -347,53 +328,59 @@ Operação  : 0x77cee98: cmp byte [flag], imm8 ; fn=0x77cee80..0x77cef42
     // FFlag: FFlagSendLuaAppUnloadCounter(false)
     // Co-flags: FLogLuaAppExperienceController(6)
     void RBX::SendLua::func_0x77d2560(RBX::SendLua* this, void* param_2) {
+      uint64_t local_0x68;
       void* local_0x48;
       uint64_t local_0x60;
       uint64_t local_0x40;
       uint64_t local_0x38;
       uint64_t local_0x30;
     
-      if ((uint8_t)FLogLuaAppExperienceController >= 6 && (uint8_t)((uint64_t)FLogLuaAppExperienceController >> 8) >= 4) {
+      if (FLog::ShouldLog(FLogLuaAppExperienceController, 6, 4)) {
         local_0x30 = "[FLog::LuaAppExperienceController] LuaAppExperienceController: onLowMemoryWarningEvent shouldDestroy={} blocking={}.";
         local_0x38 = 116;
+        local_0x40 = param_2->u8_10;
         local_0x60 = param_2->u8_11;
+        auto mem_1_1 = local_0x40;
         local_0x40 = 119;
         uint64_t local_0x70;
         local_0x48 = &local_0x70;
+        auto mem_2_2 = local_0x60;
         local_0x60 = local_0x40;
         local_0x40 = FLogLuaAppExperienceController;
-        FLog::Log("[FLog::LuaAppExperienceController] LuaAppExperienceController: onLowMemoryWarningEvent shouldDestroy={} blocking={}.", local_0x40);
+        auto mem_4_4 = local_0x48;
+        local_0x48 = *(uint32_t*)((uint8_t*)&FLogLuaAppExperienceController + 0x8);
+        FLog::Log("[FLog::LuaAppExperienceController] LuaAppExperienceController: onLowMemoryWarningEvent shouldDestroy={} blocking={}.", mem_1_1, mem_2_2);
+        uint64_t local_0x88 = local_0x68;
+        local_0x70 = mem_1_1;
+        uint64_t local_0x78 = mem_4_4;
+        local_0x68 = mem_4_4;
+        uint64_t local_0x80 = mem_2_2;
+        uint64_t local_0x44 = *(uint32_t*)((uint8_t*)&FLogLuaAppExperienceController + 0x4);
+        uint64_t local_0x4c = *(uint32_t*)((uint8_t*)&FLogLuaAppExperienceController + 0xc);
       }
     
       local_0x60 = &this->field_m0x80;
+      local_0x68 = 1;
       call_0x33e5a80(&this->field_m0x80);
-      auto v1 = (&this->field_m0x158)->vfunc_0x0(&this->field_m0x158);
+      auto v1 = &this->field_m0x158->vfunc_0x0(&this->field_m0x158);
     
-      if (v1 != 3) {
-        call_0x33e5b20(&this->field_m0x80);
-        return;
+      if (v1 == 3 && param_2->u8_10 != 0) {
+        if (FFlagSendLuaAppUnloadCounter) { // current: false
+          call_0x7859ed0();
+        }
+    
+        auto ret_0x3546dd0_4 = call_0x3546dd0();
+        local_0x30 = (uint64_t)ret_0x3546dd0_4 >> 10;
+        local_0x38 = param_2->s32_14;
+        local_0x40 = local_0x30;
+        local_0x48 = local_0x38;
+        auto local_0x50 = 0;
+        auto local_0x54 = 0;
+        auto local_0x58 = &sym_0xaaa6018 & 0xfffffffffffffffbULL | 0x2ULL;
+        call_0x77d21f0(&this->field_m0x158, param_2->u8_11, &local_0x40);
+        call_0x7854b10(&this->field_m0x158, 0);
       }
     
-      if (param_2->u8_10 == 0) {
-        call_0x33e5b20(&this->field_m0x80);
-        return;
-      }
-    
-      if (FFlagSendLuaAppUnloadCounter) { // current: false
-        call_0x7859ed0();
-      }
-    
-      auto ret_0x3546dd0_4 = call_0x3546dd0(this);
-      local_0x30 = (uint64_t)ret_0x3546dd0_4 >> 10;
-      local_0x38 = param_2->s32_14;
-      local_0x40 = local_0x30;
-      local_0x48 = local_0x38;
-      auto local_0x50 = 0;
-      auto local_0x54 = 0;
-      auto local_0x58 = &sym_0xaaa6018 & 0xfffffffffffffffbULL | 0x2ULL;
-      auto local_0x68 = 1;
-      call_0x77d21f0(&this->field_m0x158, param_2->u8_11, &local_0x40);
-      call_0x7854b10(&this->field_m0x158, 0);
       call_0x33e5b20(&this->field_m0x80);
     }
   
@@ -502,497 +489,16 @@ Operação  : 0x77cee98: cmp byte [flag], imm8 ; fn=0x77cee80..0x77cef42
     0x77d26da | 5e                                 | pop rsi
     0x77d26db | 5d                                 | pop rbp
     0x77d26dc | c3                                 | ret
-  
-  === [Decompilacao C++ do XREF Runtime #3: 0x7859690..0x7859c0b (insn @0x7859941: lea reg, [flag])] ===
-    // Flags: DFIntLowMemoryAnalyticsThrottleHundredthsPercent(0), FLogLowMemoryWarning(6)
-    struct RBX::LowMemory {
-      /* +0x0 */ uint64_t u64_0;
-      /* +0x8 */ int32_t s32_8;
-    };
-    
-    void RBX::LowMemory::func_0x7859690(RBX::LowMemory* this) {
-      void* v1;
-    
-      if (this->s32_8 != 1) {
-        if (this->s32_8 != 2) {
-          v1 = "Unknown";
-        } else {
-          v1 = "System";
-        }
-      } else {
-        v1 = "Harmony";
-      }
-    
-      std::string local_0x80;
-      uint64_t i_r8d = -1;
-      do { // L_0x7859710
-        i_r8d++;
-      } while (v1->ptr_0[i_r8d] != 0); // loop -> L_0x7859710
-    
-      call_0x81d870(&local_0x80, v1, i_r8d);
-      auto ret_0x3546dd0_2 = call_0x3546dd0(&local_0x80);
-      uint64_t local_0x20;
-      uint64_t local_0x50;
-      uint64_t local_0x60;
-      uint64_t local_0x70;
-      uint64_t local_0x48;
-      uint64_t local_0x40;
-      uint64_t local_0x38;
-      uint64_t local_0x30;
-    
-      if ((uint8_t)FLogLowMemoryWarning >= 6 && (uint8_t)((uint64_t)FLogLowMemoryWarning >> 8) >= 3) {
-        void* v2 = "[FLog::LowMemoryWarning] Low memory warning from {} received. Lua App has been unloaded. Memory freed: {} KB. Memory used before unloading Lua App: {} KB. Memory used after unloading Lua App: {} KB.";
-        local_0x30 = v2;
-        local_0x38 = 198;
-        local_0x40 = local_0x80.c_str();
-        local_0x48 = local_0x90;
-        local_0x70 = this->u64_0 - ((uint64_t)ret_0x3546dd0_2 >> 10);
-        local_0x60 = this->u64_0;
-        local_0x50 = (uint64_t)ret_0x3546dd0_2 >> 10;
-        local_0x40 = 17469;
-        uint64_t local_0xa0;
-        local_0x48 = &local_0xa0;
-        local_0x50 = local_0x40;
-        local_0x60 = local_0x30;
-        local_0x70 = FLogLowMemoryWarning;
-        local_0x20 = 1;
-        FLog::Log("[FLog::LowMemoryWarning] Low memory warning from {} received. Lua App has been unloaded. Memory freed: {} KB. Memory used before unloading Lua App: {} KB. Memory used after unloading Lua App: {} KB.", local_0x40);
-      }
-    
-      uint64_t local_0xf0;
-      call_0x8ab790(&local_0xf0, &sym_0xaab6a20, 1);
-      local_0x30 = "memoryFreed";
-      local_0x38 = 11;
-      local_0x50 = local_0x30;
-      auto local_0x58 = local_0x38;
-      uint64_t local_0x3d0;
-      call_0x3b29730(&local_0x3d0, &local_0x50, this->u64_0 - ((uint64_t)ret_0x3546dd0_2 >> 10), 1);
-      local_0x30 = "memoryKBUsedBeforeLuaAppDestroyed";
-      local_0x38 = 33;
-      local_0x50 = local_0x30;
-      local_0x58 = local_0x38;
-      call_0x3b29970(&local_0x3d0, &local_0x50, this->u64_0, 1);
-      local_0x30 = "memoryKBUsedAfterLuaAppDestroyed";
-      local_0x38 = 32;
-      local_0x50 = local_0x30;
-      local_0x58 = local_0x38;
-      call_0x3b29970(&local_0x3d0, &local_0x50, (uint64_t)ret_0x3546dd0_2 >> 10, 1);
-      local_0x30 = local_0x80.c_str();
-      local_0x38 = local_0x90;
-      local_0x40 = "source";
-      local_0x48 = 6;
-      local_0x50 = local_0x30;
-      local_0x58 = local_0x38;
-      local_0x60 = local_0x40;
-      auto local_0x68 = local_0x48;
-      call_0x3b29120(&local_0x3d0, &local_0x60, &local_0x50, 1);
-      uint64_t local_0x418;
-      call_0x3b3afb0(&local_0x418);
-      uint64_t local_0x450;
-      call_0x885cd0(&local_0x450, &sym_0xaab6a38, 1);
-      uint64_t local_0x730;
-      call_0x3b2da60(&local_0x730);
-      call_0x3b28a10(&local_0x730);
-      local_0x30 = global_0xe02ab68.c_str();
-      local_0x38 = global_0xe02ab78;
-      local_0x40 = "appVersion";
-      local_0x48 = 10;
-      local_0x50 = local_0x30;
-      local_0x58 = local_0x38;
-      local_0x60 = local_0x40;
-      local_0x68 = local_0x48;
-      call_0x3b29120(&local_0x730, &local_0x60, &local_0x50, 1);
-      local_0x30 = local_0x80.c_str();
-      local_0x38 = local_0x90;
-      local_0x40 = "source";
-      local_0x48 = 6;
-      local_0x50 = local_0x30;
-      local_0x58 = local_0x38;
-      local_0x60 = local_0x40;
-      local_0x68 = local_0x48;
-      call_0x3b29120(&local_0x730, &local_0x60, &local_0x50, 1);
-      uint64_t local_0x770;
-      call_0x3b3e3b0(&local_0x770, (double)(this->u64_0 - ((uint64_t)ret_0x3546dd0_2 >> 10)));
-      uint64_t local_0x750;
-      call_0x3b3e310(&local_0x750);
-    
-      if ((uint8_t)FLogLowMemoryWarning >= 6 && (uint8_t)((uint64_t)FLogLowMemoryWarning >> 8) >= 3) {
-        local_0x40 = "[FLog::LowMemoryWarning] Low memory telemetry event sent.";
-        local_0x48 = 57;
-        local_0x30 = 0;
-        uint64_t local_0xe0;
-        local_0x38 = &local_0xe0;
-        local_0x50 = local_0x30;
-        local_0x58 = local_0x38;
-        local_0x60 = local_0x40;
-        local_0x68 = local_0x48;
-        local_0x70 = FLogLowMemoryWarning;
-        local_0x20 = 1;
-        FLog::Log("[FLog::LowMemoryWarning] Low memory telemetry event sent.");
-      }
-    
-      call_0x885eb0(&local_0x730);
-      call_0x881360(&local_0x730);
-      uint64_t local_0x4c0;
-      call_0x881410(&local_0x4c0);
-      uint64_t local_0x408;
-    
-      if ((local_0x408 & 0xfffffffffffffffcULL & 0xfffffffffffffff8ULL) != 0) {
-        uint64_t local_0x3f0;
-    
-        if (((uint8_t)(~((int8_t)(uint8_t)(local_0x408 & 0xfffffffffffffffcULL) >> 2)) & 0x1) == 0) {
-          void* v3 = ((int8_t)(uint8_t)local_0x408 >> 1 & 0x1) == 0 ? local_0x3f0 : &local_0x3f0;
-          (*((local_0x408 & 0xfffffffffffffffcULL) & 0xfffffffffffffff8ULL)->u64_10)(v3);
-        }
-    
-        if (((int8_t)(uint8_t)local_0x408 >> 1 & 0x1) == 0) {
-          call_0x42ba5d0(local_0x3f0);
-        }
-      }
-    
-      uint64_t local_0x3e8;
-    
-      if ((local_0x3e8 & 0xfffffffffffffffcULL & 0xfffffffffffffff8ULL) != 0) {
-        if (((uint8_t)(~((int8_t)(uint8_t)(local_0x3e8 & 0xfffffffffffffffcULL) >> 2)) & 0x1) == 0) {
-          void* v4 = ((int8_t)(uint8_t)local_0x3e8 >> 1 & 0x1) == 0 ? local_0x3d0 : &local_0x3d0;
-          (*((local_0x3e8 & 0xfffffffffffffffcULL) & 0xfffffffffffffff8ULL)->u64_10)(v4);
-        }
-    
-        if (((int8_t)(uint8_t)local_0x3e8 >> 1 & 0x1) == 0) {
-          call_0x42ba5d0(local_0x3d0);
-        }
-      }
-    
-      call_0x881360(&local_0x3d0);
-      uint64_t local_0x160;
-      call_0x881410(&local_0x160);
-      local_0x80.~basic_string();
-    }
-  
-  === [Instrucoes x86-64 do XREF Runtime #3 (0x7859690..0x7859c0b)] ===
-    0x7859690 | 48 89 5c 24 10                     | mov qword ptr [rsp + 0x10], rbx
-    0x7859695 | 48 89 74 24 18                     | mov qword ptr [rsp + 0x18], rsi
-    0x785969a | 48 89 7c 24 20                     | mov qword ptr [rsp + 0x20], rdi
-    0x785969f | 55                                 | push rbp
-    0x78596a0 | 48 8d ac 24 70 f9 ff ff            | lea rbp, [rsp - 0x690]
-    0x78596a8 | 48 81 ec 90 07 00 00               | sub rsp, 0x790
-    0x78596af | 48 8b 05 42 6c 8a 06               | mov rax, qword ptr [rip + 0x68a6c42] ; __security_cookie (0xe1002f8)
-    0x78596b6 | 48 33 c4                           | xor rax, rsp
-    0x78596b9 | 48 89 85 80 06 00 00               | mov qword ptr [rbp + 0x680], rax
-    0x78596c0 | 48 8b f9                           | mov rdi, rcx
-    0x78596c3 | 8b 51 08                           | mov edx, dword ptr [rcx + 0x8]
-    0x78596c6 | 83 ea 01                           | sub edx, 0x1
-    0x78596c9 | 74 17                              | je 0x78596e2
-    0x78596cb | 83 fa 01                           | cmp edx, 0x1
-    0x78596ce | 74 09                              | je 0x78596d9
-    0x78596d0 | 48 8d 15 31 d4 25 03               | lea rdx, [rip + 0x325d431] ; "Unknown"
-    0x78596d7 | eb 10                              | jmp 0x78596e9
-    L_0x78596d9:
-    0x78596d9 | 48 8d 15 38 d4 25 03               | lea rdx, [rip + 0x325d438] ; "System"
-    0x78596e0 | eb 07                              | jmp 0x78596e9
-    L_0x78596e2:
-    0x78596e2 | 48 8d 15 27 d4 25 03               | lea rdx, [rip + 0x325d427] ; "Harmony"
-    L_0x78596e9:
-    0x78596e9 | 48 c7 45 80 00 00 00 00            | mov qword ptr [rbp - 0x80], 0x0
-    0x78596f1 | 48 c7 45 90 00 00 00 00            | mov qword ptr [rbp - 0x70], 0x0
-    0x78596f9 | 48 c7 45 98 0f 00 00 00            | mov qword ptr [rbp - 0x68], 0xf
-    0x7859701 | c6 45 80 00                        | mov byte ptr [rbp - 0x80], 0x0
-    0x7859705 | 49 c7 c0 ff ff ff ff               | mov r8, -0x1
-    0x785970c | 0f 1f 40 00                        | nop
-    L_0x7859710:
-    0x7859710 | 49 ff c0                           | inc r8
-    0x7859713 | 42 80 3c 02 00                     | cmp byte ptr [rdx + r8], 0x0
-    0x7859718 | 75 f6                              | jne 0x7859710
-    0x785971a | 48 8d 4d 80                        | lea rcx, [rbp - 0x80]
-    0x785971e | e8 4d 41 fc f8                     | call 0x81d870
-    0x7859723 | 90                                 | nop
-    0x7859724 | e8 a7 d6 ce fb                     | call 0x3546dd0
-    0x7859729 | 48 8b d8                           | mov rbx, rax
-    0x785972c | 48 c1 eb 0a                        | shr rbx, 0xa
-    0x7859730 | 48 8b 0f                           | mov rcx, qword ptr [rdi]
-    0x7859733 | 48 8b f1                           | mov rsi, rcx
-    0x7859736 | 48 2b f3                           | sub rsi, rbx
-    0x7859739 | 48 8b 05 e8 8c 87 06               | mov rax, qword ptr [rip + 0x6878ce8] ; FLogLowMemoryWarning
-    0x7859740 | 3c 06                              | cmp al, 0x6
-    0x7859742 | 0f 82 bf 00 00 00                  | jb 0x7859807
-    0x7859748 | 48 c1 e8 08                        | shr rax, 0x8
-    0x785974c | 3c 03                              | cmp al, 0x3
-    0x785974e | 0f 82 b3 00 00 00                  | jb 0x7859807
-    0x7859754 | 48 8d 05 65 d4 25 03               | lea rax, [rip + 0x325d465] ; "[FLog::LowMemoryWarning] Low memory warning from {} received. Lua App has been unloaded. Memory freed: {} KB. Memory used before unloading Lua App: {} KB. Memory used after unloading Lua App: {} KB."
-    0x785975b | 48 89 44 24 30                     | mov qword ptr [rsp + 0x30], rax
-    0x7859760 | 48 c7 44 24 38 c6 00 00 00         | mov qword ptr [rsp + 0x38], 0xc6
-    0x7859769 | 48 8d 45 80                        | lea rax, [rbp - 0x80]
-    0x785976d | 48 83 7d 98 10                     | cmp qword ptr [rbp - 0x68], 0x10
-    0x7859772 | 48 0f 43 45 80                     | cmovae rax, qword ptr [rbp - 0x80]
-    0x7859777 | 48 89 44 24 40                     | mov qword ptr [rsp + 0x40], rax
-    0x785977c | 48 8b 45 90                        | mov rax, qword ptr [rbp - 0x70]
-    0x7859780 | 48 89 44 24 48                     | mov qword ptr [rsp + 0x48], rax
-    0x7859785 | 48 89 74 24 70                     | mov qword ptr [rsp + 0x70], rsi
-    0x785978a | 48 89 4c 24 60                     | mov qword ptr [rsp + 0x60], rcx
-    0x785978f | 48 89 5c 24 50                     | mov qword ptr [rsp + 0x50], rbx
-    0x7859794 | 0f 10 44 24 40                     | movups xmm0, xmmword ptr [rsp + 0x40]
-    0x7859799 | 0f 29 45 a0                        | movaps xmmword ptr [rbp - 0x60], xmm0
-    0x785979d | 0f 10 4c 24 70                     | movups xmm1, xmmword ptr [rsp + 0x70]
-    0x78597a2 | 0f 29 4d b0                        | movaps xmmword ptr [rbp - 0x50], xmm1
-    0x78597a6 | 0f 10 44 24 60                     | movups xmm0, xmmword ptr [rsp + 0x60]
-    0x78597ab | 0f 29 45 c0                        | movaps xmmword ptr [rbp - 0x40], xmm0
-    0x78597af | 0f 10 4c 24 50                     | movups xmm1, xmmword ptr [rsp + 0x50]
-    0x78597b4 | 0f 29 4d d0                        | movaps xmmword ptr [rbp - 0x30], xmm1
-    0x78597b8 | 48 c7 44 24 40 3d 44 00 00         | mov qword ptr [rsp + 0x40], 0x443d
-    0x78597c1 | 48 8d 45 a0                        | lea rax, [rbp - 0x60]
-    0x78597c5 | 48 89 44 24 48                     | mov qword ptr [rsp + 0x48], rax
-    0x78597ca | 0f 28 44 24 40                     | movaps xmm0, xmmword ptr [rsp + 0x40]
-    0x78597cf | 66 0f 7f 44 24 50                  | movdqa xmmword ptr [rsp + 0x50], xmm0
-    0x78597d5 | 0f 28 4c 24 30                     | movaps xmm1, xmmword ptr [rsp + 0x30]
-    0x78597da | 66 0f 7f 4c 24 60                  | movdqa xmmword ptr [rsp + 0x60], xmm1
-    0x78597e0 | 0f 10 05 41 8c 87 06               | movups xmm0, xmmword ptr [rip + 0x6878c41] ; FLogLowMemoryWarning
-    0x78597e7 | 0f 29 44 24 70                     | movaps xmmword ptr [rsp + 0x70], xmm0
-    0x78597ec | c6 44 24 20 01                     | mov byte ptr [rsp + 0x20], 0x1
-    0x78597f1 | 4c 8d 4c 24 50                     | lea r9, [rsp + 0x50]
-    0x78597f6 | 4c 8d 44 24 60                     | lea r8, [rsp + 0x60]
-    0x78597fb | b2 03                              | mov dl, 0x3
-    0x78597fd | 48 8d 4c 24 70                     | lea rcx, [rsp + 0x70]
-    0x7859802 | e8 19 50 a6 fc                     | call 0x42be820
-    L_0x7859807:
-    0x7859807 | 41 b8 01 00 00 00                  | mov r8d, 0x1
-    0x785980d | 48 8d 15 0c d2 25 03               | lea rdx, [rip + 0x325d20c] ; [0xaab6a20]
-    0x7859814 | 48 8d 4d f0                        | lea rcx, [rbp - 0x10]
-    0x7859818 | e8 73 1f 05 f9                     | call 0x8ab790
-    0x785981d | 90                                 | nop
-    0x785981e | 48 8d 05 63 d4 25 03               | lea rax, [rip + 0x325d463] ; "memoryFreed"
-    0x7859825 | 48 89 44 24 30                     | mov qword ptr [rsp + 0x30], rax
-    0x785982a | 48 c7 44 24 38 0b 00 00 00         | mov qword ptr [rsp + 0x38], 0xb
-    0x7859833 | 0f 28 44 24 30                     | movaps xmm0, xmmword ptr [rsp + 0x30]
-    0x7859838 | 66 0f 7f 44 24 50                  | movdqa xmmword ptr [rsp + 0x50], xmm0
-    0x785983e | 41 b9 01 00 00 00                  | mov r9d, 0x1
-    0x7859844 | 4c 8b c6                           | mov r8, rsi
-    0x7859847 | 48 8d 54 24 50                     | lea rdx, [rsp + 0x50]
-    0x785984c | 48 8d 8d d0 02 00 00               | lea rcx, [rbp + 0x2d0]
-    0x7859853 | e8 d8 fe 2c fc                     | call 0x3b29730
-    0x7859858 | 48 8d 05 39 d4 25 03               | lea rax, [rip + 0x325d439] ; "memoryKBUsedBeforeLuaAppDestroyed"
-    0x785985f | 48 89 44 24 30                     | mov qword ptr [rsp + 0x30], rax
-    0x7859864 | 48 c7 44 24 38 21 00 00 00         | mov qword ptr [rsp + 0x38], 0x21
-    0x785986d | 0f 28 44 24 30                     | movaps xmm0, xmmword ptr [rsp + 0x30]
-    0x7859872 | 66 0f 7f 44 24 50                  | movdqa xmmword ptr [rsp + 0x50], xmm0
-    0x7859878 | 41 b9 01 00 00 00                  | mov r9d, 0x1
-    0x785987e | 4c 8b 07                           | mov r8, qword ptr [rdi]
-    0x7859881 | 48 8d 54 24 50                     | lea rdx, [rsp + 0x50]
-    0x7859886 | 48 8d 8d d0 02 00 00               | lea rcx, [rbp + 0x2d0]
-    0x785988d | e8 de 00 2d fc                     | call 0x3b29970
-    0x7859892 | 48 8d 05 27 d4 25 03               | lea rax, [rip + 0x325d427] ; "memoryKBUsedAfterLuaAppDestroyed"
-    0x7859899 | 48 89 44 24 30                     | mov qword ptr [rsp + 0x30], rax
-    0x785989e | 48 c7 44 24 38 20 00 00 00         | mov qword ptr [rsp + 0x38], 0x20
-    0x78598a7 | 0f 28 44 24 30                     | movaps xmm0, xmmword ptr [rsp + 0x30]
-    0x78598ac | 66 0f 7f 44 24 50                  | movdqa xmmword ptr [rsp + 0x50], xmm0
-    0x78598b2 | 41 b9 01 00 00 00                  | mov r9d, 0x1
-    0x78598b8 | 4c 8b c3                           | mov r8, rbx
-    0x78598bb | 48 8d 54 24 50                     | lea rdx, [rsp + 0x50]
-    0x78598c0 | 48 8d 8d d0 02 00 00               | lea rcx, [rbp + 0x2d0]
-    0x78598c7 | e8 a4 00 2d fc                     | call 0x3b29970
-    0x78598cc | 48 8d 45 80                        | lea rax, [rbp - 0x80]
-    0x78598d0 | 48 83 7d 98 10                     | cmp qword ptr [rbp - 0x68], 0x10
-    0x78598d5 | 48 0f 43 45 80                     | cmovae rax, qword ptr [rbp - 0x80]
-    0x78598da | 48 89 44 24 30                     | mov qword ptr [rsp + 0x30], rax
-    0x78598df | 48 8b 45 90                        | mov rax, qword ptr [rbp - 0x70]
-    0x78598e3 | 48 89 44 24 38                     | mov qword ptr [rsp + 0x38], rax
-    0x78598e8 | 48 8d 1d cd 8e 5d 02               | lea rbx, [rip + 0x25d8ecd] ; "source"
-    0x78598ef | 48 89 5c 24 40                     | mov qword ptr [rsp + 0x40], rbx
-    0x78598f4 | 48 c7 44 24 48 06 00 00 00         | mov qword ptr [rsp + 0x48], 0x6
-    0x78598fd | 0f 28 44 24 30                     | movaps xmm0, xmmword ptr [rsp + 0x30]
-    0x7859902 | 66 0f 7f 44 24 50                  | movdqa xmmword ptr [rsp + 0x50], xmm0
-    0x7859908 | 0f 28 4c 24 40                     | movaps xmm1, xmmword ptr [rsp + 0x40]
-    0x785990d | 66 0f 7f 4c 24 60                  | movdqa xmmword ptr [rsp + 0x60], xmm1
-    0x7859913 | 41 b9 01 00 00 00                  | mov r9d, 0x1
-    0x7859919 | 4c 8d 44 24 50                     | lea r8, [rsp + 0x50]
-    0x785991e | 48 8d 54 24 60                     | lea rdx, [rsp + 0x60]
-    0x7859923 | 48 8d 8d d0 02 00 00               | lea rcx, [rbp + 0x2d0]
-    0x785992a | e8 f1 f7 2c fc                     | call 0x3b29120
-    0x785992f | 48 8d 8d 18 03 00 00               | lea rcx, [rbp + 0x318]
-    0x7859936 | e8 75 16 2e fc                     | call 0x3b3afb0
-    0x785993b | 41 b8 01 00 00 00                  | mov r8d, 0x1
-    0x7859941 | 48 8d 15 f0 d0 25 03               | lea rdx, [rip + 0x325d0f0] ; [0xaab6a38]
-    0x7859948 | 48 8d 8d 50 03 00 00               | lea rcx, [rbp + 0x350]
-    0x785994f | e8 7c c3 02 f9                     | call 0x885cd0
-    0x7859954 | 90                                 | nop
-    0x7859955 | 48 8d 8d 30 06 00 00               | lea rcx, [rbp + 0x630]
-    0x785995c | e8 ff 40 2d fc                     | call 0x3b2da60
-    0x7859961 | 48 8d 8d 30 06 00 00               | lea rcx, [rbp + 0x630]
-    0x7859968 | e8 a3 f0 2c fc                     | call 0x3b28a10
-    0x785996d | 48 8b 0d 04 12 7d 06               | mov rcx, qword ptr [rip + 0x67d1204] ; [0xe02ab78]
-    0x7859974 | 48 8d 05 ed 11 7d 06               | lea rax, [rip + 0x67d11ed] ; [0xe02ab68]
-    0x785997b | 48 83 3d fd 11 7d 06 10            | cmp qword ptr [rip + 0x67d11fd], 0x10 ; [0xe02ab80]
-    0x7859983 | 48 0f 43 05 dd 11 7d 06            | cmovae rax, qword ptr [rip + 0x67d11dd] ; [0xe02ab68]
-    0x785998b | 48 89 44 24 30                     | mov qword ptr [rsp + 0x30], rax
-    0x7859990 | 48 89 4c 24 38                     | mov qword ptr [rsp + 0x38], rcx
-    0x7859995 | 48 8d 05 ac b2 5e 02               | lea rax, [rip + 0x25eb2ac] ; "appVersion"
-    0x785999c | 48 89 44 24 40                     | mov qword ptr [rsp + 0x40], rax
-    0x78599a1 | 48 c7 44 24 48 0a 00 00 00         | mov qword ptr [rsp + 0x48], 0xa
-    0x78599aa | 0f 28 44 24 30                     | movaps xmm0, xmmword ptr [rsp + 0x30]
-    0x78599af | 66 0f 7f 44 24 50                  | movdqa xmmword ptr [rsp + 0x50], xmm0
-    0x78599b5 | 0f 28 4c 24 40                     | movaps xmm1, xmmword ptr [rsp + 0x40]
-    0x78599ba | 66 0f 7f 4c 24 60                  | movdqa xmmword ptr [rsp + 0x60], xmm1
-    0x78599c0 | 41 b9 01 00 00 00                  | mov r9d, 0x1
-    0x78599c6 | 4c 8d 44 24 50                     | lea r8, [rsp + 0x50]
-    0x78599cb | 48 8d 54 24 60                     | lea rdx, [rsp + 0x60]
-    0x78599d0 | 48 8d 8d 30 06 00 00               | lea rcx, [rbp + 0x630]
-    0x78599d7 | e8 44 f7 2c fc                     | call 0x3b29120
-    0x78599dc | 48 8d 45 80                        | lea rax, [rbp - 0x80]
-    0x78599e0 | 48 83 7d 98 10                     | cmp qword ptr [rbp - 0x68], 0x10
-    0x78599e5 | 48 0f 43 45 80                     | cmovae rax, qword ptr [rbp - 0x80]
-    0x78599ea | 48 89 44 24 30                     | mov qword ptr [rsp + 0x30], rax
-    0x78599ef | 48 8b 45 90                        | mov rax, qword ptr [rbp - 0x70]
-    0x78599f3 | 48 89 44 24 38                     | mov qword ptr [rsp + 0x38], rax
-    0x78599f8 | 48 89 5c 24 40                     | mov qword ptr [rsp + 0x40], rbx
-    0x78599fd | 48 c7 44 24 48 06 00 00 00         | mov qword ptr [rsp + 0x48], 0x6
-    0x7859a06 | 0f 28 44 24 30                     | movaps xmm0, xmmword ptr [rsp + 0x30]
-    0x7859a0b | 66 0f 7f 44 24 50                  | movdqa xmmword ptr [rsp + 0x50], xmm0
-    0x7859a11 | 0f 28 4c 24 40                     | movaps xmm1, xmmword ptr [rsp + 0x40]
-    0x7859a16 | 66 0f 7f 4c 24 60                  | movdqa xmmword ptr [rsp + 0x60], xmm1
-    0x7859a1c | 41 b9 01 00 00 00                  | mov r9d, 0x1
-    0x7859a22 | 4c 8d 44 24 50                     | lea r8, [rsp + 0x50]
-    0x7859a27 | 48 8d 54 24 60                     | lea rdx, [rsp + 0x60]
-    0x7859a2c | 48 8d 8d 30 06 00 00               | lea rcx, [rbp + 0x630]
-    0x7859a33 | e8 e8 f6 2c fc                     | call 0x3b29120
-    0x7859a38 | 0f 57 c9                           | xorps xmm1, xmm1
-    0x7859a3b | f2 48 0f 2a ce                     | cvtsi2sd xmm1, rsi
-    0x7859a40 | 48 8d 8d 70 06 00 00               | lea rcx, [rbp + 0x670]
-    0x7859a47 | e8 64 49 2e fc                     | call 0x3b3e3b0
-    0x7859a4c | 48 8d 8d 50 06 00 00               | lea rcx, [rbp + 0x650]
-    0x7859a53 | e8 b8 48 2e fc                     | call 0x3b3e310
-    0x7859a58 | 48 8b 05 c9 89 87 06               | mov rax, qword ptr [rip + 0x68789c9] ; FLogLowMemoryWarning
-    0x7859a5f | 3c 06                              | cmp al, 0x6
-    0x7859a61 | 72 6d                              | jb 0x7859ad0
-    0x7859a63 | 48 c1 e8 08                        | shr rax, 0x8
-    0x7859a67 | 3c 03                              | cmp al, 0x3
-    0x7859a69 | 72 65                              | jb 0x7859ad0
-    0x7859a6b | 48 8d 05 76 d2 25 03               | lea rax, [rip + 0x325d276] ; "[FLog::LowMemoryWarning] Low memory telemetry event sent."
-    0x7859a72 | 48 89 44 24 40                     | mov qword ptr [rsp + 0x40], rax
-    0x7859a77 | 48 c7 44 24 48 39 00 00 00         | mov qword ptr [rsp + 0x48], 0x39
-    0x7859a80 | 48 c7 44 24 30 00 00 00 00         | mov qword ptr [rsp + 0x30], 0x0
-    0x7859a89 | 48 8d 45 e0                        | lea rax, [rbp - 0x20]
-    0x7859a8d | 48 89 44 24 38                     | mov qword ptr [rsp + 0x38], rax
-    0x7859a92 | 0f 28 44 24 30                     | movaps xmm0, xmmword ptr [rsp + 0x30]
-    0x7859a97 | 66 0f 7f 44 24 50                  | movdqa xmmword ptr [rsp + 0x50], xmm0
-    0x7859a9d | 0f 28 4c 24 40                     | movaps xmm1, xmmword ptr [rsp + 0x40]
-    0x7859aa2 | 66 0f 7f 4c 24 60                  | movdqa xmmword ptr [rsp + 0x60], xmm1
-    0x7859aa8 | 0f 10 05 79 89 87 06               | movups xmm0, xmmword ptr [rip + 0x6878979] ; FLogLowMemoryWarning
-    0x7859aaf | 0f 29 44 24 70                     | movaps xmmword ptr [rsp + 0x70], xmm0
-    0x7859ab4 | c6 44 24 20 01                     | mov byte ptr [rsp + 0x20], 0x1
-    0x7859ab9 | 4c 8d 4c 24 50                     | lea r9, [rsp + 0x50]
-    0x7859abe | 4c 8d 44 24 60                     | lea r8, [rsp + 0x60]
-    0x7859ac3 | b2 03                              | mov dl, 0x3
-    0x7859ac5 | 48 8d 4c 24 70                     | lea rcx, [rsp + 0x70]
-    0x7859aca | e8 51 4d a6 fc                     | call 0x42be820
-    0x7859acf | 90                                 | nop
-    L_0x7859ad0:
-    0x7859ad0 | 48 8d 8d 30 06 00 00               | lea rcx, [rbp + 0x630]
-    0x7859ad7 | e8 d4 c3 02 f9                     | call 0x885eb0
-    0x7859adc | 48 8d 8d 30 06 00 00               | lea rcx, [rbp + 0x630]
-    0x7859ae3 | e8 78 78 02 f9                     | call 0x881360
-    0x7859ae8 | 48 8d 8d c0 03 00 00               | lea rcx, [rbp + 0x3c0]
-    0x7859aef | e8 1c 79 02 f9                     | call 0x881410
-    0x7859af4 | 90                                 | nop
-    0x7859af5 | 48 8b 9d 08 03 00 00               | mov rbx, qword ptr [rbp + 0x308]
-    0x7859afc | 48 8b c3                           | mov rax, rbx
-    0x7859aff | 48 83 e0 fc                        | and rax, -0x4
-    0x7859b03 | 48 8b c8                           | mov rcx, rax
-    0x7859b06 | 48 83 e1 f8                        | and rcx, -0x8
-    0x7859b0a | 74 36                              | je 0x7859b42
-    0x7859b0c | d0 fb                              | sar bl, 0x1
-    0x7859b0e | 80 e3 01                           | and bl, 0x1
-    0x7859b11 | c0 f8 02                           | sar al, 0x2
-    0x7859b14 | f6 d0                              | not al
-    0x7859b16 | a8 01                              | test al, 0x1
-    0x7859b18 | 75 17                              | jne 0x7859b31
-    0x7859b1a | 48 8b 41 10                        | mov rax, qword ptr [rcx + 0x10]
-    0x7859b1e | 48 8d 8d f0 02 00 00               | lea rcx, [rbp + 0x2f0]
-    0x7859b25 | 84 db                              | test bl, bl
-    0x7859b27 | 48 0f 44 8d f0 02 00 00            | cmovz rcx, qword ptr [rbp + 0x2f0]
-    0x7859b2f | ff d0                              | call rax
-    L_0x7859b31:
-    0x7859b31 | 84 db                              | test bl, bl
-    0x7859b33 | 75 0d                              | jne 0x7859b42
-    0x7859b35 | 48 8b 8d f0 02 00 00               | mov rcx, qword ptr [rbp + 0x2f0]
-    0x7859b3c | e8 8f 0a a6 fc                     | call 0x42ba5d0
-    0x7859b41 | 90                                 | nop
-    L_0x7859b42:
-    0x7859b42 | 48 8b 9d e8 02 00 00               | mov rbx, qword ptr [rbp + 0x2e8]
-    0x7859b49 | 48 8b c3                           | mov rax, rbx
-    0x7859b4c | 48 83 e0 fc                        | and rax, -0x4
-    0x7859b50 | 48 8b c8                           | mov rcx, rax
-    0x7859b53 | 48 83 e1 f8                        | and rcx, -0x8
-    0x7859b57 | 74 36                              | je 0x7859b8f
-    0x7859b59 | d0 fb                              | sar bl, 0x1
-    0x7859b5b | 80 e3 01                           | and bl, 0x1
-    0x7859b5e | c0 f8 02                           | sar al, 0x2
-    0x7859b61 | f6 d0                              | not al
-    0x7859b63 | a8 01                              | test al, 0x1
-    0x7859b65 | 75 17                              | jne 0x7859b7e
-    0x7859b67 | 48 8b 41 10                        | mov rax, qword ptr [rcx + 0x10]
-    0x7859b6b | 48 8d 8d d0 02 00 00               | lea rcx, [rbp + 0x2d0]
-    0x7859b72 | 84 db                              | test bl, bl
-    0x7859b74 | 48 0f 44 8d d0 02 00 00            | cmovz rcx, qword ptr [rbp + 0x2d0]
-    0x7859b7c | ff d0                              | call rax
-    L_0x7859b7e:
-    0x7859b7e | 84 db                              | test bl, bl
-    0x7859b80 | 75 0d                              | jne 0x7859b8f
-    0x7859b82 | 48 8b 8d d0 02 00 00               | mov rcx, qword ptr [rbp + 0x2d0]
-    0x7859b89 | e8 42 0a a6 fc                     | call 0x42ba5d0
-    0x7859b8e | 90                                 | nop
-    L_0x7859b8f:
-    0x7859b8f | 48 8d 8d d0 02 00 00               | lea rcx, [rbp + 0x2d0]
-    0x7859b96 | e8 c5 77 02 f9                     | call 0x881360
-    0x7859b9b | 48 8d 4d 60                        | lea rcx, [rbp + 0x60]
-    0x7859b9f | e8 6c 78 02 f9                     | call 0x881410
-    0x7859ba4 | 90                                 | nop
-    0x7859ba5 | 48 8b 55 98                        | mov rdx, qword ptr [rbp - 0x68]
-    0x7859ba9 | 48 83 fa 10                        | cmp rdx, 0x10
-    0x7859bad | 72 34                              | jb 0x7859be3
-    0x7859baf | 48 ff c2                           | inc rdx
-    0x7859bb2 | 48 8b 4d 80                        | mov rcx, qword ptr [rbp - 0x80]
-    0x7859bb6 | 48 8b c1                           | mov rax, rcx
-    0x7859bb9 | 48 81 fa 00 10 00 00               | cmp rdx, 0x1000
-    0x7859bc0 | 72 1c                              | jb 0x7859bde
-    0x7859bc2 | 48 83 c2 27                        | add rdx, 0x27
-    0x7859bc6 | 48 8b 49 f8                        | mov rcx, qword ptr [rcx - 0x8]
-    0x7859bca | 48 2b c1                           | sub rax, rcx
-    0x7859bcd | 48 83 c0 f8                        | add rax, -0x8
-    0x7859bd1 | 48 83 f8 1f                        | cmp rax, 0x1f
-    0x7859bd5 | 76 07                              | jbe 0x7859bde
-    0x7859bd7 | ff 15 db 18 56 02                  | call qword ptr [rip + 0x25618db] ; api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn (0x9dbb4b8)
-    L_0x7859bde:
-    0x7859bde | e8 bd a9 a5 fc                     | call 0x42b45a0
-    L_0x7859be3:
-    0x7859be3 | 48 8b 8d 80 06 00 00               | mov rcx, qword ptr [rbp + 0x680]
-    0x7859bea | 48 33 cc                           | xor rcx, rsp
-    0x7859bed | e8 ae b5 2c 01                     | call 0x8b251a0 ; __security_check_cookie
-    0x7859bf2 | 4c 8d 9c 24 90 07 00 00            | lea r11, [rsp + 0x790]
-    0x7859bfa | 49 8b 5b 18                        | mov rbx, qword ptr [r11 + 0x18]
-    0x7859bfe | 49 8b 73 20                        | mov rsi, qword ptr [r11 + 0x20]
-    0x7859c02 | 49 8b 7b 28                        | mov rdi, qword ptr [r11 + 0x28]
-    0x7859c06 | 49 8b e3                           | mov rsp, r11
-    0x7859c09 | 5d                                 | pop rbp
-    0x7859c0a | c3                                 | ret
 
 [Strings .rdata na função]
   * "[FLog::LuaAppExperienceController] processLowMemoryWarning ... (Low Memory) sending low memory t"  [@rdata 0xaaa5cd0, ref @0x77ceec5, FLog format]
   * "[FLog::LuaAppExperienceController] LuaAppExperienceController: onLowMemoryWarningEvent shouldDes"  [@rdata 0xaaa5d40, ref @0x77d259f, FLog format]
-  * "Unknown"  [@rdata 0xaab6b08, ref @0x78596d0, key/identifier]
-  * "System"  [@rdata 0xaab6b18, ref @0x78596d9, key/identifier]
-  * "Harmony"  [@rdata 0xaab6b10, ref @0x78596e2, key/identifier]
-  * "[FLog::LowMemoryWarning] Low memory warning from {} received. Lua App has been unloaded. Memory "  [@rdata 0xaab6bc0, ref @0x7859754, FLog format]
-  * "memoryFreed"  [@rdata 0xaab6c88, ref @0x785981e, string_view len=11]
-  * "memoryKBUsedBeforeLuaAppDestroyed"  [@rdata 0xaab6c98, ref @0x7859858, string_view len=33]
-  * "memoryKBUsedAfterLuaAppDestroyed"  [@rdata 0xaab6cc0, ref @0x7859892, string_view len=32]
-  * "source"  [@rdata 0x9e327bc, ref @0x78598e8, string_view len=6]
-  * "appVersion"  [@rdata 0x9e44c48, ref @0x7859995, string_view len=10]
-  * "[FLog::LowMemoryWarning] Low memory telemetry event sent."  [@rdata 0xaab6ce8, ref @0x7859a6b, FLog format]
   * "[FLog::LowMemoryWarning] Sending ExecuteUnloadLuaAppCounter counter event."  [@rdata 0xaab6b70, ref @0x7859c3c, FLog format]
   * "[FLog::LowMemoryWarning] Low memory warning received. Telemetry will be collected and sent after"  [@rdata 0xaab6d30, ref @0x7859d5d, FLog format]
 
 [Co-Flags na mesma função]
-  * FLogLuaAppExperienceController = 6 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogLuaAppExperienceController.txt
-  * FLogLowMemoryWarning = 6 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogLowMemoryWarning.txt
+  * FLogLuaAppExperienceController = 6 (default, atual = 0)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogLuaAppExperienceController.txt
+  * FLogLowMemoryWarning = 6 (default, atual = 0)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogLowMemoryWarning.txt
   * DFIntLowMemoryTelemetryDelay = 5 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntLowMemoryTelemetryDelay.txt
   * DFFlagAppShellReportCampaignPageLoadTime = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagAppShellReportCampaignPageLoadTime.txt
   * DFIntLowMemoryAnalyticsThrottleHundredthsPercent = 0 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntLowMemoryAnalyticsThrottleHundredthsPercent.txt

@@ -10,7 +10,6 @@ Operação  : 0x5afc234: mov/math reg, [flag] ; fn=0x5afc170..0x5afc462
     Padrão  : FIntPlacePackagesRelationRetryTimeInMS = 50 (default) [int, mode=1]
     Papel   : Parâmetro de configuração lido diretamente pela rotina
     Fórmula : call_0x3512110(&local_0x60, &local_0x70, (double)PlacePackagesRelationRetryTimeInMS / 1000.0)
-    Altera  : this->field_0x8->field_0xc
   
   === [Decompilacao C++ da Funcao 0x5afc170..0x5afc462] ===
     // FFlag: FIntPlacePackagesRelationRetryTimeInMS(50)
@@ -23,14 +22,14 @@ Operação  : 0x5afc234: mov/math reg, [flag] ; fn=0x5afc170..0x5afc462
     void RBX::PlacePackages::func_0x5afc170(RBX::PlacePackages* this, int64_t param_2, int64_t param_3, void* param_4, int64_t param_5) {
       void* v1 = param_4;
     
-      if (param_4->u64_18 >= 16) {
+      if ((uint64_t)param_4->u64_18 >= 16) {
         v1 = param_4->u64_0;
       }
     
       if (param_4->u64_10 == 3) {
         int32_t v2;
     
-        if (v1->u64_0 == 80 && v1->u8_1 == 85 && v1->u8_2 == 84) {
+        if (v1->u8_0 == 80 && v1->u8_1 == 85 && v1->u8_2 == 84) {
           v2 = 0;
         } else {
           v2 = < ? -1 : 1;
@@ -41,7 +40,7 @@ Operação  : 0x5afc234: mov/math reg, [flag] ; fn=0x5afc170..0x5afc462
           auto local_0x44 = *(uint32_t*)((uint8_t*)&FLogError + 0x4);
           auto local_0x48 = *(uint32_t*)((uint8_t*)&FLogError + 0x8);
           auto local_0x4c = *(uint32_t*)((uint8_t*)&FLogError + 0xc);
-          call_0x42be2a0(&local_0x40);
+          call_0x42be2a0(&local_0x40, "[FLog::Error] retryPostPlacePackagesRelationToEndpoint: Retry few unprocessed packages shouldn't use HTTP PUT Method", 0);
         }
       }
     
@@ -53,10 +52,10 @@ Operação  : 0x5afc234: mov/math reg, [flag] ; fn=0x5afc170..0x5afc462
       void* local_0x98 = 0;
       auto* f_8 = this->ptr_8;
     
-      if (f_8 != 0) {
+      if (f_8) {
         local_0x90 = this->u64_0;
         local_0x98 = f_8;
-        f_8->s32_c++;
+        atomic_fetch_add(&f_8->s32_c, 1);
       }
     
       uint64_t local_0xa8 = 0;
@@ -72,14 +71,15 @@ Operação  : 0x5afc234: mov/math reg, [flag] ; fn=0x5afc170..0x5afc462
       call_0x816960(&local_0xb8, param_4);
       uint64_t local_0x88 = 0;
       auto local_0xa0 = param_2;
+      auto local_0xd8 = param_5;
       uint64_t local_0x70;
       call_0x81dd30(&local_0x70, 80, 8, &local_0x90, &sym_0xa6c0c40, &sym_0x5af96e0);
       uint64_t local_0x60;
       call_0x3512110(&local_0x60, &local_0x70, (double)FIntPlacePackagesRelationRetryTimeInMS / 1000.0); // 0.05
       void* local_0x68;
     
-      if (local_0x68 != 0) {
-        int32_t atomic_8 = atomic_fetch_sub(&local_0x68->u64_8, 1);
+      if (local_0x68) {
+        int32_t atomic_8 = atomic_fetch_sub(&local_0x68->s32_8, 1);
     
         if (atomic_8 == 1) {
           local_0x68->vfunc_0x0(local_0x68);
@@ -91,51 +91,45 @@ Operação  : 0x5afc234: mov/math reg, [flag] ; fn=0x5afc170..0x5afc462
         }
       }
     
-      if ((local_0x88 & 0xfffffffffffffffcULL & 0xfffffffffffffff8ULL) != 0) {
-        uint64_t v3;
-    
-        if (((uint8_t)(~((int8_t)(uint8_t)(local_0x88 & 0xfffffffffffffffcULL) >> 2)) & 0x1) != 0) {
-          v3 = 0;
-        } else {
-          v3 = ((local_0x88 & 0xfffffffffffffffcULL) & 0xfffffffffffffff8ULL)->u64_18;
-        }
-    
+      if ((local_0x88 & 0xfffffffffffffff8ULL) != 0) {
         auto mem_1_1 = local_0x88;
         local_0x88 = 0;
-        auto v4 = ~((int8_t)(uint8_t)(mem_1_1 & 0xfffffffffffffffcULL) >> 2);
+        auto v3 = ((mem_1_1 & 0xfffffffffffffffcULL) >> 2) & 1;
+        auto v4 = mem_1_1 & 0xfffffffffffffff8ULL;
     
-        if (((int8_t)(uint8_t)mem_1_1 >> 1 & 0x1) != 0) {
-          if (v3 != 0) {
-            (*v3)(&local_0x70, (uint8_t)v4);
+        if (((mem_1_1 >> 1) & 1) != 0) {
+          if ((mem_1_1 >> 2 & 1) != 0 && v4->u64_18 != 0) {
+            (*(v3 == 0 ? 0 : v4->u64_18))(&local_0x70);
           }
         } else {
-          if (v3 != 0) {
-            (*v3)(local_0x70, (uint8_t)v4);
+          if ((mem_1_1 >> 2 & 1) != 0 && v4->u64_18 != 0) {
+            (*(v3 == 0 ? 0 : v4->u64_18))(local_0x70);
           }
     
-          call_0x42b45b0(local_0x70);
+          uint64_t local_0x80;
+          call_0x42b45b0(local_0x70, local_0x80);
         }
       }
     
       local_0xb8.~basic_string();
-      std::string local_0xb8;
-      auto local_0xd8 = param_5;
+      uint64_t local_0xd0 = 15;
+      local_0xb8 = 0;
       call_0xa3b900(&local_0xa8, &local_0xa8);
     
-      if (local_0x98 != 0) {
-        int32_t atomic_18 = atomic_fetch_sub(&local_0x98->s32_c, 1);
+      if (local_0x98) {
+        int32_t atomic_17 = atomic_fetch_sub(&local_0x98->s32_c, 1);
     
-        if (atomic_18 == 1) {
+        if (atomic_17 == 1) {
           local_0x98->vfunc_0x8();
         }
       }
     
       auto* f_8_2 = this->ptr_8;
     
-      if (f_8_2 != 0) {
-        int32_t atomic_20 = atomic_fetch_sub(&f_8_2->s32_c, 1);
+      if (f_8_2) {
+        int32_t atomic_19 = atomic_fetch_sub(&f_8_2->s32_c, 1);
     
-        if (atomic_20 == 1) {
+        if (atomic_19 == 1) {
           this->ptr_8->vfunc_0x8();
           return;
         }
@@ -376,40 +370,40 @@ Operação  : 0x5afc234: mov/math reg, [flag] ; fn=0x5afc170..0x5afc462
     };
     
     void SubObj_0x5af9230::func_0x5af9230(SubObj_0x5af9230* this, void* param_2, int64_t param_3) {
+      void* prev_u64_8 = param_2->ptr_0->u64_8;
       auto* v1 = this->ptr_0;
-      v1->u64_8 = call_0x40f5770(this, param_2->ptr_0->u64_8, v1, (uint8_t)param_3);
+      v1->u64_8 = call_0x40f5770(this, prev_u64_8, v1, (uint8_t)param_3);
       this->u64_8 = param_2->u64_8;
     
-      if (this->ptr_0->u64_8->u8_19 == 0) {
-        void* v2 = this->ptr_0->u64_8;
+      if (this->ptr_0->ptr_8->u8_19 == 0) {
+        void* v2 = this->ptr_0->ptr_8;
     
-        if (this->ptr_0->u64_8->u64_0->u8_19 == 0) {
-          uint8_t* i_ecx = this->ptr_0->u64_8->u64_0;
-          do { // L_0x5af9280
+        if (this->ptr_0->ptr_8->ptr_0->u8_19 == 0) {
+          uint8_t* i_ecx = this->ptr_0->ptr_8->ptr_0;
+          do {
             i_ecx = i_ecx->u64_0;
-          } while (i_ecx->u8_19 == 0); // loop -> L_0x5af9280
+          } while (i_ecx->u8_19 == 0);
     
           v2 = i_ecx;
         }
     
         this->ptr_0->u64_0 = v2;
-        void* i_eax = this->ptr_0->u64_8->u64_10;
-        void* v3 = this->ptr_0->u64_8;
+        void* i_eax = this->ptr_0->ptr_8->ptr_10;
+        void* v3 = this->ptr_0->ptr_8;
     
-        if (this->ptr_0->u64_8->u64_10->u8_19 == 0) {
-          do { // L_0x5af92a3
+        if (this->ptr_0->ptr_8->ptr_10->u8_19 == 0) {
+          do {
             i_eax = i_eax->u64_10;
-          } while (i_eax->u8_19 == 0); // loop -> L_0x5af92a3
+          } while (i_eax->u8_19 == 0);
     
           v3 = i_eax;
         }
     
         this->ptr_0->u64_10 = v3;
-        return;
+      } else {
+        this->ptr_0->u64_0 = this->ptr_0;
+        this->ptr_0->u64_10 = this->ptr_0;
       }
-    
-      this->ptr_0->u64_0 = this->ptr_0;
-      this->ptr_0->u64_10 = this->ptr_0;
     }
   
   === [Instrucoes x86-64 da Sub-Rotina Chamada (0x5af9230..0x5af92d4)] ===

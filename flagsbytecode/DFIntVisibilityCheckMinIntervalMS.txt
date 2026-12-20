@@ -7,10 +7,9 @@ Operação  : 0x137c73d: mov/math reg, [flag] ; fn=0x137c690..0x137c860
 [Disassembly .text]
   === [Resumo do Efeito da FFlag no Engine (RBX::VisibilityCheck)] ===
     Classe  : RBX::VisibilityCheck (Inferido)
-    Padrão  : DFIntVisibilityCheckMinIntervalMS = 100 (default) [int, mode=2]
+    Padrão  : DFIntVisibilityCheckMinIntervalMS = 100 (default, atual = 4) [int, mode=2]
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
     Fórmula : (double)VisibilityCheckMinIntervalMS < (param_3 - vret_1) * 1000.0
-    Altera  : this->field_0x20->field_0x8->field_0x8
   
   === [Contexto do Chamador (Parent Caller Stack Trace & RCX/RDX)] ===
     Caller @0x137aee4 (in fn_0x137ae30): call 0x137c690  [rcx = rcx (this), arg2 = rdx/xmm1 (param_2)]
@@ -24,97 +23,90 @@ Operação  : 0x137c73d: mov/math reg, [flag] ; fn=0x137c690..0x137c860
       /* +0x28 */ uint64_t u64_28;
     };
     
-    void RBX::VisibilityCheck::func_0x137c690(RBX::VisibilityCheck* this, void* param_2, double param_3, int64_t param_4) {
+    auto RBX::VisibilityCheck::func_0x137c690(RBX::VisibilityCheck* this, void* param_2, double param_3) {
       void* i_eax = this->u64_0;
     
       while (this->u64_0 != this->u64_8) {
-        if (i_eax->ptr_8 != 0) {
-          i_eax->ptr_8->u64_8++;
+        if (i_eax->ptr_8) {
+          atomic_fetch_add(&i_eax->ptr_8->s32_8, 1);
         }
     
-        uint64_t local_0x20 = i_eax->ptr_0;
-        uint64_t local_0x28 = i_eax->ptr_8;
-    
-        if (i_eax->ptr_0 != 0 && i_eax->ptr_0->u64_18 != 0 && i_eax->ptr_0->u64_18->u64_8 != 0) {
+        if (i_eax->ptr_0 && i_eax->ptr_0->ptr_18 && i_eax->ptr_0->ptr_18->s32_8 != 0) {
           void* prev_u64_0 = i_eax->ptr_0;
           void* prev_u64_8 = i_eax->ptr_8;
-          auto v1 = i_eax->ptr_0->u64_0->vfunc_0x28(prev_u64_0->u64_0, param_2, 0, param_4, i_eax->ptr_0, i_eax->ptr_8);
+          auto v1 = prev_u64_0->ptr_0->vfunc_0x28();
     
           if ((double)DFIntVisibilityCheckMinIntervalMS >= (param_3 - v1) * 1000.0) {
-            if (prev_u64_8 != 0) {
-              int32_t atomic_3 = atomic_fetch_sub(&i_eax->ptr_8->u64_8, 1);
+            if (prev_u64_8) {
+              int32_t atomic_3 = atomic_fetch_sub(&prev_u64_8->s32_8, 1);
     
               if (atomic_3 == 1) {
-                i_eax->ptr_8->vfunc_0x0(prev_u64_8);
-                int32_t atomic_5 = atomic_fetch_sub(&i_eax->ptr_8->s32_c, 1);
+                prev_u64_8->vfunc_0x0(prev_u64_8);
+                int32_t atomic_5 = atomic_fetch_sub(&prev_u64_8->s32_c, 1);
     
                 if (atomic_5 == 1) {
-                  i_eax->ptr_8->vfunc_0x8(prev_u64_8);
+                  prev_u64_8->vfunc_0x8(prev_u64_8);
                 }
               }
             }
     
             L_0x137c79e:
             int32_t atomic_10;
-            do { // L_0x137c79e
+            do {
               auto* f_20 = this->ptr_20;
     
               if (f_20 == this->u64_28) {
                 param_2->u64_0 = 0;
                 param_2->u64_8 = 0;
-                break;
+                L_0x137c83d:
+                return param_2;
               }
     
-              if (f_20->ptr_8 != 0) {
-                f_20->ptr_8->u64_8++;
+              if (f_20->ptr_8) {
+                atomic_fetch_add(&f_20->ptr_8->u64_8, 1);
               }
     
-              uint64_t local_0x30 = f_20->u64_0;
-              uint64_t local_0x38 = f_20->ptr_8;
-              void* prev_0x8_3 = f_20->ptr_8;
-              void* prev_0x0_4 = f_20->u64_0;
-              call_0x137c530(&f_20);
               auto* f_20_2 = this->ptr_20;
+              void* prev_0x8_3 = f_20_2->u64_8;
+              void* prev_0x0_4 = f_20_2->u64_0;
+              call_0x137c530(&f_20_2);
     
-              if (prev_0x0_4 != 0 && f_20_2->ptr_0->u64_18 != 0) {
-                if (f_20_2->ptr_0->u64_18->u64_8 != 0) {
-                  param_2->u64_0 = prev_0x0_4;
-                  param_2->u64_8 = prev_0x8_3;
-                  break;
-                }
+              if (prev_0x0_4 && prev_0x0_4->ptr_18 && prev_0x0_4->ptr_18->s32_8 != 0) {
+                param_2->u64_0 = prev_0x0_4;
+                param_2->u64_8 = prev_0x8_3;
+                return param_2;
               }
     
-              if (prev_0x8_3 == 0) continue;
-              int32_t atomic_8 = atomic_fetch_sub(&f_20_2->ptr_8->u64_8, 1);
+              if (!prev_0x8_3) continue;
+              int32_t atomic_8 = atomic_fetch_sub(&prev_0x8_3->s32_8, 1);
     
               if (atomic_8 != 1) continue;
-              this->ptr_20->u64_8->vfunc_0x0(prev_0x8_3);
-              atomic_10 = atomic_fetch_sub(&this->ptr_20->u64_8->s32_c, 1);
-            } while (atomic_10 != 1); // loop -> L_0x137c79e
+              prev_0x8_3->vfunc_0x0(prev_0x8_3);
+              atomic_10 = atomic_fetch_sub(&prev_0x8_3->s32_c, 1);
+            } while (atomic_10 != 1);
     
-            i_eax->ptr_8->vfunc_0x8(prev_u64_8);
+            prev_u64_8->vfunc_0x8(prev_u64_8);
             goto L_0x137c79e;
-          } else {
-            call_0x137c530(this);
-            param_2->u64_0 = prev_u64_0;
-            param_2->u64_8 = prev_u64_8;
           }
     
-          break;
+          call_0x137c530(this);
+          param_2->u64_0 = prev_u64_0;
+          param_2->u64_8 = prev_u64_8;
+          goto L_0x137c83d;
         }
     
         void* prev_0x8_5 = i_eax->ptr_8;
         call_0x137c530(this);
     
-        if (prev_0x8_5 != 0) {
-          int32_t atomic_12 = atomic_fetch_sub(&i_eax->ptr_8->u64_8, 1);
+        if (prev_0x8_5) {
+          int32_t atomic_12 = atomic_fetch_sub(&prev_0x8_5->s32_8, 1);
     
           if (atomic_12 == 1) {
-            i_eax->ptr_8->vfunc_0x0(prev_0x8_5);
-            int32_t atomic_14 = atomic_fetch_sub(&i_eax->ptr_8->s32_c, 1);
+            prev_0x8_5->vfunc_0x0(prev_0x8_5);
+            int32_t atomic_14 = atomic_fetch_sub(&prev_0x8_5->s32_c, 1);
     
             if (atomic_14 == 1) {
-              i_eax->ptr_8->vfunc_0x8(prev_0x8_5);
+              prev_0x8_5->vfunc_0x8(prev_0x8_5);
             }
           }
         }
@@ -296,7 +288,7 @@ Operação  : 0x137c73d: mov/math reg, [flag] ; fn=0x137c690..0x137c860
         (this->ptr_8 - 0x10)->u64_8 = prev_ptr_8;
         uint8_t v2 = this->u8_18;
     
-        if (prev_0x8_4 != 0) {
+        if (prev_0x8_4) {
           int32_t atomic_1 = atomic_fetch_sub(&prev_0x8_4->s32_8, 1);
     
           if (atomic_1 == 1) {
@@ -306,17 +298,16 @@ Operação  : 0x137c73d: mov/math reg, [flag] ; fn=0x137c690..0x137c860
     
             if (atomic_3 == 1) {
               prev_0x8_4->vfunc_0x8(prev_0x8_4);
-              v2 = prev_u8_18;
-            } else {
-              v2 = prev_u8_18;
             }
+    
+            v2 = prev_u8_18;
           }
         }
     
         call_0x13796e0(this->ptr_0, 0, (int64_t)(this->ptr_8 - 0x10 - this->ptr_0) >> 4, &local_0x30, v2);
     
-        if (local_0x38 != 0) {
-          int32_t atomic_6 = atomic_fetch_sub(&local_0x38->u64_8, 1);
+        if (local_0x38) {
+          int32_t atomic_6 = atomic_fetch_sub(&local_0x38->s32_8, 1);
     
           if (atomic_6 == 1) {
             local_0x38->vfunc_0x0(local_0x38);
@@ -334,11 +325,11 @@ Operação  : 0x137c73d: mov/math reg, [flag] ; fn=0x137c690..0x137c860
     
         if (atomic_10 == 1) {
           void* mem_6_6 = this->ptr_8->field_m0x8;
-          this->ptr_8->field_m0x8->vfunc_0x0(mem_6_6);
-          int32_t atomic_12 = atomic_fetch_sub(&this->ptr_8->field_m0x8->s32_c, 1);
+          mem_6_6->vfunc_0x0(mem_6_6);
+          int32_t atomic_12 = atomic_fetch_sub(&mem_6_6->s32_c, 1);
     
           if (atomic_12 == 1) {
-            this->ptr_8->field_m0x8->vfunc_0x8(mem_6_6);
+            mem_6_6->vfunc_0x8(mem_6_6);
           }
         }
       }

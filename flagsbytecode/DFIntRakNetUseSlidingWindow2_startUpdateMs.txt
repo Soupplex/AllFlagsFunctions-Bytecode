@@ -7,7 +7,7 @@ Operação  : 0x41ba2fc: mov/math reg, [flag] ; fn=0x41ba260..0x41ba5f7
 [Disassembly .text]
   === [Resumo do Efeito da FFlag no Engine (RBX::RakNet)] ===
     Classe  : RBX::RakNet (Inferido)
-    Padrão  : DFIntRakNetUseSlidingWindow2_startUpdateMs = 10 (default) [int, mode=2]
+    Padrão  : DFIntRakNetUseSlidingWindow2_startUpdateMs = 10 (default, atual = 25) [int, mode=2]
     Papel   : Parâmetro de configuração lido diretamente pela rotina
     Altera  : this->ptr_1c0, this->u64_1c8, this->u64_58, this->u64_68, this->s32_1bc, this->s32_60
     Wasm    : .data=0x11854f8 [via DFIntRakNetUseSlidingWindow2_maxSpeed]
@@ -33,136 +33,157 @@ Operação  : 0x41ba2fc: mov/math reg, [flag] ; fn=0x41ba260..0x41ba5f7
     };
     
     void RBX::RakNet::func_0x41ba260(RBX::RakNet* this, int64_t param_2) {
-      if (this->ptr_1c0 == 0 || (uint8_t*)&this->ptr_1c0->u64_4e20 + (this->s32_8 - 12 + this->u64_1c8) * 1000000 / this->s32_1bc < param_2) {
-        this->ptr_1c0 = 0;
-        this->u64_1c8 = 0;
-        this->u64_58 = 0;
+      int64_t v1 = param_2;
+      int64_t v2;
+    
+      if (this->ptr_1c0) {
+        int64_t idx_1 = this->s32_8 - 12 + this->u64_1c8;
+        void* ptr_2 = (uint8_t*)&this->ptr_1c0->u64_4e20 + idx_1 * 1000000 / this->s32_1bc;
+    
+        if (ptr_2 < param_2) {
+          v1 = idx_1 * 1000000 % this->s32_1bc;
+          L_0x41ba2bc:
+          this->ptr_1c0 = 0;
+          this->u64_1c8 = 0;
+          this->u64_58 = 0;
+          v2 = v1;
+        } else {
+          v2 = idx_1 * 1000000 % this->s32_1bc;
+        }
+      } else {
+        goto L_0x41ba2bc;
       }
     
       if (this->u64_1b0 != 0) {
         this->u64_58 = 0;
-        return;
-      }
-    
-      if (this->u64_58 == 0) {
+      } else if (this->u64_58 == 0) {
         this->s32_60 = this->s32_1bc;
         this->u64_58 = param_2;
         this->u64_68 = param_2;
-        return;
-      }
+      } else {
+        uint64_t v3 = v2;
+        int32_t v4 = DFIntRakNetUseSlidingWindow2_startUpdateMs;
     
-      int32_t v1 = DFIntRakNetUseSlidingWindow2_startUpdateMs;
+        if ((uint64_t)this->u64_e0 > 1) {
+          uint64_t v5 = this->u64_e0 - 2;
     
-      if (this->u64_e0 > 1) {
-        uint64_t v2 = this->u64_e0 - 2;
-        auto* f_d0 = this->ptr_d0;
+          if (this->u64_e0 - 2 >= (int64_t)(this->u64_c8 - this->ptr_d0) >> 7) {
+            v5 = this->u64_e0 - 2 - ((int64_t)(this->u64_c8 - this->u64_c0) >> 7);
+          }
     
-        if (this->u64_e0 - 2 >= (int64_t)(this->u64_c8 - f_d0) >> 7) {
-          v2 = this->u64_e0 - 2 - ((int64_t)(this->u64_c8 - this->u64_c0) >> 7);
-        }
-    
-        if (f_d0->ptr_30[v2 << 7] < DFIntRakNetUseSlidingWindow2_minRtt * 2) { // 60000
-          v1 = (int32_t)(DFIntRakNetUseSlidingWindow2_startUpdateMs - ((int32_t)DFIntRakNetUseSlidingWindow2_startUpdateMs >> 31)) >> 1;
-        }
-      }
-    
-      if (param_2 - this->u64_68 >= v1 * 1000) {
-        this->u64_68 = param_2;
-        void* prev_u64_e0 = this->u64_e0;
-        auto ret_0x41b8d10_1 = call_0x41b8d10(this);
-        void* v3 = ret_0x41b8d10_1;
-        void* v4;
-        void* v5;
-    
-        if (ret_0x41b8d10_1 <= 0) {
-          if (this->u64_188 <= 0) {
-            v4 = 250000;
-            v5 = 250000;
+          if (*(uint64_t*)((uint8_t*)this->ptr_d0 + ((v5 << 7) + 0x30)) < DFIntRakNetUseSlidingWindow2_minRtt * 2) { // 60000
+            v3 = (int32_t)DFIntRakNetUseSlidingWindow2_startUpdateMs >> 31;
+            v4 = (int32_t)(DFIntRakNetUseSlidingWindow2_startUpdateMs - ((int32_t)DFIntRakNetUseSlidingWindow2_startUpdateMs >> 31)) >> 1;
           } else {
-            v3 = this->u64_188;
+            v3 = DFIntRakNetUseSlidingWindow2_minRtt * 2; // 60000
+          }
+        }
     
-            if (v3 < DFIntRakNetUseSlidingWindow2_minRtt) {
-              v4 = DFIntRakNetUseSlidingWindow2_minRtt;
-              v5 = DFIntRakNetUseSlidingWindow2_minRtt;
+        if (param_2 - this->u64_68 >= v4 * 1000) {
+          this->u64_68 = param_2;
+          void* prev_u64_e0 = this->u64_e0;
+          auto ret_0x41b8d10_1 = call_0x41b8d10(this, v3);
+          void* v6 = ret_0x41b8d10_1;
+          void* v7;
+          void* v8;
+    
+          if (ret_0x41b8d10_1 <= 0) {
+            if (this->u64_188 <= 0) {
+              v7 = 250000;
+              v8 = 250000;
             } else {
-              v4 = v3;
-              v5 = v3;
+              v6 = this->u64_188;
+    
+              if (v6 < DFIntRakNetUseSlidingWindow2_minRtt) {
+                v7 = DFIntRakNetUseSlidingWindow2_minRtt;
+                v8 = DFIntRakNetUseSlidingWindow2_minRtt;
+              } else {
+                v7 = v6;
+                v8 = v6;
+              }
             }
-          }
-        } else if (v3 < DFIntRakNetUseSlidingWindow2_minRtt) {
-          v4 = DFIntRakNetUseSlidingWindow2_minRtt;
-          v5 = DFIntRakNetUseSlidingWindow2_minRtt;
-        } else {
-          v4 = v3;
-          v5 = v3;
-        }
-    
-        uint64_t v6 = v5;
-    
-        if (prev_u64_e0 > 2) {
-          uint64_t v7 = prev_u64_e0 - 3;
-          auto* f_d0_2 = this->ptr_d0;
-    
-          if (prev_u64_e0 - 3 >= (int64_t)(this->u64_c8 - f_d0_2) >> 7) {
-            v7 = prev_u64_e0 - 3 - ((int64_t)(this->u64_c8 - this->u64_c0) >> 7);
+          } else if (v6 < DFIntRakNetUseSlidingWindow2_minRtt) {
+            v7 = DFIntRakNetUseSlidingWindow2_minRtt;
+            v8 = DFIntRakNetUseSlidingWindow2_minRtt;
+          } else {
+            v7 = v6;
+            v8 = v6;
           }
     
-          uint64_t v8 = prev_u64_e0 - 2;
+          uint64_t v9 = v8;
     
-          if (prev_u64_e0 - 2 >= (int64_t)(this->u64_c8 - f_d0_2) >> 7) {
-            v8 = prev_u64_e0 - 2 - ((int64_t)(this->u64_c8 - this->u64_c0) >> 7);
+          if (prev_u64_e0 > 2) {
+            uint64_t v10 = prev_u64_e0 - 3;
+    
+            if (prev_u64_e0 - 3 >= (int64_t)(this->u64_c8 - this->ptr_d0) >> 7) {
+              v10 = prev_u64_e0 - 3 - ((int64_t)(this->u64_c8 - this->u64_c0) >> 7);
+            }
+    
+            uint64_t v11 = prev_u64_e0 - 2;
+    
+            if (prev_u64_e0 - 2 >= (int64_t)(this->u64_c8 - this->ptr_d0) >> 7) {
+              v11 = prev_u64_e0 - 2 - ((int64_t)(this->u64_c8 - this->u64_c0) >> 7);
+            }
+    
+            void* v12 = v7 < *(uint64_t*)((uint8_t*)this->ptr_d0 + ((v11 << 7) + 0x58)) - *(uint64_t*)((uint8_t*)this->ptr_d0 + ((v10 << 7) + 0x58)) ? *(uint64_t*)((uint8_t*)this->ptr_d0 + ((v11 << 7) + 0x58)) - *(uint64_t*)((uint8_t*)this->ptr_d0 + ((v10 << 7) + 0x58)) : v8;
+            v9 = v12;
           }
     
-          void* v9 = v4 < f_d0_2->ptr_58[v8 << 7] - f_d0_2->ptr_58[v7 << 7] ? f_d0_2->ptr_58[v8 << 7] - f_d0_2->ptr_58[v7 << 7] : v5;
-          v6 = v9;
-        }
+          auto ret_0x8b27126_2 = api-ms-win-crt-math-l1-1-0!pow((double)DFIntRakNetUseSlidingWindow2_startFactor / 100.0, (double)(param_2 - this->u64_58) / (double)v9); // *2
+          auto ret_0x41b8d10_3 = call_0x41b8d10(this);
+          double v13 = ret_0x8b27126_2 * (double)this->s32_60;
     
-        auto ret_0x8b27126_2 = api-ms-win-crt-math-l1-1-0!pow((double)DFIntRakNetUseSlidingWindow2_startFactor / 100.0, (double)(param_2 - this->u64_58) / (double)v6); // *2
-        auto ret_0x41b8d10_3 = call_0x41b8d10(this);
-        double v10 = ret_0x8b27126_2 * (double)this->s32_60;
+          if (ret_0x41b8d10_3 != -1) {
+            int64_t v14 = (this->s32_8 + 0x3a) * FIntRakNetResendBufferArrayLength * 1000000 / (ret_0x41b8d10_3 + 0x4e20); // 512000000
     
-        if (ret_0x41b8d10_3 != -1) {
-          int64_t v11 = (this->s32_8 + 0x3a) * FIntRakNetResendBufferArrayLength * 1000000 / (ret_0x41b8d10_3 + 0x4e20); // 512000000
+            if (DFIntRakNetUseSlidingWindow2_maxSpeed != 0) {
+              v14 = std::min(v14, DFIntRakNetUseSlidingWindow2_maxSpeed);
+            }
     
-          if (DFIntRakNetUseSlidingWindow2_maxSpeed != 0) {
-            v11 = std::min(v11, DFIntRakNetUseSlidingWindow2_maxSpeed);
-          }
-    
-          if (v11 != -1) {
-            v10 = std::min((double)v11, ret_0x8b27126_2 * (double)this->s32_60);
-          }
-        }
-    
-        auto ret_0x41b8d10_4 = call_0x41b8d10(this);
-        int32_t v12 = (int32_t)v10;
-    
-        if (ret_0x41b8d10_4 != -1) {
-          int64_t v13 = (this->s32_8 + 0x3a) * FIntRakNetResendBufferArrayLength * 1000000 / (ret_0x41b8d10_4 + 0x4e20); // 512000000
-    
-          if (DFIntRakNetUseSlidingWindow2_maxSpeed != 0) {
-            v13 = std::min(v13, DFIntRakNetUseSlidingWindow2_maxSpeed);
-          }
-    
-          if (v13 != -1) {
-            v12 = std::min(v12, v13);
-          }
-        }
-    
-        if ((std::max(v12, DFIntRakNetUseSlidingWindow2_minSpeed) & 0xffffff00) != this->s32_1bc) {
-          if (this->ptr_1c0 != 0) {
-            auto ret_0x41b4980_5 = call_0x41b4980(0);
-            int64_t v14 = (ret_0x41b4980_5 - this->ptr_1c0) * this->s32_1bc / 1000000;
-    
-            if (this->u64_1c8 * 1000000 / this->s32_1bc + this->ptr_1c0 < ret_0x41b4980_5 - 0x4e20 && this->s32_8 * 2 + 0x74 + this->u64_1c8 < v14) {
-              this->u64_1c8 = 0;
-              this->ptr_1c0 = 0;
-            } else {
-              this->ptr_1c0 = ret_0x41b4980_5;
-              this->u64_1c8 = this->u64_1c8 - v14;
+            if (v14 != -1) {
+              v13 = std::min((double)v14, ret_0x8b27126_2 * (double)this->s32_60);
             }
           }
     
-          this->s32_1bc = std::max(v12, DFIntRakNetUseSlidingWindow2_minSpeed) & 0xffffff00;
+          auto ret_0x41b8d10_4 = call_0x41b8d10(this);
+          int32_t v15 = (int32_t)v13;
+    
+          if (ret_0x41b8d10_4 != -1) {
+            int64_t v16 = (this->s32_8 + 0x3a) * FIntRakNetResendBufferArrayLength * 1000000 / (ret_0x41b8d10_4 + 0x4e20); // 512000000
+    
+            if (DFIntRakNetUseSlidingWindow2_maxSpeed != 0) {
+              v16 = std::min(v16, DFIntRakNetUseSlidingWindow2_maxSpeed);
+            }
+    
+            if (v16 != -1) {
+              v15 = std::min(v15, v16);
+            }
+          }
+    
+          if ((std::max(v15, DFIntRakNetUseSlidingWindow2_minSpeed) & 0xffffff00) != this->s32_1bc) {
+            if (this->ptr_1c0) {
+              auto ret_0x41b4980_5 = call_0x41b4980(0);
+              int64_t idx_4 = (ret_0x41b4980_5 - this->ptr_1c0) * this->s32_1bc / 1000000;
+              void* ptr_5 = this->u64_1c8 * 1000000 / this->s32_1bc + this->ptr_1c0;
+    
+              if (ptr_5 < ret_0x41b4980_5 - 0x4e20) {
+                void* ptr_6 = this->s32_8 * 2 + 0x74 + this->u64_1c8;
+    
+                if (ptr_6 < idx_4) {
+                  this->u64_1c8 = 0;
+                  this->ptr_1c0 = 0;
+                } else {
+                  L_0x41ba5c5:
+                  this->ptr_1c0 = ret_0x41b4980_5;
+                  this->u64_1c8 = this->u64_1c8 - idx_4;
+                }
+              } else {
+                goto L_0x41ba5c5;
+              }
+            }
+    
+            this->s32_1bc = std::max(v15, DFIntRakNetUseSlidingWindow2_minSpeed) & 0xffffff00;
+          }
         }
       }
     }
@@ -443,27 +464,26 @@ Operação  : 0x41ba2fc: mov/math reg, [flag] ; fn=0x41ba260..0x41ba5f7
         int32_t i_r8d = 0;
         uint64_t i_eax = v2;
         uint64_t v4;
-        do { // L_0x41b8d70
+        do {
           uint64_t v5 = i_eax;
-          auto* f_d0 = this->ptr_d0;
     
-          if (i_eax >= (int64_t)(this->u64_c8 - f_d0) >> 7) {
+          if (i_eax >= (int64_t)(this->u64_c8 - this->ptr_d0) >> 7) {
             v5 = i_eax - ((int64_t)(this->u64_c8 - this->u64_c0) >> 7);
           }
     
           v4 = i_r8d;
     
-          if (f_d0->ptr_30[v5 << 7] != 0) {
-            if (f_d0->ptr_30[v5 << 7] < i_r8d || i_r8d == 0) {
-              if (i_eax != this->u64_e0 - 1 || f_d0->ptr_8[v5 << 7] > 4 || f_d0->ptr_60[v5 << 7] >= this->s32_8) {
-                v4 = f_d0->ptr_30[v5 << 7];
+          if (*(uint64_t*)((uint8_t*)this->ptr_d0 + ((v5 << 7) + 0x30)) != 0) {
+            if (*(uint64_t*)((uint8_t*)this->ptr_d0 + ((v5 << 7) + 0x30)) < i_r8d || i_r8d == 0) {
+              if (i_eax != this->u64_e0 - 1 || *(uint32_t*)((uint8_t*)this->ptr_d0 + ((v5 << 7) + 8)) > 4 || *(uint32_t*)((uint8_t*)this->ptr_d0 + ((v5 << 7) + 0x60)) >= this->s32_8) {
+                v4 = *(uint64_t*)((uint8_t*)this->ptr_d0 + ((v5 << 7) + 0x30));
               }
             }
           }
     
           i_eax++;
           i_r8d = v4;
-        } while (i_eax < this->u64_e0); // loop -> L_0x41b8d70
+        } while (i_eax < this->u64_e0);
     
         v3 = v4;
       }
@@ -624,12 +644,12 @@ Operação  : 0x41ba2fc: mov/math reg, [flag] ; fn=0x41ba260..0x41ba5f7
   (Nenhuma string literal direta neste bloco)
 
 [Co-Flags na mesma função]
-  * DFIntRakNetUseSlidingWindow2_minRtt = 30000 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRakNetUseSlidingWindow2_minRtt.txt
+  * DFIntRakNetUseSlidingWindow2_minRtt = 30000 (default, atual = 15)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRakNetUseSlidingWindow2_minRtt.txt
   * DFIntRakNetUseSlidingWindow2_startFactor = 200 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRakNetUseSlidingWindow2_startFactor.txt
-  * DFIntRakNetUseSlidingWindow2_maxSpeed = 0 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRakNetUseSlidingWindow2_maxSpeed.txt
+  * DFIntRakNetUseSlidingWindow2_maxSpeed = 0 (default, atual = 67108864)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRakNetUseSlidingWindow2_maxSpeed.txt
   * FIntRakNetResendBufferArrayLength = 512 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntRakNetResendBufferArrayLength.txt
-  * DFIntRakNetUseSlidingWindow2_minSpeed = 1536 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRakNetUseSlidingWindow2_minSpeed.txt
-  * DFIntRakNetUseSlidingWindow2_trackLengthMs = 2500 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRakNetUseSlidingWindow2_trackLengthMs.txt
+  * DFIntRakNetUseSlidingWindow2_minSpeed = 1536 (default, atual = 1048576)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRakNetUseSlidingWindow2_minSpeed.txt
+  * DFIntRakNetUseSlidingWindow2_trackLengthMs = 2500 (default, atual = 125) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRakNetUseSlidingWindow2_trackLengthMs.txt
   * DFIntRakNetUseSlidingWindow2_rangeCount = 10 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRakNetUseSlidingWindow2_rangeCount.txt
-  * DFIntRakNetUseSlidingWindow2_startInitSpeed = 200000 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRakNetUseSlidingWindow2_startInitSpeed.txt
-  * DFFlagRakNetCalculateApplicationFeedback2 = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagRakNetCalculateApplicationFeedback2.txt
+  * DFIntRakNetUseSlidingWindow2_startInitSpeed = 200000 (default, atual = 4194304) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRakNetUseSlidingWindow2_startInitSpeed.txt
+  * DFFlagRakNetCalculateApplicationFeedback2 = false (default, atual = true) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagRakNetCalculateApplicationFeedback2.txt

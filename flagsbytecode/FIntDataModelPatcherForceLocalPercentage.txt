@@ -19,7 +19,7 @@ Operação  : 0x9eba5c: mov/math reg, [flag] ; fn=0x9eba40..0x9ebbf6
     [Wasm]  : ((DataModelPatcherForceLocal >> 8) & 255)
     [Wasm]  : (((DataModelPatcherForceLocal >> 8) & 255) < 3)
     [Child @0xa04660] Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
-    [Child @0xa04660] Fórmula : v_r10_2 - ((uint64_t)(((uint64_t)(v_r10_2 - mulhi(0x47ae147ae147ae15, v_r10_2)) >> 1) + mulhi(0x47ae147ae147ae15, v_r10_2)) >> 6) * 100 < DataModelPatcherForceLocalPercentage
+    [Child @0xa04660] Fórmula : v_r10_1 - ((uint64_t)(((uint64_t)(v_r10_1 - mulhi(0x47ae147ae147ae15, v_r10_1)) >> 1) + mulhi(0x47ae147ae147ae15, v_r10_1)) >> 6) * 100 < DataModelPatcherForceLocalPercentage
   
   === [Decompilacao C++ da Funcao 0x9eba40..0x9ebbf6] ===
     // FFlag: FIntDataModelPatcherForceLocalPercentage(0)
@@ -28,7 +28,7 @@ Operação  : 0x9eba5c: mov/math reg, [flag] ; fn=0x9eba40..0x9ebbf6
       call_0xa04660(FIntDataModelPatcherForceLocalPercentage, FFlagDataModelPatcherForceLocal);
       uint64_t local_0x48;
     
-      if (global_0xe539130 > (__readgsqword(0x58)->ptr_0[global_0xefa29f8 * 8])[40]) {
+      if (global_0xe539130 > (__readgsqword(0x58)[global_0xefa29f8 * 8])[40]) {
         call_0x12e0(&sym_0xe539130);
     
         if (global_0xe539130 == -1) {
@@ -67,19 +67,19 @@ Operação  : 0x9eba5c: mov/math reg, [flag] ; fn=0x9eba40..0x9ebbf6
       param_2->u64_0 = v1;
       param_2->u64_8 = v2;
     
-      if (v1 != 0 && (v1->ptr_8 == 0 || v1->ptr_8->u64_8 == 0)) {
+      if (v1 && (!v1->ptr_8 || v1->ptr_8->s32_8 == 0)) {
         void* v3 = v2;
     
-        if (v2 != 0) {
-          v2->s32_8++;
+        if (v2) {
+          atomic_fetch_add(&v2->s32_8, 1);
           v3 = param_2->u64_8;
         }
     
         void* v4 = 0;
         int64_t v5 = 0;
     
-        if (v3 != 0) {
-          v3->s32_c++;
+        if (v3) {
+          atomic_fetch_add(&v3->s32_c, 1);
           v4 = v3;
           v5 = v1;
         }
@@ -88,16 +88,16 @@ Operação  : 0x9eba5c: mov/math reg, [flag] ; fn=0x9eba40..0x9ebbf6
         void* prev_8 = v1->ptr_8;
         v1->ptr_8 = v4;
     
-        if (prev_8 != 0) {
-          int32_t atomic_9 = atomic_fetch_sub(&v1->ptr_8->s32_c, 1);
+        if (prev_8) {
+          int32_t atomic_9 = atomic_fetch_sub(&prev_8->s32_c, 1);
     
           if (atomic_9 == 1) {
-            v1->ptr_8->vfunc_0x8();
+            prev_8->vfunc_0x8();
           }
         }
     
-        if (v3 != 0) {
-          int32_t atomic_11 = atomic_fetch_sub(&v3->u64_8, 1);
+        if (v3) {
+          int32_t atomic_11 = atomic_fetch_sub(&v3->s32_8, 1);
     
           if (atomic_11 == 1) {
             v3->vfunc_0x0(v3);
@@ -245,8 +245,9 @@ Operação  : 0x9eba5c: mov/math reg, [flag] ; fn=0x9eba40..0x9ebbf6
   === [Sub-Rotina Chamada: 0xa04660..0xa04783 via call @0x9eba62 (Direct Engine Sub-Call)] ===
     // FFlag: FIntDataModelPatcherForceLocalPercentage(0)
     auto SubObj_0xa04660::func_0xa04660(int32_t FIntDataModelPatcherForceLocalPercentage, int64_t param_2) {
-      std::string local_0x20;
+      void* local_0x20;
       call_0x84a830(&local_0x20);
+      uint64_t local_0x38;
       void* v1 = local_0x20.c_str();
       void* v2 = local_0x20.c_str();
       uint64_t v3 = 0;
@@ -255,14 +256,16 @@ Operação  : 0x9eba5c: mov/math reg, [flag] ; fn=0x9eba40..0x9ebbf6
       if (v2 != v1 + local_0x30) {
         uint8_t* i_eax = v2;
         int32_t i_r10d = 0;
-        void* prev_i_eax_1;
-        do { // L_0xa046d0
-          prev_i_eax_1 = i_eax;
+        int64_t idx_4;
+        do {
+          void* prev_i_eax_1 = i_eax;
           i_eax++;
-          i_r10d = i_r10d ^ (int8_t)prev_i_eax_1->u64_0 + ((uint64_t)i_r10d >> 2) + (i_r10d << 6) + 0x9e3779b9ULL;
-        } while (i_eax != v1 + local_0x30); // loop -> L_0xa046d0
+          int64_t idx_3 = ((uint64_t)i_r10d >> 2) + (i_r10d << 6) + 0x9e3779b9ULL;
+          idx_4 = (int8_t)prev_i_eax_1->u64_0 + idx_3;
+          i_r10d = i_r10d ^ idx_4;
+        } while (i_eax != v1 + local_0x30);
     
-        v3 = i_r10d ^ (int8_t)prev_i_eax_1->u64_0 + ((uint64_t)i_r10d >> 2) + (i_r10d << 6) + 0x9e3779b9ULL;
+        v3 = i_r10d ^ idx_4;
       }
     
       uint8_t v4 = (uint8_t)param_2;
@@ -271,7 +274,23 @@ Operação  : 0x9eba5c: mov/math reg, [flag] ; fn=0x9eba40..0x9ebbf6
         v4 = 1;
       }
     
-      local_0x20.~basic_string();
+      if (local_0x38 >= 16) {
+        void* v5 = local_0x38 + 1;
+        void* v6 = local_0x20;
+    
+        if (local_0x38 + 1 >= 4096) {
+          if (local_0x20 - local_0x20->field_m0x8 < 8 || local_0x20 - local_0x20->field_m0x8 > 39) {
+            api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
+            return; // noreturn
+          } else {
+            v5 = local_0x38 + 0x28;
+            v6 = local_0x20->field_m0x8;
+          }
+        }
+    
+        call_0x42b45a0(v6, v5, v1 + local_0x30);
+      }
+    
       return v4;
     }
   
@@ -387,12 +406,12 @@ Operação  : 0x9eba5c: mov/math reg, [flag] ; fn=0x9eba40..0x9ebbf6
     auto SubObj_0x9eb650::func_0x9eb650(SubObj_0x9eb650* this, int64_t param_2, int64_t param_3, int64_t param_4) {
       this->u64_0 = 0;
       this->u64_8 = 0;
-      call_0x33e59d0(&this->u64_10);
+      call_0x33e59d0(&this->u64_10, "PatchGuard");
       uint64_t local_0x48 = &this->s32_18;
       this->s32_18 = 0;
       this->u64_20 = 0;
       this->u64_28 = 0;
-      auto ret_0x42b4530_2 = call_0x42b4530(64, "PatchGuard");
+      auto ret_0x42b4530_2 = call_0x42b4530(64);
       ret_0x42b4530_2->u64_0 = ret_0x42b4530_2;
       ret_0x42b4530_2->u64_8 = ret_0x42b4530_2;
       this->u64_20 = ret_0x42b4530_2;
@@ -417,14 +436,14 @@ Operação  : 0x9eba5c: mov/math reg, [flag] ; fn=0x9eba40..0x9ebbf6
       auto local_0x60 = &local_0x40;
       auto local_0x50 = 4227;
       uint64_t local_0x68;
-      call_0x826790(&local_0x68, 230, 1080, 8, ret_0x836220_5->ptr_1b0 != 0 ? ret_0x836220_5->ptr_1b0->u64_0 : global_0xe7871a8, &sym_0x9eab50, &local_0x58);
+      call_0x826790(&local_0x68, 230, 1080, 8, ret_0x836220_5->ptr_1b0 != 0 ? ret_0x836220_5->ptr_1b0->s32_0 : global_0xe7871a8, &sym_0x9eab50, &local_0x58);
       this->u64_58 = local_0x68;
       uint64_t local_0x70;
       this->u64_60 = local_0x70;
       this->u8_68 = (uint8_t)param_3;
       this->u8_69 = (uint8_t)param_4;
       this->s32_6c = 1;
-      call_0x33e59d0(&this->u64_70);
+      call_0x33e59d0(&this->u64_70, "SignatureGuard");
       this->u8_78 = 0;
       this->u64_80 = 0;
       this->u64_88 = 0;
@@ -551,9 +570,9 @@ Operação  : 0x9eba5c: mov/math reg, [flag] ; fn=0x9eba40..0x9ebbf6
     auto func_0x9eb930(int64_t param_2) {
       uint64_t local_0x20 = "DataModelPatcher";
       uint64_t local_0x28 = 16;
-      uint64_t local_0x30 = 0;
+      double local_0x30 = 0.0;
     
-      if (global_0xe537cd8 > (__readgsqword(0x58)->ptr_0[global_0xefa29f8 * 8])[40]) {
+      if (global_0xe537cd8 > (__readgsqword(0x58)[global_0xefa29f8 * 8])[40]) {
         call_0x12e0(&sym_0xe537cd8);
     
         if (global_0xe537cd8 == -1) {
@@ -565,15 +584,16 @@ Operação  : 0x9eba5c: mov/math reg, [flag] ; fn=0x9eba40..0x9ebbf6
       }
     
       uint64_t local_0x88 = &sym_0xe537cb8;
-      void* mem_1_1 = local_0x20;
+      auto mem_1_1 = local_0x20;
       local_0x20 = &local_0x88;
-      void* mem_2_2 = local_0x28;
+      auto mem_2_2 = local_0x28;
       int64_t local_0x40;
       local_0x28 = &local_0x40;
       local_0x40 = mem_1_1;
       auto local_0x48 = mem_2_2;
-      auto local_0x50 = local_0x30;
-      call_0x9a3420(&local_0x20, param_2);
+      auto local_0x50 = std::bit_cast<double>(local_0x30);
+      uint64_t local_0x89;
+      call_0x9a3420(&local_0x20, param_2, local_0x89, local_0x88);
       return param_2;
     }
   

@@ -5,11 +5,12 @@ Insn RVA  : 0x3e0394a
 Operação  : 0x3e0394a: mov/math reg, [flag] ; fn=0x3e037a0..0x3e03a21
 
 [Disassembly .text]
-  === [Resumo do Efeito da FFlag no Engine (RBX::RtcIo)] ===
-    Classe  : RBX::RtcIo (Inferido)
-    Padrão  : DFIntRbxTransportPendingSendSchedulerAggregationPeriodUs = 500 (default) [int, mode=2]
+  === [Resumo do Efeito da FFlag no Engine (RBX::RbxTransport)] ===
+    Classe  : RBX::RbxTransport (Inferido)
+    Padrão  : DFIntRbxTransportPendingSendSchedulerAggregationPeriodUs = 500 (default, atual = 0) [int, mode=2]
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
-    Fórmula : (prev_0xa0_8 - this->u64_98) / 48 > 0 && DFIntRbxTransportPendingSendSchedulerAggregationPeriodUs > 0
+    Fórmula : RbxTransportPendingSendSchedulerAggregationPeriodUs <= 0
+    Fórmula : call_0x3e470a0(&this->field_0x8, RbxTransportPendingSendSchedulerAggregationPeriodUs * 1000, &local_0x28)
     Altera  : this->u64_90, this->u64_60, this->u64_98, this->u64_68, this->u64_a0, this->u64_70
   
   === [Contexto do Chamador (Parent Caller Stack Trace & RCX/RDX)] ===
@@ -17,8 +18,9 @@ Operação  : 0x3e0394a: mov/math reg, [flag] ; fn=0x3e037a0..0x3e03a21
     Caller @0x3e02e33 (in fn_0x3e02d50): jmp 0x3e037a0  [rcx = rcx (this), arg2 = rdx/xmm1 (param_2)]
   
   === [Decompilacao C++ da Funcao 0x3e037a0..0x3e03a21] ===
-    // Flags: DFFlagRtcIoTransportConnApi3(true), DFIntSpinMutexAttemptsBeforeYield(8), DFIntRbxTransportPendingSendSchedulerAggregationPeriodUs(500)
-    struct RBX::RtcIo {
+    // FFlag: DFIntRbxTransportPendingSendSchedulerAggregationPeriodUs(500)
+    // Co-flags: DFIntSpinMutexAttemptsBeforeYield(8)
+    struct RBX::RbxTransport {
       /* +0x0 */ uint64_t u64_0;
       /* +0x58 */ int32_t s32_58;
       /* +0x60 */ uint64_t u64_60;
@@ -33,30 +35,28 @@ Operação  : 0x3e0394a: mov/math reg, [flag] ; fn=0x3e037a0..0x3e03a21
       /* +0xa8 */ uint64_t u64_a8;
     };
     
-    bool RBX::RtcIo::func_0x3e037a0(RBX::RtcIo* this) {
+    bool RBX::RbxTransport::func_0x3e037a0(RBX::RbxTransport* this) {
       int64_t v1;
-      int64_t v2;
       uint64_t i_ebx;
       uint64_t local_0x20;
       uint64_t local_0x120;
-      void* v3;
-      do { // L_0x3e037d0
+      int64_t idx_1;
+      do {
         int32_t i_ecx = 0;
     
         while (i_ecx < (DFIntSpinMutexAttemptsBeforeYield > 0 ? DFIntSpinMutexAttemptsBeforeYield : 1)) {
           int32_t atomic_3 = atomic_exchange(&this->s32_58, 1);
     
-          if ((atomic_3 != 0) != 0) {
+          if (atomic_3 != 0) {
             i_ecx++;
           }
-    
-          v3 = this->u64_90;
     
           if (this->u64_90 == this->u64_60) {
             if (&this->u64_90 != &this->u64_60) {
               L_0x3e03831:
+              void* prev_u64_90 = this->u64_90;
               this->u64_90 = this->u64_60;
-              this->u64_60 = v3;
+              this->u64_60 = prev_u64_90;
               void* prev_u64_98 = this->u64_98;
               this->u64_98 = this->u64_68;
               this->u64_68 = prev_u64_98;
@@ -74,24 +74,30 @@ Operação  : 0x3e0394a: mov/math reg, [flag] ; fn=0x3e037a0..0x3e03a21
               return false;
             }
     
-            local_0x120 = (this->u64_a0 - this->u64_98) / 48;
+            idx_1 = (this->u64_a0 - this->u64_98) / 48;
+            local_0x120 = idx_1;
             local_0x20 = this->u64_a0;
             i_ebx = this->u64_98;
-            int32_t local_0x118 = (this->u64_a0 - this->u64_98) / 48;
+            int32_t local_0x118 = idx_1;
             L_0x3e038c7:
-            do { // L_0x3e038c7
+            do {
               uint64_t local_0x128 = i_ebx;
     
               if (i_ebx == local_0x20) break;
-              (*((i_ebx + 8)->u64_20 & 0xfffffffffffffff8ULL)->u64_0)();
-              i_ebx += 0x30;
-            } while (true); // loop -> L_0x3e038c7
+              void* v2 = i_ebx + 8;
     
-            call_0x3e02e40(this->u64_98, this->u64_a0);
-            auto prev_0xa0_8 = this->u64_a0;
+              if ((((i_ebx + 8)->u64_20 >> 1) & 1) == 0) {
+                v2 = (i_ebx + 8)->u64_0;
+              }
+    
+              (*((i_ebx + 8)->u64_20 & 0xfffffffffffffff8ULL)->u64_0)(v2);
+              i_ebx += 0x30;
+            } while (true);
+    
+            call_0x3e02e40(this->u64_98, this->u64_a0, &this->u64_90);
             this->u64_a0 = this->u64_98;
     
-            if ((prev_0xa0_8 - this->u64_98) / 48 > 0 && DFIntRbxTransportPendingSendSchedulerAggregationPeriodUs > 0) {
+            if (idx_1 > 0 && DFIntRbxTransportPendingSendSchedulerAggregationPeriodUs > 0) {
               if (this->u8_8c == 0) {
                 this->u8_8c = 1;
                 atomic_fetch_add(&this->s32_88, 1);
@@ -102,53 +108,52 @@ Operação  : 0x3e0394a: mov/math reg, [flag] ; fn=0x3e037a0..0x3e03a21
               call_0x3e470a0(&this->u64_8, DFIntRbxTransportPendingSendSchedulerAggregationPeriodUs * 1000, &local_0x28); // 500000
             }
     
-            int32_t atomic_10 = atomic_fetch_add(&this->s32_88, -((prev_0xa0_8 - this->u64_98) / 48));
+            int32_t atomic_7 = atomic_fetch_add(&this->s32_88, -idx_1);
     
-            if (atomic_10 > (this->u8_8c != 0) + (prev_0xa0_8 - this->u64_98) / 48 + ((uint64_t)((prev_0xa0_8 - this->u64_98) / 48) >> 63)) {
+            if (atomic_7 > (this->u8_8c != 0) + idx_1) {
               auto local_0x50 = this;
               call_0x3e481c0(this->u64_0, &local_0x50);
+              uint64_t local_0xc0 = &sym_0xa3962d8 & 0xfffffffffffffffbULL | 0x2ULL;
             }
     
             return local_0x120 > 0;
           }
     
-          v2 = api-ms-win-crt-stdio-l1-1-0!__acrt_iob_func(2);
-          call_0x821960(v2, "RSL PANIC: %s\\n", "can't swap vectors with different memory arenas, use 'copyFrom' methods instead", 0);
-          v1 = api-ms-win-crt-runtime-l1-1-0!terminate();
-          v3 = v1;
-          break;
+          v1 = api-ms-win-crt-stdio-l1-1-0!__acrt_iob_func(2);
+          call_0x821960(v1, "RSL PANIC: %s\\n", "can't swap vectors with different memory arenas, use 'copyFrom' methods instead");
+          api-ms-win-crt-runtime-l1-1-0!terminate();
+          return; // noreturn
         }
     
-        bool ret_0x33e5cc0_1 = call_0x33e5cc0();
+        bool ret_0x33e5cc0_1 = call_0x33e5cc0(i_ecx);
     
         if (!ret_0x33e5cc0_1) continue;
         call_0x33e5d90(1);
-      } while (true); // loop -> L_0x3e037d0
-    
-      v3 = this->u64_90;
+      } while (true);
     
       if (this->u64_90 != this->u64_60) {
-        v2 = api-ms-win-crt-stdio-l1-1-0!__acrt_iob_func(2);
-        call_0x821960(v2, "RSL PANIC: %s\\n", "can't swap vectors with different memory arenas, use 'copyFrom' methods instead", 0);
-        v1 = api-ms-win-crt-runtime-l1-1-0!terminate();
-        v3 = v1;
+        v1 = api-ms-win-crt-stdio-l1-1-0!__acrt_iob_func(2);
+        call_0x821960(v1, "RSL PANIC: %s\\n", "can't swap vectors with different memory arenas, use 'copyFrom' methods instead");
+        api-ms-win-crt-runtime-l1-1-0!terminate();
+        return; // noreturn
+      } else {
+        if (&this->u64_90 != &this->u64_60) {
+          goto L_0x3e03831;
+        }
+    
+        this->s32_58 = 0;
+    
+        if (this->u64_98 == this->u64_a0) {
+          return false;
+        }
+    
+        idx_1 = (this->u64_a0 - this->u64_98) / 48;
+        local_0x120 = idx_1;
+        local_0x20 = this->u64_a0;
+        i_ebx = this->u64_98;
+        int32_t local_0x118 = idx_1;
+        goto L_0x3e038c7;
       }
-    
-      if (&this->u64_90 != &this->u64_60) {
-        goto L_0x3e03831;
-      }
-    
-      this->s32_58 = 0;
-    
-      if (this->u64_98 == this->u64_a0) {
-        return false;
-      }
-    
-      local_0x120 = (this->u64_a0 - this->u64_98) / 48;
-      local_0x20 = this->u64_a0;
-      i_ebx = this->u64_98;
-      int32_t local_0x118 = (this->u64_a0 - this->u64_98) / 48;
-      goto L_0x3e038c7;
     }
   
   === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===
@@ -332,28 +337,27 @@ Operação  : 0x3e0394a: mov/math reg, [flag] ; fn=0x3e037a0..0x3e03a21
     };
     
     void SubObj_0x3e02e40::func_0x3e02e40(SubObj_0x3e02e40* this, int64_t param_2) {
-      if (this != param_2) {
-        uint8_t* i_ebx = &this->u64_8;
-        do { // L_0x3e02e60
-          if ((i_ebx->u64_20 & 0xfffffffffffffffcULL & 0xfffffffffffffff8ULL) != 0) {
-            if (((uint8_t)(~((int8_t)(uint8_t)(i_ebx->u64_20 & 0xfffffffffffffffcULL) >> 2)) & 0x1) == 0) {
-              void* v1 = i_ebx;
+      if (this == param_2) return;
+      uint8_t* i_ebx = &this->u64_8;
+      do {
+        if ((i_ebx->u64_20 & 0xfffffffffffffff8ULL) != 0) {
+          if ((((i_ebx->u64_20 & 0xfffffffffffffffcULL) >> 2) & 1) != 0) {
+            void* v1 = i_ebx;
     
-              if (((int8_t)(uint8_t)i_ebx->u64_20 >> 1 & 0x1) == 0) {
-                v1 = i_ebx->u64_0;
-              }
-    
-              (*((i_ebx->u64_20 & 0xfffffffffffffffcULL) & 0xfffffffffffffff8ULL)->u64_10)(v1);
+            if (((i_ebx->u64_20 >> 1) & 1) == 0) {
+              v1 = i_ebx->u64_0;
             }
     
-            if (((int8_t)(uint8_t)i_ebx->u64_20 >> 1 & 0x1) == 0) {
-              call_0x42ba5d0(i_ebx->u64_0);
-            }
+            (*((i_ebx->u64_20 & 0xfffffffffffffffcULL) & 0xfffffffffffffff8ULL)->u64_10)(v1);
           }
     
-          i_ebx += 0x30;
-        } while (i_ebx - 8 != param_2); // loop -> L_0x3e02e60
-      }
+          if (((i_ebx->u64_20 >> 1) & 1) == 0) {
+            call_0x42ba5d0(i_ebx->u64_0);
+          }
+        }
+    
+        i_ebx += 0x30;
+      } while (i_ebx - 8 != param_2);
     }
   
   === [Instrucoes x86-64 da Sub-Rotina Chamada (0x3e02e40..0x3e02ec0)] ===
@@ -409,38 +413,38 @@ Operação  : 0x3e0394a: mov/math reg, [flag] ; fn=0x3e037a0..0x3e03a21
       uint64_t local_0x38;
       call_0x8119f0(&local_0x38, param_3);
       uint64_t local_0x60 = this;
+      auto local_0x68 = param_2;
       uint64_t local_0x70;
       call_0x8119f0(&local_0x70, &local_0x38);
       uint64_t local_0x50;
     
-      if ((local_0x50 & 0xfffffffffffffffcULL & 0xfffffffffffffff8ULL) != 0) {
-        if (((uint8_t)(~((int8_t)(uint8_t)(local_0x50 & 0xfffffffffffffffcULL) >> 2)) & 0x1) == 0) {
-          void* v1 = ((int8_t)(uint8_t)local_0x50 >> 1 & 0x1) == 0 ? local_0x38 : &local_0x38;
-          (*((local_0x50 & 0xfffffffffffffffcULL) & 0xfffffffffffffff8ULL)->u64_10)(v1, ((local_0x50 & 0xfffffffffffffffcULL) & 0xfffffffffffffff8ULL)->u64_10);
+      if ((local_0x50 & 0xfffffffffffffff8ULL) != 0) {
+        if ((((local_0x50 & 0xfffffffffffffffcULL) >> 2) & 1) != 0) {
+          void* v1 = ((local_0x50 >> 1) & 1) == 0 ? local_0x38 : &local_0x38;
+          (*((local_0x50 & 0xfffffffffffffffcULL) & 0xfffffffffffffff8ULL)->u64_10)(v1);
         }
     
-        if (((int8_t)(uint8_t)local_0x50 >> 1 & 0x1) == 0) {
+        if (((local_0x50 >> 1) & 1) == 0) {
           call_0x42ba5d0(local_0x38);
         }
       }
     
-      auto local_0x68 = param_2;
       call_0x3e4b9c0(this, &local_0x60);
     
-      if ((param_3->u64_18 & 0xfffffffffffffff8ULL) != 0) {
-        if (((uint8_t)(~((int8_t)(uint8_t)(param_3->u64_18 & 0xfffffffffffffffcULL) >> 2)) & 0x1) == 0) {
-          void* v2 = param_3;
+      if ((param_3->u64_18 & 0xfffffffffffffff8ULL) == 0) return;
     
-          if (((int8_t)(uint8_t)param_3->u64_18 >> 1 & 0x1) == 0) {
-            v2 = param_3->u64_0;
-          }
+      if ((((param_3->u64_18 & 0xfffffffffffffffcULL) >> 2) & 1) != 0) {
+        void* v2 = param_3;
     
-          (*(param_3->u64_18 & 0xfffffffffffffff8ULL)->u64_10)(v2);
+        if (((param_3->u64_18 >> 1) & 1) == 0) {
+          v2 = param_3->u64_0;
         }
     
-        if (((int8_t)(uint8_t)param_3->u64_18 >> 1 & 0x1) == 0) {
-          call_0x42ba5d0(param_3->u64_0);
-        }
+        (*(param_3->u64_18 & 0xfffffffffffffff8ULL)->u64_10)(v2);
+      }
+    
+      if (((param_3->u64_18 >> 1) & 1) == 0) {
+        call_0x42ba5d0(param_3->u64_0);
       }
     }
   
@@ -550,20 +554,20 @@ Operação  : 0x3e0394a: mov/math reg, [flag] ; fn=0x3e037a0..0x3e03a21
       auto ret_0x1765150_1 = call_0x1765150(&local_0x30, param_2);
       (*prev_10)(prev_ptr_8, ret_0x1765150_1);
     
-      if ((param_2->u64_70 & 0xfffffffffffffff8ULL) != 0) {
-        if (((uint8_t)(~((int8_t)(uint8_t)(param_2->u64_70 & 0xfffffffffffffffcULL) >> 2)) & 0x1) == 0) {
-          void* v1 = param_2;
+      if ((param_2->u64_70 & 0xfffffffffffffff8ULL) == 0) return;
     
-          if (((int8_t)(uint8_t)param_2->u64_70 >> 1 & 0x1) == 0) {
-            v1 = param_2->u64_0;
-          }
+      if ((((param_2->u64_70 & 0xfffffffffffffffcULL) >> 2) & 1) != 0) {
+        void* v1 = param_2;
     
-          (*(param_2->u64_70 & 0xfffffffffffffff8ULL)->u64_10)(v1);
+        if (((param_2->u64_70 >> 1) & 1) == 0) {
+          v1 = param_2->u64_0;
         }
     
-        if (((int8_t)(uint8_t)param_2->u64_70 >> 1 & 0x1) == 0) {
-          call_0x42ba5d0(param_2->u64_0);
-        }
+        (*(param_2->u64_70 & 0xfffffffffffffff8ULL)->u64_10)(v1);
+      }
+    
+      if (((param_2->u64_70 >> 1) & 1) == 0) {
+        call_0x42ba5d0(param_2->u64_0);
       }
     }
   
@@ -628,7 +632,7 @@ Operação  : 0x3e0394a: mov/math reg, [flag] ; fn=0x3e037a0..0x3e03a21
   * "RSL PANIC: %s\n"  [@rdata 0x9e0d2a8, ref @0x3e03819, literal, 15B]
 
 [Co-Flags na mesma função]
-  * DFIntSpinMutexAttemptsBeforeYield = 8 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntSpinMutexAttemptsBeforeYield.txt
+  * DFIntSpinMutexAttemptsBeforeYield = 8 (default, atual = 64)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntSpinMutexAttemptsBeforeYield.txt
   * DFFlagRbxTransportRtcioValidateApplicationEnum = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagRbxTransportRtcioValidateApplicationEnum.txt
   * DFLogRbxTransportRnaConnectionMigration = 6 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFLogRbxTransportRnaConnectionMigration.txt
   * FFlagRbxTransportSessionMigrationMetrics = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagRbxTransportSessionMigrationMetrics.txt

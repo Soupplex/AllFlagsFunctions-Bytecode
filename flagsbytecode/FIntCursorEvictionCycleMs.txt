@@ -7,10 +7,10 @@ Operação  : 0x59b82f8: mov/math reg, [flag] ; fn=0x59b82e0..0x59b84c0
 [Disassembly .text]
   === [Resumo do Efeito da FFlag no Engine (RBX::CursorEviction)] ===
     Classe  : RBX::CursorEviction (Inferido)
-    Padrão  : FIntCursorEvictionCycleMs = 2000 (default) [int, mode=1]
+    Padrão  : FIntCursorEvictionCycleMs = 2000 (default, atual = 1) [int, mode=1]
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
     Fórmula : (ret_0x42c2f20_1->field_0x0 - this->field_0x50) * 1000.0 <= (double)CursorEvictionCycleMs
-    Altera  : this->f64_50, this->field_0x28->field_0x0[(this->field_0x40 & ret_0x351f2e0_6) * 2 * 8], this->field_0x28->field_0x8[(this->field_0x40 & ret_0x351f2e0_6) * 2], this->u64_20
+    Altera  : this->f64_50, this->field_0x28[idx_1 * 8], this->u64_20
   
   === [Contexto do Chamador (Parent Caller Stack Trace & RCX/RDX)] ===
     Caller @0x59b8f06 (in fn_0x59b8e20): call 0x59b82e0  [rcx = rcx (this), arg2 = rdx/xmm1 (param_2)]
@@ -32,74 +32,79 @@ Operação  : 0x59b82f8: mov/math reg, [flag] ; fn=0x59b82e0..0x59b84c0
       uint64_t local_0x60;
       auto ret_0x42c2f20_1 = call_0x42c2f20(&local_0x60);
     
-      if ((ret_0x42c2f20_1->f64_0 - this->f64_50) * 1000.0 > (double)FIntCursorEvictionCycleMs) {
-        uint64_t local_0x20;
+      if ((ret_0x42c2f20_1->f64_0 - this->f64_50) * 1000.0 <= (double)FIntCursorEvictionCycleMs) return;
+      int64_t local_0x2c;
+      int64_t local_0x28;
+      int64_t local_0x24;
+      uint64_t local_0x20;
     
-        if ((uint8_t)FLogCursorCache >= 6 && (uint8_t)((uint64_t)FLogCursorCache >> 8) >= 3) {
-          local_0x20 = FLogCursorCache;
-          auto local_0x24 = *(uint32_t*)((uint8_t*)&FLogCursorCache + 0x4);
-          auto local_0x28 = *(uint32_t*)((uint8_t*)&FLogCursorCache + 0x8);
-          auto local_0x2c = *(uint32_t*)((uint8_t*)&FLogCursorCache + 0xc);
-          call_0x42be2a0(&local_0x20);
-        }
+      if (FLog::ShouldLog(FLogCursorCache, 6, 3)) {
+        local_0x20 = FLogCursorCache;
+        local_0x24 = *(uint32_t*)((uint8_t*)&FLogCursorCache + 0x4);
+        local_0x28 = *(uint32_t*)((uint8_t*)&FLogCursorCache + 0x8);
+        local_0x2c = *(uint32_t*)((uint8_t*)&FLogCursorCache + 0xc);
+        call_0x42be2a0(&local_0x20, "[FLog::CursorCache] Performing eviction cycle", 0);
+      }
     
-        call_0x42c2f20(&local_0x60);
-        this->f64_50 = local_0x60;
-        auto* v1 = this->ptr_18;
+      call_0x42c2f20(&local_0x60);
+      this->f64_50 = local_0x60;
+      auto* v1 = this->ptr_18;
     
-        if (v1->u64_0 != v1) {
-          void* i_ebx = v1->u64_0;
-          do { // L_0x59b8390
-            void* v2;
+      if (v1->u64_0 == v1) return;
+      void* i_ebx = v1->u64_0;
+      do {
+        void* v2;
     
-            if (i_ebx->u64_50 != 0) {
-              auto ret_0x42c2f20_4 = call_0x42c2f20(&local_0x60);
+        if (i_ebx->u64_50 != 0) {
+          auto ret_0x42c2f20_4 = call_0x42c2f20(&local_0x60);
     
-              if ((ret_0x42c2f20_4->f64_0 - i_ebx->f64_48) * 1000.0 > (double)FIntCursorTimeToLiveMs) {
-                if ((uint8_t)FLogCursorCache >= 6 && (uint8_t)((uint64_t)FLogCursorCache >> 8) >= 3) {
-                  uint64_t local_0x68;
-                  auto ret_0x42c2f20_5 = call_0x42c2f20(&local_0x68);
-                  void* v3 = i_ebx + 0x18;
+          if ((ret_0x42c2f20_4->f64_0 - i_ebx->f64_48) * 1000.0 > (double)FIntCursorTimeToLiveMs) {
+            if (FLog::ShouldLog(FLogCursorCache, 6, 3)) {
+              uint64_t local_0x68;
+              auto ret_0x42c2f20_5 = call_0x42c2f20(&local_0x68);
+              void* v3 = i_ebx + 0x18;
     
-                  if (i_ebx->u64_30 >= 16) {
-                    v3 = (i_ebx + 0x18)->u64_0;
-                  }
-    
-                  local_0x20 = FLogCursorCache;
-                  FLog::Log("[FLog::CursorCache] Evicting: %s (after %.1f seconds)", v3, (double)(float)(ret_0x42c2f20_5->f64_0 - i_ebx->f64_48));
-                }
-    
-                auto ret_0x351f2e0_6 = call_0x351f2e0(i_ebx + 0x10);
-                auto* f_28 = this->ptr_28;
-    
-                if (f_28->ptr_8[(this->u64_40 & ret_0x351f2e0_6) * 2] == i_ebx) {
-                  if (f_28->ptr_0[(this->u64_40 & ret_0x351f2e0_6) * 2 * 8] == i_ebx) {
-                    f_28->ptr_0[(this->u64_40 & ret_0x351f2e0_6) * 2 * 8] = this->ptr_18;
-                    f_28->ptr_8[(this->u64_40 & ret_0x351f2e0_6) * 2] = this->ptr_18;
-                  } else {
-                    f_28->ptr_8[(this->u64_40 & ret_0x351f2e0_6) * 2] = i_ebx->ptr_8;
-                  }
-                } else if (f_28->ptr_0[(this->u64_40 & ret_0x351f2e0_6) * 2 * 8] == i_ebx) {
-                  f_28->ptr_0[(this->u64_40 & ret_0x351f2e0_6) * 2 * 8] = i_ebx->ptr_0;
-                }
-    
-                this->u64_20--;
-                i_ebx->ptr_8->u64_0 = i_ebx->ptr_0;
-                i_ebx->ptr_0->u64_8 = i_ebx->ptr_8;
-                void* prev_0 = i_ebx->ptr_0;
-                call_0x59b40a0(&this->ptr_18, i_ebx);
-                v2 = prev_0;
-              } else {
-                v2 = i_ebx->ptr_0;
+              if ((uint64_t)i_ebx->u64_30 >= 16) {
+                v3 = (i_ebx + 0x18)->u64_0;
               }
-            } else {
-              v2 = i_ebx->ptr_0;
+    
+              local_0x20 = FLogCursorCache;
+              local_0x24 = *(uint32_t*)((uint8_t*)&FLogCursorCache + 0x4);
+              local_0x28 = *(uint32_t*)((uint8_t*)&FLogCursorCache + 0x8);
+              local_0x2c = *(uint32_t*)((uint8_t*)&FLogCursorCache + 0xc);
+              FLog::Log("[FLog::CursorCache] Evicting: %s (after %.1f seconds)", v3, (double)(float)(ret_0x42c2f20_5->f64_0 - i_ebx->f64_48));
             }
     
-            i_ebx = v2;
-          } while (i_ebx != this->ptr_18); // loop -> L_0x59b8390
+            auto ret_0x351f2e0_6 = call_0x351f2e0(i_ebx + 0x10);
+            int64_t idx_1 = (this->u64_40 & ret_0x351f2e0_6) * 2;
+            auto v4 = (uint8_t*)this->ptr_28 + (idx_1 * 8 + 8);
+    
+            if (*(uint64_t*)v4 == i_ebx) {
+              if (this->ptr_28[idx_1 * 8] == i_ebx) {
+                this->ptr_28[idx_1 * 8] = this->ptr_18;
+                (*(uint64_t*)v4) = this->ptr_18;
+              } else {
+                (*(uint64_t*)v4) = i_ebx->ptr_8;
+              }
+            } else if (this->ptr_28[idx_1 * 8] == i_ebx) {
+              this->ptr_28[idx_1 * 8] = i_ebx->ptr_0;
+            }
+    
+            this->u64_20--;
+            i_ebx->ptr_8->u64_0 = i_ebx->ptr_0;
+            i_ebx->ptr_0->u64_8 = i_ebx->ptr_8;
+            void* prev_0 = i_ebx->ptr_0;
+            call_0x59b40a0(&this->ptr_18, i_ebx);
+            v2 = prev_0;
+          } else {
+            v2 = i_ebx->ptr_0;
+          }
+        } else {
+          v2 = i_ebx->ptr_0;
         }
-      }
+    
+        i_ebx = v2;
+      } while (i_ebx != this->ptr_18);
     }
   
   === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===
@@ -231,22 +236,22 @@ Operação  : 0x59b82f8: mov/math reg, [flag] ; fn=0x59b82e0..0x59b84c0
   
   === [Sub-Rotina Chamada: 0x59b40a0..0x59b4116 via call @0x59b8492 (Direct Engine Sub-Call)] ===
     auto func_0x59b40a0(void* param_2) {
-      if (param_2->ptr_58 != 0) {
-        int32_t atomic_1 = atomic_fetch_sub(&param_2->ptr_58->u64_8, 1);
+      if (param_2->ptr_58) {
+        int32_t atomic_1 = atomic_fetch_sub(&param_2->ptr_58->s32_8, 1);
     
         if (atomic_1 == 1) {
           void* prev_58 = param_2->ptr_58;
-          param_2->ptr_58->vfunc_0x0(prev_58);
-          int32_t atomic_3 = atomic_fetch_sub(&param_2->ptr_58->s32_c, 1);
+          prev_58->vfunc_0x0(prev_58);
+          int32_t atomic_3 = atomic_fetch_sub(&prev_58->s32_c, 1);
     
           if (atomic_3 == 1) {
-            param_2->ptr_58->vfunc_0x8(prev_58);
+            prev_58->vfunc_0x8(prev_58);
           }
         }
       }
     
       call_0x818b40(param_2 + 0x10);
-      return tailcall_0x42b45a0(param_2);
+      return tailcall_0x42b45a0(param_2, 96);
     }
   
   === [Instrucoes x86-64 da Sub-Rotina Chamada (0x59b40a0..0x59b4116)] ===
@@ -294,7 +299,7 @@ Operação  : 0x59b82f8: mov/math reg, [flag] ; fn=0x59b82e0..0x59b84c0
   * FLogCursorCache = 0 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogCursorCache.txt
   * FIntCursorTimeToLiveMs = 5000 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntCursorTimeToLiveMs.txt
   * DFStringDebugStreamingPresenceAPIKey = "" (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFStringDebugStreamingPresenceAPIKey.txt
-  * FFlagImprovedCursors = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagImprovedCursors.txt
+  * FFlagImprovedCursors = false (default, atual = true) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagImprovedCursors.txt
   * FIntMaxCursorIconDimensions = 256 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntMaxCursorIconDimensions.txt
   * FIntCursorRetryDelayMs = 1000 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntCursorRetryDelayMs.txt
   * FIntCursorMaxRetries = 10 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntCursorMaxRetries.txt

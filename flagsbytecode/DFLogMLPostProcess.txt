@@ -9,17 +9,20 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
     Classe  : RBX::MLR::MLPostProcessAdapter (RTTI Resolvido)
     Padrão  : DFLogMLPostProcess = 6 (default) [log, mode=2]
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
-    Fórmula : (uint8_t)DFLogMLPostProcess >= 6 && (uint8_t)((uint64_t)DFLogMLPostProcess >> 8) >= 4
+    Fórmula : FLog::ShouldLog(DFLogMLPostProcess, 6, 4)
     Fórmula : "[DFLog::MLPostProcess] First frame: {}x{} (fmt={}/{}) -> model {}x{} -> {}x{} in {:.1f}ms  resize_in={} resize_out={}"
-    Fórmula : "[DFLog::MLPostProcess] Frame {}: {:.1f}ms ({}x{} fmt={})"
-    Altera  : this->field_0x8->field_0x10->field_0x8, this->field_0x8->field_0xe8, this->field_0x8->field_0xf0, this->field_0x8->field_0x20->field_0x8, this->field_0x8->field_0xf8, this->field_0x8->field_0x100
+    Fórmula : *(uint32_t*)((uint8_t*)&DFLogMLPostProcess + 0xc)
+    Fórmula : *(uint32_t*)((uint8_t*)&DFLogMLPostProcess + 0x4)
+    Fórmula : *(uint32_t*)((uint8_t*)&DFLogMLPostProcess + 0x8)
+    Fórmula : (uint8_t)DFLogMLPostProcess >= 6 && (uint8_t)((uint64_t)DFLogMLPostProcess >> 8) >= 4
+    Altera  : this->field_0x8->field_0xe8, this->field_0x8->field_0xf0, this->field_0x8->field_0xf8, this->field_0x8->field_0x100, this->field_0x8->field_0x128, this->field_0x8->field_0x12c
     [XREF #2 @0x7715174] Classe  : RBX::MLPostProcess (Inferido)
     [XREF #2 @0x7715174] Fórmula : "[DFLog::MLPostProcess] Session set. Model input: {}x{} ({} ch), output: {}x{} ({} ch). Pipeline: RGB {}"
     [XREF #2 @0x7715174] Fórmula : "[DFLog::MLPostProcess] Session set but no compatible pipeline found ({} input channels)"
+    [XREF #2 @0x7715174] Fórmula : "[DFLog::MLPostProcess] Session cleared"
     [XREF #2 @0x7715174] Altera  : this->field_0x8->field_0x8, this->field_0x8->field_0x10
     [XREF #3 @0x7714fd8] Classe  : RBX::MLPostProcess (Inferido)
-    [XREF #3 @0x7714fd8] Fórmula : (uint8_t)MLPostProcess < 6
-    [XREF #3 @0x7714fd8] Fórmula : (uint8_t)((uint64_t)MLPostProcess >> 8) < 4
+    [XREF #3 @0x7714fd8] Fórmula : "[DFLog::MLPostProcess] setEnabled({}) [was {}]"
     [XREF #4 @0x9b4971d] Classe  : RBX::MLPostProcess (Inferido)
     [XREF #4 @0x9b4971d] Fórmula : "[DFLog::MLPostProcess] processPixels exception: {}"
     [XREF #5 @0x9b497fd] Classe  : RBX::MLPostProcess (Inferido)
@@ -56,64 +59,66 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
     
           auto* f_8_3 = this->ptr_8;
     
-          if (f_8_3->ptr_10 != 0) {
-            f_8_3->ptr_10->u64_8++;
-          }
-    
-          f_8_3->u64_e8 = f_8_3->u64_8;
-          void* prev_f0 = f_8_3->ptr_f0;
-          f_8_3->ptr_f0 = f_8_3->ptr_10;
-    
-          if (prev_f0 != 0) {
-            int32_t atomic_3 = atomic_fetch_sub(&f_8_3->ptr_f0->u64_8, 1);
-    
-            if (atomic_3 == 1) {
-              this->ptr_8->u64_f0->vfunc_0x0(prev_f0);
-              int32_t atomic_5 = atomic_fetch_sub(&this->ptr_8->u64_f0->s32_c, 1);
-    
-              if (atomic_5 == 1) {
-                this->ptr_8->u64_f0->vfunc_0x8(prev_f0);
-              }
-            }
+          if (f_8_3->ptr_10) {
+            atomic_fetch_add(&f_8_3->ptr_10->u64_8, 1);
           }
     
           auto* f_8_4 = this->ptr_8;
+          f_8_4->u64_e8 = f_8_4->u64_8;
+          void* prev_f0 = f_8_4->u64_f0;
+          f_8_4->u64_f0 = f_8_4->u64_10;
     
-          if (f_8_4->ptr_20 != 0) {
-            f_8_4->ptr_20->u64_8++;
-          }
+          if (prev_f0) {
+            int32_t atomic_3 = atomic_fetch_sub(&prev_f0->s32_8, 1);
     
-          f_8_4->u64_f8 = f_8_4->u64_18;
-          void* prev_100 = f_8_4->ptr_100;
-          f_8_4->ptr_100 = f_8_4->ptr_20;
+            if (atomic_3 == 1) {
+              prev_f0->vfunc_0x0(prev_f0);
+              int32_t atomic_5 = atomic_fetch_sub(&prev_f0->s32_c, 1);
     
-          if (prev_100 != 0) {
-            int32_t atomic_7 = atomic_fetch_sub(&f_8_4->ptr_100->u64_8, 1);
-    
-            if (atomic_7 == 1) {
-              this->ptr_8->u64_100->vfunc_0x0(prev_100);
-              int32_t atomic_9 = atomic_fetch_sub(&this->ptr_8->u64_100->s32_c, 1);
-    
-              if (atomic_9 == 1) {
-                this->ptr_8->u64_100->vfunc_0x8(prev_100);
+              if (atomic_5 == 1) {
+                prev_f0->vfunc_0x8(prev_f0);
               }
             }
           }
     
           auto* f_8_5 = this->ptr_8;
-          call_0x829e70(&f_8_5->u64_108, &f_8_5->u64_50);
+    
+          if (f_8_5->ptr_20) {
+            atomic_fetch_add(&f_8_5->ptr_20->u64_8, 1);
+          }
+    
           auto* f_8_6 = this->ptr_8;
-          call_0x829e70(&f_8_6->u64_118, &f_8_6->u64_60);
+          f_8_6->u64_f8 = f_8_6->u64_18;
+          void* prev_100 = f_8_6->u64_100;
+          f_8_6->u64_100 = f_8_6->u64_20;
+    
+          if (prev_100) {
+            int32_t atomic_7 = atomic_fetch_sub(&prev_100->s32_8, 1);
+    
+            if (atomic_7 == 1) {
+              prev_100->vfunc_0x0(prev_100);
+              int32_t atomic_9 = atomic_fetch_sub(&prev_100->s32_c, 1);
+    
+              if (atomic_9 == 1) {
+                prev_100->vfunc_0x8(prev_100);
+              }
+            }
+          }
+    
           auto* f_8_7 = this->ptr_8;
-          f_8_7->u64_128 = f_8_7->u64_38;
-          f_8_7->s32_12c = f_8_7->s32_3c;
-          f_8_7->u64_130 = f_8_7->s32_44;
-          f_8_7->s32_134 = f_8_7->u64_48;
+          call_0x829e70(&f_8_7->u64_108, &f_8_7->u64_50);
+          auto* f_8_8 = this->ptr_8;
+          call_0x829e70(&f_8_8->u64_118, &f_8_8->u64_60);
+          auto* f_8_9 = this->ptr_8;
+          f_8_9->u64_128 = f_8_9->u64_38;
+          f_8_9->s32_12c = f_8_9->s32_3c;
+          f_8_9->u64_130 = f_8_9->s32_44;
+          f_8_9->s32_134 = f_8_9->u64_48;
     
           if (FFlagMLModelSafetyFixes) { // current: false
-            call_0x7713920(&f_8_7->u64_138, &f_8_7->u64_70);
-            auto* f_8_8 = this->ptr_8;
-            call_0x7713920(&f_8_8->u64_150, &f_8_8->u64_88);
+            call_0x7713920(&f_8_9->u64_138, &f_8_9->u64_70);
+            auto* f_8_10 = this->ptr_8;
+            call_0x7713920(&f_8_10->u64_150, &f_8_10->u64_88);
             this->ptr_8->u64_180 = 0;
             this->ptr_8->s32_184 = 0;
           }
@@ -125,21 +130,21 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
         }
     
         if (FFlagMLModelSafetyFixes) { // current: false
-          std::shared_ptr::_Decref(&this->ptr_8->u64_168);
+          call_0x860f60(&this->ptr_8->u64_168);
         }
     
-        auto* f_8_9 = this->ptr_8;
+        auto* f_8_11 = this->ptr_8;
     
-        if (f_8_9->u64_e8 != 0 && f_8_9->u64_f8 != 0 && f_8_9->u64_108 != 0 && f_8_9->u64_118 != 0) {
-          uint64_t local_0x5c = f_8_9->u64_128;
-          uint64_t local_0x4c = f_8_9->s32_12c;
-          uint64_t local_0x58 = f_8_9->u64_130;
-          uint64_t local_0x68 = f_8_9->s32_134;
+        if (f_8_11->u64_e8 != 0 && f_8_11->u64_f8 != 0 && f_8_11->u64_108 != 0 && f_8_11->u64_118 != 0) {
+          uint64_t local_0x5c = f_8_11->u64_128;
+          uint64_t local_0x4c = f_8_11->s32_12c;
+          uint64_t local_0x58 = f_8_11->u64_130;
+          uint64_t local_0x68 = f_8_11->s32_134;
           void* v2 = 0;
           uint64_t local_0xa0;
           uint64_t local_0x40;
     
-          if (f_8_9->u64_180 != 0 && f_8_9->s32_184 + 1 != ((uint32_t)mulhi(458129845, f_8_9->s32_184 + 1) >> 5) * 300) {
+          if (f_8_11->u64_180 != 0 && f_8_11->s32_184 + 1 != ((uint32_t)mulhi(458129845, f_8_11->s32_184 + 1) >> 5) * 300) {
             local_0x40 = 0;
           } else {
             local_0x40 = 1;
@@ -147,25 +152,27 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
             v2 = ret_0x8d8280_17->u64_0;
           }
     
-          auto v3 = this->ptr_8->u64_f8->vfunc_0x8();
+          auto v3 = this->ptr_8->ptr_f8->vfunc_0x8();
           local_0xa0 = v3;
           int32_t v4 = v3;
     
           if (local_0x60 == local_0xa8) {
             void* v5;
-            auto* f_8_10 = this->ptr_8;
+            auto* f_8_12 = this->ptr_8;
     
-            if ((v1 * param_3 * 4 < param_6 * param_7 * 4 ? param_6 * param_7 : v1 * param_3) << 2 < f_8_10->u64_d8 - f_8_10->u64_d0) {
+            if ((v1 * param_3 * 4 < param_6 * param_7 * 4 ? param_6 * param_7 : v1 * param_3) << 2 < f_8_12->u64_d8 - f_8_12->u64_d0) {
               int64_t idx_1 = (v1 * param_3 * 4 < param_6 * param_7 * 4 ? param_6 * param_7 : v1 * param_3) << 2;
-              v5 = f_8_10->u64_d0 + idx_1;
-              f_8_10->u64_d8 = v5;
-            } else if ((v1 * param_3 * 4 < param_6 * param_7 * 4 ? param_6 * param_7 : v1 * param_3) << 2 > f_8_10->u64_d8 - f_8_10->u64_d0) {
-              if ((v1 * param_3 * 4 < param_6 * param_7 * 4 ? param_6 * param_7 : v1 * param_3) << 2 > f_8_10->u64_e0 - f_8_10->u64_d0) {
-                call_0x86a570(&f_8_10->u64_d0, (v1 * param_3 * 4 < param_6 * param_7 * 4 ? param_6 * param_7 : v1 * param_3) << 2);
+              void* ptr_2 = f_8_12->u64_d0 + idx_1;
+              v5 = ptr_2;
+              f_8_12->u64_d8 = v5;
+            } else if ((v1 * param_3 * 4 < param_6 * param_7 * 4 ? param_6 * param_7 : v1 * param_3) << 2 > f_8_12->u64_d8 - f_8_12->u64_d0) {
+              if ((v1 * param_3 * 4 < param_6 * param_7 * 4 ? param_6 * param_7 : v1 * param_3) << 2 > f_8_12->u64_e0 - f_8_12->u64_d0) {
+                uint64_t local_0x50;
+                call_0x86a570(&f_8_12->u64_d0, (v1 * param_3 * 4 < param_6 * param_7 * 4 ? param_6 * param_7 : v1 * param_3) << 2, &local_0x50);
               } else {
-                auto* f_8_11 = this->ptr_8;
-                int64_t v6 = ((v1 * param_3 * 4 < param_6 * param_7 * 4 ? param_6 * param_7 : v1 * param_3) << 2) - (f_8_11->u64_d8 - f_8_11->u64_d0);
-                void* prev_d8 = f_8_11->u64_d8;
+                auto* f_8_13 = this->ptr_8;
+                int64_t v6 = ((v1 * param_3 * 4 < param_6 * param_7 * 4 ? param_6 * param_7 : v1 * param_3) << 2) - (f_8_13->u64_d8 - f_8_13->u64_d0);
+                void* prev_d8 = f_8_13->u64_d8;
                 VCRUNTIME140!memset(prev_d8, 0, v6);
                 v5 = prev_d8 + v6;
                 this->ptr_8->u64_d8 = v5;
@@ -178,75 +185,74 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
           }
     
           auto ret_0x826ee0_22 = call_0x826ee0(this->ptr_8->u64_108);
-          auto v7 = ret_0x826ee0_22->vfunc_0x8(ret_0x826ee0_22, ret_0x826ee0_22->u64_0);
-          uint64_t local_0x20;
-          uint64_t local_0x28;
-          uint64_t local_0x30;
+          auto v7 = ret_0x826ee0_22->vfunc_0x8(ret_0x826ee0_22);
     
           if (local_0x48 == local_0x5c && local_0x44 == local_0x4c) {
-            local_0x28 = v7;
-            local_0x20 = local_0x54;
-            auto* f_8_12 = this->ptr_8;
-            auto* f_8_12_f8 = f_8_12->u64_f8;
-            f_8_12_f8->vfunc_0x18(f_8_12_f8, local_0x60, local_0x48, local_0x44, local_0x54, v7);
+            auto* f_8_14 = this->ptr_8;
+            auto* f_8_14_f8 = f_8_14->u64_f8;
+            f_8_14_f8->vfunc_0x18(f_8_14_f8, local_0x60, local_0x48, local_0x44, local_0x54, v7);
           } else {
             call_0x904fb0(&this->ptr_8->u64_a0, local_0x44 * local_0x48 * v4);
-            auto* f_8_13 = this->ptr_8;
-            local_0x28 = f_8_13->u64_a0;
-            local_0x20 = local_0x54;
-            auto* f_8_13_f8 = f_8_13->u64_f8;
-            f_8_13_f8->vfunc_0x18(f_8_13_f8, local_0x60, local_0x48, local_0x44, local_0x54, f_8_13->u64_a0);
-            local_0x30 = v4;
-            local_0x28 = local_0x4c;
-            local_0x20 = local_0x5c;
+            auto* f_8_15 = this->ptr_8;
+            auto* f_8_15_f8 = f_8_15->u64_f8;
+            f_8_15_f8->vfunc_0x18(f_8_15_f8, local_0x60, local_0x48, local_0x44, local_0x54, f_8_15->u64_a0);
             call_0x7715460(this->ptr_8->u64_a0, local_0x48, local_0x44, v7, local_0x5c, local_0x4c, v4);
           }
     
           if (FFlagMLModelSafetyFixes) { // current: false
-            auto* f_8_14 = this->ptr_8;
-            auto* f_8_14_e8 = f_8_14->u64_e8;
-            f_8_14_e8->vfunc_0x10(f_8_14_e8, &f_8_14->u64_138, &f_8_14->u64_150, f_8_14_e8->u64_0);
+            auto* f_8_16 = this->ptr_8;
+            auto* f_8_16_e8 = f_8_16->u64_e8;
+            f_8_16_e8->vfunc_0x10(f_8_16_e8, &f_8_16->u64_138, &f_8_16->u64_150);
           } else {
-            auto* f_8_15 = this->ptr_8;
-            auto* f_8_15_e8 = f_8_15->u64_e8;
-            f_8_15_e8->vfunc_0x10(f_8_15_e8, &f_8_15->u64_70, &f_8_15->u64_88, f_8_15_e8->u64_0);
+            auto* f_8_17 = this->ptr_8;
+            auto* f_8_17_e8 = f_8_17->u64_e8;
+            f_8_17_e8->vfunc_0x10(f_8_17_e8, &f_8_17->u64_70, &f_8_17->u64_88);
           }
     
           auto ret_0x826ee0_30 = call_0x826ee0(this->ptr_8->u64_118);
-          auto v8 = ret_0x826ee0_30->vfunc_0x8(ret_0x826ee0_30, ret_0x826ee0_30->u64_0);
+          auto v8 = ret_0x826ee0_30->vfunc_0x8(ret_0x826ee0_30);
           void* v9 = v8;
     
           if (local_0x58 != param_6 || local_0x68 != param_7) {
-            auto v10 = this->ptr_8->u64_f8->vfunc_0x10();
+            auto v10 = this->ptr_8->ptr_f8->vfunc_0x10();
             call_0x904fb0(&this->ptr_8->u64_b8, v10 * param_6 * param_7);
-            local_0x30 = v10;
-            local_0x28 = param_7;
-            local_0x20 = param_6;
             call_0x7715460(v8, local_0x58, local_0x68, this->ptr_8->u64_b8, param_6, param_7, v10);
             v9 = this->ptr_8->u64_b8;
           }
     
-          local_0x30 = local_0xa8;
-          local_0x28 = local_0x60;
-          local_0x20 = local_0x54;
-          this->ptr_8->u64_f8->vfunc_0x20(this->ptr_8->u64_f8, v9, param_6, param_7, local_0x54, local_0x60, local_0xa8);
+          this->ptr_8->ptr_f8->vfunc_0x20(this->ptr_8->ptr_f8, v9, param_6, param_7, local_0x54, local_0x60, local_0xa8);
           this->ptr_8->s32_184++;
     
           if (local_0x40 != 0) {
             uint64_t local_0x110;
             call_0x8d8280(&local_0x110);
-            uint64_t local_0xb8;
-            uint64_t local_0xb0;
-            uint64_t local_0x90;
-            uint64_t local_0x80;
-            uint64_t local_0xf0;
-            uint64_t local_0xc8;
-            uint64_t local_0xc0;
             uint64_t local_0x100;
+            uint64_t local_0xf8;
+            uint64_t local_0x8c;
+            uint64_t local_0x90;
+            uint64_t local_0xcc;
+            uint64_t local_0xb4;
+            uint64_t local_0x78;
+            uint64_t local_0xc4;
+            uint64_t local_0xbc;
+            uint64_t local_0x94;
+            uint64_t local_0x74;
+            uint64_t local_0x98;
+            uint64_t local_0xc8;
+            uint64_t local_0x7c;
+            uint64_t local_0xf0;
+            uint64_t local_0x80;
+            uint64_t local_0x108;
+            uint64_t local_0xb0;
+            uint64_t local_0x9c;
+            uint64_t local_0xb8;
+            uint64_t local_0x84;
+            uint64_t local_0xc0;
+            uint64_t local_0x88;
             uint64_t local_0x70;
     
             if (this->ptr_8->u64_180 == 0) {
-              if ((uint8_t)DFLogMLPostProcess >= 6 && (uint8_t)((uint64_t)DFLogMLPostProcess >> 8) >= 4) {
+              if (FLog::ShouldLog(DFLogMLPostProcess, 6, 4)) {
                 void* v11;
     
                 if (local_0x58 == param_6 && local_0x68 == param_7) {
@@ -283,15 +289,62 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
                 void* local_0x158 = v12;
                 int32_t local_0x168 = local_0x5c;
                 int32_t local_0x178 = local_0x4c;
-                local_0x90 = (double)(local_0x110 - v2) / 1000000.0;
+                double v13 = (double)(local_0x110 - v2) / 1000000.0;
+                local_0x90 = v13;
                 local_0xb0 = 0xcca2222c122;
                 uint64_t local_0x1f0;
                 local_0xb8 = &local_0x1f0;
+                float mem_13_13 = local_0x80;
                 local_0x80 = local_0xb0;
+                float mem_14_14 = local_0x70;
                 local_0x70 = local_0xc0;
                 local_0x90 = DFLogMLPostProcess;
-                local_0x20 = 1;
                 FLog::Log("[DFLog::MLPostProcess] First frame: {}x{} (fmt={}/{}) -> model {}x{} -> {}x{} in {:.1f}ms  resize_in={} resize_out={}");
+                local_0x9c = *(uint32_t*)((uint8_t*)&DFLogMLPostProcess + 0xc);
+                local_0x94 = *(uint32_t*)((uint8_t*)&DFLogMLPostProcess + 0x4);
+                local_0x98 = *(uint32_t*)((uint8_t*)&DFLogMLPostProcess + 0x8);
+                local_0x1f0 = local_0x128;
+                uint64_t local_0x1f8;
+                uint64_t local_0x130;
+                local_0x1f8 = local_0x130;
+                uint64_t local_0x170;
+                uint64_t local_0x238 = local_0x170;
+                uint64_t local_0x278 = local_0x98;
+                uint64_t local_0x200 = local_0x138;
+                uint64_t local_0x240 = local_0x178;
+                uint64_t local_0x140;
+                uint64_t local_0x208 = local_0x140;
+                uint64_t local_0x248;
+                uint64_t local_0x180;
+                local_0x248 = local_0x180;
+                uint64_t local_0x210 = local_0x148;
+                uint64_t local_0x250 = local_0xf0;
+                uint64_t local_0x150;
+                uint64_t local_0x218 = local_0x150;
+                uint64_t local_0x258 = local_0xf8;
+                uint64_t local_0x220 = local_0x158;
+                uint64_t local_0x260 = local_0x100;
+                uint64_t local_0x160;
+                uint64_t local_0x228 = local_0x160;
+                uint64_t local_0x268 = local_0x108;
+                uint64_t local_0x230 = local_0x168;
+                uint64_t local_0x270 = v13;
+                uint64_t local_0x274 = local_0x94;
+                uint64_t local_0x27c = local_0x9c;
+                local_0x74 = local_0xc4;
+                local_0x78 = local_0xc8;
+                local_0x7c = local_0xcc;
+                uint64_t local_0x280 = mem_14_14;
+                uint64_t local_0x284 = local_0x74;
+                uint64_t local_0x288 = local_0x78;
+                uint64_t local_0x28c = local_0x7c;
+                local_0x84 = local_0xb4;
+                local_0x88 = local_0xb8;
+                local_0x8c = local_0xbc;
+                uint64_t local_0x290 = mem_13_13;
+                uint64_t local_0x294 = local_0x84;
+                uint64_t local_0x298 = local_0x88;
+                uint64_t local_0x29c = local_0x8c;
               }
     
               this->ptr_8->u64_180 = 1;
@@ -302,15 +355,42 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
               local_0x90 = local_0x48;
               local_0x100 = local_0x44;
               local_0xf0 = local_0x54;
-              local_0x70 = (double)(local_0x110 - v2) / 1000000.0;
+              double v14 = (double)(local_0x110 - v2) / 1000000.0;
+              local_0x70 = v14;
               local_0xc0 = 74402;
               uint64_t local_0x1a0;
               local_0xc8 = &local_0x1a0;
+              float mem_10_10 = local_0x80;
               local_0x80 = local_0xc0;
               local_0x70 = local_0xb0;
+              float mem_11_11 = local_0x90;
               local_0x90 = DFLogMLPostProcess;
-              local_0x20 = 1;
-              FLog::Log("[DFLog::MLPostProcess] Frame {}: {:.1f}ms ({}x{} fmt={})", local_0xc0);
+              FLog::Log("[DFLog::MLPostProcess] Frame {}: {:.1f}ms ({}x{} fmt={})", mem_10_10, v14, mem_11_11, local_0x100, local_0xf0);
+              local_0x9c = *(uint32_t*)((uint8_t*)&DFLogMLPostProcess + 0xc);
+              local_0x94 = *(uint32_t*)((uint8_t*)&DFLogMLPostProcess + 0x4);
+              local_0x98 = *(uint32_t*)((uint8_t*)&DFLogMLPostProcess + 0x8);
+              local_0x74 = local_0xb4;
+              local_0x78 = local_0xb8;
+              local_0x7c = local_0xbc;
+              local_0x84 = local_0xc4;
+              local_0x88 = local_0xc8;
+              local_0x8c = local_0xcc;
+              uint64_t local_0x1d8 = local_0x108;
+              uint64_t local_0x1e0 = local_0xf0;
+              local_0x1a0 = mem_10_10;
+              uint64_t local_0x1d0 = local_0x100;
+              uint64_t local_0x1c0 = mem_11_11;
+              uint64_t local_0x1a4 = local_0x84;
+              uint64_t local_0x1e8 = local_0xf8;
+              uint64_t local_0x1a8 = local_0x88;
+              uint64_t local_0x1ac = local_0x8c;
+              uint64_t local_0x1b0 = v14;
+              uint64_t local_0x1b4 = local_0x74;
+              uint64_t local_0x1b8 = local_0x78;
+              uint64_t local_0x1bc = local_0x7c;
+              uint64_t local_0x1c4 = local_0x94;
+              uint64_t local_0x1c8 = local_0x98;
+              uint64_t local_0x1cc = local_0x9c;
             }
           }
     
@@ -364,7 +444,7 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
     0x7713dd6 | 74 0f                              | je 0x7713de7
     0x7713dd8 | 48 8d 8b 80 00 00 00               | lea rcx, [rbx + 0x80]
     0x7713ddf | 48 8b d3                           | mov rdx, rbx
-    0x7713de2 | e8 a9 25 14 f9                     | call 0x856390 ; std::shared_ptr::_Decref
+    0x7713de2 | e8 a9 25 14 f9                     | call 0x856390
     L_0x7713de7:
     0x7713de7 | 48 8b 47 08                        | mov rax, qword ptr [rdi + 0x8]
     0x7713deb | 48 8b 48 10                        | mov rcx, qword ptr [rax + 0x10]
@@ -425,11 +505,11 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
     0x7713e95 | 48 8b 57 08                        | mov rdx, qword ptr [rdi + 0x8]
     0x7713e99 | 48 83 c2 50                        | add rdx, 0x50
     0x7713e9d | 48 8d 4b 20                        | lea rcx, [rbx + 0x20]
-    0x7713ea1 | e8 ca 5f 11 f9                     | call 0x829e70 ; std::shared_ptr::_Decref
+    0x7713ea1 | e8 ca 5f 11 f9                     | call 0x829e70
     0x7713ea6 | 48 8b 57 08                        | mov rdx, qword ptr [rdi + 0x8]
     0x7713eaa | 48 83 c2 60                        | add rdx, 0x60
     0x7713eae | 48 8d 4b 30                        | lea rcx, [rbx + 0x30]
-    0x7713eb2 | e8 b9 5f 11 f9                     | call 0x829e70 ; std::shared_ptr::_Decref
+    0x7713eb2 | e8 b9 5f 11 f9                     | call 0x829e70
     0x7713eb7 | 48 8b 47 08                        | mov rax, qword ptr [rdi + 0x8]
     0x7713ebb | 8b 48 38                           | mov ecx, dword ptr [rax + 0x38]
     0x7713ebe | 89 4b 40                           | mov dword ptr [rbx + 0x40], ecx
@@ -473,7 +553,7 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
     0x7713f49 | 80 3d 10 3b 99 06 00               | cmp byte ptr [rip + 0x6993b10], 0x0 ; FFlagMLModelSafetyFixes
     0x7713f50 | 74 0c                              | je 0x7713f5e
     0x7713f52 | 48 8d 8b 80 00 00 00               | lea rcx, [rbx + 0x80]
-    0x7713f59 | e8 02 d0 14 f9                     | call 0x860f60 ; std::shared_ptr::_Decref
+    0x7713f59 | e8 02 d0 14 f9                     | call 0x860f60
     L_0x7713f5e:
     0x7713f5e | 48 83 3b 00                        | cmp qword ptr [rbx], 0x0
     0x7713f62 | 0f 84 da 06 00 00                  | je 0x7714642
@@ -875,12 +955,12 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
     
     auto SubObj_0x7713920::func_0x7713920(SubObj_0x7713920* this, void* param_2) {
       if (this != param_2) {
-        if ((int64_t)(param_2->u64_8 - param_2->u64_0) >> 4 > (int64_t)(this->u64_8 - this->u64_0) >> 4) {
+        if ((uint64_t)((int64_t)(param_2->u64_8 - param_2->u64_0) >> 4) > (int64_t)(this->u64_8 - this->u64_0) >> 4) {
           uint64_t v1 = (int64_t)(this->u64_8 - this->u64_0) >> 4;
           void* v2 = param_2->u64_8;
           void* v3 = param_2->u64_0;
     
-          if ((int64_t)(param_2->u64_8 - param_2->u64_0) >> 4 > (int64_t)(this->u64_10 - this->u64_0) >> 4) {
+          if ((uint64_t)((int64_t)(param_2->u64_8 - param_2->u64_0) >> 4) > (int64_t)(this->u64_10 - this->u64_0) >> 4) {
             auto prev_u64_8 = param_2->u64_8;
             auto prev_u64_0 = param_2->u64_0;
             call_0x7713bf0(this, (int64_t)(prev_u64_8 - prev_u64_0) >> 4);
@@ -889,18 +969,19 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
             v3 = prev_u64_0;
           }
     
-          call_0x9f9ef0(v3, (v1 << 4) + v3, this->u64_0);
+          void* ptr_2 = (v1 << 4) + v3;
+          call_0x9f9ef0(v3, ptr_2);
           void* v4 = this->u64_8;
     
-          if ((v1 << 4) + v3 != v2) {
-            uint8_t* i_ebx = (v1 << 4) + v3;
+          if (ptr_2 != v2) {
+            uint8_t* i_ebx = ptr_2;
             uint8_t* i_edi = this->u64_8;
-            do { // L_0x77139b0
+            do {
               i_edi->u64_0 = 0;
               i_edi->u64_8 = 0;
     
-              if (i_ebx->ptr_8 != 0) {
-                i_ebx->ptr_8->u64_8++;
+              if (i_ebx->ptr_8) {
+                atomic_fetch_add(&i_ebx->ptr_8->s32_8, 1);
               }
     
               i_edi->u64_0 = i_ebx->u64_0;
@@ -908,20 +989,19 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
               i_ebx += 0x10;
               i_edi->u64_8 = prev_i_ebx_4->u64_8;
               i_edi += 0x10;
-            } while (i_ebx != v2); // loop -> L_0x77139b0
+            } while (i_ebx != v2);
     
             v4 = i_edi;
           }
     
-          call_0x83d9a0(v4, v4);
+          call_0x83d9a0(v4, v4, this);
           this->u64_8 = v4;
-          return this;
+        } else {
+          void* ptr_1 = (((int64_t)(param_2->u64_8 - param_2->u64_0) >> 4) << 4) + this->u64_0;
+          call_0x9f9ef0(param_2->u64_0, param_2->u64_8, this->u64_0);
+          call_0x83d9a0(ptr_1, this->u64_8, this);
+          this->u64_8 = ptr_1;
         }
-    
-        call_0x9f9ef0(param_2->u64_0, param_2->u64_8, this->u64_0);
-        call_0x83d9a0((((int64_t)(param_2->u64_8 - param_2->u64_0) >> 4) << 4) + this->u64_0, this->u64_8);
-        this->u64_8 = (((int64_t)(param_2->u64_8 - param_2->u64_0) >> 4) << 4) + this->u64_0;
-        return this;
       }
     
       return this;
@@ -964,7 +1044,7 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
     0x7713998 | 49 8b ce                           | mov rcx, r14
     0x771399b | 49 03 de                           | add rbx, r14
     0x771399e | 48 8b d3                           | mov rdx, rbx
-    0x77139a1 | e8 4a 65 2e f9                     | call 0x9f9ef0 ; std::shared_ptr::_Decref
+    0x77139a1 | e8 4a 65 2e f9                     | call 0x9f9ef0
     0x77139a6 | 48 8b 7e 08                        | mov rdi, qword ptr [rsi + 0x8]
     0x77139aa | 48 3b dd                           | cmp rbx, rbp
     0x77139ad | 74 30                              | je 0x77139df
@@ -989,7 +1069,7 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
     0x77139df | 4c 8b c6                           | mov r8, rsi
     0x77139e2 | 48 8b d7                           | mov rdx, rdi
     0x77139e5 | 48 8b cf                           | mov rcx, rdi
-    0x77139e8 | e8 b3 9f 12 f9                     | call 0x83d9a0 ; std::shared_ptr::_Decref
+    0x77139e8 | e8 b3 9f 12 f9                     | call 0x83d9a0
     0x77139ed | 4c 8b 7c 24 20                     | mov r15, qword ptr [rsp + 0x20]
     0x77139f2 | 48 8b c6                           | mov rax, rsi
     0x77139f5 | 48 89 7e 08                        | mov qword ptr [rsi + 0x8], rdi
@@ -1006,11 +1086,11 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
     0x7713a17 | 48 8b d5                           | mov rdx, rbp
     0x7713a1a | 49 8b ce                           | mov rcx, r14
     0x7713a1d | 49 03 f8                           | add rdi, r8
-    0x7713a20 | e8 cb 64 2e f9                     | call 0x9f9ef0 ; std::shared_ptr::_Decref
+    0x7713a20 | e8 cb 64 2e f9                     | call 0x9f9ef0
     0x7713a25 | 48 8b 56 08                        | mov rdx, qword ptr [rsi + 0x8]
     0x7713a29 | 4c 8b c6                           | mov r8, rsi
     0x7713a2c | 48 8b cf                           | mov rcx, rdi
-    0x7713a2f | e8 6c 9f 12 f9                     | call 0x83d9a0 ; std::shared_ptr::_Decref
+    0x7713a2f | e8 6c 9f 12 f9                     | call 0x83d9a0
     0x7713a34 | 48 8b c6                           | mov rax, rsi
     0x7713a37 | 48 89 7e 08                        | mov qword ptr [rsi + 0x8], rdi
     0x7713a3b | eb bc                              | jmp 0x77139f9
@@ -1043,7 +1123,7 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
         int32_t i_ebp = param_5;
         int32_t i_r9d = param_3;
         uint8_t* i_r15d = param_4;
-        do { // L_0x7715580
+        do {
           uint64_t local_0x24 = 0;
           void* v1 = i_eax;
           int64_t v2 = i_edx;
@@ -1061,7 +1141,7 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
             int32_t i_r12d = 0;
             int32_t v8;
             int64_t v9;
-            do { // L_0x77155a0
+            do {
               float v10 = ((float)i_r12d + 0.5f) * ((float)param_3 / (float)param_6);
               float v11 = v10 - 0.5f - (float)std::max(v10 - 0.5f, 0.0);
               float v12 = v11;
@@ -1089,7 +1169,7 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
                 int32_t i_edi = i_r12d * i_ebp_2 + 2;
                 int32_t i_r8d_2 = 0;
                 auto v21 = (float)param_2 / (float)param_5;
-                do { // L_0x7715630
+                do {
                   float v22 = ((float)i_r8d_2 + 0.5f) * v21;
                   float v23 = v22 - 0.5f - (float)std::max(v22 - 0.5f, 0.0);
                   float v24 = v23;
@@ -1164,7 +1244,7 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
                   auto v43 = (int64_t)std::max(v39 - 0.5f, 0.0) + idx_14;
                   float v44 = (i_r10d[(idx_15 + idx_16) * 4] - i_r10d[v43 * 4]) * v41 + i_r10d[v43 * 4] - (v42 + i_r10d[idx_13 * 4]);
                   i_r15d[(prev_i_edi_1 + 1) * 4] = v44 * v12 + v42 + i_r10d[idx_13 * 4];
-                } while (i_r8d_2 < local_0x2c); // loop -> L_0x7715630
+                } while (i_r8d_2 < local_0x2c);
     
                 if (i_r8d_2 >= param_5) {
                   v17 = param_5;
@@ -1176,7 +1256,7 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
                   v16 = local_0x24;
                   i_r8d_3 = v15;
                   L_0x77158ef:
-                  do { // L_0x77158ef
+                  do {
                     float v45 = ((float)i_r8d_3 + 0.5f) * v21;
                     float v46 = v45 - 0.5f - (float)std::max(v45 - 0.5f, 0.0);
                     float v47 = v46;
@@ -1197,7 +1277,7 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
                     auto v49 = (int64_t)std::max(v45 - 0.5f, 0.0) + idx_18;
                     float v50 = (i_r10d[(idx_19 + idx_20) * 4] - i_r10d[v49 * 4]) * v47 + i_r10d[v49 * 4] - (v48 + i_r10d[idx_17 * 4]);
                     i_r15d[((i_r12d * i_ebp_2) + prev_i_r8d_3_2) * 4] = v50 * v12 + v48 + i_r10d[idx_17 * 4];
-                  } while (i_r8d_3 < v14); // loop -> L_0x77158ef
+                  } while (i_r8d_3 < v14);
     
                   v17 = v14;
                   v18 = v16;
@@ -1217,7 +1297,7 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
               i_edx_2 = v9;
               i_ebp_2 = v8;
               i_r12d = v20 + 1;
-            } while (i_r12d < param_6); // loop -> L_0x77155a0
+            } while (i_r12d < param_6);
     
             v1 = local_0x30;
             v2 = v9;
@@ -1238,9 +1318,7 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
           i_ebp = v4;
           i_r9d = v6;
           i_r15d = i_r15d + v7;
-        } while (i_eax != 0); // loop -> L_0x7715580
-    
-        return;
+        } while (i_eax != 0);
       }
     
       return;
@@ -1656,7 +1734,10 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
       void* v8;
       void* v9;
       void* v10 = prev_ptr_8;
-      auto v11 = (uint64_t)DFLogMLPostProcess >> 8;
+      auto v11 = (uint8_t*)&DFLogMLPostProcess + 0x8;
+      auto v12 = (uint8_t*)&DFLogMLPostProcess + 0x4;
+      auto v13 = (uint8_t*)&DFLogMLPostProcess + 0xc;
+      auto v14 = (uint64_t)DFLogMLPostProcess >> 8;
     
       if (param_2->u64_0 != 0) {
         void* prev_0 = param_2->u64_0;
@@ -1665,81 +1746,78 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
         param_2->ptr_8 = 0;
         auto* f_8 = this->ptr_8;
         f_8->u64_8 = prev_0;
-        void* prev_10 = f_8->ptr_10;
-        f_8->ptr_10 = prev_0x8_3;
-        void* v12 = prev_ptr_8;
+        void* prev_10 = f_8->u64_10;
+        f_8->u64_10 = prev_0x8_3;
+        void* v15 = prev_ptr_8;
     
-        if (prev_10 != 0) {
-          int32_t atomic_3 = atomic_fetch_sub(&f_8->ptr_10->u64_8, 1);
+        if (prev_10) {
+          int32_t atomic_3 = atomic_fetch_sub(&prev_10->s32_8, 1);
     
           if (atomic_3 == 1) {
-            this->ptr_8->u64_10->vfunc_0x0(prev_10);
-            int32_t atomic_5 = atomic_fetch_sub(&this->ptr_8->u64_10->s32_c, 1);
+            prev_10->vfunc_0x0(prev_10);
+            int32_t atomic_5 = atomic_fetch_sub(&prev_10->s32_c, 1);
     
             if (atomic_5 == 1) {
-              this->ptr_8->u64_10->vfunc_0x8(prev_10);
+              prev_10->vfunc_0x8(prev_10);
             }
           }
     
-          v12 = local_0x30;
+          v15 = local_0x30;
         }
     
         call_0x7714840(this->ptr_8);
         auto* f_8_2 = this->ptr_8;
     
         if (f_8_2->u64_18 != 0) {
-          if ((uint8_t)DFLogMLPostProcess >= 6 && (uint8_t)v11 >= 4) {
-            void* v13 = f_8_2->u64_38 == f_8_2->s32_44 ? "same-res" : "upscale";
+          if ((uint8_t)DFLogMLPostProcess >= 6 && (uint8_t)v14 >= 4) {
+            void* v16 = f_8_2->u64_38 == f_8_2->s32_44 ? "same-res" : "upscale";
             int32_t local_0xa8 = f_8_2->u64_38;
             int32_t local_0xb8 = f_8_2->s32_3c;
             int32_t local_0xc8 = f_8_2->u64_40;
             int32_t local_0xd8 = f_8_2->s32_44;
             int32_t local_0xe8 = f_8_2->u64_48;
             int32_t local_0xf8 = f_8_2->s32_4c;
-            void* local_0x108 = v13;
-            int64_t local_0x40 = 203563554;
-            uint64_t local_0x1c0;
-            void* local_0x48 = &local_0x1c0;
+            void* local_0x108 = v16;
             uint64_t local_0x140;
             v1 = &local_0x140;
             uint64_t local_0x130;
             v2 = &local_0x130;
             uint64_t local_0x120;
             v3 = &local_0x120;
-            v4 = v12;
-            uint64_t local_0x148 = *(uint32_t*)((uint8_t*)&DFLogMLPostProcess + 0x8);
+            v4 = v15;
+            uint64_t local_0x148 = *(uint32_t*)v11;
             uint64_t local_0x138 = 103;
-            uint64_t local_0x128 = local_0x48;
-            local_0x120 = local_0x40;
-            uint64_t local_0x58 = 103;
-            uint64_t local_0x50 = "[DFLog::MLPostProcess] Session set. Model input: {}x{} ({} ch), output: {}x{} ({} ch). Pipeline: RGB {}";
+            uint64_t local_0x1c0;
+            uint64_t local_0x128 = &local_0x1c0;
+            local_0x120 = 203563554;
             local_0x130 = "[DFLog::MLPostProcess] Session set. Model input: {}x{} ({} ch), output: {}x{} ({} ch). Pipeline: RGB {}";
             local_0x1c0 = local_0xa8;
             uint64_t local_0x200 = local_0xe8;
             uint64_t local_0xb0;
             uint64_t local_0x1c8 = local_0xb0;
+            uint64_t local_0x208;
             uint64_t local_0xf0;
-            uint64_t local_0x208 = local_0xf0;
+            local_0x208 = local_0xf0;
             local_0x140 = DFLogMLPostProcess;
             uint64_t local_0x1d0 = local_0xb8;
             uint64_t local_0x210 = local_0xf8;
             uint64_t local_0x1d8;
             uint64_t local_0xc0;
             local_0x1d8 = local_0xc0;
+            uint64_t local_0x218;
             uint64_t local_0x100;
-            uint64_t local_0x218 = local_0x100;
+            local_0x218 = local_0x100;
             uint64_t local_0x1e0 = local_0xc8;
             uint64_t local_0x220 = local_0x108;
-            uint64_t local_0x1e8;
             uint64_t local_0xd0;
-            local_0x1e8 = local_0xd0;
+            uint64_t local_0x1e8 = local_0xd0;
             uint64_t local_0x110;
             uint64_t local_0x228 = local_0x110;
             uint64_t local_0x1f0 = local_0xd8;
             uint64_t local_0xe0;
             uint64_t local_0x1f8 = local_0xe0;
-            uint64_t local_0x144 = *(uint32_t*)((uint8_t*)&DFLogMLPostProcess + 0x4);
-            uint64_t local_0x14c = *(uint32_t*)((uint8_t*)&DFLogMLPostProcess + 0xc);
+            uint64_t local_0x144 = *(uint32_t*)v12;
+            uint64_t local_0x14c = *(uint32_t*)v13;
             v5 = v1;
             v6 = 4;
             v7 = v2;
@@ -1749,12 +1827,10 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
             call_0x42be820(v5, v6, v7, v8, 1);
             v10 = v9;
           } else {
-            v10 = v12;
+            v10 = v15;
           }
-        } else if ((uint8_t)DFLogMLPostProcess >= 6 && (uint8_t)v11 >= 3) {
+        } else if ((uint8_t)DFLogMLPostProcess >= 6 && (uint8_t)v14 >= 3) {
           int32_t local_0x1b0 = this->ptr_8->u64_40;
-          int64_t local_0x60 = 2;
-          void* local_0x68 = &local_0x1b0;
           uint64_t local_0x170;
           v5 = &local_0x170;
           v6 = 3;
@@ -1762,32 +1838,36 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
           v7 = &local_0x160;
           uint64_t local_0x150;
           v8 = &local_0x150;
-          v9 = v12;
-          uint64_t local_0x78 = 87;
+          v9 = v15;
           local_0x160 = "[DFLog::MLPostProcess] Session set but no compatible pipeline found ({} input channels)";
-          uint64_t local_0x70 = "[DFLog::MLPostProcess] Session set but no compatible pipeline found ({} input channels)";
-          uint64_t local_0x178 = *(uint32_t*)((uint8_t*)&DFLogMLPostProcess + 0x8);
-          local_0x150 = local_0x60;
-          uint64_t local_0x158 = local_0x68;
+          uint64_t local_0x178 = *(uint32_t*)v11;
+          local_0x150 = 2;
+          uint64_t local_0x158 = &local_0x1b0;
           uint64_t local_0x168 = 87;
           local_0x170 = DFLogMLPostProcess;
-          uint64_t local_0x174 = *(uint32_t*)((uint8_t*)&DFLogMLPostProcess + 0x4);
-          uint64_t local_0x17c = *(uint32_t*)((uint8_t*)&DFLogMLPostProcess + 0xc);
+          uint64_t local_0x174 = *(uint32_t*)v12;
+          uint64_t local_0x17c = *(uint32_t*)v13;
           call_0x42be820(v5, v6, v7, v8, 1);
           v10 = v9;
         } else {
-          v10 = v12;
+          v10 = v15;
         }
-      } else if ((uint8_t)DFLogMLPostProcess >= 6 && (uint8_t)v11 >= 4) {
-        int64_t local_0x80 = 0;
-        uint64_t local_0x230;
-        void* local_0x88 = &local_0x230;
+      } else if ((uint8_t)DFLogMLPostProcess >= 6 && (uint8_t)v14 >= 4) {
         uint64_t local_0x1a0;
         v1 = &local_0x1a0;
         uint64_t local_0x190;
         v2 = &local_0x190;
         uint64_t local_0x180;
         v3 = &local_0x180;
+        local_0x180 = 0;
+        uint64_t local_0x230;
+        uint64_t local_0x188 = &local_0x230;
+        local_0x190 = "[DFLog::MLPostProcess] Session cleared";
+        uint64_t local_0x198 = 38;
+        local_0x1a0 = DFLogMLPostProcess;
+        uint64_t local_0x1a8 = *(uint32_t*)v11;
+        uint64_t local_0x1a4 = *(uint32_t*)v12;
+        uint64_t local_0x1ac = *(uint32_t*)v13;
         v5 = v1;
         v6 = 4;
         v7 = v2;
@@ -1798,22 +1878,19 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
     
       call_0x33e5b20(v10);
     
-      if (param_2->ptr_8 != 0) {
-        int32_t atomic_10 = atomic_fetch_sub(&param_2->ptr_8->u64_8, 1);
+      if (!param_2->ptr_8) return;
+      int32_t atomic_10 = atomic_fetch_sub(&param_2->ptr_8->s32_8, 1);
     
-        if (atomic_10 == 1) {
-          void* prev_0x8_5 = param_2->ptr_8;
-          param_2->ptr_8->vfunc_0x0(prev_0x8_5);
-          int32_t atomic_12 = atomic_fetch_sub(&param_2->ptr_8->s32_c, 1);
+      if (atomic_10 != 1) return;
+      void* prev_0x8_5 = param_2->ptr_8;
+      prev_0x8_5->vfunc_0x0(prev_0x8_5);
+      int32_t atomic_12 = atomic_fetch_sub(&prev_0x8_5->s32_c, 1);
     
-          if (atomic_12 == 1) {
-            param_2->ptr_8->vfunc_0x8(prev_0x8_5);
-            return;
-          }
-    
-          return;
-        }
+      if (atomic_12 == 1) {
+        prev_0x8_5->vfunc_0x8(prev_0x8_5);
       }
+    
+      return;
     }
   
   === [Instrucoes x86-64 do XREF Runtime #2 (0x77150b0..0x77153e7)] ===
@@ -1927,7 +2004,7 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
     0x7715272 | 4c 8d 4d 20                        | lea r9, [rbp + 0x20]
     0x7715276 | 4c 8d 45 30                        | lea r8, [rbp + 0x30]
     0x771527a | 48 8d 4d 40                        | lea rcx, [rbp + 0x40]
-    0x771527e | e9 f8 00 00 00                     | jmp 0x771537b ; std::shared_ptr::_Decref
+    0x771527e | e9 f8 00 00 00                     | jmp 0x771537b
     L_0x7715283:
     0x7715283 | 3c 06                              | cmp al, 0x6
     0x7715285 | 0f 82 fd 00 00 00                  | jb 0x7715388
@@ -2023,19 +2100,23 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
       /* +0x8 */ void*   ptr_8;
     };
     
-    void RBX::MLPostProcess::func_0x7714fb0(RBX::MLPostProcess* this, int64_t param_2) {
+    auto RBX::MLPostProcess::func_0x7714fb0(RBX::MLPostProcess* this, int64_t param_2) {
       uint8_t atomic_1 = atomic_exchange(&this->ptr_8->u64_28, (uint8_t)param_2);
     
-      if ((uint8_t)DFLogMLPostProcess >= 6 && (uint8_t)((uint64_t)DFLogMLPostProcess >> 8) >= 4) {
+      if (FLog::ShouldLog(DFLogMLPostProcess, 6, 4)) {
         void* v1 = (uint8_t)param_2 != 0 ? "true" : "false";
         void* local_0x40 = v1;
         void* v2 = atomic_1 != 0 ? "true" : "false";
         void* local_0x50 = v2;
-        int64_t local_0x60 = 204;
-        uint64_t local_0x70;
-        void* local_0x68 = &local_0x70;
-        FLog::Log("[DFLog::MLPostProcess] setEnabled({}) [was {}]", local_0x60);
+        auto mem_1_1 = local_0x50;
+        local_0x50 = 204;
+        auto mem_2_2 = local_0x40;
+        local_0x40 = "[DFLog::MLPostProcess] setEnabled({}) [was {}]";
+        FLog::Log("[DFLog::MLPostProcess] setEnabled({}) [was {}]", mem_2_2, mem_1_1);
+        return;
       }
+    
+      return (uint64_t)DFLogMLPostProcess >> 8;
     }
   
   === [Instrucoes x86-64 do XREF Runtime #3 (0x7714fb0..0x77150a6)] ===
@@ -2094,12 +2175,11 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
   === [Decompilacao C++ do XREF Runtime #4: 0x9b49710..0x9b497ea (insn @0x9b4971d: mov/math reg, [flag])] ===
     // FFlag: DFLogMLPostProcess(6)
     bool func_0x9b49710(void* param_2) {
-      if ((uint8_t)DFLogMLPostProcess >= 6 && (uint8_t)((uint64_t)DFLogMLPostProcess >> 8) >= 2) {
+      if (FLog::ShouldLog(DFLogMLPostProcess, 6, 2)) {
         auto v1 = param_2->ptr_188->vfunc_0x8();
         param_2->u64_e0 = "[DFLog::MLPostProcess] processPixels exception: {}";
         param_2->u64_e8 = 50;
         param_2->u64_190 = v1;
-        memcpy(&param_2->u64_190, &param_2->u64_190, 16);
         param_2->u64_d0 = 12;
         param_2->u64_d8 = param_2 + 0x190;
         memcpy(&param_2->u64_80, &param_2->u64_d0, 16);
@@ -2161,7 +2241,7 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
   === [Decompilacao C++ do XREF Runtime #5: 0x9b497f0..0x9b498a3 (insn @0x9b497fd: mov/math reg, [flag])] ===
     // FFlag: DFLogMLPostProcess(6)
     bool func_0x9b497f0(void* param_2) {
-      if ((uint8_t)DFLogMLPostProcess >= 6 && (uint8_t)((uint64_t)DFLogMLPostProcess >> 8) >= 2) {
+      if (FLog::ShouldLog(DFLogMLPostProcess, 6, 2)) {
         param_2->u64_d0 = "[DFLog::MLPostProcess] processPixels unknown exception";
         param_2->u64_d8 = 54;
         param_2->u64_e0 = 0;
@@ -2231,23 +2311,23 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
       void* prev_68 = rsi->ptr_68;
       rsi->ptr_68 = prev_8;
     
-      if (prev_68 != 0) {
-        int32_t atomic_3 = atomic_fetch_add(&rsi->ptr_68->u64_8, rdi);
+      if (prev_68) {
+        int32_t atomic_3 = atomic_fetch_add(&prev_68->s32_8, rdi);
     
         if (atomic_3 == 1) {
-          rsi->ptr_68->vfunc_0x0(prev_68);
-          int32_t atomic_5 = atomic_fetch_add(&rsi->ptr_68->s32_c, rdi);
+          prev_68->vfunc_0x0(prev_68);
+          int32_t atomic_5 = atomic_fetch_add(&prev_68->s32_c, rdi);
     
           if (atomic_5 == 1) {
-            rsi->ptr_68->vfunc_0x8(prev_68);
+            prev_68->vfunc_0x8(prev_68);
           }
         }
       }
     
       void* frame_m0x18;
     
-      if (frame_m0x18 != 0) {
-        int32_t atomic_7 = atomic_fetch_add(&frame_m0x18->u64_8, rdi);
+      if (frame_m0x18) {
+        int32_t atomic_7 = atomic_fetch_add(&frame_m0x18->s32_8, rdi);
     
         if (atomic_7 == 1) {
           frame_m0x18->vfunc_0x0(frame_m0x18);
@@ -2262,8 +2342,8 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
       call_0x175bba0(&frame_0x130);
       uint64_t local_0x78 = 0;
     
-      if (rsi->ptr_58 != 0) {
-        rsi->ptr_58->u64_8++;
+      if (rsi->ptr_58) {
+        atomic_fetch_add(&rsi->ptr_58->s32_8, 1);
       }
     
       local_0x78 = rsi->u64_50;
@@ -2273,8 +2353,8 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
       call_0x7713a50(rsi + 0x70, &frame_m0x10);
       call_0x8b24d0c(&local_0x78, 16, r15, &sym_0x8174f0);
     
-      if (rsi->ptr_68 != 0) {
-        rsi->ptr_68->u64_8++;
+      if (rsi->ptr_68) {
+        atomic_fetch_add(&rsi->ptr_68->s32_8, 1);
       }
     
       auto local_0x30 = &frame_m0x78;
@@ -2418,7 +2498,7 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
     0x7714d73 | 4c 8d 8d 80 00 00 00               | lea r9, [rbp + 0x80]
     0x7714d7a | 4c 8d 44 24 50                     | lea r8, [rsp + 0x50]
     0x7714d7f | 48 8d 4c 24 60                     | lea rcx, [rsp + 0x60]
-    0x7714d84 | e9 9c 01 00 00                     | jmp 0x7714f25 ; std::shared_ptr::_Decref
+    0x7714d84 | e9 9c 01 00 00                     | jmp 0x7714f25
     0x7714d89 | 48 8b 05 00 9e 9b 06               | mov rax, qword ptr [rip + 0x69b9e00] ; DFLogMLPostProcess
     0x7714d90 | 3c 06                              | cmp al, 0x6
     0x7714d92 | 0f 82 99 01 00 00                  | jb 0x7714f31
@@ -2451,7 +2531,7 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
     0x7714e34 | 0f 29 45 c0                        | movaps xmmword ptr [rbp - 0x40], xmm0
     0x7714e38 | 4c 8d 45 b0                        | lea r8, [rbp - 0x50]
     0x7714e3c | 48 8d 4d c0                        | lea rcx, [rbp - 0x40]
-    0x7714e40 | e9 dc 00 00 00                     | jmp 0x7714f21 ; std::shared_ptr::_Decref
+    0x7714e40 | e9 dc 00 00 00                     | jmp 0x7714f21
     0x7714e45 | 48 8b 05 44 9d 9b 06               | mov rax, qword ptr [rip + 0x69b9d44] ; DFLogMLPostProcess
     0x7714e4c | 3c 06                              | cmp al, 0x6
     0x7714e4e | 0f 82 dd 00 00 00                  | jb 0x7714f31
@@ -2573,4 +2653,4 @@ Operação  : 0x77142dd: mov/math reg, [flag] ; fn=0x7713d30..0x7714667
   * DFLogRbxTransportStunPopProbe = 6 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFLogRbxTransportStunPopProbe.txt
   * FFlagPopLatencyProbeQuietBindFailures = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagPopLatencyProbeQuietBindFailures.txt
   * DFIntPopLatencyProbePeriodMs = 300000 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntPopLatencyProbePeriodMs.txt
-  * DFIntPopLatencyProbeWarmupBursts = 5 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntPopLatencyProbeWarmupBursts.txt
+  * DFIntPopLatencyProbeWarmupBursts = 5 (default, atual = 25) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntPopLatencyProbeWarmupBursts.txt

@@ -7,15 +7,15 @@ Operação  : 0x3ead87b: mov/math reg, [flag] ; fn=0x3ead830..0x3eada08
 [Disassembly .text]
   === [Resumo do Efeito da FFlag no Engine (RBX::RbxTransport)] ===
     Classe  : RBX::RbxTransport (Inferido)
-    Padrão  : DFIntRbxTransportConnectionTxMaxPacketsToSendPerIteration = 32 (default) [int, mode=2]
+    Padrão  : DFIntRbxTransportConnectionTxMaxPacketsToSendPerIteration = 32 (default, atual = 2147483647) [int, mode=2]
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
     Fórmula : std::min<uint64_t>(std::max<uint64_t>(1, RbxTransportConnectionTxMaxPacketsToSendPerIteration), i_ebx->field_0x0->field_0x20) == 0
-    Altera  : this->field_0xb8->field_0x8, this->ptr_b8, this->field_0xb8->field_0x0, this->field_0x90->field_0x0[i_edx * 8], this->u64_98
+    Altera  : this->field_0xb8->field_0x8, this->ptr_b8, this->field_0xb8->field_0x0, this->field_0x90[i_edx * 8], this->u64_98
   
   === [Decompilacao C++ da Funcao 0x3ead830..0x3eada08] ===
     // FFlag: DFIntRbxTransportConnectionTxMaxPacketsToSendPerIteration(32)
     struct RBX::RbxTransport {
-      /* +0x90 */ void*   ptr_90;
+      /* +0x90 */ uint64_t u64_90;
       /* +0x98 */ uint64_t u64_98;
       /* +0xb0 */ uint64_t u64_b0;
       /* +0xb8 */ void*   ptr_b8;
@@ -26,10 +26,10 @@ Operação  : 0x3ead87b: mov/math reg, [flag] ; fn=0x3ead830..0x3eada08
       call_0x3eacec0(&this->u64_c8);
       this->ptr_b8 = this->u64_b0;
     
-      if (this->ptr_90 != this->u64_98) {
-        uint8_t* i_ebx = this->ptr_90;
+      if (this->u64_90 != this->u64_98) {
+        uint8_t* i_ebx = this->u64_90;
         void* prev_0x98 = this->u64_98;
-        do { // L_0x3ead8a0
+        do {
           uint64_t local_0x28;
           auto v1 = 1, DFIntRbxTransportConnectionTxMaxPacketsToSendPerIteration;
           local_0x28 = std::min<uint64_t>(std::max<uint64_t>v1, i_ebx->ptr_0->u64_20);
@@ -47,36 +47,39 @@ Operação  : 0x3ead87b: mov/math reg, [flag] ; fn=0x3ead830..0x3eada08
           }
     
           i_ebx += 8;
-        } while (i_ebx != prev_0x98); // loop -> L_0x3ead8a0
+        } while (i_ebx != prev_0x98);
       }
     
       uint64_t local_0x30;
       call_0x3ead6a0(this, &local_0x30, &this->u64_a8);
-      void* i_ecx = this->ptr_90;
+      uint64_t i_ecx = this->u64_90;
       int32_t i_edx = 0;
       int32_t i_r8d = 0;
       int32_t v2 = 0;
     
-      if ((int64_t)(this->u64_98 - this->ptr_90) >> 3 != 0) {
-        do { // L_0x3ead933
-          if ((i_ecx[i_r8d * 8])->u64_20 > 0) {
+      if ((int64_t)(this->u64_98 - this->u64_90) >> 3 != 0) {
+        do {
+          if ((uint64_t)i_ecx[i_r8d * 8]->s32_20 > 0) {
             (i_ecx[i_r8d * 8])->u64_30 = i_edx;
-            this->ptr_90->u64_0[i_edx * 8] = i_ecx[i_r8d * 8];
+            this->u64_90[i_edx * 8] = i_ecx[i_r8d * 8];
             i_edx++;
           } else {
             (i_ecx[i_r8d * 8])->u64_30 = -1;
           }
     
           i_r8d++;
-          i_ecx = this->ptr_90;
-        } while (i_r8d < (int64_t)(this->u64_98 - i_ecx) >> 3); // loop -> L_0x3ead933
+          i_ecx = this->u64_90;
+        } while (i_r8d < (int64_t)(this->u64_98 - i_ecx) >> 3);
     
         v2 = i_edx;
       }
     
-      if (this->ptr_90 + v2 * 8 != this->u64_98) {
-        VCRUNTIME140!memmove(this->ptr_90 + v2 * 8, this->u64_98, 0);
-        this->u64_98 = this->ptr_90 + v2 * 8;
+      void* ptr_1 = this->u64_90 + v2 * 8;
+    
+      if (ptr_1 != this->u64_98) {
+        VCRUNTIME140!memmove(ptr_1, this->u64_98, 0);
+        void* ptr_2 = ptr_1;
+        this->u64_98 = ptr_2;
       }
     
       uint64_t local_0x38;
@@ -233,7 +236,7 @@ Operação  : 0x3ead87b: mov/math reg, [flag] ; fn=0x3ead830..0x3eada08
       for (uint8_t* i_ebx = this->u64_8; i_ebx != this->u64_10; i_ebx += 0x20) {
         void* v1 = i_ebx;
     
-        if (((int8_t)(uint8_t)i_ebx->u64_18 >> 1 & 0x1) == 0) {
+        if (((i_ebx->u64_18 >> 1) & 1) == 0) {
           v1 = i_ebx->u64_0;
         }
     
@@ -290,63 +293,58 @@ Operação  : 0x3ead87b: mov/math reg, [flag] ; fn=0x3ead830..0x3eada08
       if ((int64_t)(this->u64_10 - this->u64_8) >> 4 != 0xfffffffffffffff) {
         uint64_t v1 = 0xfffffffffffffff;
     
-        if ((int64_t)(this->u64_18 - this->u64_8) >> 4 <= 0xfffffffffffffff - ((uint64_t)((int64_t)(this->u64_18 - this->u64_8) >> 4) >> 1)) {
+        if ((uint64_t)((int64_t)(this->u64_18 - this->u64_8) >> 4) <= 0xfffffffffffffff - ((uint64_t)((int64_t)(this->u64_18 - this->u64_8) >> 4) >> 1)) {
           int64_t idx_1 = (uint64_t)((int64_t)(this->u64_18 - this->u64_8) >> 4) >> 1;
-          v1 = std::max<uint64_t>(idx_1 + ((int64_t)(this->u64_18 - this->u64_8) >> 4), ((int64_t)(this->u64_10 - this->u64_8) >> 4) + 1);
+          int64_t idx_2 = idx_1 + ((int64_t)(this->u64_18 - this->u64_8) >> 4);
+          v1 = std::max<uint64_t>(idx_2, ((int64_t)(this->u64_10 - this->u64_8) >> 4) + 1);
         }
     
         auto* v2 = this->ptr_0;
         auto v3 = v2->vfunc_0x8(v2, v1 << 4, 8);
-        (((param_2 - this->u64_8) & 0xfffffffffffffff0ULL) + v3)->u64_0 = param_3->u64_0;
-        (((param_2 - this->u64_8) & 0xfffffffffffffff0ULL) + v3)->u64_8 = param_4->u64_0;
-        uint64_t v4 = (param_2 - this->u64_8 & 0xfffffffffffffff0ULL) + v3;
+        void* idx_3 = (param_2 - this->u64_8 & 0xfffffffffffffff0ULL) + v3;
+        idx_3->u64_0 = param_3->u64_0;
+        idx_3->u64_8 = param_4->u64_0;
     
         if (param_2 == this->u64_10) {
           if (this->u64_8 != this->u64_10) {
             uint8_t* i_eax_2 = this->u64_8;
             uint8_t* i_ecx_2 = v3;
-            do { // L_0x3eacc30
+            do {
               memcpy(&i_ecx_2->u64_0, &i_eax_2->u64_0, 16);
               i_eax_2 += 0x10;
               i_ecx_2 = i_ecx_2 + 0x10;
-            } while (i_eax_2 != this->u64_10); // loop -> L_0x3eacc30
+            } while (i_eax_2 != this->u64_10);
           }
         } else {
           if (this->u64_8 != param_2) {
             uint8_t* i_eax = this->u64_8;
             uint8_t* i_ecx = v3;
-            do { // L_0x3eacc50
+            do {
               memcpy(&i_ecx->u64_0, &i_eax->u64_0, 16);
               i_eax += 0x10;
               i_ecx = i_ecx + 0x10;
-            } while (i_eax != param_2); // loop -> L_0x3eacc50
+            } while (i_eax != param_2);
           }
-    
-          int64_t idx_2 = (param_2 - this->u64_8 & 0xfffffffffffffff0ULL) + v3;
     
           if (param_2 != this->u64_10) {
             uint8_t* i_ebx = param_2;
-            do { // L_0x3eacc80
-              memcpy(&((idx_2 + 0x10) - param_2)[i_ebx], &i_ebx->u64_0, 16);
+            do {
+              memcpy(&((idx_3 + 0x10) - param_2)[i_ebx], &i_ebx->u64_0, 16);
               i_ebx += 0x10;
-            } while (i_ebx != this->u64_10); // loop -> L_0x3eacc80
-    
-            v4 = idx_2;
-          } else {
-            v4 = idx_2;
+            } while (i_ebx != this->u64_10);
           }
         }
     
         if (this->u64_8 != 0) {
-          auto* v5 = this->ptr_0;
-          v5->vfunc_0x10(v5, this->u64_8, this->u64_18 - this->u64_8 & 0xfffffffffffffff0ULL, 8, v3);
+          auto* v4 = this->ptr_0;
+          v4->vfunc_0x10(v4, this->u64_8, this->u64_18 - this->u64_8 & 0xfffffffffffffff0ULL, 8, v3);
         }
     
         void* prev_u64_8 = this->u64_8;
         this->u64_8 = v3;
         this->u64_10 = ((((int64_t)(this->u64_10 - prev_u64_8) >> 4) + 1) << 4) + v3;
         this->u64_18 = (v1 << 4) + v3;
-        return v4;
+        return idx_3;
       }
     
       std::vector::_Xlength_error(this);
@@ -480,7 +478,7 @@ Operação  : 0x3ead87b: mov/math reg, [flag] ; fn=0x3ead830..0x3eada08
   
   === [Sub-Rotina Chamada: 0x3ead6a0..0x3ead82a via call @0x3ead90d (Direct Engine Sub-Call)] ===
     void SubObj_0x3ead6a0::func_0x3ead6a0(SubObj_0x3ead6a0* this, int64_t param_2, int64_t param_3) {
-      if (global_0xed01788 > (__readgsqword(0x58)->ptr_0[global_0xefa29f8 * 8])[40]) {
+      if (global_0xed01788 > (__readgsqword(0x58)[global_0xefa29f8 * 8])[40]) {
         call_0x12e0(&sym_0xed01788);
     
         if (global_0xed01788 == -1) {
@@ -488,6 +486,7 @@ Operação  : 0x3ead87b: mov/math reg, [flag] ; fn=0x3ead830..0x3eada08
           call_0x3572ce0(ret_0x35376d0_2);
           global_0xed01780 = ret_0x35376d0_2;
           call_0x13b0(&sym_0xed01788);
+          uint64_t local_0xb8 = "RbxTransport";
         }
       }
     
@@ -599,11 +598,11 @@ Operação  : 0x3ead87b: mov/math reg, [flag] ; fn=0x3ead830..0x3eada08
   * "RbxTransport"  [@rdata 0xa39be88, ref @0x3ead7f2, key/identifier]
 
 [Co-Flags na mesma função]
-  * DFLogRbxTransportQuicSocket = 6 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFLogRbxTransportQuicSocket.txt
-  * DFIntRbxTransportRxPacketSize = 1492 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRbxTransportRxPacketSize.txt
-  * DFIntRbxTransportConnectionRxQueueSize = 128 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRbxTransportConnectionRxQueueSize.txt
+  * DFLogRbxTransportQuicSocket = 6 (default, atual = 0) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFLogRbxTransportQuicSocket.txt
+  * DFIntRbxTransportRxPacketSize = 1492 (default, atual = 1500) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRbxTransportRxPacketSize.txt
+  * DFIntRbxTransportConnectionRxQueueSize = 128 (default, atual = 8192) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRbxTransportConnectionRxQueueSize.txt
   * DFIntRbxTransportConnectionTxQueueSize = 256 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRbxTransportConnectionTxQueueSize.txt
   * DFFlagRbxTransportSentinelConnectionIdCheck = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagRbxTransportSentinelConnectionIdCheck.txt
-  * DFLogRbxTransportQuicPacketSender = 6 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFLogRbxTransportQuicPacketSender.txt
+  * DFLogRbxTransportQuicPacketSender = 6 (default, atual = 0) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFLogRbxTransportQuicPacketSender.txt
   * DFFlagRbxTransportEnableOverloadDetector = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagRbxTransportEnableOverloadDetector.txt
   * DFLogRbxTransportTls = 6 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFLogRbxTransportTls.txt

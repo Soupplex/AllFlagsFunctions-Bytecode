@@ -10,7 +10,7 @@ Operação  : 0x3469c21: mov/math reg, [flag] ; fn=0x3469b10..0x3469c9d
     Padrão  : DFIntAnalyticsDeferredEphemeralReportingIntervalSeconds = 30 (default) [int, mode=2]
     Papel   : Multiplicador / Escala aplicado sobre limites ou métricas da função
     Fórmula : DFIntAnalyticsDeferredEphemeralReportingIntervalSeconds * 1000000000 + v6
-    Altera  : this->field_0x8->field_0x8, this->field_0x0->field_0x28
+    Altera  : this->field_0x0->field_0x10, this->field_0x0->field_0x18, this->field_0x0->field_0x28
   
   === [Contexto do Chamador (Parent Caller Stack Trace & RCX/RDX)] ===
     Caller @0x346755a (in fn_0x3467470): call 0x3469b10  [rcx = rcx (this), arg2 = rdx/xmm1 (param_2)]
@@ -27,12 +27,12 @@ Operação  : 0x3469c21: mov/math reg, [flag] ; fn=0x3469b10..0x3469c9d
       auto* v1 = this->ptr_0;
     
       if (v1->u64_8 == 0 && v1->u64_18 == 0) {
-        if ((uint8_t)DFLogAnalyticsDeferredEphemeralReportingDiagnostic >= 6 && (uint8_t)((uint64_t)DFLogAnalyticsDeferredEphemeralReportingDiagnostic >> 8) >= 3) {
+        if (FLog::ShouldLog(DFLogAnalyticsDeferredEphemeralReportingDiagnostic, 6, 3)) {
           auto local_0x40 = DFLogAnalyticsDeferredEphemeralReportingDiagnostic;
           auto local_0x44 = *(uint32_t*)((uint8_t*)&DFLogAnalyticsDeferredEphemeralReportingDiagnostic + 0x4);
           auto local_0x48 = *(uint32_t*)((uint8_t*)&DFLogAnalyticsDeferredEphemeralReportingDiagnostic + 0x8);
           auto local_0x4c = *(uint32_t*)((uint8_t*)&DFLogAnalyticsDeferredEphemeralReportingDiagnostic + 0xc);
-          call_0x42be2a0(&local_0x40);
+          call_0x42be2a0(&local_0x40, "[DFLog::AnalyticsDeferredEphemeralReportingDiagnostic] Starting DeferredEphemeral timer thread", 0);
         }
     
         auto ret_0x42b4530_2 = call_0x42b4530(24);
@@ -43,34 +43,41 @@ Operação  : 0x3469c21: mov/math reg, [flag] ; fn=0x3469b10..0x3469c9d
           ret_0x42b4530_2->u64_8 = 0;
           auto* f_8 = this->ptr_8;
     
-          if (f_8 != 0) {
-            f_8->u64_8++;
+          if (f_8) {
+            atomic_fetch_add(&f_8->u64_8, 1);
           }
     
           ret_0x42b4530_2->u64_0 = this->ptr_0;
-          ret_0x42b4530_2->u64_8 = f_8;
+          ret_0x42b4530_2->u64_8 = this->ptr_8;
           ret_0x42b4530_2->u64_10 = &sym_0x3468e70;
         } else {
           v2 = 0;
         }
     
-        uint64_t local_0x38;
-        auto v3 = api-ms-win-crt-runtime-l1-1-0!_beginthreadex(0, 0, &sym_0x3463390, v2, 0, &local_0x38);
+        auto v3 = api-ms-win-crt-runtime-l1-1-0!_beginthreadex(0, 0, &sym_0x3463390);
         uint64_t local_0x30 = v3;
+        uint64_t local_0x38;
     
         if (v3 != 0) {
           auto* v4 = this->ptr_0;
     
           if (v4->u64_18 == 0) {
+            auto mem_1_1 = local_0x30;
             local_0x30 = 0;
+            auto mem_2_2 = local_0x38;
             local_0x38 = 0;
-            memcpy(&v4->u64_10, &local_0x30, 16);
+            v4->u64_10 = mem_1_1;
+            v4->u64_18 = mem_2_2;
     
             if (local_0x38 != 0) {
               api-ms-win-crt-runtime-l1-1-0!terminate();
+              return; // noreturn
+            } else {
+              uint64_t local_0x60 = v2;
             }
           } else {
             api-ms-win-crt-runtime-l1-1-0!terminate();
+            return; // noreturn
           }
         } else {
           local_0x38 = 0;
@@ -81,20 +88,20 @@ Operação  : 0x3469c21: mov/math reg, [flag] ; fn=0x3469b10..0x3469c9d
     
       auto* v5 = this->ptr_0;
     
-      if (v5->u64_38 == v5->u64_40 && v5->u64_60 == 0) {
-        auto ret_0x8b25c52_6 = MSVCP140!_Query_perf_frequency();
-        auto ret_0x8b25c4c_7 = MSVCP140!_Query_perf_counter();
-        int64_t v6;
+      if (v5->u64_38 != v5->u64_40 || v5->u64_60 != 0) return;
+      auto ret_0x8b25c52_5 = MSVCP140!_Query_perf_frequency();
+      auto ret_0x8b25c4c_6 = MSVCP140!_Query_perf_counter();
+      int64_t v6;
     
-        if (ret_0x8b25c52_6 == 10000000) {
-          v6 = ret_0x8b25c4c_7 * 100;
-        } else {
-          v6 = ret_0x8b25c4c_7 % ret_0x8b25c52_6 * 1000000000 / ret_0x8b25c52_6 + ret_0x8b25c4c_7 / ret_0x8b25c52_6 * 1000000000;
-        }
-    
-        v5->u64_28 = DFIntAnalyticsDeferredEphemeralReportingIntervalSeconds * 1000000000 + v6; // 30000000000
-        call_0x33e5820(&v5->u64_30);
+      if (ret_0x8b25c52_5 == 10000000) {
+        v6 = ret_0x8b25c4c_6 * 100;
+      } else {
+        int64_t idx_1 = ret_0x8b25c4c_6 % ret_0x8b25c52_5 * 1000000000 / ret_0x8b25c52_5 + ret_0x8b25c4c_6 / ret_0x8b25c52_5 * 1000000000;
+        v6 = idx_1;
       }
+    
+      v5->u64_28 = DFIntAnalyticsDeferredEphemeralReportingIntervalSeconds * 1000000000 + v6; // 30000000000
+      call_0x33e5820(&v5->u64_30);
     }
   
   === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===

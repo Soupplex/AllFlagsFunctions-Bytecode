@@ -1,6 +1,6 @@
 FFlag     : DFLogSubscriptionMembership
 RVA .data : 0xe019110
-XREFs     : 3 total (3 em runtime)
+XREFs     : 2 total (2 em runtime)
 Insn RVA  : 0x165215a
 Operação  : 0x165215a: mov/math reg, [flag] ; fn=0x1652130..0x16523ad
 
@@ -14,11 +14,10 @@ Operação  : 0x165215a: mov/math reg, [flag] ; fn=0x1652130..0x16523ad
   
   === [Contexto do Chamador (Parent Caller Stack Trace & RCX/RDX)] ===
     Caller @0x1652b14 (in fn_0x1652b10): jmp 0x1652130  [rcx = rcx (this), arg2 = rdx/xmm1 (param_2)]
-    [XREF #2 @0x1652deb] Classe  : RBX::SubscriptionMembership (Inferido)
   
   === [Decompilacao C++ da Funcao 0x1652130..0x16523ad] ===
     // FFlag: DFLogSubscriptionMembership(6)
-    // Co-flags: FFlagEnableMarketplaceServiceProductInfoCacheGenerationGuard(true)
+    // Co-flags: FFlagEnableMarketplaceServiceProductInfoCacheGenerationGuard(true), DFIntProductInfoCacheInvalidatedTelemetryHundredthsPercent(10000)
     struct RBX::SubscriptionMembership {
       /* +0x0 */ uint64_t u64_0;
       /* +0x608 */ uint64_t u64_608;
@@ -29,20 +28,21 @@ Operação  : 0x165215a: mov/math reg, [flag] ; fn=0x1652130..0x16523ad
     };
     
     void RBX::SubscriptionMembership::func_0x1652130(RBX::SubscriptionMembership* this) {
+      uint64_t local_0x58;
       uint64_t local_0x50;
       uint64_t local_0x38;
       uint64_t local_0x30;
       uint64_t local_0x48;
       uint64_t local_0x40;
     
-      if ((uint8_t)DFLogSubscriptionMembership >= 6 && (uint8_t)((uint64_t)DFLogSubscriptionMembership >> 8) >= 5) {
+      if (FLog::ShouldLog(DFLogSubscriptionMembership, 6, 5)) {
         local_0x40 = "[DFLog::SubscriptionMembership] Clearing product info caches";
         local_0x48 = 60;
         local_0x30 = 0;
-        uint64_t local_0x90;
         local_0x38 = &local_0x90;
         local_0x50 = DFLogSubscriptionMembership;
         FLog::Log("[DFLog::SubscriptionMembership] Clearing product info caches");
+        local_0x58 = *(uint32_t*)((uint8_t*)&DFLogSubscriptionMembership + 0x8);
       }
     
       void* prev_u64_620 = this->u64_620;
@@ -73,8 +73,8 @@ Operação  : 0x165215a: mov/math reg, [flag] ; fn=0x1652130..0x16523ad
     
       void* local_0x68;
     
-      if (local_0x68 != 0) {
-        int32_t atomic_10 = atomic_fetch_sub(&local_0x68->u64_8, 1);
+      if (local_0x68) {
+        int32_t atomic_10 = atomic_fetch_sub(&local_0x68->s32_8, 1);
     
         if (atomic_10 == 1) {
           local_0x68->vfunc_0x0(local_0x68);
@@ -87,11 +87,11 @@ Operação  : 0x165215a: mov/math reg, [flag] ; fn=0x1652130..0x16523ad
       }
     
       uint64_t local_0xa0;
-      call_0x885120(&local_0xa0, &sym_0xa02c220, 1);
+      call_0x885120(&local_0xa0, &cfg_ProductInfoCacheInvalidated, 1);
       local_0x40 = "urlCacheItemsCleared";
       local_0x48 = 20;
       local_0x50 = local_0x40;
-      auto local_0x58 = local_0x48;
+      local_0x58 = local_0x48;
       uint64_t local_0x380;
       call_0x3b29730(&local_0x380, &local_0x50, prev_u64_620, 1);
       local_0x30 = "availableSubscriptionProductCacheItemsCleared";
@@ -155,7 +155,7 @@ Operação  : 0x165215a: mov/math reg, [flag] ; fn=0x1652130..0x16523ad
     0x1652219 | e8 62 38 d9 01                     | call 0x33e5a80
     0x165221e | 48 8b 97 68 0a 00 00               | mov rdx, qword ptr [rdi + 0xa68]
     0x1652225 | 48 8d 8f 68 0a 00 00               | lea rcx, [rdi + 0xa68]
-    0x165222c | e8 0f f7 f6 ff                     | call 0x15c1940 ; std::shared_ptr::_Decref
+    0x165222c | e8 0f f7 f6 ff                     | call 0x15c1940
     0x1652231 | 48 8b 87 68 0a 00 00               | mov rax, qword ptr [rdi + 0xa68]
     0x1652238 | 48 89 00                           | mov qword ptr [rax], rax
     0x165223b | 48 8b 87 68 0a 00 00               | mov rax, qword ptr [rdi + 0xa68]
@@ -244,34 +244,32 @@ Operação  : 0x165215a: mov/math reg, [flag] ; fn=0x1652130..0x16523ad
     void func_0x15c1940(void* param_2) {
       param_2->ptr_8->u64_0 = 0;
     
-      if (param_2->u64_0 != 0) {
-        void* i_edi = param_2->u64_0;
-        do { // L_0x15c1970
-          void* v1 = i_edi->u64_0;
+      if (param_2->u64_0 == 0) return;
+      void* i_edi = param_2->u64_0;
+      do {
+        void* v1 = i_edi->u64_0;
     
-          if (i_edi->ptr_48 != 0) {
-            int32_t atomic_1 = atomic_fetch_sub(&i_edi->ptr_48->u64_8, 1);
+        if (i_edi->ptr_48) {
+          int32_t atomic_1 = atomic_fetch_sub(&i_edi->ptr_48->s32_8, 1);
     
-            if (atomic_1 == 1) {
-              void* prev_48 = i_edi->ptr_48;
-              void* prev_0 = i_edi->u64_0;
-              i_edi->ptr_48->vfunc_0x0(prev_48);
-              int32_t atomic_3 = atomic_fetch_sub(&i_edi->ptr_48->s32_c, 1);
+          if (atomic_1 == 1) {
+            void* prev_48 = i_edi->ptr_48;
+            void* prev_0 = i_edi->u64_0;
+            prev_48->vfunc_0x0(prev_48);
+            int32_t atomic_3 = atomic_fetch_sub(&prev_48->s32_c, 1);
     
-              if (atomic_3 == 1) {
-                i_edi->ptr_48->vfunc_0x8(prev_48);
-                v1 = prev_0;
-              } else {
-                v1 = prev_0;
-              }
+            if (atomic_3 == 1) {
+              prev_48->vfunc_0x8(prev_48);
             }
-          }
     
-          call_0x818b40(i_edi + 0x10);
-          call_0x42b45a0(i_edi);
-          i_edi = v1;
-        } while (i_edi != 0); // loop -> L_0x15c1970
-      }
+            v1 = prev_0;
+          }
+        }
+    
+        call_0x818b40(i_edi + 0x10);
+        call_0x42b45a0(i_edi, 88);
+        i_edi = v1;
+      } while (i_edi != 0);
     }
   
   === [Instrucoes x86-64 da Sub-Rotina Chamada (0x15c1940..0x15c19de)] ===
@@ -331,27 +329,26 @@ Operação  : 0x165215a: mov/math reg, [flag] ; fn=0x1652130..0x16523ad
     };
     
     void SubObj_0x15cbe20::func_0x15cbe20(SubObj_0x15cbe20* this) {
-      if (this->u64_10 != 0) {
-        auto* f_8 = this->ptr_8;
-        f_8->ptr_8->u64_0 = 0;
+      if (this->u64_10 == 0) return;
+      auto* f_8 = this->ptr_8;
+      f_8->ptr_8->u64_0 = 0;
     
-        if (f_8->u64_0 != 0) {
-          uint8_t* i_edi = f_8->u64_0;
-          do { // L_0x15cbe51
-            void* prev_0 = i_edi->u64_0;
-            call_0x818b40(i_edi + 0x10);
-            call_0x42b45a0(i_edi);
-            i_edi = prev_0;
-          } while (i_edi != 0); // loop -> L_0x15cbe51
-        }
-    
-        auto* f_8_2 = this->ptr_8;
-        f_8_2->u64_0 = f_8_2;
-        f_8_2->u64_8 = f_8_2;
-        this->u64_10 = 0;
-        auto local_0x30 = f_8_2;
-        call_0x8151c0(this->u64_18, this->u64_20, &local_0x30);
+      if (f_8->u64_0 != 0) {
+        uint8_t* i_edi = f_8->u64_0;
+        do {
+          void* prev_0 = i_edi->u64_0;
+          call_0x818b40(i_edi + 0x10);
+          call_0x42b45a0(i_edi, 64);
+          i_edi = prev_0;
+        } while (i_edi != 0);
       }
+    
+      auto* f_8_2 = this->ptr_8;
+      f_8_2->u64_0 = f_8_2;
+      f_8_2->u64_8 = f_8_2;
+      this->u64_10 = 0;
+      auto local_0x30 = f_8_2;
+      call_0x8151c0(this->u64_18, this->u64_20, &local_0x30);
     }
   
   === [Instrucoes x86-64 da Sub-Rotina Chamada (0x15cbe20..0x15cbeb4)] ===
@@ -407,33 +404,33 @@ Operação  : 0x165215a: mov/math reg, [flag] ; fn=0x1652130..0x16523ad
     };
     
     void SubObj_0x1652060::func_0x1652060(SubObj_0x1652060* this) {
-      if (this->u64_10 != 0) {
-        if ((uint64_t)this->u64_38 >> 3 > this->u64_10) {
-          auto* f_8 = this->ptr_8;
-          tailcall_0x164fa60(this, f_8->u64_0, f_8);
-          return;
-        }
+      if (this->u64_10 == 0) return;
     
-        auto* f_8_2 = this->ptr_8;
-        f_8_2->ptr_8->u64_0 = 0;
-    
-        if (f_8_2->u64_0 != 0) {
-          uint8_t* i_esi = f_8_2->u64_0;
-          do { // L_0x16520c0
-            void* prev_0 = i_esi->u64_0;
-            std::shared_ptr::_Decref(i_esi + 0x10);
-            call_0x42b45a0(i_esi);
-            i_esi = prev_0;
-          } while (i_esi != 0); // loop -> L_0x16520c0
-        }
-    
-        auto* f_8_3 = this->ptr_8;
-        f_8_3->u64_0 = f_8_3;
-        f_8_3->u64_8 = f_8_3;
-        this->u64_10 = 0;
-        auto local_0x30 = f_8_3;
-        call_0x8151c0(this->u64_18, this->u64_20, &local_0x30);
+      if ((uint64_t)this->u64_38 >> 3 > this->u64_10) {
+        auto* f_8 = this->ptr_8;
+        tailcall_0x164fa60(this, f_8->u64_0, f_8);
+        return;
       }
+    
+      auto* f_8_2 = this->ptr_8;
+      f_8_2->ptr_8->u64_0 = 0;
+    
+      if (f_8_2->u64_0 != 0) {
+        uint8_t* i_esi = f_8_2->u64_0;
+        do {
+          void* prev_0 = i_esi->u64_0;
+          (i_esi + 0x10)->~basic_string();
+          call_0x42b45a0(i_esi, 72);
+          i_esi = prev_0;
+        } while (i_esi != 0);
+      }
+    
+      auto* f_8_3 = this->ptr_8;
+      f_8_3->u64_0 = f_8_3;
+      f_8_3->u64_8 = f_8_3;
+      this->u64_10 = 0;
+      auto local_0x30 = f_8_3;
+      call_0x8151c0(this->u64_18, this->u64_20, &local_0x30);
     }
   
   === [Instrucoes x86-64 da Sub-Rotina Chamada (0x1652060..0x1652123)] ===
@@ -467,7 +464,7 @@ Operação  : 0x165215a: mov/math reg, [flag] ; fn=0x1652130..0x16523ad
     L_0x16520c0:
     0x16520c0 | 48 8b 1e                           | mov rbx, qword ptr [rsi]
     0x16520c3 | 48 8d 4e 10                        | lea rcx, [rsi + 0x10]
-    0x16520c7 | e8 64 c0 21 ff                     | call 0x86e130 ; std::shared_ptr::_Decref
+    0x16520c7 | e8 64 c0 21 ff                     | call 0x86e130 ; std::string::~basic_string
     0x16520cc | ba 48 00 00 00                     | mov edx, 0x48
     0x16520d1 | 48 8b ce                           | mov rcx, rsi
     0x16520d4 | e8 c7 24 c6 02                     | call 0x42b45a0
@@ -542,77 +539,11 @@ Operação  : 0x165215a: mov/math reg, [flag] ; fn=0x1652130..0x16523ad
     0x1602854 | 48 83 c4 20                        | add rsp, 0x20
     0x1602858 | 5b                                 | pop rbx
     0x1602859 | 48 ff 60 18                        | jmp qword ptr [rax + 0x18]
-  
-  === [Decompilacao C++ do XREF Runtime #2: 0x1652dc0..0x1652ebc (insn @0x1652deb: lea reg, [flag])] ===
-    // Flags: DFLogSubscriptionMembership(6)
-    void RBX::SubscriptionMembership::func_0x1652dc0(RBX::SubscriptionMembership* this, int64_t param_2) {
-      uint64_t local_0x30;
-      call_0x885b10(&local_0x30, &sym_0xa02c5c0, 1);
-      uint64_t local_0x310;
-      call_0x3b29680(&local_0x310, std::string_view("outcome", 7), this, 1);
-      call_0x3b29730(&local_0x310, std::string_view("attempt", 7), param_2, 1);
-      uint64_t local_0x318;
-      call_0x3b3d5d0(&local_0x318);
-      call_0x881360(&local_0x310);
-      uint64_t local_0xa0;
-      call_0x881410(&local_0xa0);
-    }
-  
-  === [Instrucoes x86-64 do XREF Runtime #2 (0x1652dc0..0x1652ebc)] ===
-    0x1652dc0 | 48 89 5c 24 18                     | mov qword ptr [rsp + 0x18], rbx
-    0x1652dc5 | 57                                 | push rdi
-    0x1652dc6 | 48 81 ec 60 03 00 00               | sub rsp, 0x360
-    0x1652dcd | 48 8b 05 24 d5 aa 0c               | mov rax, qword ptr [rip + 0xcaad524] ; __security_cookie (0xe1002f8)
-    0x1652dd4 | 48 33 c4                           | xor rax, rsp
-    0x1652dd7 | 48 89 84 24 50 03 00 00            | mov qword ptr [rsp + 0x350], rax
-    0x1652ddf | 48 63 fa                           | movsxd rdi, edx
-    0x1652de2 | 48 8b d9                           | mov rbx, rcx
-    0x1652de5 | 41 b8 01 00 00 00                  | mov r8d, 0x1
-    0x1652deb | 48 8d 15 ce 97 9d 08               | lea rdx, [rip + 0x89d97ce] ; [0xa02c5c0]
-    0x1652df2 | 48 8d 4c 24 30                     | lea rcx, [rsp + 0x30]
-    0x1652df7 | e8 14 2d 23 ff                     | call 0x885b10
-    0x1652dfc | 90                                 | nop
-    0x1652dfd | 48 8d 05 34 8a 7f 08               | lea rax, [rip + 0x87f8a34] ; "outcome"
-    0x1652e04 | 48 89 44 24 20                     | mov qword ptr [rsp + 0x20], rax
-    0x1652e09 | 48 c7 44 24 28 07 00 00 00         | mov qword ptr [rsp + 0x28], 0x7
-    0x1652e12 | 0f 28 44 24 20                     | movaps xmm0, xmmword ptr [rsp + 0x20]
-    0x1652e17 | 66 0f 7f 44 24 20                  | movdqa xmmword ptr [rsp + 0x20], xmm0
-    0x1652e1d | 41 b9 01 00 00 00                  | mov r9d, 0x1
-    0x1652e23 | 4c 8b c3                           | mov r8, rbx
-    0x1652e26 | 48 8d 54 24 20                     | lea rdx, [rsp + 0x20]
-    0x1652e2b | 48 8d 8c 24 10 03 00 00            | lea rcx, [rsp + 0x310]
-    0x1652e33 | e8 48 68 4d 02                     | call 0x3b29680
-    0x1652e38 | 48 8d 05 01 04 96 08               | lea rax, [rip + 0x8960401] ; "attempt"
-    0x1652e3f | 48 89 44 24 20                     | mov qword ptr [rsp + 0x20], rax
-    0x1652e44 | 48 c7 44 24 28 07 00 00 00         | mov qword ptr [rsp + 0x28], 0x7
-    0x1652e4d | 0f 28 44 24 20                     | movaps xmm0, xmmword ptr [rsp + 0x20]
-    0x1652e52 | 66 0f 7f 44 24 20                  | movdqa xmmword ptr [rsp + 0x20], xmm0
-    0x1652e58 | 4c 8b c7                           | mov r8, rdi
-    0x1652e5b | 41 b9 01 00 00 00                  | mov r9d, 0x1
-    0x1652e61 | 48 8d 54 24 20                     | lea rdx, [rsp + 0x20]
-    0x1652e66 | 48 8d 8c 24 10 03 00 00            | lea rcx, [rsp + 0x310]
-    0x1652e6e | e8 bd 68 4d 02                     | call 0x3b29730
-    0x1652e73 | 48 8d 8c 24 18 03 00 00            | lea rcx, [rsp + 0x318]
-    0x1652e7b | e8 50 a7 4e 02                     | call 0x3b3d5d0
-    0x1652e80 | 90                                 | nop
-    0x1652e81 | 48 8d 8c 24 10 03 00 00            | lea rcx, [rsp + 0x310]
-    0x1652e89 | e8 d2 e4 22 ff                     | call 0x881360
-    0x1652e8e | 48 8d 8c 24 a0 00 00 00            | lea rcx, [rsp + 0xa0]
-    0x1652e96 | e8 75 e5 22 ff                     | call 0x881410
-    0x1652e9b | 48 8b 8c 24 50 03 00 00            | mov rcx, qword ptr [rsp + 0x350]
-    0x1652ea3 | 48 33 cc                           | xor rcx, rsp
-    0x1652ea6 | e8 f5 22 4d 07                     | call 0x8b251a0 ; __security_check_cookie
-    0x1652eab | 48 8b 9c 24 80 03 00 00            | mov rbx, qword ptr [rsp + 0x380]
-    0x1652eb3 | 48 81 c4 60 03 00 00               | add rsp, 0x360
-    0x1652eba | 5f                                 | pop rdi
-    0x1652ebb | c3                                 | ret
 
 [Strings .rdata na função]
   * "[DFLog::SubscriptionMembership] Clearing product info caches"  [@rdata 0xa02e208, ref @0x165216d, FLog format]
   * "urlCacheItemsCleared"  [@rdata 0xa02e248, ref @0x16522f4, string_view len=20]
   * "availableSubscriptionProductCacheItemsCleared"  [@rdata 0xa02e260, ref @0x165232f, string_view len=45]
-  * "outcome"  [@rdata 0x9e4b838, ref @0x1652dfd, string_view len=7]
-  * "attempt"  [@rdata 0x9fb3240, ref @0x1652e38, string_view len=7]
 
 [Co-Flags na mesma função]
   * FFlagEnableMarketplaceServiceProductInfoCacheGenerationGuard = true (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagEnableMarketplaceServiceProductInfoCacheGenerationGuard.txt

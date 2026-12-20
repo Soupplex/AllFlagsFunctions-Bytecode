@@ -10,14 +10,14 @@ Operação  : 0x5127858: cmp byte [flag], imm8 ; fn=0x51276c0..0x51279bc
     Padrão  : FFlagThreadSplitDuringDmLockFlush = true (default) [bool, mode=1]
     Papel   : Chave condicional (if/else gate) que ativa ou desativa este bloco de execução
     Fórmula : !ThreadSplitDuringDmLockFlush
-    Altera  : this->ptr_8, this->ptr_10, this->u64_18, this->u8_38
+    Altera  : this->ptr_8, this->u64_10, this->u64_18, this->u8_38
   
   === [Decompilacao C++ da Funcao 0x51276c0..0x51279bc] ===
     // FFlag: FFlagThreadSplitDuringDmLockFlush(true)
     // Co-flags: FFlagStudioHandleExceptionInDMLock(true)
     struct RBX::ThreadSplit {
       /* +0x8 */ void*   ptr_8;
-      /* +0x10 */ void*   ptr_10;
+      /* +0x10 */ uint64_t u64_10;
       /* +0x18 */ uint64_t u64_18;
       /* +0x38 */ uint8_t u8_38;
     };
@@ -26,48 +26,48 @@ Operação  : 0x5127858: cmp byte [flag], imm8 ; fn=0x51276c0..0x51279bc
       uint64_t local_0x20 = param_4;
       call_0x860370(this);
       this->ptr_8 = 0;
-      this->ptr_10 = 0;
+      this->u64_10 = 0;
       this->u64_18 = 0;
       this->u8_38 = 0;
     
-      if (param_2->ptr_8 != 0) {
-        param_2->ptr_8->u64_8++;
+      if (param_2->ptr_8) {
+        atomic_fetch_add(&param_2->ptr_8->s32_8, 1);
       }
     
       this->ptr_8 = param_2->u64_0;
-      void* prev_ptr_10 = this->ptr_10;
-      this->ptr_10 = param_2->ptr_8;
+      void* prev_u64_10 = this->u64_10;
+      this->u64_10 = param_2->ptr_8;
     
-      if (prev_ptr_10 != 0) {
-        int32_t atomic_2 = atomic_fetch_sub(&this->ptr_10->u64_8, 1);
+      if (prev_u64_10) {
+        int32_t atomic_2 = atomic_fetch_sub(&prev_u64_10->s32_8, 1);
     
         if (atomic_2 == 1) {
-          this->ptr_10->vfunc_0x0(prev_ptr_10);
-          int32_t atomic_4 = atomic_fetch_sub(&this->ptr_10->s32_c, 1);
+          prev_u64_10->vfunc_0x0(prev_u64_10);
+          int32_t atomic_4 = atomic_fetch_sub(&prev_u64_10->s32_c, 1);
     
           if (atomic_4 == 1) {
-            this->ptr_10->vfunc_0x8(prev_ptr_10);
+            prev_u64_10->vfunc_0x8(prev_u64_10);
           }
         }
       }
     
-      if (this->ptr_8 != 0) {
+      if (this->ptr_8) {
         bool ret_0x48e2030_6 = call_0x48e2030(this->ptr_8);
     
         if (ret_0x48e2030_6) {
           this->ptr_8 = 0;
-          void* prev_0x10_2 = this->ptr_10;
-          this->ptr_10 = 0;
+          void* prev_0x10_2 = this->u64_10;
+          this->u64_10 = 0;
     
-          if (prev_0x10_2 != 0) {
-            int32_t atomic_7 = atomic_fetch_sub(&this->ptr_10->u64_8, 1);
+          if (prev_0x10_2) {
+            int32_t atomic_7 = atomic_fetch_sub(&prev_0x10_2->s32_8, 1);
     
             if (atomic_7 == 1) {
-              this->ptr_10->vfunc_0x0(prev_0x10_2);
-              int32_t atomic_9 = atomic_fetch_sub(&this->ptr_10->s32_c, 1);
+              prev_0x10_2->vfunc_0x0(prev_0x10_2);
+              int32_t atomic_9 = atomic_fetch_sub(&prev_0x10_2->s32_c, 1);
     
               if (atomic_9 == 1) {
-                this->ptr_10->vfunc_0x8(prev_0x10_2);
+                prev_0x10_2->vfunc_0x8(prev_0x10_2);
               }
             }
           }
@@ -85,21 +85,24 @@ Operação  : 0x5127858: cmp byte [flag], imm8 ; fn=0x51276c0..0x51279bc
           this->u8_38 = 1;
         }
       } else if (this->u8_38 != 0) {
-        std::shared_ptr::_Decref(&this->u64_20);
+        call_0x3433670(&this->u64_20);
         this->u8_38 = 0;
       }
     
       uint64_t local_0xa0;
     
       if (local_0xa0 != 0) {
-        std::shared_ptr::_Decref(&local_0x88);
+        call_0x3433670(&local_0x88);
       }
     
+      int64_t local_0x50 = this;
+      int64_t local_0x58 = param_2;
+    
       if (local_0x20 == 0) {
-        if (this->ptr_8 != 0) {
+        if (this->ptr_8) {
           call_0x3576190(&this->ptr_8->u64_8);
         }
-      } else if (local_0x20 == 1 && this->ptr_8 != 0) {
+      } else if (local_0x20 == 1 && this->ptr_8) {
         if (FFlagThreadSplitDuringDmLockFlush) { // current: true
           call_0x3576190(&this->ptr_8->u64_8);
     
@@ -109,14 +112,15 @@ Operação  : 0x5127858: cmp byte [flag], imm8 ; fn=0x51276c0..0x51279bc
             auto local_0x40 = param_3;
             uint64_t local_0x60;
             auto local_0x48 = &local_0x60;
-            auto local_0x50 = this;
-            auto local_0x58 = param_2;
+            local_0x50 = this;
+            local_0x58 = param_2;
+            auto local_0x80 = 0;
             uint64_t local_0xb0;
             call_0x33e5690(&local_0xb0, &local_0x38, &sym_0x5127680);
             call_0x33e5d80(&local_0xb0);
             call_0x33e56c0(&local_0xb0);
     
-            if (0) {
+            if (local_0x80 != 0) {
               auto ret_0x826ee0_27 = call_0x826ee0(&this->ptr_8);
               call_0x35763c0(ret_0x826ee0_27 + 8);
               auto ret_0x815740_29 = call_0x815740(&local_0x60);
@@ -128,6 +132,8 @@ Operação  : 0x5127858: cmp byte [flag], imm8 ; fn=0x51276c0..0x51279bc
             call_0x33e5440();
             auto local_0x28 = this;
             auto local_0x30 = param_3;
+            local_0x50 = this;
+            local_0x58 = param_2;
             uint64_t local_0x150;
             call_0x33e5690(&local_0x150, &local_0x28, &sym_0x5127600);
             call_0x33e5d80(&local_0x150);
@@ -144,16 +150,16 @@ Operação  : 0x5127858: cmp byte [flag], imm8 ; fn=0x51276c0..0x51279bc
       auto ret_0x5127ab0_34 = call_0x5127ab0();
       ret_0x5127ab0_34->u64_0 = this;
     
-      if (param_2->ptr_8 != 0) {
-        int32_t atomic_35 = atomic_fetch_sub(&param_2->ptr_8->u64_8, 1);
+      if (param_2->ptr_8) {
+        int32_t atomic_35 = atomic_fetch_sub(&param_2->ptr_8->s32_8, 1);
     
         if (atomic_35 == 1) {
-          void* prev_ptr_8 = param_2->ptr_8;
-          param_2->ptr_8->vfunc_0x0(prev_ptr_8, prev_ptr_8->u64_0);
-          int32_t atomic_37 = atomic_fetch_sub(&param_2->ptr_8->s32_c, 1);
+          void* prev_0x8_6 = param_2->ptr_8;
+          prev_0x8_6->vfunc_0x0(prev_0x8_6);
+          int32_t atomic_37 = atomic_fetch_sub(&prev_0x8_6->s32_c, 1);
     
           if (atomic_37 == 1) {
-            param_2->ptr_8->vfunc_0x8(prev_ptr_8, param_2->ptr_8->u64_0);
+            prev_0x8_6->vfunc_0x8(prev_0x8_6);
           }
         }
       }
@@ -253,7 +259,7 @@ Operação  : 0x5127858: cmp byte [flag], imm8 ; fn=0x51276c0..0x51279bc
     0x51277df | 84 c9                              | test cl, cl
     0x51277e1 | 49 8d 4e 20                        | lea rcx, [r14 + 0x20]
     0x51277e5 | 74 07                              | je 0x51277ee
-    0x51277e7 | e8 f4 be 30 fe                     | call 0x34336e0 ; std::shared_ptr::_Decref
+    0x51277e7 | e8 f4 be 30 fe                     | call 0x34336e0
     0x51277ec | eb 1e                              | jmp 0x512780c
     L_0x51277ee:
     0x51277ee | e8 4d be 30 fe                     | call 0x3433640
@@ -263,13 +269,13 @@ Operação  : 0x5127858: cmp byte [flag], imm8 ; fn=0x51276c0..0x51279bc
     0x51277fa | 84 c9                              | test cl, cl
     0x51277fc | 74 0e                              | je 0x512780c
     0x51277fe | 49 8d 4e 20                        | lea rcx, [r14 + 0x20]
-    0x5127802 | e8 69 be 30 fe                     | call 0x3433670 ; std::shared_ptr::_Decref
+    0x5127802 | e8 69 be 30 fe                     | call 0x3433670
     0x5127807 | 41 c6 46 38 00                     | mov byte ptr [r14 + 0x38], 0x0
     L_0x512780c:
     0x512780c | 80 7d a0 00                        | cmp byte ptr [rbp - 0x60], 0x0
     0x5127810 | 74 09                              | je 0x512781b
     0x5127812 | 48 8d 4d 88                        | lea rcx, [rbp - 0x78]
-    0x5127816 | e8 55 be 30 fe                     | call 0x3433670 ; std::shared_ptr::_Decref
+    0x5127816 | e8 55 be 30 fe                     | call 0x3433670
     L_0x512781b:
     0x512781b | 8b 44 24 20                        | mov eax, dword ptr [rsp + 0x20]
     0x512781f | 85 c0                              | test eax, eax
@@ -279,7 +285,7 @@ Operação  : 0x5127858: cmp byte [flag], imm8 ; fn=0x51276c0..0x51279bc
     0x512782a | 0f 84 e0 00 00 00                  | je 0x5127910
     0x5127830 | 48 83 c1 08                        | add rcx, 0x8
     0x5127834 | e8 57 e9 44 fe                     | call 0x3576190
-    0x5127839 | e9 d2 00 00 00                     | jmp 0x5127910 ; std::shared_ptr::_Decref
+    0x5127839 | e9 d2 00 00 00                     | jmp 0x5127910
     L_0x512783e:
     0x512783e | 83 f8 01                           | cmp eax, 0x1
     0x5127841 | 0f 85 c9 00 00 00                  | jne 0x5127910
@@ -374,7 +380,7 @@ Operação  : 0x5127858: cmp byte [flag], imm8 ; fn=0x51276c0..0x51279bc
     0x512798b | 48 8d 48 08                        | lea rcx, [rax + 0x8]
     0x512798f | e8 2c ea 44 fe                     | call 0x35763c0
     0x5127994 | 48 8d 4c 24 60                     | lea rcx, [rsp + 0x60]
-    0x5127999 | e8 a2 dd 6e fb                     | call 0x815740 ; Luau::AstAttr::fn_0x815740
+    0x5127999 | e8 a2 dd 6e fb                     | call 0x815740
     0x512799e | 48 8b c8                           | mov rcx, rax
     0x51279a1 | e8 da 50 6f fb                     | call 0x81ca80
     0x51279a6 | 48 89 44 24 20                     | mov qword ptr [rsp + 0x20], rax
@@ -384,7 +390,7 @@ Operação  : 0x5127858: cmp byte [flag], imm8 ; fn=0x51276c0..0x51279bc
   
   === [Sub-Rotina Chamada: 0x5127ab0..0x5127b54 via call @0x5127910 (Direct Engine Sub-Call)] ===
     auto func_0x5127ab0() {
-      if (global_0xee90228 > (__readgsqword(0x58)->ptr_0[global_0xefa29f8 * 8])[40]) {
+      if (global_0xee90228 > (__readgsqword(0x58)[global_0xefa29f8 * 8])[40]) {
         call_0x12e0(&sym_0xee90228);
     
         if (global_0xee90228 == -1) {
@@ -442,6 +448,6 @@ Operação  : 0x5127858: cmp byte [flag], imm8 ; fn=0x51276c0..0x51279bc
   * FFlagSimMoveBindToSimulationAfterAnimations2 = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagSimMoveBindToSimulationAfterAnimations2.txt
   * FFlagSimBindDefaultFrequency60Hz = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagSimBindDefaultFrequency60Hz.txt
   * FFlagReportIxpEnrolledExperimentsInLuaErrorsEnabled = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagReportIxpEnrolledExperimentsInLuaErrorsEnabled.txt
-  * FFlagUserPoppercamLooseOpacityThreshold = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagUserPoppercamLooseOpacityThreshold.txt
+  * FFlagUserPoppercamLooseOpacityThreshold = true (default, atual = false) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagUserPoppercamLooseOpacityThreshold.txt
   * FFlagUserRemoveTheCameraApi = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagUserRemoveTheCameraApi.txt
   * FFlagSimplifyCameraTryZoomExtents = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagSimplifyCameraTryZoomExtents.txt

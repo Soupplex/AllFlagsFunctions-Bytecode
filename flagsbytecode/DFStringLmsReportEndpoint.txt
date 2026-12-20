@@ -11,10 +11,11 @@ Operação  : 0x9c62381: mov/math reg, [flag] ; fn=0x9c62370..0x9c623d9
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
     Fórmula : LmsReportEndpoint.capacity() < 16
     Fórmula : LmsReportEndpoint.capacity() + 1 < 4096
+    Fórmula : LmsReportEndpoint - LmsReportEndpoint->field_m0x8 - 8
     Fórmula : LmsReportEndpoint - LmsReportEndpoint->field_m0x8 < 8 || LmsReportEndpoint - LmsReportEndpoint->field_m0x8 > 39
     [XREF #2 @0x840b32] Classe  : RBX::LmsReport (Inferido)
     [XREF #2 @0x840b32] Fórmula : call_0x83f660(&local_0x100, LmsReportEndpoint, &local_0x120)
-    [XREF #2 @0x840b32] Altera  : this->s32_58, this->field_0x18->field_0x8, this->u64_10, this->ptr_18, this->field_0x8->field_0x8
+    [XREF #2 @0x840b32] Altera  : this->s32_58, this->u64_10, this->ptr_18
   
   === [Decompilacao C++ da Funcao 0x9c62370..0x9c623d9] ===
     // FFlag: DFStringLmsReportEndpoint("/report")
@@ -73,8 +74,8 @@ Operação  : 0x9c62381: mov/math reg, [flag] ; fn=0x9c62370..0x9c623d9
         auto ret_0x844630_2 = call_0x844630(&local_0xb0);
         uint64_t local_0x58 = 0;
     
-        if (this->ptr_18 != 0) {
-          this->ptr_18->u64_8++;
+        if (this->ptr_18) {
+          atomic_fetch_add(&this->ptr_18->u64_8, 1);
         }
     
         local_0x58 = this->u64_10;
@@ -82,8 +83,8 @@ Operação  : 0x9c62381: mov/math reg, [flag] ; fn=0x9c62370..0x9c623d9
         call_0x843f20(ret_0x844630_2->u64_0, &local_0x58);
         void* local_0xb8;
     
-        if (local_0xb8 != 0) {
-          int32_t atomic_4 = atomic_fetch_sub(&local_0xb8->u64_8, 1);
+        if (local_0xb8) {
+          int32_t atomic_4 = atomic_fetch_sub(&local_0xb8->s32_8, 1);
     
           if (atomic_4 == 1) {
             local_0xb8->vfunc_0x0(local_0xb8);
@@ -96,7 +97,7 @@ Operação  : 0x9c62381: mov/math reg, [flag] ; fn=0x9c62370..0x9c623d9
         }
       }
     
-      if (global_0xe535cc8 > (__readgsqword(0x58)->ptr_0[global_0xefa29f8 * 8])[40]) {
+      if (global_0xe535cc8 > (__readgsqword(0x58)[global_0xefa29f8 * 8])[40]) {
         call_0x12e0(&sym_0xe535cc8);
     
         if (global_0xe535cc8 == -1) {
@@ -110,17 +111,23 @@ Operação  : 0x9c62381: mov/math reg, [flag] ; fn=0x9c62370..0x9c623d9
     
         if ((uint8_t)DFLogLmsClient != 0 && (uint8_t)DFLogLmsClient >= 6) {
           uint64_t local_0x70;
+          int64_t local_0x74;
+          int64_t local_0x78;
+          int64_t local_0x7c;
     
           if ((uint8_t)((uint64_t)DFLogLmsClient >> 8) >= 3) {
             local_0x70 = DFLogLmsClient;
-            auto local_0x74 = *(uint32_t*)((uint8_t*)&DFLogLmsClient + 0x4);
-            auto local_0x78 = *(uint32_t*)((uint8_t*)&DFLogLmsClient + 0x8);
-            auto local_0x7c = *(uint32_t*)((uint8_t*)&DFLogLmsClient + 0xc);
-            call_0x42be2a0(&local_0x70);
+            local_0x74 = *(uint32_t*)((uint8_t*)&DFLogLmsClient + 0x4);
+            local_0x78 = *(uint32_t*)((uint8_t*)&DFLogLmsClient + 0x8);
+            local_0x7c = *(uint32_t*)((uint8_t*)&DFLogLmsClient + 0xc);
+            call_0x42be2a0(&local_0x70, "[DFLog::LmsClient] [LMS] (submit-report) Skipping report upload (not in LmsReportRollout).", 0);
           }
     
-          if ((uint8_t)DFLogLmsClient >= 6 && (uint8_t)((uint64_t)DFLogLmsClient >> 8) >= 3) {
+          if (FLog::ShouldLog(DFLogLmsClient, 6, 3)) {
             local_0x70 = DFLogLmsClient;
+            local_0x74 = *(uint32_t*)((uint8_t*)&DFLogLmsClient + 0x4);
+            local_0x78 = *(uint32_t*)((uint8_t*)&DFLogLmsClient + 0x8);
+            local_0x7c = *(uint32_t*)((uint8_t*)&DFLogLmsClient + 0xc);
             FLog::Log("[DFLog::LmsClient] [LMS] (back-to-idle) report submitted:%d", 0);
           }
         }
@@ -129,26 +136,26 @@ Operação  : 0x9c62381: mov/math reg, [flag] ; fn=0x9c62370..0x9c623d9
         this->s32_58 = 0;
         call_0x83e010(&this->u64_60, &this->s32_58, &local_0x30);
       } else {
-        std::string local_0x190;
+        void* local_0x190;
         call_0x83eed0(this, &local_0x190);
         this->u64_10 = 0;
         void* prev_ptr_18 = this->ptr_18;
         this->ptr_18 = 0;
     
-        if (prev_ptr_18 != 0) {
-          int32_t atomic_12 = atomic_fetch_sub(&this->ptr_18->u64_8, 1);
+        if (prev_ptr_18) {
+          int32_t atomic_12 = atomic_fetch_sub(&prev_ptr_18->s32_8, 1);
     
           if (atomic_12 == 1) {
-            this->ptr_18->vfunc_0x0(prev_ptr_18);
-            int32_t atomic_14 = atomic_fetch_sub(&this->ptr_18->s32_c, 1);
+            prev_ptr_18->vfunc_0x0(prev_ptr_18);
+            int32_t atomic_14 = atomic_fetch_sub(&prev_ptr_18->s32_c, 1);
     
             if (atomic_14 == 1) {
-              this->ptr_18->vfunc_0x8(prev_ptr_18);
+              prev_ptr_18->vfunc_0x8(prev_ptr_18);
             }
           }
         }
     
-        if ((uint8_t)DFLogLmsClient >= 6 && (uint8_t)((uint64_t)DFLogLmsClient >> 8) >= 3) {
+        if (FLog::ShouldLog(DFLogLmsClient, 6, 3)) {
           FLog::Log("[DFLog::LmsClient] [LMS] (submit-report) Final report(JSON): %s.", &local_0x190);
         }
     
@@ -160,29 +167,23 @@ Operação  : 0x9c62381: mov/math reg, [flag] ; fn=0x9c62370..0x9c623d9
         local_0x120 = 0;
         void* local_0x48;
         call_0x3627200(&local_0x48, 0);
-        void* local_0x80 = local_0x100.c_str();
+        auto local_0xd0 = local_0x100.c_str();
         uint64_t local_0x110;
-        void* local_0x88 = local_0x110;
-        auto local_0xd0 = local_0x80;
-        auto local_0xd8 = local_0x88;
+        auto local_0xd8 = local_0x110;
         call_0x362b360(local_0x48, &local_0xd0);
         local_0x48->s32_26c = 23;
         call_0x362ae70(local_0x48);
-        call_0x362a7d0(local_0x48, &local_0x190);
-        void* local_0x90 = global_0xe0367a8.c_str();
-        void* local_0x98 = global_0xe0367b8;
-        void* local_0xa0 = global_0xe0362e8.c_str();
-        void* local_0xa8 = global_0xe0362f8;
-        auto local_0xf0 = local_0xa0;
-        auto local_0xf8 = local_0xa8;
-        auto local_0xe0 = local_0x90;
-        auto local_0xe8 = local_0x98;
+        call_0x362a7d0(local_0x48, &local_0x190, 0);
+        auto local_0xf0 = global_0xe0362e8.c_str();
+        auto local_0xf8 = global_0xe0362f8;
+        auto local_0xe0 = global_0xe0367a8.c_str();
+        auto local_0xe8 = global_0xe0367b8;
         call_0x362abd0(local_0x48, &local_0xf0, &local_0xe0);
         call_0x83ee40(this, local_0x48);
         uint64_t local_0x38 = 0;
         void* local_0x40 = 0;
     
-        if (this->ptr_8 != 0 && this->ptr_8->u64_8 != 0) {
+        if (this->ptr_8 && this->ptr_8->u64_8 != 0) {
           int32_t i_eax = this->ptr_8->u64_8;
     
           while (!atomic_cas(&this->ptr_8->u64_8, i_eax, i_eax + 1)) {
@@ -200,8 +201,8 @@ Operação  : 0x9c62381: mov/math reg, [flag] ; fn=0x9c62370..0x9c623d9
           void* v1 = this->u64_0;
           void* v2 = f_8;
     
-          if (f_8 != 0) {
-            f_8->u64_8++;
+          if (f_8) {
+            atomic_fetch_add(&f_8->u64_8, 1);
             v1 = local_0x38;
             v2 = local_0x40;
           }
@@ -216,43 +217,37 @@ Operação  : 0x9c62381: mov/math reg, [flag] ; fn=0x9c62370..0x9c623d9
           call_0x81dd30(&local_0x140, 48, 8, &local_0x160, &sym_0x9e12608, &sym_0x83df30);
           (*prev_ptr_8)(local_0x48, &local_0x140);
     
-          if ((local_0x158 & 0xfffffffffffffffcULL & 0xfffffffffffffff8ULL) != 0) {
-            uint64_t v3;
-    
-            if (((uint8_t)(~((int8_t)(uint8_t)(local_0x158 & 0xfffffffffffffffcULL) >> 2)) & 0x1) != 0) {
-              v3 = 0;
-            } else {
-              v3 = ((local_0x158 & 0xfffffffffffffffcULL) & 0xfffffffffffffff8ULL)->u64_18;
-            }
-    
+          if ((local_0x158 & 0xfffffffffffffff8ULL) != 0) {
             auto mem_5_5 = local_0x158;
             local_0x158 = 0;
-            auto v4 = ~((int8_t)(uint8_t)(mem_5_5 & 0xfffffffffffffffcULL) >> 2);
+            auto v3 = ((mem_5_5 & 0xfffffffffffffffcULL) >> 2) & 1;
+            auto v4 = mem_5_5 & 0xfffffffffffffff8ULL;
     
-            if (((int8_t)(uint8_t)mem_5_5 >> 1 & 0x1) != 0) {
-              if (v3 != 0) {
-                (*v3)(&local_0x140, (uint8_t)v4);
+            if (((mem_5_5 >> 1) & 1) != 0) {
+              if ((mem_5_5 >> 2 & 1) != 0 && v4->u64_18 != 0) {
+                (*(v3 == 0 ? 0 : v4->u64_18))(&local_0x140);
               }
             } else {
-              if (v3 != 0) {
-                (*v3)(local_0x140, (uint8_t)v4);
+              if ((mem_5_5 >> 2 & 1) != 0 && v4->u64_18 != 0) {
+                (*(v3 == 0 ? 0 : v4->u64_18))(local_0x140);
               }
     
-              call_0x42b45b0(local_0x140);
+              uint64_t local_0x150;
+              call_0x42b45b0(local_0x140, local_0x150);
             }
           }
     
           local_0x170.~basic_string();
           void* v5 = v2;
     
-          if (local_0x168 != 0) {
-            int32_t atomic_33 = atomic_fetch_sub(&local_0x168->u64_8, 1);
+          if (local_0x168) {
+            int32_t atomic_31 = atomic_fetch_sub(&local_0x168->s32_8, 1);
     
-            if (atomic_33 == 1) {
+            if (atomic_31 == 1) {
               local_0x168->vfunc_0x0(local_0x168);
-              int32_t atomic_35 = atomic_fetch_sub(&local_0x168->s32_c, 1);
+              int32_t atomic_33 = atomic_fetch_sub(&local_0x168->s32_c, 1);
     
-              if (atomic_35 == 1) {
+              if (atomic_33 == 1) {
                 local_0x168->vfunc_0x8(local_0x168);
               }
             }
@@ -260,14 +255,14 @@ Operação  : 0x9c62381: mov/math reg, [flag] ; fn=0x9c62370..0x9c623d9
             v5 = local_0x40;
           }
     
-          if (v5 != 0) {
-            int32_t atomic_37 = atomic_fetch_sub(&v5->u64_8, 1);
+          if (v5) {
+            int32_t atomic_35 = atomic_fetch_sub(&v5->s32_8, 1);
     
-            if (atomic_37 == 1) {
+            if (atomic_35 == 1) {
               local_0x40->vfunc_0x0(local_0x40);
-              int32_t atomic_39 = atomic_fetch_sub(&local_0x40->s32_c, 1);
+              int32_t atomic_37 = atomic_fetch_sub(&local_0x40->s32_c, 1);
     
-              if (atomic_39 == 1) {
+              if (atomic_37 == 1) {
                 local_0x40->vfunc_0x8();
               }
             }
@@ -275,23 +270,36 @@ Operação  : 0x9c62381: mov/math reg, [flag] ; fn=0x9c62370..0x9c623d9
     
           void* local_0x50;
     
-          if (local_0x50 != 0) {
-            int32_t atomic_41 = atomic_fetch_sub(&local_0x50->u64_8, 1);
+          if (local_0x50) {
+            int32_t atomic_39 = atomic_fetch_sub(&local_0x50->s32_8, 1);
     
-            if (atomic_41 == 1) {
+            if (atomic_39 == 1) {
               local_0x50->vfunc_0x0(local_0x50);
-              int32_t atomic_43 = atomic_fetch_sub(&local_0x50->s32_c, 1);
+              int32_t atomic_41 = atomic_fetch_sub(&local_0x50->s32_c, 1);
     
-              if (atomic_43 == 1) {
+              if (atomic_41 == 1) {
                 local_0x50->vfunc_0x8(local_0x50);
               }
             }
           }
     
           local_0x100.~basic_string();
+          void* mem_6_6 = local_0x110;
+          local_0x110 = 0;
           uint64_t local_0x118 = 15;
+          void* mem_8_8 = local_0x100;
           local_0x100 = 0;
           local_0x190.~basic_string();
+          uint64_t local_0x98 = global_0xe0367b8;
+          double local_0xa0 = global_0xe0362e8.c_str();
+          double local_0x80 = mem_8_8.c_str();
+          uint64_t local_0x88 = mem_6_6;
+          double local_0x90 = global_0xe0367a8.c_str();
+          uint64_t local_0xa8 = global_0xe0362f8;
+          uint64_t local_0x180 = global_0x9e0e580;
+          uint64_t local_0x188 = *(uint32_t*)((uint8_t*)&global_0x9e0e580 + 0x8);
+          uint64_t local_0x184 = *(uint32_t*)((uint8_t*)&global_0x9e0e580 + 0x4);
+          uint64_t local_0x18c = *(uint32_t*)((uint8_t*)&global_0x9e0e580 + 0xc);
           return;
         }
     

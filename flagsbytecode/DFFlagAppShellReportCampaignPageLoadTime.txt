@@ -10,10 +10,10 @@ Operação  : 0x78570f0: movzx reg, byte [flag] ; fn=0x78570f0..0x78570f8
     Padrão  : DFFlagAppShellReportCampaignPageLoadTime = true (default) [bool, mode=2]
     Papel   : Chave condicional (if/else gate) que ativa ou desativa este bloco de execução
     [XREF #2 @0x78571ac] Classe  : RBX::AppShell (Inferido)
-    [XREF #2 @0x78571ac] Fórmula : (local_0x78 != 13 || DFFlagAppShellReportCampaignPageLoadTime) && i_ebx->s32_0 == local_0x20
+    [XREF #2 @0x78571ac] Fórmula : (local_0x78 != 13 || DFFlagAppShellReportCampaignPageLoadTime) && i_ebx->s32_0 == local_0x20 && i_ebx->s32_4 == local_0x78
     [XREF #2 @0x78571ac] Altera  : this->u64_50
     [XREF #3 @0x7857984] Classe  : RBX::AppShell (Inferido)
-    [XREF #3 @0x7857984] Fórmula : (local_0x78 != 13 || DFFlagAppShellReportCampaignPageLoadTime) && i_ebx->s32_0 == local_0x20
+    [XREF #3 @0x7857984] Fórmula : (local_0x78 != 13 || DFFlagAppShellReportCampaignPageLoadTime) && i_ebx->s32_0 == local_0x20 && i_ebx->s32_4 == local_0x78
   
   === [Decompilacao C++ da Funcao 0x78570f0..0x78570f8] ===
     // FFlag: DFFlagAppShellReportCampaignPageLoadTime(true)
@@ -36,17 +36,17 @@ Operação  : 0x78570f0: movzx reg, byte [flag] ; fn=0x78570f0..0x78570f8
     };
     
     void RBX::AppShell::func_0x7857100(RBX::AppShell* this, int64_t param_2, int64_t param_3) {
+      int64_t local_0x28;
       uint64_t local_0x20;
     
-      if ((uint8_t)FLogAppShellReporter >= 6 && (uint8_t)((uint64_t)FLogAppShellReporter >> 8) >= 3) {
+      if (FLog::ShouldLog(FLogAppShellReporter, 6, 3)) {
         local_0x20 = FLogAppShellReporter;
         auto local_0x24 = *(uint32_t*)((uint8_t*)&FLogAppShellReporter + 0x4);
-        auto local_0x28 = *(uint32_t*)((uint8_t*)&FLogAppShellReporter + 0x8);
+        local_0x28 = std::bit_cast<double>(*(uint32_t*)((uint8_t*)&FLogAppShellReporter + 0x8));
         auto local_0x2c = *(uint32_t*)((uint8_t*)&FLogAppShellReporter + 0xc);
-        call_0x42be2a0(&local_0x20);
+        call_0x42be2a0(&local_0x20, "[FLog::AppShellReporter] AppShellReporter::actionEnabled %d", param_2);
       }
     
-      auto local_0x10 = param_2;
       uint64_t local_0x78;
       call_0x4dd66d0(this, &local_0x78);
       call_0x33e5a80(&this->u64_28);
@@ -55,37 +55,30 @@ Operação  : 0x78570f0: movzx reg, byte [flag] ; fn=0x78570f0..0x78570f8
     
       if ((int64_t)(this->u64_50 - this->u64_48) >> 4 != 0) {
         local_0x20 = (this->u64_50 - 0x10)->u64_0;
-        void* prev_u64_50 = this->u64_50;
+        local_0x28 = std::bit_cast<double>((this->u64_50 - 0x10)->u64_8);
         this->u64_50 = this->u64_50 - 0x10;
     
         if (this->u64_60 != this->u64_68) {
           uint8_t* i_ebx = this->u64_60;
-          do { // L_0x78571d0
-            if ((local_0x78 != 13 || DFFlagAppShellReportCampaignPageLoadTime) && i_ebx->s32_0 == local_0x20) { // current: true
-    
-              if (i_ebx->s32_4 == local_0x78) {
-                uint64_t local_0x70;
-                auto ret_0x42c3b00_4 = call_0x42c3b00(&local_0x70, 2);
-                v1 = i_ebx;
-                v2 = ret_0x42c3b00_4->f64_0 - (prev_u64_50 - 0x10)->u64_8;
-                break;
-              }
-    
-              i_ebx += 0x28;
-    
-              if (i_ebx == this->u64_68) break;
-            } else {
-              i_ebx += 0x28;
-    
-              if (i_ebx == this->u64_68) break;
+          do {
+            if ((local_0x78 != 13 || DFFlagAppShellReportCampaignPageLoadTime) && i_ebx->s32_0 == local_0x20 && i_ebx->s32_4 == local_0x78) { // current: true
+              uint64_t local_0x70;
+              auto ret_0x42c3b00_4 = call_0x42c3b00(&local_0x70, 2, local_0x78);
+              v1 = i_ebx;
+              v2 = ret_0x42c3b00_4->f64_0 - local_0x28;
+              break;
             }
-          } while (true); // loop -> L_0x78571d0
+    
+            i_ebx += 0x28;
+    
+            if (i_ebx == this->u64_68) break;
+          } while (true);
         }
       }
     
       call_0x33e5b20(&this->u64_28);
     
-      if (v1 != 0) {
+      if (v1) {
         call_0x7857b70(this, v1, v2, param_3);
       }
     }
@@ -202,15 +195,16 @@ Operação  : 0x78570f0: movzx reg, byte [flag] ; fn=0x78570f0..0x78570f8
     void RBX::AppShell::func_0x78578e0(RBX::AppShell* this, int64_t param_2) {
       uint64_t local_0x78 = param_2;
       void* v1 = this->u64_28;
+      int64_t local_0x28;
       uint64_t local_0x20;
     
-      if ((uint8_t)FLogAppShellReporter >= 6 && (uint8_t)((uint64_t)FLogAppShellReporter >> 8) >= 3) {
+      if (FLog::ShouldLog(FLogAppShellReporter, 6, 3)) {
         local_0x20 = FLogAppShellReporter;
         void* prev_u64_28 = this->u64_28;
         auto local_0x24 = *(uint32_t*)((uint8_t*)&FLogAppShellReporter + 0x4);
-        auto local_0x28 = *(uint32_t*)((uint8_t*)&FLogAppShellReporter + 0x8);
+        local_0x28 = std::bit_cast<double>(*(uint32_t*)((uint8_t*)&FLogAppShellReporter + 0x8));
         auto local_0x2c = *(uint32_t*)((uint8_t*)&FLogAppShellReporter + 0xc);
-        call_0x42be2a0(&local_0x20);
+        call_0x42be2a0(&local_0x20, "[FLog::AppShellReporter] AppShellReporter::actionEnabled %d", param_2);
         v1 = prev_u64_28;
       }
     
@@ -220,38 +214,32 @@ Operação  : 0x78570f0: movzx reg, byte [flag] ; fn=0x78570f0..0x78570f8
       double v3 = 0.0;
     
       if ((int64_t)(v1->u64_50 - v1->u64_48) >> 4 != 0) {
-        local_0x20 = (v1->u64_50 - 0x10)->u64_0;
-        void* prev_50 = v1->u64_50;
-        v1->u64_50 = v1->u64_50 - 0x10;
+        void* ptr_1 = v1->u64_50 - 0x10;
+        local_0x20 = ptr_1->u64_0;
+        local_0x28 = std::bit_cast<double>(ptr_1->u64_8);
+        v1->u64_50 = ptr_1;
     
         if (v1->u64_60 != v1->u64_68) {
           uint8_t* i_ebx = v1->u64_60;
-          do { // L_0x78579a4
-            if ((local_0x78 != 13 || DFFlagAppShellReportCampaignPageLoadTime) && i_ebx->s32_0 == local_0x20) { // current: true
-    
-              if (i_ebx->s32_4 == local_0x78) {
-                uint64_t local_0x70;
-                auto ret_0x42c3b00_4 = call_0x42c3b00(&local_0x70, 2);
-                v2 = i_ebx;
-                v3 = ret_0x42c3b00_4->f64_0 - (prev_50 - 0x10)->u64_8;
-                break;
-              }
-    
-              i_ebx += 0x28;
-    
-              if (i_ebx == v1->u64_68) break;
-            } else {
-              i_ebx += 0x28;
-    
-              if (i_ebx == v1->u64_68) break;
+          do {
+            if ((local_0x78 != 13 || DFFlagAppShellReportCampaignPageLoadTime) && i_ebx->s32_0 == local_0x20 && i_ebx->s32_4 == local_0x78) { // current: true
+              uint64_t local_0x70;
+              auto ret_0x42c3b00_4 = call_0x42c3b00(&local_0x70, 2, local_0x78);
+              v2 = i_ebx;
+              v3 = ret_0x42c3b00_4->f64_0 - local_0x28;
+              break;
             }
-          } while (true); // loop -> L_0x78579a4
+    
+            i_ebx += 0x28;
+    
+            if (i_ebx == v1->u64_68) break;
+          } while (true);
         }
       }
     
       call_0x33e5b20(&v1->u64_28);
     
-      if (v2 != 0) {
+      if (v2) {
         call_0x7857b70(v1, v2, v3, 1);
       }
     }
@@ -364,5 +352,5 @@ Operação  : 0x78570f0: movzx reg, byte [flag] ; fn=0x78570f0..0x78570f8
   * FIntAppShellMemoryReportPeriodSeconds = 600 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntAppShellMemoryReportPeriodSeconds.txt
   * DFIntLowMemoryAnalyticsThrottleHundredthsPercent = 0 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntLowMemoryAnalyticsThrottleHundredthsPercent.txt
   * DFIntLowMemoryTelemetryDelay = 5 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntLowMemoryTelemetryDelay.txt
-  * FLogLowMemoryWarning = 6 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogLowMemoryWarning.txt
+  * FLogLowMemoryWarning = 6 (default, atual = 0) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogLowMemoryWarning.txt
   * FFlagSendLuaAppUnloadCounter = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagSendLuaAppUnloadCounter.txt

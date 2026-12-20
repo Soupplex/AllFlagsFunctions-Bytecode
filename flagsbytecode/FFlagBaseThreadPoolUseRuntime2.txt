@@ -7,7 +7,7 @@ Operação  : 0x8be26eb: cmp [flag], reg ; fn=0x8be2670..0x8be27d4
 [Disassembly .text]
   === [Resumo do Efeito da FFlag no Engine (RBX::ThreadPool)] ===
     Classe  : RBX::ThreadPool (RTTI Resolvido)
-    Padrão  : FFlagBaseThreadPoolUseRuntime2 = false (default) [bool, mode=1]
+    Padrão  : FFlagBaseThreadPoolUseRuntime2 = false (default, atual = true) [bool, mode=1]
     Papel   : Chave condicional (if/else gate) que ativa ou desativa este bloco de execução
     Fórmula : !BaseThreadPoolUseRuntime2
     Altera  : this->ptr_0
@@ -35,13 +35,13 @@ Operação  : 0x8be26eb: cmp [flag], reg ; fn=0x8be2670..0x8be27d4
         ret_0x42b4530_1->u64_50 = 0;
         bool v2 = global_0xee00410 != 0 && FFlagBaseThreadPoolUseRuntime2;
         ret_0x42b4530_1->u64_10 = &sym_0xc1a4e50;
-        call_0x33e57b0(ret_0x42b4530_1 + 0x18);
-        call_0x33e59d0(ret_0x42b4530_1 + 0x20);
+        call_0x33e57b0(ret_0x42b4530_1 + 0x18, "PoolWorkerWake");
+        call_0x33e59d0(ret_0x42b4530_1 + 0x20, "PoolStateGuard");
         ret_0x42b4530_1->u8_28 = 0;
         ret_0x42b4530_1->u8_29 = v2;
         ret_0x42b4530_1->u64_10 = &sym_0xc1a4ec0;
         local_0x70 = ret_0x42b4530_1 + 0x30;
-        (ret_0x42b4530_1 + 0x30)->u64_0 = call_0x42b4530(256, "PoolStateGuard");
+        (ret_0x42b4530_1 + 0x30)->u64_0 = call_0x42b4530(256);
         (ret_0x42b4530_1 + 0x30)->u64_8 = 8;
         (ret_0x42b4530_1 + 0x30)->u64_10 = 0;
         (ret_0x42b4530_1 + 0x30)->u64_18 = 0;
@@ -171,8 +171,8 @@ Operação  : 0x8be26eb: cmp [flag], reg ; fn=0x8be2670..0x8be27d4
       this->u64_8 = 0;
       this->u64_10 = 0;
     
-      if (param_5->ptr_8 != 0) {
-        param_5->ptr_8->u64_8++;
+      if (param_5->ptr_8) {
+        atomic_fetch_add(&param_5->ptr_8->s32_8, 1);
       }
     
       this->u64_8 = param_5->ptr_0;
@@ -183,33 +183,38 @@ Operação  : 0x8be26eb: cmp [flag], reg ; fn=0x8be2670..0x8be27d4
       void* v1 = param_6 != 0 ? param_6 : -1;
       this->u64_30 = v1;
       this->s32_38 = param_4;
+      int64_t idx_2 = this->u64_20 / 40;
       uint64_t v2;
+      void* local_0x80 = this;
+      void* local_0x88 = param_5;
       void* v3;
     
-      if (param_3 < this->u64_20 / 40) {
-        call_0x8be1d60(param_3 * 5 << 3, this->u64_20);
+      if ((uint64_t)param_3 < idx_2) {
+        call_0x8be1d60(param_3 * 5 << 3, this->u64_20, &this->ptr_18);
         v2 = param_3 * 5 << 3;
         this->u64_20 = v2;
         v3 = v2;
-      } else if (param_3 > this->u64_20 / 40) {
-        if (param_3 > this->u64_28 / 40) {
+      } else if ((uint64_t)param_3 > idx_2) {
+        int64_t idx_3 = this->u64_28 / 40;
+    
+        if ((uint64_t)param_3 > idx_3) {
           uint64_t local_0x40;
           call_0x8be1e00(&this->ptr_18, param_3, &local_0x40);
           v3 = this->u64_20;
         } else {
-          if (param_3 - (this->u64_20 / 40) != 0) {
+          if (param_3 - idx_2 != 0) {
             uint8_t* i_r15d = this->u64_20;
-            uint64_t i_edi = param_3 - (this->u64_20 / 40);
-            void* local_0x88 = param_5;
-            void* local_0x80 = this;
-            do { // L_0x8be2380
+            uint64_t i_edi = param_3 - idx_2;
+            local_0x88 = param_5;
+            local_0x80 = this;
+            do {
               i_r15d->s32_0 = 1;
-              call_0x33e5bb0(i_r15d + 8);
+              call_0x33e5bb0(i_r15d + 8, idx_3);
               i_r15d->u64_18 = 0;
               i_r15d->u64_20 = 0;
               i_r15d += 0x28;
               i_edi--;
-            } while (i_edi != 0); // loop -> L_0x8be2380
+            } while (i_edi != 0);
     
             v2 = i_r15d;
           } else {
@@ -226,7 +231,7 @@ Operação  : 0x8be26eb: cmp [flag], reg ; fn=0x8be2670..0x8be27d4
       if (this->ptr_18 != v3) {
         uint8_t* i_ebx = &this->ptr_18->u64_20;
         uint8_t* i_esi = this->ptr_18;
-        do { // L_0x8be23c0
+        do {
           uint64_t local_0x90;
           auto ret_0x8be20c0_4 = call_0x8be20c0(&local_0x90, param_5->ptr_0 + 0x19);
           void* prev_ptr_0 = ret_0x8be20c0_4->u64_0;
@@ -237,23 +242,23 @@ Operação  : 0x8be26eb: cmp [flag], reg ; fn=0x8be2670..0x8be27d4
           void* prev_0x0_5 = i_ebx->ptr_0;
           i_ebx->ptr_0 = prev_u64_8;
     
-          if (prev_0x0_5 != 0) {
-            int32_t atomic_5 = atomic_fetch_sub(&i_ebx->ptr_0->u64_8, 1);
+          if (prev_0x0_5) {
+            int32_t atomic_5 = atomic_fetch_sub(&prev_0x0_5->s32_8, 1);
     
             if (atomic_5 == 1) {
-              i_ebx->ptr_0->vfunc_0x0(prev_0x0_5);
-              int32_t atomic_7 = atomic_fetch_sub(&i_ebx->ptr_0->s32_c, 1);
+              prev_0x0_5->vfunc_0x0(prev_0x0_5);
+              int32_t atomic_7 = atomic_fetch_sub(&prev_0x0_5->s32_c, 1);
     
               if (atomic_7 == 1) {
-                i_ebx->ptr_0->vfunc_0x8(prev_0x0_5);
+                prev_0x0_5->vfunc_0x8(prev_0x0_5);
               }
             }
           }
     
           void* local_0x98;
     
-          if (local_0x98 != 0) {
-            int32_t atomic_9 = atomic_fetch_sub(&local_0x98->u64_8, 1);
+          if (local_0x98) {
+            int32_t atomic_9 = atomic_fetch_sub(&local_0x98->s32_8, 1);
     
             if (atomic_9 == 1) {
               local_0x98->vfunc_0x0(local_0x98);
@@ -269,8 +274,8 @@ Operação  : 0x8be26eb: cmp [flag], reg ; fn=0x8be2670..0x8be27d4
           uint64_t local_0x58 = 0;
           void* local_0x60 = 0;
     
-          if (param_5->ptr_8 != 0) {
-            param_5->ptr_8->u64_8++;
+          if (param_5->ptr_8) {
+            atomic_fetch_add(&param_5->ptr_8->s32_8, 1);
           }
     
           local_0x58 = param_5->ptr_0;
@@ -278,18 +283,14 @@ Operação  : 0x8be26eb: cmp [flag], reg ; fn=0x8be2670..0x8be27d4
           uint64_t local_0x68 = 0;
           void* local_0x70 = 0;
     
-          if (i_ebx->ptr_0 != 0) {
-            i_ebx->ptr_0->u64_8++;
+          if (i_ebx->ptr_0) {
+            atomic_fetch_add(&i_ebx->ptr_0->s32_8, 1);
           }
     
           local_0x68 = i_ebx->field_m0x8;
           local_0x70 = i_ebx->ptr_0;
           uint64_t local_0x78 = local_0x44;
           uint64_t local_0xc0 = param_5->ptr_0->u8_19 != 0;
-          uint64_t local_0x38 = 0;
-          uint64_t local_0x30 = global_0xe786370;
-          uint64_t local_0x28 = 1;
-          uint64_t local_0x20 = 262144;
           double local_0xc8;
           call_0x8be19f0(&local_0xc8, param_5->ptr_0->u8_19 != 0, &local_0x50, param_2, 262144, 1, global_0xe786370, 0);
     
@@ -309,11 +310,11 @@ Operação  : 0x8be26eb: cmp [flag], reg ; fn=0x8be2670..0x8be27d4
                 memset(&i_ebx->field_m0x18, 0, 16);
               }
     
-              uint64_t local_0xd0;
+              double local_0xd0;
     
               if (i_esi->s32_0 != 0) {
                 if (i_esi->s32_0 == 1) {
-                  call_0x33e5c30(i_ebx - 0x18);
+                  call_0x33e5c30(i_ebx - 0x18, &local_0xc8);
                   L_0x8be2547:
                 }
     
@@ -329,8 +330,8 @@ Operação  : 0x8be26eb: cmp [flag], reg ; fn=0x8be2670..0x8be27d4
                   }
     
                   L_0x8be258b:
-                  if (local_0x70 != 0) {
-                    atomic_19 = atomic_fetch_sub(&local_0x70->u64_8, 1);
+                  if (local_0x70) {
+                    atomic_19 = atomic_fetch_sub(&local_0x70->s32_8, 1);
     
                     if (atomic_19 == 1) {
                     local_0x70->vfunc_0x0(local_0x70);
@@ -342,8 +343,8 @@ Operação  : 0x8be26eb: cmp [flag], reg ; fn=0x8be2670..0x8be27d4
                     }
                   }
     
-                  if (local_0x60 != 0) {
-                    atomic_23 = atomic_fetch_sub(&local_0x60->u64_8, 1);
+                  if (local_0x60) {
+                    atomic_23 = atomic_fetch_sub(&local_0x60->s32_8, 1);
     
                     if (atomic_23 == 1) {
                     local_0x60->vfunc_0x0(local_0x60);
@@ -354,9 +355,6 @@ Operação  : 0x8be26eb: cmp [flag], reg ; fn=0x8be2670..0x8be27d4
                     }
                     }
                   }
-    
-                  i_esi += 0x28;
-                  i_ebx += 0x28;
                 } else {
                   if (local_0xd0 != 0) {
                     L_0x8be2664:
@@ -364,8 +362,8 @@ Operação  : 0x8be26eb: cmp [flag], reg ; fn=0x8be2670..0x8be27d4
                     return; // noreturn
                   }
     
-                  if (local_0x70 != 0) {
-                    atomic_19 = atomic_fetch_sub(&local_0x70->u64_8, 1);
+                  if (local_0x70) {
+                    atomic_19 = atomic_fetch_sub(&local_0x70->s32_8, 1);
     
                     if (atomic_19 == 1) {
                     local_0x70->vfunc_0x0(local_0x70);
@@ -377,8 +375,8 @@ Operação  : 0x8be26eb: cmp [flag], reg ; fn=0x8be2670..0x8be27d4
                     }
                   }
     
-                  if (local_0x60 != 0) {
-                    atomic_23 = atomic_fetch_sub(&local_0x60->u64_8, 1);
+                  if (local_0x60) {
+                    atomic_23 = atomic_fetch_sub(&local_0x60->s32_8, 1);
     
                     if (atomic_23 == 1) {
                     local_0x60->vfunc_0x0(local_0x60);
@@ -389,10 +387,10 @@ Operação  : 0x8be26eb: cmp [flag], reg ; fn=0x8be2670..0x8be27d4
                     }
                     }
                   }
-    
-                  i_esi += 0x28;
-                  i_ebx += 0x28;
                 }
+    
+                i_esi += 0x28;
+                i_ebx += 0x28;
               } else {
                 if (i_ebx->field_m0x10 != 0) {
                   api-ms-win-crt-runtime-l1-1-0!terminate();
@@ -402,8 +400,17 @@ Operação  : 0x8be26eb: cmp [flag], reg ; fn=0x8be2670..0x8be27d4
                 L_0x8be2568:
                 double local_0xa0 = 0.0;
                 uint64_t local_0xb0 = local_0xc8;
+                float mem_6_6 = local_0xc8;
                 local_0xc8 = 0.0;
-                memcpy(&i_ebx->field_m0x18, &local_0xc8, 16);
+                i_ebx->field_m0x18 = mem_6_6;
+                i_ebx->field_m0x10 = local_0xd0;
+                local_0xd0 = 0.0;
+                double local_0xa8 = 0.0;
+                uint64_t local_0xb8 = local_0xd0;
+                double local_0xa4 = 0.0;
+                double local_0xac = 0.0;
+                double local_0xcc = 0.0;
+                double local_0xd4 = 0.0;
     
                 if (local_0xc0 != 0) {
                   if (local_0xc0 == 1) {
@@ -411,13 +418,13 @@ Operação  : 0x8be26eb: cmp [flag], reg ; fn=0x8be2670..0x8be27d4
                   }
     
                   goto L_0x8be258b;
-                } else {
-                  if (local_0xd0 != 0) {
-                    goto L_0x8be2664;
-                  }
-    
-                  goto L_0x8be258b;
                 }
+    
+                if (local_0xd0 != 0) {
+                  goto L_0x8be2664;
+                }
+    
+                goto L_0x8be258b;
               }
             } else {
               if (i_ebx->field_m0x10 != 0) {
@@ -436,34 +443,34 @@ Operação  : 0x8be26eb: cmp [flag], reg ; fn=0x8be2670..0x8be27d4
     
               if (i_esi->s32_0 != 0) {
                 if (i_esi->s32_0 == 1) {
-                  call_0x33e5c30(i_ebx - 0x18);
+                  call_0x33e5c30(i_ebx - 0x18, &local_0xc8);
                 }
     
                 goto L_0x8be254a;
-              } else {
-                if (i_ebx->field_m0x10 != 0) {
-                  goto L_0x8be2664;
-                }
-    
-                goto L_0x8be2568;
               }
+    
+              if (i_ebx->field_m0x10 != 0) {
+                goto L_0x8be2664;
+              }
+    
+              goto L_0x8be2568;
             }
           } else {
             goto L_0x8be2547;
           }
-        } while (i_esi != v3); // loop -> L_0x8be23c0
+        } while (i_esi != v3);
       }
     
-      if (param_5->ptr_8 != 0) {
-        int32_t atomic_27 = atomic_fetch_sub(&param_5->ptr_8->u64_8, 1);
+      if (param_5->ptr_8) {
+        int32_t atomic_27 = atomic_fetch_sub(&param_5->ptr_8->s32_8, 1);
     
         if (atomic_27 == 1) {
-          void* prev_0x8_8 = param_5->ptr_8;
-          param_5->ptr_8->vfunc_0x0(prev_0x8_8, prev_0x8_8->u64_0);
-          int32_t atomic_29 = atomic_fetch_sub(&param_5->ptr_8->s32_c, 1);
+          void* prev_0x8_9 = param_5->ptr_8;
+          prev_0x8_9->vfunc_0x0(prev_0x8_9);
+          int32_t atomic_29 = atomic_fetch_sub(&prev_0x8_9->s32_c, 1);
     
           if (atomic_29 == 1) {
-            param_5->ptr_8->vfunc_0x8(prev_0x8_8, param_5->ptr_8->u64_0);
+            prev_0x8_9->vfunc_0x8(prev_0x8_9);
           }
         }
       }
@@ -534,7 +541,7 @@ Operação  : 0x8be26eb: cmp [flag], reg ; fn=0x8be2670..0x8be27d4
     0x8be232b | 4c 8b c6                           | mov r8, rsi
     0x8be232e | 49 8b d1                           | mov rdx, r9
     0x8be2331 | 49 8b cf                           | mov rcx, r15
-    0x8be2334 | e8 27 fa ff ff                     | call 0x8be1d60 ; std::shared_ptr::_Decref
+    0x8be2334 | e8 27 fa ff ff                     | call 0x8be1d60
     0x8be2339 | eb 6a                              | jmp 0x8be23a5
     L_0x8be233b:
     0x8be233b | 4d 8b f9                           | mov r15, r9
@@ -811,7 +818,7 @@ Operação  : 0x8be26eb: cmp [flag], reg ; fn=0x8be2670..0x8be27d4
 [Co-Flags na mesma função]
   * DFIntDownloadBandwidthEnoughDataMarkerBytes = 10000000 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntDownloadBandwidthEnoughDataMarkerBytes.txt
   * DFIntDownloadBandwidthEnoughTimeMarkerSec = 30 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntDownloadBandwidthEnoughTimeMarkerSec.txt
-  * DFIntDownloadBandwidthNetworkIdMarkStaleTimeInSec = 0 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntDownloadBandwidthNetworkIdMarkStaleTimeInSec.txt
+  * DFIntDownloadBandwidthNetworkIdMarkStaleTimeInSec = 0 (default, atual = 300) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntDownloadBandwidthNetworkIdMarkStaleTimeInSec.txt
   * DFIntDownloadEpisodeTimerFreqeuncyInMs = 1000 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntDownloadEpisodeTimerFreqeuncyInMs.txt
   * FFlagNetworkGovernor2 = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagNetworkGovernor2.txt
   * FStringAndroidVfsLowspecHwCondition = "{\"and\":[ {\"=\":[\"app_bitness()\",32]}, {\"not\":[ {\"is_any_of\":[\"manufacturer()\",\"samsung\",\"amazon\",\"lge\",\"lg\",\"lg electronics\",\"vivo\"]} ]} ]}" (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FStringAndroidVfsLowspecHwCondition.txt

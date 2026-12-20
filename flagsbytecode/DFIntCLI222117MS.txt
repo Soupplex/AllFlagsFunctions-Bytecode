@@ -7,7 +7,7 @@ Operação  : 0x41b2e77: mov/math reg, [flag] ; fn=0x41b2e30..0x41b30b9
 [Disassembly .text]
   === [Resumo do Efeito da FFlag no Engine (RBX::EngineSubsystem)] ===
     Classe  : RBX::EngineSubsystem (Inferido)
-    Padrão  : DFIntCLI222117MS = 30000 (default) [int, mode=2]
+    Padrão  : DFIntCLI222117MS = 30000 (default, atual = 2147483647) [int, mode=2]
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
     Fórmula : param_2 - v_rax_1 >= CLI222117MS * 1000
     Altera  : this->field_0xec0[i_r10d], this->field_0xe98->field_0xa0, this->field_0xe98->field_0xa4, this->u8_eb9, this->u8_1b4, this->s32_1b8
@@ -22,79 +22,97 @@ Operação  : 0x41b2e77: mov/math reg, [flag] ; fn=0x41b2e30..0x41b30b9
       /* +0x1b4 */ uint8_t u8_1b4;
       /* +0x1b8 */ int32_t s32_1b8;
       /* +0x6c4 */ int32_t s32_6c4[];
-      /* +0x7d0 */ int32_t s32_7d0[];
+      /* +0x7d0 */ int32_t s32_7d0;
       /* +0xe98 */ void*   ptr_e98;
       /* +0xeb9 */ uint8_t u8_eb9;
       /* +0xec0 */ uint64_t u64_ec0[];
     };
     
     void RBX::EngineSubsystem::func_0x41b2e30(RBX::EngineSubsystem* this, int64_t param_2) {
-      if (FFlagCLI222117) { // current: false
-        int32_t i_r9d = 0;
-        int32_t i_r10d = 0;
-        int32_t i_r11d = 0;
-        int32_t v1;
-        do { // L_0x41b2ea0
-          v1 = i_r11d;
+      if (!FFlagCLI222117) return; // current: false
+      int32_t i_r9d = 0;
+      int32_t i_r10d = 0;
+      int32_t i_r11d = 0;
+      int32_t v1;
+      do {
+        v1 = i_r11d;
     
-          if (this->s32_7d0[i_r10d * 3 * 8] != 0) {
-            void* v2 = this->u64_ec0[i_r10d];
+        if (*(uint32_t*)((uint8_t*)this + ((i_r10d * 3) * 8 + 0x7d0)) != 0) {
+          void* v2 = this->u64_ec0[i_r10d];
     
-            if (this->u64_ec0[i_r10d] == 0) {
-              this->u64_ec0[i_r10d] = param_2;
-              v2 = param_2;
-            }
+          if (this->u64_ec0[i_r10d] == 0) {
+            this->u64_ec0[i_r10d] = param_2;
+            v2 = param_2;
+          }
     
-            int64_t v3 = (uint64_t)(((uint64_t)(param_2 - v2 - mulhi(0x624dd2f1a9fbe77, param_2 - v2)) >> 1) + mulhi(0x624dd2f1a9fbe77, param_2 - v2)) >> 9;
-            uint64_t local_0x30 = std::max(i_r11d, v3);
+          int64_t v3 = (uint64_t)(((uint64_t)(param_2 - v2 - mulhi(0x624dd2f1a9fbe77, param_2 - v2)) >> 1) + mulhi(0x624dd2f1a9fbe77, param_2 - v2)) >> 9;
     
-            if (param_2 - v2 >= DFIntCLI222117MS * 1000) { // 30000000
-              auto* f_e98 = this->ptr_e98;
-              f_e98->u64_a0 = std::max(std::max(i_r11d, v3), f_e98->u64_a0);
-              f_e98->s32_a4++;
+          if (param_2 - v2 >= DFIntCLI222117MS * 1000) { // 30000000
+            auto* f_e98 = this->ptr_e98;
+            f_e98->u64_a0 = std::max(std::max(i_r11d, v3), f_e98->u64_a0);
+            f_e98->s32_a4++;
     
-              if (this->u8_eb9 == 0) {
-                this->u8_eb9 = 1;
+            if (this->u8_eb9 == 0) {
+              this->u8_eb9 = 1;
     
-                if ((uint8_t)FLogNetwork >= 6 && (uint8_t)((uint64_t)FLogNetwork >> 8) >= 3) {
-                  int32_t local_0x40 = i_r9d;
-                  int32_t local_0x50 = this->s32_7d0[i_r10d * 3 * 8];
-                  int32_t local_0x60 = this->s32_6c4[i_r10d];
-                  int32_t local_0x70 = v3;
-                  local_0x40 = 4641;
-                  uint64_t local_0x90;
-                  void* local_0x48 = &local_0x90;
-                  FLog::Log("[FLog::Network] Rx: Ordered heap stall timeout on channel {} (heapSize={}, orderedReadIndex={}, stallDurationMs={})", local_0x40);
-                }
-    
-                uint64_t local_0xd0;
-                auto ret_0x885b10_1 = call_0x885b10(&local_0xd0, &sym_0xa3e6488, 1);
-                (*(((ret_0x885b10_1 + 8) + ret_0x885b10_1->ptr_8->s32_4)->u64_0)->u64_30)();
-                uint64_t local_0x3b0;
-                call_0x881360(&local_0x3b0);
-                uint64_t local_0x140;
-                call_0x881410(&local_0x140);
-                call_0x41b5810(&this->u64_520, 16);
-                this->u8_1b4 = 1;
-                this->s32_1b8 = 299;
-                return;
+              if (FLog::ShouldLog(FLogNetwork, 6, 3)) {
+                int32_t local_0x40 = i_r9d;
+                int32_t local_0x50 = *(uint32_t*)((uint8_t*)this + ((i_r10d * 3) * 8 + 0x7d0));
+                int32_t local_0x60 = this->s32_6c4[i_r10d];
+                int32_t local_0x70 = v3;
+                auto mem_5_5 = local_0x40;
+                local_0x40 = 4641;
+                uint64_t local_0x90;
+                void* local_0x48 = &local_0x90;
+                auto mem_6_6 = local_0x70;
+                local_0x70 = local_0x40;
+                auto mem_7_7 = local_0x60;
+                local_0x60 = "[FLog::Network] Rx: Ordered heap stall timeout on channel {} (heapSize={}, orderedReadIndex={}, stallDurationMs={})";
+                auto mem_8_8 = local_0x50;
+                local_0x50 = FLogNetwork;
+                FLog::Log("[FLog::Network] Rx: Ordered heap stall timeout on channel {} (heapSize={}, orderedReadIndex={}, stallDurationMs={})", mem_5_5, mem_8_8, mem_7_7, mem_6_6);
+                uint64_t local_0xa0 = mem_8_8;
+                uint64_t local_0xb0 = mem_7_7;
+                uint64_t local_0x78;
+                uint64_t local_0xc8 = local_0x78;
+                local_0x90 = mem_5_5;
+                uint64_t local_0xc0 = mem_6_6;
+                uint64_t local_0x98 = local_0x48;
+                uint64_t local_0x58 = *(uint32_t*)((uint8_t*)&FLogNetwork + 0x8);
+                uint64_t local_0xa8 = local_0x58;
+                uint64_t local_0x68 = 115;
+                uint64_t local_0xb8 = local_0x68;
+                local_0x78 = local_0x48;
               }
     
+              uint64_t local_0xd0;
+              auto ret_0x885b10_1 = call_0x885b10(&local_0xd0, &sym_0xa3e6488, 1);
+              void* idx_2 = ret_0x885b10_1 + 8 + ret_0x885b10_1->ptr_8->s32_4;
+              idx_2->vfunc_0x30();
+              uint64_t local_0x3b0;
+              call_0x881360(&local_0x3b0);
+              uint64_t local_0x140;
+              call_0x881410(&local_0x140);
               call_0x41b5810(&this->u64_520, 16);
               this->u8_1b4 = 1;
               this->s32_1b8 = 299;
-              break;
+              return;
             }
+    
+            call_0x41b5810(&this->u64_520, 16);
+            this->u8_1b4 = 1;
+            this->s32_1b8 = 299;
+            return;
           }
+        }
     
-          i_r9d = i_r10d + 1;
-          i_r10d = i_r10d + 1;
-          i_r11d = v1;
-        } while (i_r9d < 32); // loop -> L_0x41b2ea0
+        i_r9d = i_r10d + 1;
+        i_r10d = i_r10d + 1;
+        i_r11d = v1;
+      } while (i_r9d < 32);
     
-        auto* f_e98_2 = this->ptr_e98;
-        f_e98_2->u64_a0 = std::max(f_e98_2->u64_a0, v1);
-      }
+      auto* f_e98_2 = this->ptr_e98;
+      f_e98_2->u64_a0 = std::max(f_e98_2->u64_a0, v1);
     }
   
   === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===
@@ -257,15 +275,15 @@ Operação  : 0x41b2e77: mov/math reg, [flag] ; fn=0x41b2e30..0x41b30b9
     };
     
     bool SubObj_0x41b5810::func_0x41b5810(SubObj_0x41b5810* this, int64_t param_2) {
-      this->s32_0[param_2 * 4]++;
+      this[param_2 * 4]++;
     
-      if (this->s32_0[param_2 * 4] > this->s32_50[param_2]) {
-        this->s32_50[param_2] = this->s32_0[param_2 * 4];
+      if (this[param_2 * 4] > this->s32_50[param_2]) {
+        this->s32_50[param_2] = this[param_2 * 4];
       }
     
       this->u8_a1 = 1;
     
-      if (param_2 <= 19) {
+      if ((uint32_t)param_2 <= 19) {
         int32_t v1;
     
         switch (param_2) {
@@ -304,12 +322,12 @@ Operação  : 0x41b2e77: mov/math reg, [flag] ; fn=0x41b2e30..0x41b30b9
             break;
         }
     
-        if (this->s32_0[param_2 * 4] < v1) {
+        if (this[param_2 * 4] < v1) {
           return false;
         }
       }
     
-      call_0x41b52a0(this, param_2);
+      call_0x41b52a0(this, param_2, this[param_2 * 4]);
       return true;
     }
   
@@ -393,7 +411,7 @@ Operação  : 0x41b2e77: mov/math reg, [flag] ; fn=0x41b2e30..0x41b30b9
   * DFIntRLReceiveFailureNakRangeBadThreshold = 100 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRLReceiveFailureNakRangeBadThreshold.txt
   * DFIntRLReceiveFailurePacketManagementThreshold = 100 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRLReceiveFailurePacketManagementThreshold.txt
   * DFIntRLReceiveFailureCreateInternalPacketThreshold = 100 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRLReceiveFailureCreateInternalPacketThreshold.txt
-  * DFIntCLI71353H = 1000000 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntCLI71353H.txt
+  * DFIntCLI71353H = 1000000 (default, atual = 2147483647) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntCLI71353H.txt
   * FFlagCLI221822 = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagCLI221822.txt
-  * DFIntCLI221822B = 268435456 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntCLI221822B.txt
+  * DFIntCLI221822B = 268435456 (default, atual = 2147483647) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntCLI221822B.txt
   * DFIntMaxRuppMissingTlvReports = 0 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntMaxRuppMissingTlvReports.txt

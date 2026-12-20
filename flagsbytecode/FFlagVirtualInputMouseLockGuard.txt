@@ -38,7 +38,6 @@ Operação  : 0x780abd2: cmp byte [flag], imm8 ; fn=0x780aad0..0x780ad29
         bool ret_0x874240_3 = call_0x874240(local_0x44);
     
         if (ret_0x874240_3 && fabsf(local_0x40) <= 1000000.0f && fabsf(local_0x44) <= 1000000.0f) {
-          uint64_t local_0x20 = local_0x40;
           call_0x780d0a0(this, "SendMouseButton", v1, local_0x40, local_0x40);
           uint8_t v2;
     
@@ -58,9 +57,8 @@ Operação  : 0x780abd2: cmp byte [flag], imm8 ; fn=0x780aad0..0x780ad29
                 L_0x780abfd:
                 auto ret_0x780a3b0_9 = call_0x780a3b0(v3, param_3);
                 auto ret_0x7809d50_10 = call_0x7809d50(local_0x40, ret_0x780a3b0_9);
-                auto ret_0x7809d50_11 = call_0x7809d50(local_0x44, ret_0x780a3b0_9);
-                local_0x20 = (float)((float)ret_0x7809d50_10 * ret_0x780a3b0_9);
-                call_0x780d0a0(this, "SendMouseButton", v1, local_0x40, (float)((float)ret_0x7809d50_10 * ret_0x780a3b0_9));
+                auto ret_0x7809d50_11 = call_0x7809d50(local_0x44);
+                call_0x780d0a0(this, "SendMouseButton", v1, local_0x40, std::bit_cast<double>((float)((float)ret_0x7809d50_10 * ret_0x780a3b0_9)));
                 bool ret_0x780cfe0_13 = call_0x780cfe0(this);
     
                 if (!ret_0x780cfe0_13) {
@@ -72,8 +70,7 @@ Operação  : 0x780abd2: cmp byte [flag], imm8 ; fn=0x780aad0..0x780ad29
                   }
                 }
     
-                local_0x20 = v2;
-                call_0x77b3f60(v3, param_3, ret_0x7809d50_10, ret_0x7809d50_11, v2, param_6, param_7);
+                call_0x77b3f60(v3, param_3, ret_0x7809d50_10, ret_0x7809d50_11, std::bit_cast<double>(v2), param_6, param_7);
                 return;
               }
     
@@ -206,7 +203,7 @@ Operação  : 0x780abd2: cmp byte [flag], imm8 ; fn=0x780aad0..0x780ad29
     0x780ac74 | f2 0f 11 54 24 20                  | movsd qword ptr [rsp + 0x20], xmm2
     0x780ac7a | e8 21 24 00 00                     | call 0x780d0a0
     0x780ac7f | 48 8b cd                           | mov rcx, rbp
-    0x780ac82 | e8 59 23 00 00                     | call 0x780cfe0
+    0x780ac82 | e8 59 23 00 00                     | call 0x780cfe0 ; std::_Deallocate
     0x780ac87 | 84 c0                              | test al, al
     0x780ac89 | 75 10                              | jne 0x780ac9b
     0x780ac8b | 0f b6 d3                           | movzx edx, bl
@@ -266,51 +263,61 @@ Operação  : 0x780abd2: cmp byte [flag], imm8 ; fn=0x780aad0..0x780ad29
           uint64_t local_0x38 = 0;
           void* local_0x40 = 0;
           void* v1;
+          int32_t atomic_5;
+          int32_t atomic_7;
     
-          if (this->ptr_88 != 0) {
+          if (this->ptr_88) {
             int32_t i_eax = this->ptr_88->u64_8;
     
             if (this->ptr_88->u64_8 != 0) {
-              do { // L_0x780d5c2
+              do {
                 if (atomic_cas(&this->ptr_88->u64_8, i_eax, i_eax + 1)) {
                   local_0x38 = this->u64_80;
                   local_0x40 = this->ptr_88;
                   v1 = this->ptr_88;
-                  break;
-                }
-              } while (i_eax != 0); // loop -> L_0x780d5c2
     
-              L_0x780d5d0:
-              v1 = local_0x40;
-            } else {
-              v1 = local_0x40;
+                  if (local_0x38 != 0 && this->u64_b0 != 0) {
+                    call_0x6511660(this->u64_b0, param_2, &local_0x30, this->s32_58, 0);
+    
+                    if (v1) {
+                    atomic_5 = atomic_fetch_sub(&v1->s32_8, 1);
+    
+                    if (atomic_5 == 1) {
+                    local_0x40->vfunc_0x0(local_0x40);
+                    atomic_7 = atomic_fetch_sub(&local_0x40->s32_c, 1);
+    
+                    if (atomic_7 == 1) {
+                    local_0x40->vfunc_0x8();
+                    }
+                    }
+                    }
+    
+                    return param_2;
+                  }
+    
+                  call_0x42c2df0("VirtualInput::%s: DataModel is no longer available; cannot convert from ScreenInsets.", param_3);
+                  return; // noreturn
+                }
+              } while (i_eax != 0);
             }
-          } else {
-            goto L_0x780d5d0;
           }
+    
+          v1 = local_0x40;
     
           if (local_0x38 != 0 && this->u64_b0 != 0) {
             call_0x6511660(this->u64_b0, param_2, &local_0x30, this->s32_58, 0);
-            uint64_t local_0x20;
     
-            if (v1 != 0) {
-              int32_t atomic_5 = atomic_fetch_sub(&v1->u64_8, 1);
+            if (v1) {
+              atomic_5 = atomic_fetch_sub(&v1->s32_8, 1);
     
               if (atomic_5 == 1) {
                 local_0x40->vfunc_0x0(local_0x40);
-                int32_t atomic_7 = atomic_fetch_sub(&local_0x40->s32_c, 1);
+                atomic_7 = atomic_fetch_sub(&local_0x40->s32_c, 1);
     
                 if (atomic_7 == 1) {
                   local_0x40->vfunc_0x8();
-                  local_0x20 = 0;
-                } else {
-                  local_0x20 = 0;
                 }
-              } else {
-                local_0x20 = 0;
               }
-            } else {
-              local_0x20 = 0;
             }
           } else {
             call_0x42c2df0("VirtualInput::%s: DataModel is no longer available; cannot convert from ScreenInsets.", param_3);
@@ -341,7 +348,7 @@ Operação  : 0x780abd2: cmp byte [flag], imm8 ; fn=0x780aad0..0x780ad29
     0x780d589 | 0f 84 d3 00 00 00                  | je 0x780d662
     0x780d58f | 83 79 58 00                        | cmp dword ptr [rcx + 0x58], 0x0
     0x780d593 | 0f 84 c9 00 00 00                  | je 0x780d662
-    0x780d599 | e8 42 fa ff ff                     | call 0x780cfe0
+    0x780d599 | e8 42 fa ff ff                     | call 0x780cfe0 ; std::_Deallocate
     0x780d59e | 84 c0                              | test al, al
     0x780d5a0 | 0f 85 e7 00 00 00                  | jne 0x780d68d
     0x780d5a6 | 0f 57 c0                           | xorps xmm0, xmm0
@@ -416,7 +423,7 @@ Operação  : 0x780abd2: cmp byte [flag], imm8 ; fn=0x780aad0..0x780ad29
     0x780d690 | 48 8d 0d 89 fb 29 03               | lea rcx, [rip + 0x329fb89] ; "VirtualInput::%s: ScreenInsets must be None for window targets; window positions are already window-local."
     0x780d697 | e8 54 57 ab fc                     | call 0x42c2df0
   
-  === [Sub-Rotina Chamada: 0x780d0a0..0x780d1df via call @0x780ab8c (Direct Engine Sub-Call)] ===
+  === [Sub-Rotina Chamada: 0x780d0a0..0x780d21e via call @0x780ab8c (Direct Engine Sub-Call)] ===
     // Flags: FFlagVirtualInputInternalCallerBypass2(false)
     auto SubObj_0x780d0a0::func_0x780d0a0(SubObj_0x780d0a0* this, int64_t param_2, int64_t param_3, int64_t param_4, int64_t param_5) {
       uint64_t local_0x38 = param_3;
@@ -426,31 +433,31 @@ Operação  : 0x780abd2: cmp byte [flag], imm8 ; fn=0x780aad0..0x780ad29
       uint64_t local_0x3c;
     
       if (!isnan(local_0x38) && !isnan(local_0x30) && local_0x38 == local_0x30 && !isnan(local_0x3c) && !isnan(local_0x34) && local_0x3c == local_0x34) {
-        auto ret_0x780cfe0_6 = call_0x780cfe0(this);
+        auto ret_0x780cfe0_7 = call_0x780cfe0(this);
     
-        if ((uint8_t)ret_0x780cfe0_6 == 0) {
-          if (FFlagVirtualInputInternalCallerBypass2 != (uint8_t)ret_0x780cfe0_6) { // current: false
-            auto ret_0x3415b40_7 = call_0x3415b40();
+        if ((uint8_t)ret_0x780cfe0_7 == 0) {
+          if (FFlagVirtualInputInternalCallerBypass2 != (uint8_t)ret_0x780cfe0_7) { // current: false
+            auto ret_0x3415b40_8 = call_0x3415b40();
     
-            if (ret_0x3415b40_7->s32_0 != 12 && ret_0x3415b40_7->s32_0 != 3) {
-              auto ret_0x3415b40_8 = call_0x3415b40();
+            if (ret_0x3415b40_8->s32_0 != 12 && ret_0x3415b40_8->s32_0 != 3) {
+              auto ret_0x3415b40_9 = call_0x3415b40(ret_0x3415b40_8->s32_0);
     
-              if ((ret_0x3415b40_8->s32_0 - 6 & 0xfffffffb) == 0) {
-                auto ret_0x3455640_9 = call_0x3455640();
+              if ((ret_0x3415b40_9->s32_0 - 6 & 0xfffffffb) == 0) {
+                auto ret_0x3455640_10 = call_0x3455640(ret_0x3415b40_9->s32_0 - 6);
     
-                if ((uint8_t)ret_0x3455640_9 != 0) {
-                  return ret_0x3455640_9;
+                if ((uint8_t)ret_0x3455640_10 != 0) {
+                  return ret_0x3455640_10;
                 }
               }
             } else {
-              return ret_0x3415b40_7;
+              return ret_0x3415b40_8;
             }
           }
     
-          auto ret_0x780a470_10 = call_0x780a470(this, param_5, local_0x94);
+          auto ret_0x780a470_11 = call_0x780a470(this, param_5, local_0x94);
     
-          if ((uint8_t)ret_0x780a470_10 == 0) {
-            return ret_0x780a470_10;
+          if ((uint8_t)ret_0x780a470_11 == 0) {
+            return ret_0x780a470_11;
           }
     
           call_0x42c2df0("VirtualInput::%s: position (%.1f, %.1f) hits CoreGUI.", param_2, (double)local_0x38, (double)local_0x3c);
@@ -460,40 +467,37 @@ Operação  : 0x780abd2: cmp byte [flag], imm8 ; fn=0x780aad0..0x780ad29
         auto ret_0x780cfe0_1 = call_0x780cfe0(this);
     
         if ((uint8_t)ret_0x780cfe0_1 == 0) {
-          int64_t ret_0x780a470_5;
-    
           if (FFlagVirtualInputInternalCallerBypass2 != (uint8_t)ret_0x780cfe0_1) { // current: false
             auto ret_0x3415b40_2 = call_0x3415b40();
     
             if (ret_0x3415b40_2->s32_0 != 12 && ret_0x3415b40_2->s32_0 != 3) {
-              auto ret_0x3415b40_3 = call_0x3415b40();
+              auto ret_0x3415b40_3 = call_0x3415b40(ret_0x3415b40_2->s32_0);
     
               if ((ret_0x3415b40_3->s32_0 - 6 & 0xfffffffb) == 0) {
-                auto ret_0x3455640_4 = call_0x3455640();
+                auto ret_0x3455640_4 = call_0x3455640(ret_0x3415b40_3->s32_0 - 6);
     
                 if ((uint8_t)ret_0x3455640_4 != 0) {
                   return ret_0x3455640_4;
                 }
               }
-    
-              ret_0x780a470_5 = call_0x780a470(this, param_5, local_0x94);
-    
-              if ((uint8_t)ret_0x780a470_5 != 0) goto L_0x780d1e0; // [out of decoded window]
+            } else {
+              return ret_0x3415b40_2;
             }
-    
-            return ret_0x3415b40_2;
           }
     
-          ret_0x780a470_5 = call_0x780a470(this, param_5, local_0x94);
+          auto ret_0x780a470_5 = call_0x780a470(this, param_5, local_0x94);
     
-          if ((uint8_t)ret_0x780a470_5 != 0) goto L_0x780d1e0; // [out of decoded window]
+          if ((uint8_t)ret_0x780a470_5 != 0) {
+            call_0x42c2df0("VirtualInput::%s: position (%.1f, %.1f) [converted (%.1f, %.1f)] hits CoreGUI.", param_2, (double)local_0x38, (double)local_0x3c, (double)local_0x30, (double)local_0x34);
+            return; // noreturn
+          }
+    
+          return ret_0x780a470_5;
         }
-    
-        return ret_0x780cfe0_1;
       }
     }
   
-  === [Instrucoes x86-64 da Sub-Rotina Chamada (0x780d0a0..0x780d1df)] ===
+  === [Instrucoes x86-64 da Sub-Rotina Chamada (0x780d0a0..0x780d21e)] ===
     0x780d0a0 | 48 89 5c 24 08                     | mov qword ptr [rsp + 0x8], rbx
     0x780d0a5 | 57                                 | push rdi
     0x780d0a6 | 48 83 ec 60                        | sub rsp, 0x60
@@ -511,7 +515,7 @@ Operação  : 0x780abd2: cmp byte [flag], imm8 ; fn=0x780aad0..0x780ad29
     0x780d0dc | 0f 2e 74 24 34                     | ucomiss xmm6, dword ptr [rsp + 0x34]
     0x780d0e1 | 7a 6b                              | jp 0x780d14e
     0x780d0e3 | 75 69                              | jne 0x780d14e
-    0x780d0e5 | e8 f6 fe ff ff                     | call 0x780cfe0
+    0x780d0e5 | e8 f6 fe ff ff                     | call 0x780cfe0 ; std::_Deallocate
     0x780d0ea | 84 c0                              | test al, al
     0x780d0ec | 0f 85 b7 00 00 00                  | jne 0x780d1a9
     0x780d0f2 | 38 05 98 44 8c 06                  | cmp byte ptr [rip + 0x68c4498], al ; FFlagVirtualInputInternalCallerBypass2
@@ -539,7 +543,7 @@ Operação  : 0x780abd2: cmp byte [flag], imm8 ; fn=0x780aad0..0x780ad29
     0x780d14a | 75 73                              | jne 0x780d1bf
     0x780d14c | eb 5b                              | jmp 0x780d1a9
     L_0x780d14e:
-    0x780d14e | e8 8d fe ff ff                     | call 0x780cfe0
+    0x780d14e | e8 8d fe ff ff                     | call 0x780cfe0 ; std::_Deallocate
     0x780d153 | 84 c0                              | test al, al
     0x780d155 | 75 52                              | jne 0x780d1a9
     0x780d157 | 38 05 33 44 8c 06                  | cmp byte ptr [rip + 0x68c4433], al ; FFlagVirtualInputInternalCallerBypass2
@@ -580,59 +584,68 @@ Operação  : 0x780abd2: cmp byte [flag], imm8 ; fn=0x780aad0..0x780ad29
     0x780d1d0 | 66 49 0f 7e d9                     | movq r9, xmm3
     0x780d1d5 | 66 49 0f 7e d0                     | movq r8, xmm2
     0x780d1da | e8 11 5c ab fc                     | call 0x42c2df0
+    L_0x780d1e0:
+    0x780d1e0 | f3 0f 10 44 24 34                  | movss xmm0, dword ptr [rsp + 0x34]
+    0x780d1e6 | 48 8d 0d e3 ff 29 03               | lea rcx, [rip + 0x329ffe3] ; "VirtualInput::%s: position (%.1f, %.1f) [converted (%.1f, %.1f)] hits CoreGUI."
+    0x780d1ed | f3 0f 10 4c 24 30                  | movss xmm1, dword ptr [rsp + 0x30]
+    0x780d1f3 | 48 8b d7                           | mov rdx, rdi
+    0x780d1f6 | 0f 5a c0                           | cvtps2pd xmm0, xmm0
+    0x780d1f9 | 0f 5a de                           | cvtps2pd xmm3, xmm6
+    0x780d1fc | 41 0f 5a d0                        | cvtps2pd xmm2, xmm8
+    0x780d200 | 0f 5a c9                           | cvtps2pd xmm1, xmm1
+    0x780d203 | f2 0f 11 44 24 28                  | movsd qword ptr [rsp + 0x28], xmm0
+    0x780d209 | 66 49 0f 7e d9                     | movq r9, xmm3
+    0x780d20e | 66 49 0f 7e d0                     | movq r8, xmm2
+    0x780d213 | f2 0f 11 4c 24 20                  | movsd qword ptr [rsp + 0x20], xmm1
+    0x780d219 | e8 d2 5b ab fc                     | call 0x42c2df0
   
   === [Sub-Rotina Chamada: 0x780d3c0..0x780d4d4 via call @0x780abf8 (Direct Engine Sub-Call)] ===
     // Flags: FFlagVirtualInputInternalCallerBypass2(false)
     void SubObj_0x780d3c0::func_0x780d3c0(SubObj_0x780d3c0* this, int64_t param_2, int64_t param_3) {
       auto ret_0x780cfe0_1 = call_0x780cfe0(this);
     
-      if ((uint8_t)ret_0x780cfe0_1 == 0) {
-        if (FFlagVirtualInputInternalCallerBypass2 != (uint8_t)ret_0x780cfe0_1) { // current: false
-          auto ret_0x3415b40_2 = call_0x3415b40();
+      if ((uint8_t)ret_0x780cfe0_1 != 0) return;
     
-          if (ret_0x3415b40_2->s32_0 != 12 && ret_0x3415b40_2->s32_0 != 3) {
-            auto ret_0x3415b40_3 = call_0x3415b40();
+      if (FFlagVirtualInputInternalCallerBypass2 != (uint8_t)ret_0x780cfe0_1) { // current: false
+        auto ret_0x3415b40_2 = call_0x3415b40();
     
-            if ((ret_0x3415b40_3->s32_0 - 6 & 0xfffffffb) == 0) {
-              bool ret_0x3455640_4 = call_0x3455640();
+        if (ret_0x3415b40_2->s32_0 != 12 && ret_0x3415b40_2->s32_0 != 3) {
+          auto ret_0x3415b40_3 = call_0x3415b40(this, param_2, ret_0x3415b40_2->s32_0);
     
-              if (ret_0x3455640_4) {
-                return;
-              }
-            }
-          } else {
-            return;
+          if ((ret_0x3415b40_3->s32_0 - 6 & 0xfffffffb) == 0) {
+            bool ret_0x3455640_4 = call_0x3455640(ret_0x3415b40_3->s32_0 - 6);
+    
+            if (ret_0x3455640_4) return;
           }
+        } else {
+          return;
         }
+      }
     
-        bool ret_0x77a8e30_5 = call_0x77a8e30(param_3);
+      bool ret_0x77a8e30_5 = call_0x77a8e30(param_3);
     
-        if (ret_0x77a8e30_5) {
-          uint64_t local_0x48;
-          call_0x77a8940(param_3, &local_0x48);
-          bool ret_0x874240_7 = call_0x874240(local_0x48);
+      if (!ret_0x77a8e30_5) return;
+      uint64_t local_0x48;
+      call_0x77a8940(param_3, &local_0x48);
+      bool ret_0x874240_7 = call_0x874240(local_0x48);
     
-          if (ret_0x874240_7) {
-            uint64_t local_0x4c;
-            bool ret_0x874240_8 = call_0x874240(local_0x4c);
+      if (ret_0x874240_7) {
+        uint64_t local_0x4c;
+        bool ret_0x874240_8 = call_0x874240(local_0x4c);
     
-            if (ret_0x874240_8 && fabsf(local_0x48) <= 1000000.0f && fabsf(local_0x4c) <= 1000000.0f) {
-              bool ret_0x780a470_9 = call_0x780a470(this, local_0x48, local_0x4c);
+        if (ret_0x874240_8 && fabsf(local_0x48) <= 1000000.0f && fabsf(local_0x4c) <= 1000000.0f) {
+          bool ret_0x780a470_9 = call_0x780a470(this, local_0x48, local_0x4c);
     
-              if (ret_0x780a470_9) {
-                call_0x42c2df0("VirtualInput::%s: locked cursor position (%.1f, %.1f) hits CoreGUI.", param_2, (double)local_0x48, (double)local_0x4c);
-                return; // noreturn
-              }
-    
-              return;
-            }
-    
-            return;
+          if (ret_0x780a470_9) {
+            call_0x42c2df0("VirtualInput::%s: locked cursor position (%.1f, %.1f) hits CoreGUI.", param_2, (double)local_0x48, (double)local_0x4c);
+            return; // noreturn
           }
     
           return;
         }
       }
+    
+      return;
     }
   
   === [Instrucoes x86-64 da Sub-Rotina Chamada (0x780d3c0..0x780d4d4)] ===
@@ -643,7 +656,7 @@ Operação  : 0x780abd2: cmp byte [flag], imm8 ; fn=0x780aad0..0x780ad29
     0x780d3cf | 49 8b d8                           | mov rbx, r8
     0x780d3d2 | 48 8b f2                           | mov rsi, rdx
     0x780d3d5 | 48 8b f9                           | mov rdi, rcx
-    0x780d3d8 | e8 03 fc ff ff                     | call 0x780cfe0
+    0x780d3d8 | e8 03 fc ff ff                     | call 0x780cfe0 ; std::_Deallocate
     0x780d3dd | 84 c0                              | test al, al
     0x780d3df | 0f 85 b4 00 00 00                  | jne 0x780d499
     0x780d3e5 | 38 05 a5 41 8c 06                  | cmp byte ptr [rip + 0x68c41a5], al ; FFlagVirtualInputInternalCallerBypass2
@@ -726,11 +739,11 @@ Operação  : 0x780abd2: cmp byte [flag], imm8 ; fn=0x780aad0..0x780ad29
             v1 = ret_0xa33dd0_3->u64_0;
           }
     
-          if (v1 != 0) {
+          if (v1) {
             float v2 = 1.0f;
     
-            if (v1->s32_5d8 > 0.0) {
-              v2 = 1.0f / v1->s32_5d8;
+            if (v1->f32_5d8 > 0.0) {
+              v2 = 1.0f / v1->f32_5d8;
             }
     
             bool ret_0x874240_4 = call_0x874240(v2);
@@ -814,7 +827,6 @@ Operação  : 0x780abd2: cmp byte [flag], imm8 ; fn=0x780aad0..0x780ad29
         bool ret_0x874240_3 = call_0x874240(local_0x44);
     
         if (ret_0x874240_3 && fabsf(local_0x40) <= 1000000.0f && fabsf(local_0x44) <= 1000000.0f) {
-          uint64_t local_0x20 = local_0x40;
           call_0x780d0a0(this, "SendMousePosition", v1, local_0x40, local_0x40);
           auto v2 = (*param_2->u64_0)(param_2->u64_8);
     
@@ -825,9 +837,7 @@ Operação  : 0x780abd2: cmp byte [flag], imm8 ; fn=0x780aad0..0x780ad29
           auto ret_0x780a3b0_8 = call_0x780a3b0(v2, param_3);
           auto ret_0x7809fb0_9 = call_0x7809fb0(local_0x44, ret_0x780a3b0_8);
           auto ret_0x7809fb0_10 = call_0x7809fb0(local_0x40, ret_0x780a3b0_8);
-          local_0x20 = ret_0x7809fb0_10 * ret_0x780a3b0_8;
-          call_0x780d0a0(this, "SendMousePosition", v1, local_0x40, ret_0x7809fb0_10 * ret_0x780a3b0_8);
-          local_0x20 = 0;
+          call_0x780d0a0(this, "SendMousePosition", v1, local_0x40, std::bit_cast<double>(ret_0x7809fb0_10 * ret_0x780a3b0_8));
           call_0x77b4560(v2, param_3, ret_0x7809fb0_10, ret_0x7809fb0_9, 0.0, 0.0, 1);
           return;
         }
@@ -954,36 +964,56 @@ Operação  : 0x780abd2: cmp byte [flag], imm8 ; fn=0x780aad0..0x780ad29
         bool ret_0x874240_3 = call_0x874240(local_0x34);
     
         if (ret_0x874240_3 && fabsf(local_0x30) <= 1000000.0f && fabsf(local_0x34) <= 1000000.0f) {
-          uint64_t local_0x20 = local_0x30;
           call_0x780d0a0(this, "SendPointerAction", v1, local_0x30, local_0x30);
           uint64_t local_0x58;
           auto ret_0x780a7c0_6 = call_0x780a7c0(&local_0x58, local_0x30, param_5);
           uint64_t local_0x38 = ret_0x780a7c0_6->u64_0;
           uint64_t local_0x48 = ret_0x780a7c0_6->u64_10;
+          int64_t local_0x40 = ret_0x780a7c0_6->u64_8;
+          int64_t local_0x44 = ret_0x780a7c0_6->s32_c;
+          int64_t local_0x3c = ret_0x780a7c0_6->s32_4;
+          int64_t local_0x4c = ret_0x780a7c0_6->s32_14;
+          int64_t local_0x50 = ret_0x780a7c0_6->u64_18;
+          int64_t local_0x54 = ret_0x780a7c0_6->s32_1c;
+          double v2;
     
-          if (isnan(ret_0x780a7c0_6->u64_8) || ret_0x780a7c0_6->u64_8 != 0.0 || isnan(ret_0x780a7c0_6->s32_c) || ret_0x780a7c0_6->s32_c != 0.0 || isnan(local_0x48) || local_0x48 != 0.0 || isnan(ret_0x780a7c0_6->s32_14) || ret_0x780a7c0_6->s32_14 != 0.0) {
-            auto v2 = (*param_2->u64_0)(param_2->u64_8, ret_0x780a7c0_6->u64_8, 0.0);
+          if (!isnan(ret_0x780a7c0_6->u64_8) && ret_0x780a7c0_6->u64_8 == 0.0) {
+            if (!isnan(ret_0x780a7c0_6->s32_c) && ret_0x780a7c0_6->s32_c == 0.0) {
+              if (!isnan(local_0x48) && local_0x48 == 0.0) {
+                if (isnan(ret_0x780a7c0_6->s32_14) || ret_0x780a7c0_6->s32_14 != 0.0) {
+                  v2 = (*param_2->u64_0)(param_2->u64_8, ret_0x780a7c0_6->u64_8, 0.0);
     
-            if (FFlagVirtualInputMouseLockGuard) { // current: true
-              call_0x780d3c0(this, "SendPointerAction", v2);
+                  if (FFlagVirtualInputMouseLockGuard) { // current: true
+                    call_0x780d3c0(this, "SendPointerAction", v2);
+                  }
+    
+                  L_0x780b054:
+                  auto ret_0x780a3b0_9 = call_0x780a3b0(v2, param_3);
+                  auto ret_0x7809fb0_10 = call_0x7809fb0(local_0x34, ret_0x780a3b0_9);
+                  auto ret_0x7809fb0_11 = call_0x7809fb0(local_0x30, ret_0x780a3b0_9);
+                  call_0x780d0a0(this, "SendPointerAction", v1, local_0x30, std::bit_cast<double>(ret_0x7809fb0_11 * ret_0x780a3b0_9));
+                  local_0x38 = ret_0x7809fb0_11;
+                  local_0x3c = ret_0x7809fb0_10;
+                  local_0x40 = ret_0x780a7c0_6->u64_8;
+                  local_0x44 = ret_0x780a7c0_6->s32_c;
+                  local_0x4c = ret_0x780a7c0_6->s32_14;
+                  local_0x50 = ret_0x780a7c0_6->u64_18;
+                  local_0x54 = ret_0x780a7c0_6->s32_1c;
+                  call_0x77b4890(v2, param_3, &local_0x38);
+                }
+    
+                return;
+              }
             }
-    
-            auto ret_0x780a3b0_9 = call_0x780a3b0(v2, param_3);
-            auto ret_0x7809fb0_10 = call_0x7809fb0(local_0x34, ret_0x780a3b0_9);
-            auto ret_0x7809fb0_11 = call_0x7809fb0(local_0x30, ret_0x780a3b0_9);
-            local_0x20 = ret_0x7809fb0_11 * ret_0x780a3b0_9;
-            call_0x780d0a0(this, "SendPointerAction", v1, local_0x30, ret_0x7809fb0_11 * ret_0x780a3b0_9);
-            local_0x38 = ret_0x7809fb0_11;
-            auto local_0x3c = ret_0x7809fb0_10;
-            auto local_0x40 = ret_0x780a7c0_6->u64_8;
-            auto local_0x44 = ret_0x780a7c0_6->s32_c;
-            auto local_0x4c = ret_0x780a7c0_6->s32_14;
-            auto local_0x50 = ret_0x780a7c0_6->u64_18;
-            auto local_0x54 = ret_0x780a7c0_6->s32_1c;
-            call_0x77b4890(v2, param_3, &local_0x38);
           }
     
-          return;
+          v2 = (*param_2->u64_0)(param_2->u64_8, ret_0x780a7c0_6->u64_8, 0.0);
+    
+          if (FFlagVirtualInputMouseLockGuard) { // current: true
+            call_0x780d3c0(this, "SendPointerAction", v2);
+          }
+    
+          goto L_0x780b054;
         }
       }
     
@@ -1123,135 +1153,162 @@ Operação  : 0x780abd2: cmp byte [flag], imm8 ; fn=0x780aad0..0x780ad29
     // FFlag: FFlagVirtualInputMouseLockGuard(true)
     // Co-flags: FFlagEnableInterstitialAdDuringJoin3(true), FFlagVirtualInputWindowTargets(true), FFlagVirtualInputResponsiveUnitFix(true), FFlagVirtualInputInternalCallerBypass2(false)
     void RBX::VirtualInput::func_0x780baa0(RBX::VirtualInput* this, double param_2) {
-      uint64_t local_0x48 = param_2;
+      uint64_t local_0x48;
+      auto v1 = param_2;
+      local_0x48 = v1;
     
       if (FFlagEnableInterstitialAdDuringJoin3) { // current: true
         call_0x780d2d0(&this->u64_80, "SendMousePosition");
       }
     
+      void* v2;
+      void* v3;
+      uint64_t local_0x80;
       uint64_t local_0x58;
       uint64_t local_0x50;
+      uint64_t local_0x4c;
       void* local_0x68;
     
-      if (FFlagVirtualInputWindowTargets && FFlagVirtualInputResponsiveUnitFix) { // current: FFlagVirtualInputWindowTargets=true, FFlagVirtualInputResponsiveUnitFix=true
-        auto ret_0x780a270_2 = call_0x780a270(this, &local_0x68);
-        local_0x50 = &sym_0x7809890;
-        int64_t local_0x60;
-        local_0x58 = &local_0x60;
-        local_0x60 = this;
-        call_0x780ad30(this, &local_0x50, ret_0x780a270_2, param_2);
-        local_0x68.~basic_string();
-        return;
-      }
+      if (FFlagVirtualInputWindowTargets) { // current: true
     
-      call_0x780d220(this, "SendMousePosition");
+        if (FFlagVirtualInputResponsiveUnitFix) { // current: true
+          auto ret_0x780a270_23 = call_0x780a270(this, &local_0x68);
+          local_0x50 = &sym_0x7809890;
+          int64_t local_0x60;
+          local_0x58 = &local_0x60;
+          local_0x60 = this;
+          call_0x780ad30(this, &local_0x50, ret_0x780a270_23, v1);
     
-      if (FFlagVirtualInputMouseLockGuard) { // current: true
-        auto ret_0x780a030_6 = call_0x780a030(this);
-        call_0x780d3c0(this, "SendMousePosition", ret_0x780a030_6);
-      }
-    
-      auto ret_0x780a030_8 = call_0x780a030(this);
-      auto ret_0x780a270_9 = call_0x780a270(this, &local_0x68);
-      uint64_t local_0x30 = 1;
-      double local_0x28 = 0.0;
-      double local_0x20 = 0.0;
-      uint64_t local_0x4c;
-      call_0x77b4560(ret_0x780a030_8, ret_0x780a270_9, local_0x48, local_0x4c, 0.0, 0.0, 1);
-      uint64_t local_0x80;
-    
-      if (local_0x80 >= 16) {
-        if (local_0x80 + 1 >= 4096) {
-          if (local_0x68 - local_0x68->field_m0x8 < 8 || local_0x68 - local_0x68->field_m0x8 > 39) {
-            api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn(local_0x68->field_m0x8, local_0x80 + 0x28);
+          if (local_0x80 >= 16) {
+            if (local_0x80 + 1 >= 4096) {
+              if (local_0x68 - local_0x68->field_m0x8 < 8 || local_0x68 - local_0x68->field_m0x8 > 39) {
+                api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
+                return; // noreturn
+              } else {
+                v2 = local_0x68->field_m0x8;
+                v3 = local_0x80 + 0x28;
+              }
+            } else {
+              v2 = local_0x68;
+              v3 = local_0x80 + 1;
+            }
           } else {
-            goto L_0x780bdf1;
+            return;
           }
         } else {
-          goto L_0x780bdf1;
-        }
-      } else {
-        return;
-      }
+          call_0x780d220(this, "SendMousePosition", v1);
     
-      if (FFlagVirtualInputResponsiveUnitFix) { // current: true
-        auto ret_0x780a140_12 = call_0x780a140(this, &local_0x68);
+          if (FFlagVirtualInputMouseLockGuard) { // current: true
+            auto ret_0x780a030_17 = call_0x780a030(this);
+            call_0x780d3c0(this, "SendMousePosition", ret_0x780a030_17);
+          }
+    
+          auto ret_0x780a030_19 = call_0x780a030(this);
+          auto ret_0x780a270_20 = call_0x780a270(this, &local_0x68);
+          call_0x77b4560(ret_0x780a030_19, ret_0x780a270_20, local_0x48, local_0x4c, 0.0, 0.0, 1);
+    
+          if (local_0x80 >= 16) {
+            if (local_0x80 + 1 >= 4096) {
+              if (local_0x68 - local_0x68->field_m0x8 < 8 || local_0x68 - local_0x68->field_m0x8 > 39) {
+                api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
+                return; // noreturn
+              } else {
+                v2 = local_0x68->field_m0x8;
+                v3 = local_0x80 + 0x28;
+              }
+            } else {
+              v2 = local_0x68;
+              v3 = local_0x80 + 1;
+            }
+          } else {
+            return;
+          }
+        }
+      } else if (FFlagVirtualInputResponsiveUnitFix) { // current: true
+        auto ret_0x780a140_13 = call_0x780a140(this, &local_0x68);
         local_0x50 = &sym_0x78098a0;
-        uint64_t local_0x40;
+        int64_t local_0x40;
         local_0x58 = &local_0x40;
-        call_0x780ad30(this, &local_0x50, ret_0x780a140_12, param_2);
+        local_0x40 = 0;
+        call_0x780ad30(this, &local_0x50, ret_0x780a140_13, v1);
     
         if (local_0x80 >= 16) {
           if (local_0x80 + 1 >= 4096) {
             if (local_0x68 - local_0x68->field_m0x8 < 8 || local_0x68 - local_0x68->field_m0x8 > 39) {
-              api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn(local_0x68->field_m0x8, local_0x80 + 0x28);
+              api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
+              return; // noreturn
             } else {
-              goto L_0x780bdf1;
+              v2 = local_0x68->field_m0x8;
+              v3 = local_0x80 + 0x28;
             }
           } else {
-            goto L_0x780bdf1;
+            v2 = local_0x68;
+            v3 = local_0x80 + 1;
           }
         } else {
           return;
         }
-      }
+      } else {
+        if (FFlagVirtualInputInternalCallerBypass2) { // current: false
+          auto ret_0x3415b40_2 = call_0x3415b40();
     
-      if (FFlagVirtualInputInternalCallerBypass2) { // current: false
-        auto ret_0x3415b40_15 = call_0x3415b40();
-        int64_t ret_0x77a9970_20;
+          if (ret_0x3415b40_2->s32_0 != 12 && ret_0x3415b40_2->s32_0 != 3) {
+            auto ret_0x3415b40_3 = call_0x3415b40(ret_0x3415b40_2->s32_0);
+            int64_t ret_0x780a470_5;
     
-        if (ret_0x3415b40_15->s32_0 != 12 && ret_0x3415b40_15->s32_0 != 3) {
-          auto ret_0x3415b40_16 = call_0x3415b40();
+            if ((ret_0x3415b40_3->s32_0 - 6 & 0xfffffffb) == 0) {
+              bool ret_0x3455640_4 = call_0x3455640(ret_0x3415b40_3->s32_0 - 6);
     
-          if ((ret_0x3415b40_16->s32_0 - 6 & 0xfffffffb) == 0) {
-            bool ret_0x3455640_17 = call_0x3455640();
+              if (!ret_0x3455640_4) {
+                L_0x780bd3b:
+                ret_0x780a470_5 = call_0x780a470(this, local_0x48, local_0x4c);
     
-            if (ret_0x3455640_17) {
-              L_0x780bd54:
-              if (FFlagVirtualInputMouseLockGuard) { // current: true
-                ret_0x77a9970_20 = call_0x77a9970();
-                call_0x780d3c0(this, "SendMousePosition", ret_0x77a9970_20);
-              }
-    
-              L_0x780bd74:
-              auto ret_0x77a9970_22 = call_0x77a9970();
-              auto ret_0x780a140_23 = call_0x780a140(this, &local_0x68);
-              local_0x30 = 1;
-              local_0x28 = 0.0;
-              local_0x20 = 0.0;
-              call_0x77b4560(ret_0x77a9970_22, ret_0x780a140_23, local_0x48, local_0x4c, 0.0, 0.0, 1);
-    
-              if (local_0x80 >= 16) {
-                if (local_0x80 + 1 >= 4096) {
-                  if (local_0x68 - local_0x68->field_m0x8 < 8 || local_0x68 - local_0x68->field_m0x8 > 39) {
-                    api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn(local_0x68->field_m0x8, local_0x80 + 0x28);
-                  }
+                if ((uint8_t)ret_0x780a470_5 != 0) {
+                  call_0x42c2df0("VirtualInput::SendMousePosition: position (%.1f, %.1f) hits CoreGUI.", (double)local_0x48, (double)local_0x4c);
+                  return; // noreturn
                 }
-    
-                goto L_0x780bdf1;
               }
+            } else {
+              ret_0x780a470_5 = call_0x780a470(this, local_0x48, local_0x4c);
     
-              return;
+              if ((uint8_t)ret_0x780a470_5 != 0) {
+                call_0x42c2df0("VirtualInput::SendMousePosition: position (%.1f, %.1f) hits CoreGUI.", (double)local_0x48, (double)local_0x4c);
+                return; // noreturn
+              }
             }
           }
-        } else {
+    
           if (FFlagVirtualInputMouseLockGuard) { // current: true
-            ret_0x77a9970_20 = call_0x77a9970();
-            call_0x780d3c0(this, "SendMousePosition", ret_0x77a9970_20);
+            auto ret_0x77a9970_7 = call_0x77a9970();
+            call_0x780d3c0(this, "SendMousePosition", ret_0x77a9970_7);
           }
     
-          goto L_0x780bd74;
+          auto ret_0x77a9970_9 = call_0x77a9970();
+          auto ret_0x780a140_10 = call_0x780a140(this, &local_0x68);
+          call_0x77b4560(ret_0x77a9970_9, ret_0x780a140_10, local_0x48, local_0x4c, 0.0, 0.0, 1);
+    
+          if (local_0x80 >= 16) {
+            if (local_0x80 + 1 >= 4096) {
+              if (local_0x68 - local_0x68->field_m0x8 < 8 || local_0x68 - local_0x68->field_m0x8 > 39) {
+                api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
+                return; // noreturn
+              } else {
+                v2 = local_0x68->field_m0x8;
+                v3 = local_0x80 + 0x28;
+              }
+            } else {
+              v2 = local_0x68;
+              v3 = local_0x80 + 1;
+            }
+          } else {
+            return;
+          }
+        } else {
+          goto L_0x780bd3b;
         }
       }
     
-      bool ret_0x780a470_18 = call_0x780a470(this, local_0x48, local_0x4c);
-    
-      if (!ret_0x780a470_18) {
-        goto L_0x780bd54;
-      } else {
-        call_0x42c2df0("VirtualInput::SendMousePosition: position (%.1f, %.1f) hits CoreGUI.", (double)local_0x48, (double)local_0x4c);
-        return; // noreturn
-      }
+      call_0x42b45a0(v2, v3);
     }
   
   === [Instrucoes x86-64 do XREF Runtime #4 (0x780baa0..0x780be41)] ===
@@ -1476,247 +1533,216 @@ Operação  : 0x780abd2: cmp byte [flag], imm8 ; fn=0x780aad0..0x780ad29
     // FFlag: FFlagVirtualInputMouseLockGuard(true)
     // Co-flags: FFlagEnableInterstitialAdDuringJoin3(true), FFlagVirtualInputWindowTargets(true), FFlagVirtualInputResponsiveUnitFix(true), FFlagVirtualInputInternalCallerBypass2(false)
     void RBX::VirtualInput::func_0x780b420(RBX::VirtualInput* this, double param_2, int64_t param_3, int64_t param_4, int64_t param_5) {
-      uint64_t local_0x48 = param_2;
+      uint64_t local_0x48;
+      auto v1 = param_2;
+      local_0x48 = v1;
     
       if (FFlagEnableInterstitialAdDuringJoin3) { // current: true
         call_0x780d2d0(&this->u64_80, "SendMouseButton");
       }
     
-      int32_t v1 = param_3;
-      uint64_t local_0x20;
-      uint64_t local_0x28;
-      uint64_t local_0x30;
+      uint64_t local_0x80;
       uint64_t local_0x58;
       uint64_t local_0x50;
+      uint64_t local_0x4c;
       void* local_0x68;
     
-      if (FFlagVirtualInputWindowTargets && FFlagVirtualInputResponsiveUnitFix) { // current: FFlagVirtualInputWindowTargets=true, FFlagVirtualInputResponsiveUnitFix=true
-        auto ret_0x780a270_2 = call_0x780a270(this, &local_0x68);
-        local_0x50 = &sym_0x7809890;
-        int64_t local_0x60;
-        local_0x58 = &local_0x60;
-        local_0x30 = param_5;
-        local_0x28 = (uint8_t)param_4;
-        local_0x20 = param_3;
-        local_0x60 = this;
-        call_0x780aad0(this, &local_0x50, ret_0x780a270_2, param_2, param_3, (uint8_t)param_4, param_5);
-        local_0x68.~basic_string();
-        return;
-      }
+      if (FFlagVirtualInputWindowTargets) { // current: true
     
-      call_0x780d220(this, "SendMouseButton");
-      uint8_t v2;
-      uint64_t local_0x80;
-      uint64_t local_0x4c;
+        if (FFlagVirtualInputResponsiveUnitFix) { // current: true
+          auto ret_0x780a270_28 = call_0x780a270(this, &local_0x68);
+          local_0x50 = &sym_0x7809890;
+          int64_t local_0x60;
+          local_0x58 = &local_0x60;
+          local_0x60 = this;
+          call_0x780aad0(this, &local_0x50, ret_0x780a270_28, v1, param_3, (uint8_t)param_4, param_5);
+          local_0x68.~basic_string();
+        } else {
+          call_0x780d220(this, "SendMouseButton", v1);
+          uint8_t v2;
     
-      if (param_3 != 0) {
-        int64_t ret_0x77abfe0_9;
-        int64_t ret_0x780cfe0_8;
-        int64_t ret_0x780a030_6;
+          if (param_3 != 0) {
+            int64_t ret_0x77abfe0_23;
+            int64_t ret_0x780cfe0_22;
+            int64_t ret_0x780a030_20;
     
-        if (param_3 != 1) {
-          if (param_3 == 2) {
-            v2 = 2;
-            L_0x780b566:
-            ret_0x780a030_6 = call_0x780a030(this);
+            if (param_3 != 1) {
+              if (param_3 == 2) {
+                v2 = 2;
+                L_0x780b566:
+                ret_0x780a030_20 = call_0x780a030(this);
     
-            if (FFlagVirtualInputMouseLockGuard && (uint8_t)param_4 != 0) { // current: true
-              call_0x780d3c0(this, "SendMouseButton", ret_0x780a030_6);
-            }
-    
-            ret_0x780cfe0_8 = call_0x780cfe0(this);
-    
-            if ((uint8_t)ret_0x780cfe0_8 == 0) {
-              ret_0x77abfe0_9 = call_0x77abfe0(ret_0x780a030_6, v2);
-    
-              if ((uint8_t)ret_0x77abfe0_9 == (uint8_t)param_4) {
-                L_0x780b84f:
-                call_0x42c2df0("VirtualInput::SendMouseButton: duplicate button state.");
-                return; // noreturn
-              }
-            }
-    
-            L_0x780b5b1:
-            auto ret_0x780a270_10 = call_0x780a270(this, &local_0x68);
-            local_0x30 = param_5;
-            local_0x28 = (uint8_t)param_4;
-            local_0x20 = v2;
-            call_0x77b3f60(ret_0x780a030_6, ret_0x780a270_10, (int32_t)local_0x48, (int32_t)local_0x4c, v2, (uint8_t)param_4, param_5);
-    
-            if (local_0x80 >= 16) {
-              if (local_0x80 + 1 >= 4096) {
-                if (local_0x68 - local_0x68->field_m0x8 < 8 || local_0x68 - local_0x68->field_m0x8 > 39) {
-                  api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn(local_0x68->field_m0x8, local_0x80 + 0x28);
-                  v1 = v2;
-                } else {
-                  goto L_0x780b81f;
+                if (FFlagVirtualInputMouseLockGuard && (uint8_t)param_4 != 0) { // current: true
+                  call_0x780d3c0(this, "SendMouseButton", ret_0x780a030_20);
                 }
-              } else {
-                goto L_0x780b81f;
+    
+                ret_0x780cfe0_22 = call_0x780cfe0(this);
+    
+                if ((uint8_t)ret_0x780cfe0_22 == 0) {
+                  ret_0x77abfe0_23 = call_0x77abfe0(ret_0x780a030_20, v2);
+    
+                  if ((uint8_t)ret_0x77abfe0_23 == (uint8_t)param_4) {
+                    L_0x780b84f:
+                    call_0x42c2df0("VirtualInput::SendMouseButton: duplicate button state.");
+                    return; // noreturn
+                  }
+                }
+    
+                L_0x780b5b1:
+                auto ret_0x780a270_25 = call_0x780a270(this, &local_0x68);
+                call_0x77b3f60(ret_0x780a030_20, ret_0x780a270_25, (int32_t)local_0x48, (int32_t)local_0x4c, v2, (uint8_t)param_4, param_5);
+                local_0x68.~basic_string();
               }
             } else {
-              return;
+              v2 = 1;
+              ret_0x780a030_20 = call_0x780a030(this);
+    
+              if (FFlagVirtualInputMouseLockGuard && (uint8_t)param_4 != 0) { // current: true
+                call_0x780d3c0(this, "SendMouseButton", ret_0x780a030_20);
+              }
+    
+              ret_0x780cfe0_22 = call_0x780cfe0(this);
+    
+              if ((uint8_t)ret_0x780cfe0_22 == 0) {
+                ret_0x77abfe0_23 = call_0x77abfe0(ret_0x780a030_20, v2);
+    
+                if ((uint8_t)ret_0x77abfe0_23 == (uint8_t)param_4) {
+                  call_0x42c2df0("VirtualInput::SendMouseButton: duplicate button state.");
+                  return; // noreturn
+                }
+              }
+    
+              goto L_0x780b5b1;
             }
           } else {
-            L_0x780b87f:
-            call_0x42c2df0("VirtualInput::SendMouseButton: unsupported button type.");
-            return; // noreturn
+            v2 = 0;
+            goto L_0x780b566;
           }
-        } else {
-          v2 = 1;
-          ret_0x780a030_6 = call_0x780a030(this);
-    
-          if (FFlagVirtualInputMouseLockGuard && (uint8_t)param_4 != 0) { // current: true
-            call_0x780d3c0(this, "SendMouseButton", ret_0x780a030_6);
-          }
-    
-          ret_0x780cfe0_8 = call_0x780cfe0(this);
-    
-          if ((uint8_t)ret_0x780cfe0_8 == 0) {
-            ret_0x77abfe0_9 = call_0x77abfe0(ret_0x780a030_6, v2);
-    
-            if ((uint8_t)ret_0x77abfe0_9 == (uint8_t)param_4) {
-              call_0x42c2df0("VirtualInput::SendMouseButton: duplicate button state.");
-              return; // noreturn
-            }
-          }
-    
-          goto L_0x780b5b1;
         }
-      } else {
-        v2 = 0;
-        goto L_0x780b566;
-      }
-    
-      if (FFlagVirtualInputResponsiveUnitFix) { // current: true
-        auto ret_0x780a140_13 = call_0x780a140(this, &local_0x68);
+      } else if (FFlagVirtualInputResponsiveUnitFix) { // current: true
+        auto ret_0x780a140_15 = call_0x780a140(this, &local_0x68);
         local_0x50 = &sym_0x78098a0;
-        uint64_t local_0x40;
+        int64_t local_0x40;
         local_0x58 = &local_0x40;
-        local_0x30 = param_5;
-        local_0x28 = (uint8_t)param_4;
-        local_0x20 = v1;
-        call_0x780aad0(this, &local_0x50, ret_0x780a140_13, param_2, v1, (uint8_t)param_4, param_5);
+        local_0x40 = 0;
+        call_0x780aad0(this, &local_0x50, ret_0x780a140_15, v1, param_3, (uint8_t)param_4, param_5);
     
         if (local_0x80 >= 16) {
           if (local_0x80 + 1 >= 4096) {
             if (local_0x68 - local_0x68->field_m0x8 < 8 || local_0x68 - local_0x68->field_m0x8 > 39) {
-              api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn(local_0x68->field_m0x8, local_0x80 + 0x28);
-            } else {
-              goto L_0x780b81f;
+              api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
+              return; // noreturn
             }
-          } else {
-            goto L_0x780b81f;
           }
-        } else {
-          return;
+    
+          goto L_0x780b81f;
         }
-      }
+      } else {
+        if (FFlagVirtualInputInternalCallerBypass2) { // current: false
+          auto ret_0x3415b40_2 = call_0x3415b40();
+          uint8_t v3;
     
-      if (FFlagVirtualInputInternalCallerBypass2) { // current: false
-        auto ret_0x3415b40_16 = call_0x3415b40();
-        uint8_t v3;
+          if (ret_0x3415b40_2->s32_0 != 12 && ret_0x3415b40_2->s32_0 != 3) {
+            auto ret_0x3415b40_3 = call_0x3415b40(ret_0x3415b40_2->s32_0);
     
-        if (ret_0x3415b40_16->s32_0 != 12 && ret_0x3415b40_16->s32_0 != 3) {
-          auto ret_0x3415b40_17 = call_0x3415b40();
+            if ((ret_0x3415b40_3->s32_0 - 6 & 0xfffffffb) == 0) {
+              bool ret_0x3455640_4 = call_0x3455640(ret_0x3415b40_3->s32_0 - 6);
     
-          if ((ret_0x3415b40_17->s32_0 - 6 & 0xfffffffb) == 0) {
-            bool ret_0x3455640_18 = call_0x3455640();
+              if (ret_0x3455640_4) {
+                L_0x780b740:
+                if (param_3 != 0) {
+                  int64_t ret_0x77abfe0_10;
+                  int64_t ret_0x77a9970_9;
+                  int64_t ret_0x77a9970_7;
     
-            if (ret_0x3455640_18) {
-              L_0x780b740:
-              if (v1 != 0) {
-                int64_t ret_0x77a9970_24;
-                int64_t ret_0x77a9970_22;
-                int64_t ret_0x77abfe0_25;
-    
-                if (v1 != 1) {
-                  if (v1 == 2) {
+                  if (param_3 != 1) {
+                    if (param_3 == 2) {
                     v3 = 2;
                     L_0x780b75f:
                     if (FFlagVirtualInputMouseLockGuard && (uint8_t)param_4 != 0) { // current: true
-                    ret_0x77a9970_22 = call_0x77a9970();
-                    call_0x780d3c0(this, "SendMouseButton", ret_0x77a9970_22);
+                    ret_0x77a9970_7 = call_0x77a9970();
+                    call_0x780d3c0(this, "SendMouseButton", ret_0x77a9970_7);
                     }
     
-                    ret_0x77a9970_24 = call_0x77a9970();
-                    ret_0x77abfe0_25 = call_0x77abfe0(ret_0x77a9970_24, v3);
+                    ret_0x77a9970_9 = call_0x77a9970();
+                    ret_0x77abfe0_10 = call_0x77abfe0(ret_0x77a9970_9, v3);
     
-                    if ((uint8_t)ret_0x77abfe0_25 != (uint8_t)param_4) {
+                    if ((uint8_t)ret_0x77abfe0_10 != (uint8_t)param_4) {
                     L_0x780b79e:
-                    auto ret_0x77a9970_27 = call_0x77a9970();
-                    auto ret_0x780a140_28 = call_0x780a140(this, &local_0x68);
-                    local_0x30 = param_5;
-                    local_0x28 = (uint8_t)param_4;
-                    local_0x20 = v3;
-                    call_0x77b3f60(ret_0x77a9970_27, ret_0x780a140_28, (int32_t)local_0x48, (int32_t)local_0x4c, v3, (uint8_t)param_4, param_5);
+                    auto ret_0x77a9970_11 = call_0x77a9970();
+                    auto ret_0x780a140_12 = call_0x780a140(this, &local_0x68);
+                    call_0x77b3f60(ret_0x77a9970_11, ret_0x780a140_12, (int32_t)local_0x48, (int32_t)local_0x4c, v3, (uint8_t)param_4, param_5);
     
                     if (local_0x80 >= 16) {
                     if (local_0x80 + 1 >= 4096) {
                     if (local_0x68 - local_0x68->field_m0x8 < 8 || local_0x68 - local_0x68->field_m0x8 > 39) {
-                    api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn(local_0x68->field_m0x8, local_0x80 + 0x28);
+                    api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
+                    return; // noreturn
                     }
                     }
     
                     goto L_0x780b81f;
                     }
+                    } else {
+                    goto L_0x780b84f;
+                    }
+                    } else {
+                    L_0x780b87f:
+                    call_0x42c2df0("VirtualInput::SendMouseButton: unsupported button type.");
+                    return; // noreturn
+                    }
+                  } else {
+                    v3 = 1;
     
-                    return;
+                    if (FFlagVirtualInputMouseLockGuard && (uint8_t)param_4 != 0) { // current: true
+                    ret_0x77a9970_7 = call_0x77a9970();
+                    call_0x780d3c0(this, "SendMouseButton", ret_0x77a9970_7);
+                    }
+    
+                    ret_0x77a9970_9 = call_0x77a9970();
+                    ret_0x77abfe0_10 = call_0x77abfe0(ret_0x77a9970_9, v3);
+    
+                    if ((uint8_t)ret_0x77abfe0_10 != (uint8_t)param_4) {
+                    goto L_0x780b79e;
                     }
     
                     goto L_0x780b84f;
-                  } else {
-                    call_0x42c2df0("VirtualInput::SendMouseButton: unsupported button type.");
-                    return; // noreturn
                   }
                 } else {
-                  v3 = 1;
-    
-                  if (FFlagVirtualInputMouseLockGuard && (uint8_t)param_4 != 0) { // current: true
-                    ret_0x77a9970_22 = call_0x77a9970();
-                    call_0x780d3c0(this, "SendMouseButton", ret_0x77a9970_22);
-                  }
-    
-                  ret_0x77a9970_24 = call_0x77a9970();
-                  ret_0x77abfe0_25 = call_0x77abfe0(ret_0x77a9970_24, v3);
-    
-                  if ((uint8_t)ret_0x77abfe0_25 != (uint8_t)param_4) {
-                    goto L_0x780b79e;
-                  } else {
-                    goto L_0x780b84f;
-                  }
+                  v3 = 0;
+                  goto L_0x780b75f;
                 }
-              } else {
-                v3 = 0;
-                goto L_0x780b75f;
               }
             }
-          }
-        } else {
-          switch (v1) {
-            case 0:
-              v3 = 0;
-              goto L_0x780b75f;
-            case 1:
-              v3 = 1;
-              goto L_0x780b75f;
-            case 2:
-              v3 = 2;
-              goto L_0x780b75f;
-            default:
-              goto L_0x780b87f;
+          } else {
+            switch (param_3) {
+              case 0:
+                v3 = 0;
+                goto L_0x780b75f;
+              case 1:
+                v3 = 1;
+                goto L_0x780b75f;
+              case 2:
+                v3 = 2;
+                goto L_0x780b75f;
+              default:
+                call_0x42c2df0("VirtualInput::SendMouseButton: unsupported button type.");
+                return; // noreturn
+            }
           }
         }
-      }
     
-      bool ret_0x780a470_19 = call_0x780a470(this, local_0x48, local_0x4c);
+        bool ret_0x780a470_5 = call_0x780a470(this, local_0x48, local_0x4c);
     
-      if (!ret_0x780a470_19) {
-        goto L_0x780b740;
-      } else {
+        if (!ret_0x780a470_5) {
+          goto L_0x780b740;
+        }
+    
         call_0x42c2df0("VirtualInput::SendMouseButton: position (%.1f, %.1f) hits CoreGUI.", (double)local_0x48, (double)local_0x4c);
         return; // noreturn
       }
+    
+      goto L_0x780b87f;
     }
   
   === [Instrucoes x86-64 do XREF Runtime #5 (0x780b420..0x780b88b)] ===
@@ -1811,7 +1837,7 @@ Operação  : 0x780abd2: cmp byte [flag], imm8 ; fn=0x780aad0..0x780ad29
     0x780b58c | e8 2f 1e 00 00                     | call 0x780d3c0
     L_0x780b591:
     0x780b591 | 48 8b cf                           | mov rcx, rdi
-    0x780b594 | e8 47 1a 00 00                     | call 0x780cfe0
+    0x780b594 | e8 47 1a 00 00                     | call 0x780cfe0 ; std::_Deallocate
     0x780b599 | 84 c0                              | test al, al
     0x780b59b | 75 14                              | jne 0x780b5b1
     0x780b59d | 0f b6 d3                           | movzx edx, bl
@@ -2008,587 +2034,596 @@ Operação  : 0x780abd2: cmp byte [flag], imm8 ; fn=0x780aad0..0x780ad29
     // Co-flags: FFlagEnableInterstitialAdDuringJoin3(true), FFlagVirtualInputWindowTargets(true), FFlagVirtualInputResponsiveUnitFix(true), FFlagVirtualInputInternalCallerBypass2(false)
     void RBX::VirtualInput::func_0x780be50(RBX::VirtualInput* this, double param_2, void* param_3) {
       uint64_t local_0x50 = this;
-      uint64_t local_0xb0 = param_2;
+      uint64_t local_0xb0;
+      auto v1 = param_2;
+      local_0xb0 = v1;
     
       if (FFlagEnableInterstitialAdDuringJoin3) { // current: true
         call_0x780d2d0(&this->u64_80, "SendPointerAction");
       }
     
-      void* v1 = this;
       void* v2;
+      void* v3;
+      int64_t local_0xb8 = param_3;
+      void* local_0xc0;
+      uint64_t local_0x60;
+      int64_t local_0x48;
+      uint64_t local_0xd8;
+      uint64_t local_0x54;
+      int64_t local_0x44;
+      int64_t local_0x4c;
       uint64_t local_0xf8;
       void* local_0xe0;
-      uint64_t local_0xc3;
-      uint64_t local_0xc2;
-      uint64_t local_0xd8;
-      uint64_t local_0xd0;
       uint64_t local_0x64;
-      int64_t local_0x4c;
-      int64_t local_0x44;
-      uint64_t local_0x54;
-      void* local_0x48;
-      uint64_t local_0x60;
-      void* local_0xc0;
-      uint64_t local_0x20;
+      uint64_t local_0xd0;
+      uint64_t local_0xc2;
+      uint64_t local_0xc3;
       uint64_t local_0x40;
     
       if (FFlagVirtualInputWindowTargets) { // current: true
+        int32_t atomic_42;
+        void* prev_8;
+        int32_t atomic_44;
     
         if (FFlagVirtualInputResponsiveUnitFix) { // current: true
-          auto ret_0x780a270_2 = call_0x780a270(this, &local_0xc0);
+          auto ret_0x780a270_39 = call_0x780a270(this, &local_0xc0);
           local_0x60 = this;
-          local_0x40 = &sym_0x7809890;
+          local_0x40 = std::bit_cast<double>(&sym_0x7809890);
           local_0x48 = &local_0x60;
           local_0x50 = local_0x40;
           local_0x54 = local_0x44;
-          local_0x20 = param_3;
           auto local_0x58 = local_0x48;
           auto local_0x5c = local_0x4c;
-          call_0x780af00(this, &local_0x50, ret_0x780a270_2, param_2, param_3);
+          call_0x780af00(this, &local_0x50, ret_0x780a270_39, v1, param_3);
     
           if (local_0xd8 >= 16) {
-            int32_t atomic_45;
-            void* prev_8;
-            int32_t atomic_43;
-    
             if (local_0xd8 + 1 >= 4096) {
               if (local_0xc0 - local_0xc0->field_m0x8 < 8 || local_0xc0 - local_0xc0->field_m0x8 > 39) {
-                api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn(local_0xc0->field_m0x8, local_0xd8 + 0x28);
+                api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
+                return; // noreturn
               } else {
                 v2 = local_0xc0->field_m0x8;
-                L_0x780c657:
-                call_0x42b45a0(v2);
-                L_0x780c65d:
-                if (param_3->ptr_8 != 0) {
-                  atomic_43 = atomic_fetch_sub(&param_3->ptr_8->u64_8, 1);
+                v3 = local_0xd8 + 0x28;
+              }
+            } else {
+              v2 = local_0xc0;
+              v3 = local_0xd8 + 1;
+            }
+          } else {
+            L_0x780c65d:
+            if (param_3->ptr_8) {
+              atomic_42 = atomic_fetch_sub(&param_3->ptr_8->s32_8, 1);
     
-                  if (atomic_43 == 1) {
+              if (atomic_42 == 1) {
+                prev_8 = param_3->ptr_8;
+                prev_8->vfunc_0x0(prev_8);
+                atomic_44 = atomic_fetch_sub(&prev_8->s32_c, 1);
+    
+                if (atomic_44 == 1) {
+                  prev_8->vfunc_0x8(prev_8);
+                }
+              }
+            }
+    
+            return;
+          }
+        } else {
+          call_0x780d220(this, "SendPointerAction", v1);
+          uint64_t local_0x7c = 0;
+          uint64_t local_0x84 = 0;
+          uint64_t local_0x70 = v1;
+          auto local_0x8c = 0;
+          local_0xb8 = param_3;
+          call_0x43cecf0(&local_0x60, param_3, "Wheel");
+          double local_0x78 = local_0x64 == 0 ? 0.0 : local_0x60;
+          local_0x40 = 0;
+          local_0xd8 = 15;
+          local_0xd0 = 3;
+          local_0xc0 = "Pan";
+          local_0xc2 = global_0xa67d43e;
+          local_0xc3 = 0;
+          void* v4 = this;
+          float v5;
+          float v6;
+          void* v7;
+          float v8;
+          float v9;
+          uint64_t local_0x80;
+          int64_t ret_0x780a030_32;
+    
+          if (!param_3->ptr_0) {
+            v5 = local_0x44;
+            v6 = local_0x40;
+            L_0x780c143:
+            v7 = v4;
+            v8 = v5;
+            v9 = v6;
+            L_0x780c147:
+            local_0x7c = v9;
+            local_0x80 = v8;
+            std::string::_Tidy_deallocate(local_0xc0);
+            call_0x43cecf0(&local_0x50, param_3, "Pinch");
+            local_0x84 = local_0x54 == 0 ? 0.0 : local_0x50;
+    
+            if (!isnan(local_0x78) && local_0x78 == 0.0 && !isnan(local_0x7c) && local_0x7c == 0.0) {
+              if (!isnan(local_0x80) && local_0x80 == 0.0 && !isnan(local_0x54 == 0 ? 0.0 : local_0x50) && local_0x54 == 0 || local_0x50 == 0.0) {
+                if (param_3->ptr_8) {
+                  atomic_42 = atomic_fetch_sub(&param_3->ptr_8->s32_8, 1);
+    
+                  if (atomic_42 == 1) {
                     prev_8 = param_3->ptr_8;
-                    param_3->ptr_8->vfunc_0x0(prev_8);
-                    atomic_45 = atomic_fetch_sub(&param_3->ptr_8->s32_c, 1);
+                    prev_8->vfunc_0x0(prev_8);
+                    atomic_44 = atomic_fetch_sub(&prev_8->s32_c, 1);
     
-                    if (atomic_45 == 1) {
-                    param_3->ptr_8->vfunc_0x8(prev_8);
+                    if (atomic_44 == 1) {
+                    prev_8->vfunc_0x8(prev_8);
                     }
                   }
                 }
     
                 return;
               }
-            } else {
-              v2 = local_0xc0;
-              call_0x42b45a0(v2);
+            }
     
-              if (param_3->ptr_8 != 0) {
-                atomic_43 = atomic_fetch_sub(&param_3->ptr_8->u64_8, 1);
+            if (FFlagVirtualInputMouseLockGuard) { // current: true
+              ret_0x780a030_32 = call_0x780a030(v7);
+              call_0x780d3c0(v7, "SendPointerAction", ret_0x780a030_32);
+            }
     
-                if (atomic_43 == 1) {
-                  prev_8 = param_3->ptr_8;
-                  param_3->ptr_8->vfunc_0x0(prev_8);
-                  atomic_45 = atomic_fetch_sub(&param_3->ptr_8->s32_c, 1);
+            L_0x780c20f:
+            auto ret_0x780a030_34 = call_0x780a030(v7);
+            auto ret_0x780a270_35 = call_0x780a270(v7, &local_0xe0);
+            auto local_0x88 = 1;
+            call_0x77b4890(ret_0x780a030_34, ret_0x780a270_35, &local_0x70);
     
-                  if (atomic_45 == 1) {
-                    param_3->ptr_8->vfunc_0x8(prev_8);
-                  }
+            if (local_0xf8 >= 16) {
+              if (local_0xf8 + 1 >= 4096) {
+                if (local_0xe0 - local_0xe0->field_m0x8 < 8 || local_0xe0 - local_0xe0->field_m0x8 > 39) {
+                  api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
+                  return; // noreturn
+                } else {
+                  v2 = local_0xe0->field_m0x8;
+                  v3 = local_0xf8 + 0x28;
                 }
+              } else {
+                v2 = local_0xe0;
+                v3 = local_0xf8 + 1;
               }
-    
-              return;
+            } else {
+              goto L_0x780c65d;
             }
           } else {
-            goto L_0x780c65d;
+            uint64_t v10;
+            void* v11 = 3;
+            void* v12 = param_3->ptr_0;
+            void* v13 = 15;
+    
+            if ((param_3->ptr_0->u64_8 | param_3->ptr_0->u64_0) == 0) {
+              uint64_t i_ecx_2 = 0xcbf29ce484222325;
+              uint8_t* i_edx_2 = 0;
+              int32_t prev_i_edx_2_6;
+              do {
+                prev_i_edx_2_6 = i_edx_2;
+                i_edx_2++;
+                i_ecx_2 = (i_ecx_2 ^ *(uint8_t*)((uint8_t*)&local_0xc0 + prev_i_edx_2_6)) * 0x100000001b3;
+              } while (i_edx_2 < 3);
+    
+              v10 = (i_ecx_2 ^ *(uint8_t*)((uint8_t*)&local_0xc0 + prev_i_edx_2_6)) * 0x100000001b3;
+            } else {
+              auto prev_0 = param_3->ptr_0;
+              v10 = call_0x42da5a0(prev_0, &local_0xc0);
+              v11 = local_0xd0;
+              v12 = prev_0;
+              v13 = local_0xd8;
+            }
+    
+            int64_t idx_4 = (v12->u64_40 & v10) * 2;
+            void* v14 = v12->u64_18;
+            void* v15;
+            void* prev_30;
+            int64_t ret_0x340d9b0_28;
+            void* v16;
+    
+            if (*(uint64_t*)((uint8_t*)v12->ptr_28 + (idx_4 * 8 + 8)) != v12->u64_18) {
+              void* i_edi_2 = *(uint64_t*)((uint8_t*)v12->ptr_28 + (idx_4 * 8 + 8));
+              void* prev_18 = v12->u64_18;
+              void* prev_28idx = v12->ptr_28[idx_4 * 8];
+              do {
+                void* v17 = i_edi_2 + 0x10;
+    
+                if ((uint64_t)(i_edi_2 + 0x10)->u64_18 >= 16) {
+                  v17 = (i_edi_2 + 0x10)->u64_0;
+                }
+    
+                void* v18 = v13 >= 16 ? local_0xc0 : &local_0xc0;
+    
+                if (v11 == (i_edi_2 + 0x10)->u64_10) {
+                  auto ret_0x8b26b24_27 = VCRUNTIME140!memcmp(v18, v17, v11);
+    
+                  if (ret_0x8b26b24_27 == 0) {
+                    if (!i_edi_2) {
+                    v14 = prev_18;
+                    L_0x780c0e0:
+                    v15 = v14;
+                    } else {
+                    v15 = i_edi_2;
+                    }
+    
+                    break;
+                  }
+    
+                  if (i_edi_2 == prev_28idx) {
+                    v14 = prev_18;
+                    v15 = v14;
+                    break;
+                  }
+                } else if (i_edi_2 == prev_28idx) {
+                  v14 = prev_18;
+                  goto L_0x780c0e0;
+                }
+    
+                i_edi_2 = i_edi_2->u64_8;
+    
+                if (v15 != param_3->ptr_0->u64_18) {
+                  prev_30 = v15->u64_30;
+                  ret_0x340d9b0_28 = call_0x340d9b0();
+    
+                  if (prev_30 == ret_0x340d9b0_28) {
+                    v16 = v15->u64_38 == 0 ? 0 : &v15->u64_40;
+                    v4 = local_0x50;
+                    v5 = v16->f32_4;
+                    v6 = v16->f32_0;
+                    v7 = v4;
+                    v8 = v5;
+                    v9 = v6;
+                    local_0x7c = v9;
+                    local_0x80 = v8;
+                    std::string::_Tidy_deallocate(local_0xc0);
+                    call_0x43cecf0(&local_0x50, param_3, "Pinch");
+                    local_0x84 = local_0x54 == 0 ? 0.0 : local_0x50;
+    
+                    if (!isnan(local_0x78) && local_0x78 == 0.0 && !isnan(local_0x7c) && local_0x7c == 0.0) {
+                    if (!isnan(local_0x80) && local_0x80 == 0.0 && !isnan(local_0x54 == 0 ? 0.0 : local_0x50) && local_0x54 == 0 || local_0x50 == 0.0) {
+                    goto L_0x780c65d;
+                    }
+                    }
+    
+                    if (FFlagVirtualInputMouseLockGuard) { // current: true
+                    ret_0x780a030_32 = call_0x780a030(v7);
+                    call_0x780d3c0(v7, "SendPointerAction", ret_0x780a030_32);
+                    }
+    
+                    goto L_0x780c20f;
+                  }
+    
+                  call_0x42c2df0("Variant cast failed");
+                  return; // noreturn
+                }
+    
+                v7 = local_0x50;
+                v8 = local_0x44;
+                v9 = local_0x40;
+                break;
+              } while (true);
+    
+              goto L_0x780c0e0;
+            }
+    
+            goto L_0x780c0e0;
+    
+            if (v15 == param_3->ptr_0->u64_18) {
+              v7 = local_0x50;
+              v8 = local_0x44;
+              v9 = local_0x40;
+              goto L_0x780c147;
+            }
+    
+            prev_30 = v15->u64_30;
+            ret_0x340d9b0_28 = call_0x340d9b0();
+    
+            if (prev_30 == ret_0x340d9b0_28) {
+              v16 = v15->u64_38 == 0 ? 0 : &v15->u64_40;
+              v4 = local_0x50;
+              v5 = v16->f32_4;
+              v6 = v16->f32_0;
+              goto L_0x780c143;
+            }
+    
+            call_0x42c2df0("Variant cast failed");
+            return; // noreturn
+          }
+        }
+      } else if (FFlagVirtualInputResponsiveUnitFix) { // current: true
+        auto ret_0x780a140_21 = call_0x780a140(this, &local_0xe0);
+        local_0x60 = &sym_0x78098a0;
+        int64_t local_0x30;
+        void* local_0x68 = &local_0x30;
+        local_0x40 = std::bit_cast<double>(local_0x60);
+        local_0x44 = local_0x64;
+        local_0x48 = local_0x68;
+        uint64_t local_0x6c;
+        local_0x4c = local_0x6c;
+        local_0x30 = 0;
+        call_0x780af00(this, &local_0x40, ret_0x780a140_21, v1, param_3);
+    
+        if (local_0xf8 >= 16) {
+          if (local_0xf8 + 1 >= 4096) {
+            if (local_0xe0 - local_0xe0->field_m0x8 < 8 || local_0xe0 - local_0xe0->field_m0x8 > 39) {
+              api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
+              return; // noreturn
+            } else {
+              v2 = local_0xe0->field_m0x8;
+              v3 = local_0xf8 + 0x28;
+            }
+          } else {
+            v2 = local_0xe0;
+            v3 = local_0xf8 + 1;
+          }
+        } else {
+          goto L_0x780c65d;
+        }
+      } else if (FFlagVirtualInputInternalCallerBypass2) { // current: false
+        auto ret_0x3415b40_2 = call_0x3415b40();
+    
+        if (ret_0x3415b40_2->s32_0 != 12 && ret_0x3415b40_2->s32_0 != 3) {
+          auto ret_0x3415b40_3 = call_0x3415b40(ret_0x3415b40_2->s32_0);
+          int64_t ret_0x780a470_5;
+          uint64_t local_0xb4;
+    
+          if ((ret_0x3415b40_3->s32_0 - 6 & 0xfffffffb) == 0) {
+            bool ret_0x3455640_4 = call_0x3455640(ret_0x3415b40_3->s32_0 - 6);
+    
+            if (!ret_0x3455640_4) {
+              L_0x780c352:
+              ret_0x780a470_5 = call_0x780a470(this, local_0xb0, local_0xb4);
+    
+              if ((uint8_t)ret_0x780a470_5 != 0) {
+                call_0x42c2df0("VirtualInput::SendPointerAction: position (%.1f, %.1f) hits CoreGUI.", (double)local_0xb0, (double)local_0xb4);
+                return; // noreturn
+              }
+            }
+          } else {
+            ret_0x780a470_5 = call_0x780a470(this, local_0xb0, local_0xb4);
+    
+            if ((uint8_t)ret_0x780a470_5 != 0) {
+              call_0x42c2df0("VirtualInput::SendPointerAction: position (%.1f, %.1f) hits CoreGUI.", (double)local_0xb0, (double)local_0xb4);
+              return; // noreturn
+            }
           }
         }
     
-        call_0x780d220(this, "SendPointerAction");
-        uint64_t local_0x7c = 0;
-        uint64_t local_0x84 = 0;
-        uint64_t local_0x70 = param_2;
-        call_0x43cecf0(&local_0x60, param_3);
-        double local_0x78 = local_0x64 == 0 ? 0.0 : local_0x60;
+        uint64_t local_0x9c = 0;
+        uint64_t local_0xa4 = 0;
+        uint64_t local_0x90 = v1;
+        auto local_0xac = 0;
+        local_0xb8 = param_3;
+        call_0x43cecf0(&local_0x60, param_3, "Wheel");
+        double local_0x98 = local_0x64 == 0 ? 0.0 : local_0x60;
         local_0x40 = 0;
         local_0xd8 = 15;
         local_0xd0 = 3;
         local_0xc0 = "Pan";
         local_0xc2 = global_0xa67d43e;
         local_0xc3 = 0;
-        void* v3 = this;
-        float v4;
-        float v5;
-        void* v6;
-        float v7;
-        float v8;
-        int64_t ret_0x780a030_14;
-        uint64_t local_0x80;
+        void* v19 = this;
+        float v20;
+        float v21;
+        void* v22;
+        float v23;
+        float v24;
+        float ret_0x77a9970_14;
+        uint64_t local_0xa0;
+        float v25;
     
-        if (param_3->ptr_0 == 0) {
-          v4 = local_0x44;
-          v5 = local_0x40;
-          L_0x780c143:
-          v6 = v3;
-          v7 = v4;
-          v8 = v5;
-          L_0x780c147:
-          local_0x7c = v8;
-          local_0x80 = v7;
+        if (!param_3->ptr_0) {
+          v20 = local_0x44;
+          v21 = local_0x40;
+          L_0x780c533:
+          v22 = v19;
+          v23 = v20;
+          v24 = v21;
+          L_0x780c537:
+          local_0x9c = v24;
+          local_0xa0 = v23;
           std::string::_Tidy_deallocate(local_0xc0);
-          call_0x43cecf0(&local_0x50, param_3);
-          local_0x84 = local_0x54 == 0 ? 0.0 : local_0x50;
+          call_0x43cecf0(&local_0x50, param_3, "Pinch");
+          local_0xa4 = local_0x54 == 0 ? 0.0 : local_0x50;
+          v25 = local_0x98;
     
-          if (!isnan(local_0x78) && local_0x78 == 0.0) {
-            if (!isnan(local_0x7c) && local_0x7c == 0.0) {
-              if (!isnan(local_0x80) && local_0x80 == 0.0 && !isnan(local_0x54 == 0 ? 0.0 : local_0x50) && local_0x54 == 0 || local_0x50 == 0.0) {
+          if (!isnan(local_0x98) && local_0x98 == 0.0) {
+            if (!isnan(local_0x9c) && local_0x9c == 0.0) {
+              if (!isnan(local_0xa0) && local_0xa0 == 0.0 && !isnan(local_0x54 == 0 ? 0.0 : local_0x50) && local_0x54 == 0 || local_0x50 == 0.0) {
                 goto L_0x780c65d;
               }
+    
+              v25 = local_0xa0;
+            } else {
+              v25 = local_0x9c;
             }
           }
     
           if (FFlagVirtualInputMouseLockGuard) { // current: true
-            ret_0x780a030_14 = call_0x780a030(v6);
-            call_0x780d3c0(v6, "SendPointerAction", ret_0x780a030_14);
+            ret_0x77a9970_14 = call_0x77a9970(v25);
+            call_0x780d3c0(v22, "SendPointerAction", ret_0x77a9970_14);
           }
     
-          L_0x780c20f:
-          auto ret_0x780a030_16 = call_0x780a030(v6);
-          auto ret_0x780a270_17 = call_0x780a270(v6, &local_0xe0);
-          auto local_0x88 = 1;
-          call_0x77b4890(ret_0x780a030_16, ret_0x780a270_17, &local_0x70);
+          L_0x780c5f9:
+          auto ret_0x77a9970_16 = call_0x77a9970();
+          auto ret_0x780a140_17 = call_0x780a140(v22, &local_0xe0);
+          auto local_0xa8 = 1;
+          call_0x77b4890(ret_0x77a9970_16, ret_0x780a140_17, &local_0x90);
     
           if (local_0xf8 >= 16) {
             if (local_0xf8 + 1 >= 4096) {
               if (local_0xe0 - local_0xe0->field_m0x8 < 8 || local_0xe0 - local_0xe0->field_m0x8 > 39) {
-                api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn(local_0xe0->field_m0x8, local_0xf8 + 0x28);
-                v1 = v6;
+                api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
+                return; // noreturn
               } else {
                 v2 = local_0xe0->field_m0x8;
-                goto L_0x780c657;
+                v3 = local_0xf8 + 0x28;
               }
             } else {
               v2 = local_0xe0;
-              goto L_0x780c657;
+              v3 = local_0xf8 + 1;
             }
           } else {
             goto L_0x780c65d;
           }
         } else {
-          uint64_t v9;
-          void* v10 = 3;
-          void* v11 = param_3->ptr_0;
-          void* v12 = 15;
+          uint64_t v26;
+          void* v27 = 3;
+          void* v28 = param_3->ptr_0;
+          void* v29 = 15;
     
           if ((param_3->ptr_0->u64_8 | param_3->ptr_0->u64_0) == 0) {
             uint64_t i_ecx = 0xcbf29ce484222325;
             uint8_t* i_edx = 0;
-            int32_t prev_i_edx_2;
-            do { // L_0x780c050
-              prev_i_edx_2 = i_edx;
+            int32_t prev_i_edx_3;
+            do {
+              prev_i_edx_3 = i_edx;
               i_edx++;
-              i_ecx = (i_ecx ^ *(uint8_t*)((uint8_t*)&local_0xc0 + prev_i_edx_2)) * 0x100000001b3;
-            } while (i_edx < 3); // loop -> L_0x780c050
+              i_ecx = (i_ecx ^ *(uint8_t*)((uint8_t*)&local_0xc0 + prev_i_edx_3)) * 0x100000001b3;
+            } while (i_edx < 3);
     
-            v9 = (i_ecx ^ *(uint8_t*)((uint8_t*)&local_0xc0 + prev_i_edx_2)) * 0x100000001b3;
+            v26 = (i_ecx ^ *(uint8_t*)((uint8_t*)&local_0xc0 + prev_i_edx_3)) * 0x100000001b3;
           } else {
-            auto prev_0 = param_3->ptr_0;
-            v9 = call_0x42da5a0(prev_0, &local_0xc0);
-            v10 = local_0xd0;
-            v11 = prev_0;
-            v12 = local_0xd8;
+            auto prev_0x0_2 = param_3->ptr_0;
+            v26 = call_0x42da5a0(prev_0x0_2, &local_0xc0);
+            v27 = local_0xd0;
+            v28 = prev_0x0_2;
+            v29 = local_0xd8;
           }
     
-          void* v13 = v11->u64_18;
-          void* v14;
-          int64_t ret_0x340d9b0_9;
-          void* prev_30;
-          void* v15;
+          int64_t idx_1 = (v28->u64_40 & v26) * 2;
+          void* v30 = v28->u64_18;
+          void* v31;
+          int64_t ret_0x340d9b0_10;
+          void* v32;
+          void* prev_0x30_4;
     
-          if (v11->ptr_28->u64_8[(v11->u64_40 & v9) * 2] != v11->u64_18) {
-            void* i_edi = v11->ptr_28->u64_8[(v11->u64_40 & v9) * 2];
-            int64_t local_0xb8 = param_3;
-            void* prev_0x18 = v11->u64_18;
-            void* prev_40v_rcx = v11->ptr_28->u64_0[(v11->u64_40 & v9) * 2 * 8];
-            do { // L_0x780c0a1
-              void* v16 = v12 >= 16 ? local_0xc0 : &local_0xc0;
+          if (*(uint64_t*)((uint8_t*)v28->ptr_28 + (idx_1 * 8 + 8)) != v28->u64_18) {
+            void* i_edi = *(uint64_t*)((uint8_t*)v28->ptr_28 + (idx_1 * 8 + 8));
+            void* prev_0x18 = v28->u64_18;
+            void* prev_0x28idx_18 = v28->ptr_28[idx_1 * 8];
+            do {
+              void* v33 = i_edi + 0x10;
     
-              if (v10 == (i_edi + 0x10)->u64_10) {
-                auto ret_0x8b26b24_8 = VCRUNTIME140!memcmp(v16, i_edi + 0x10, v10);
+              if ((uint64_t)(i_edi + 0x10)->u64_18 >= 16) {
+                v33 = (i_edi + 0x10)->u64_0;
+              }
     
-                if (ret_0x8b26b24_8 == 0) {
-                  if (i_edi == 0) {
-                    v13 = prev_0x18;
-                    L_0x780c0e0:
-                    v14 = v13;
+              void* v34 = v29 >= 16 ? local_0xc0 : &local_0xc0;
+    
+              if (v27 == (i_edi + 0x10)->u64_10) {
+                auto ret_0x8b26b24_9 = VCRUNTIME140!memcmp(v34, v33, v27);
+    
+                if (ret_0x8b26b24_9 == 0) {
+                  if (!i_edi) {
+                    v30 = prev_0x18;
+                    L_0x780c4d0:
+                    v31 = v30;
                   } else {
-                    v14 = i_edi;
+                    v31 = i_edi;
                   }
     
                   break;
                 }
     
-                if (i_edi == prev_40v_rcx) {
-                  v13 = prev_0x18;
-                  v14 = v13;
+                if (i_edi == prev_0x28idx_18) {
+                  v30 = prev_0x18;
+                  v31 = v30;
                   break;
                 }
-    
-                i_edi = i_edi->u64_8;
               } else {
-                if (i_edi == prev_40v_rcx) {
-                  v13 = prev_0x18;
-                  goto L_0x780c0e0;
+                if (i_edi == prev_0x28idx_18) {
+                  v30 = prev_0x18;
+                  goto L_0x780c4d0;
                 }
-    
-                i_edi = i_edi->u64_8;
               }
     
-              if (v14 != param_3->ptr_0->u64_18) {
-                prev_30 = v14->u64_30;
-                ret_0x340d9b0_9 = call_0x340d9b0();
+              i_edi = i_edi->u64_8;
     
-                if (prev_30 == ret_0x340d9b0_9) {
-                  v15 = v14->u64_38 == 0 ? 0 : &v14->u64_40;
-                  v3 = local_0x50;
-                  v4 = v15->s32_4;
-                  v5 = v15->u64_0;
-                  v6 = v3;
-                  v7 = v4;
-                  v8 = v5;
-                  local_0x7c = v8;
-                  local_0x80 = v7;
+              if (v31 != param_3->ptr_0->u64_18) {
+                prev_0x30_4 = v31->u64_30;
+                ret_0x340d9b0_10 = call_0x340d9b0();
+    
+                if (prev_0x30_4 == ret_0x340d9b0_10) {
+                  v32 = v31->u64_38 == 0 ? 0 : &v31->u64_40;
+                  v19 = local_0x50;
+                  v20 = v32->f32_4;
+                  v21 = v32->f32_0;
+                  v22 = v19;
+                  v23 = v20;
+                  v24 = v21;
+                  local_0x9c = v24;
+                  local_0xa0 = v23;
                   std::string::_Tidy_deallocate(local_0xc0);
-                  call_0x43cecf0(&local_0x50, param_3);
-                  local_0x84 = local_0x54 == 0 ? 0.0 : local_0x50;
+                  call_0x43cecf0(&local_0x50, param_3, "Pinch");
+                  local_0xa4 = local_0x54 == 0 ? 0.0 : local_0x50;
+                  v25 = local_0x98;
     
-                  if (!isnan(local_0x78) && local_0x78 == 0.0) {
-                    if (!isnan(local_0x7c) && local_0x7c == 0.0) {
-                    if (!isnan(local_0x80) && local_0x80 == 0.0 && !isnan(local_0x54 == 0 ? 0.0 : local_0x50) && local_0x54 == 0 || local_0x50 == 0.0) {
+                  if (!isnan(local_0x98) && local_0x98 == 0.0) {
+                    if (!isnan(local_0x9c) && local_0x9c == 0.0) {
+                    if (!isnan(local_0xa0) && local_0xa0 == 0.0 && !isnan(local_0x54 == 0 ? 0.0 : local_0x50) && local_0x54 == 0 || local_0x50 == 0.0) {
                     goto L_0x780c65d;
                     }
+    
+                    v25 = local_0xa0;
+                    } else {
+                    v25 = local_0x9c;
                     }
                   }
     
                   if (FFlagVirtualInputMouseLockGuard) { // current: true
-                    ret_0x780a030_14 = call_0x780a030(v6);
-                    call_0x780d3c0(v6, "SendPointerAction", ret_0x780a030_14);
+                    ret_0x77a9970_14 = call_0x77a9970(v25);
+                    call_0x780d3c0(v22, "SendPointerAction", ret_0x77a9970_14);
                   }
     
-                  goto L_0x780c20f;
-                } else {
-                  call_0x42c2df0("Variant cast failed");
-                  return; // noreturn
+                  goto L_0x780c5f9;
                 }
     
-                break;
+                call_0x42c2df0("Variant cast failed");
+                return; // noreturn
               }
     
-              v6 = local_0x50;
-              v7 = local_0x44;
-              v8 = local_0x40;
+              v22 = local_0x50;
+              v23 = local_0x44;
+              v24 = local_0x40;
               break;
-            } while (true); // loop -> L_0x780c0a1
+            } while (true);
     
-            goto L_0x780c0e0;
-          } else {
-            goto L_0x780c0e0;
+            goto L_0x780c4d0;
           }
     
-          if (v14 == param_3->ptr_0->u64_18) {
-            v6 = local_0x50;
-            v7 = local_0x44;
-            v8 = local_0x40;
-            goto L_0x780c147;
-          } else {
-            prev_30 = v14->u64_30;
-            ret_0x340d9b0_9 = call_0x340d9b0();
+          goto L_0x780c4d0;
     
-            if (prev_30 == ret_0x340d9b0_9) {
-              v15 = v14->u64_38 == 0 ? 0 : &v14->u64_40;
-              v3 = local_0x50;
-              v4 = v15->s32_4;
-              v5 = v15->u64_0;
-              goto L_0x780c143;
+          if (v31 == param_3->ptr_0->u64_18) {
+            v22 = local_0x50;
+            v23 = local_0x44;
+            v24 = local_0x40;
+            goto L_0x780c537;
+          } else {
+            prev_0x30_4 = v31->u64_30;
+            ret_0x340d9b0_10 = call_0x340d9b0();
+    
+            if (prev_0x30_4 == ret_0x340d9b0_10) {
+              v32 = v31->u64_38 == 0 ? 0 : &v31->u64_40;
+              v19 = local_0x50;
+              v20 = v32->f32_4;
+              v21 = v32->f32_0;
+              goto L_0x780c533;
             } else {
               call_0x42c2df0("Variant cast failed");
               return; // noreturn
             }
           }
         }
-      }
-    
-      if (FFlagVirtualInputResponsiveUnitFix) { // current: true
-        auto ret_0x780a140_20 = call_0x780a140(v1, &local_0xe0);
-        local_0x60 = &sym_0x78098a0;
-        uint64_t local_0x30;
-        void* local_0x68 = &local_0x30;
-        local_0x40 = local_0x60;
-        local_0x20 = param_3;
-        local_0x44 = local_0x64;
-        local_0x48 = local_0x68;
-        uint64_t local_0x6c;
-        local_0x4c = local_0x6c;
-        call_0x780af00(v1, &local_0x40, ret_0x780a140_20, param_2, param_3);
-    
-        if (local_0xf8 >= 16) {
-          if (local_0xf8 + 1 >= 4096) {
-            if (local_0xe0 - local_0xe0->field_m0x8 < 8 || local_0xe0 - local_0xe0->field_m0x8 > 39) {
-              api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn(local_0xe0->field_m0x8, local_0xf8 + 0x28);
-            } else {
-              v2 = local_0xe0->field_m0x8;
-              goto L_0x780c657;
-            }
-          } else {
-            v2 = local_0xe0;
-            goto L_0x780c657;
-          }
-        } else {
-          goto L_0x780c65d;
-        }
-      }
-    
-      if (FFlagVirtualInputInternalCallerBypass2) { // current: false
-        auto ret_0x3415b40_23 = call_0x3415b40();
-    
-        if (ret_0x3415b40_23->s32_0 != 12 && ret_0x3415b40_23->s32_0 != 3) {
-          auto ret_0x3415b40_24 = call_0x3415b40();
-    
-          if ((ret_0x3415b40_24->s32_0 - 6 & 0xfffffffb) == 0) {
-            bool ret_0x3455640_25 = call_0x3455640();
-    
-            if (ret_0x3455640_25) {
-              L_0x780c36f:
-              uint64_t local_0x9c = 0;
-              uint64_t local_0xa4 = 0;
-              uint64_t local_0x90 = param_2;
-              call_0x43cecf0(&local_0x60, param_3);
-              double local_0x98 = local_0x64 == 0 ? 0.0 : local_0x60;
-              local_0x40 = 0;
-              local_0xd8 = 15;
-              local_0xd0 = 3;
-              local_0xc0 = "Pan";
-              local_0xc2 = global_0xa67d43e;
-              local_0xc3 = 0;
-              void* v17 = v1;
-              float v18;
-              float v19;
-              void* v20;
-              float v21;
-              float v22;
-              uint64_t local_0xa0;
-    
-              if (param_3->ptr_0 == 0) {
-                v18 = local_0x44;
-                v19 = local_0x40;
-                L_0x780c533:
-                v20 = v17;
-                v21 = v18;
-                v22 = v19;
-                L_0x780c537:
-                local_0x9c = v22;
-                local_0xa0 = v21;
-                std::string::_Tidy_deallocate(local_0xc0);
-                call_0x43cecf0(&local_0x50, param_3);
-                local_0xa4 = local_0x54 == 0 ? 0.0 : local_0x50;
-    
-                if (!isnan(local_0x98) && local_0x98 == 0.0) {
-                  int64_t ret_0x77a9970_36;
-    
-                  if (!isnan(local_0x9c) && local_0x9c == 0.0) {
-                    if (isnan(local_0xa0) || local_0xa0 != 0.0 || isnan(local_0x54 == 0 ? 0.0 : local_0x50) || local_0x54 != 0 && local_0x50 != 0.0) {
-                    L_0x780c5d5:
-                    if (FFlagVirtualInputMouseLockGuard) { // current: true
-                    ret_0x77a9970_36 = call_0x77a9970();
-                    call_0x780d3c0(v20, "SendPointerAction", ret_0x77a9970_36);
-                    }
-    
-                    L_0x780c5f9:
-                    auto ret_0x77a9970_38 = call_0x77a9970();
-                    auto ret_0x780a140_39 = call_0x780a140(v20, &local_0xe0);
-                    auto local_0xa8 = 1;
-                    call_0x77b4890(ret_0x77a9970_38, ret_0x780a140_39, &local_0x90);
-    
-                    if (local_0xf8 >= 16) {
-                    if (local_0xf8 + 1 >= 4096) {
-                    if (local_0xe0 - local_0xe0->field_m0x8 < 8 || local_0xe0 - local_0xe0->field_m0x8 > 39) {
-                    api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn(local_0xe0->field_m0x8, local_0xf8 + 0x28);
-                    } else {
-                    v2 = local_0xe0->field_m0x8;
-                    }
-                    } else {
-                    v2 = local_0xe0;
-                    }
-    
-                    goto L_0x780c657;
-                    }
-                    }
-                  } else {
-                    if (FFlagVirtualInputMouseLockGuard) { // current: true
-                    ret_0x77a9970_36 = call_0x77a9970();
-                    call_0x780d3c0(v20, "SendPointerAction", ret_0x77a9970_36);
-                    }
-    
-                    goto L_0x780c5f9;
-                  }
-                } else {
-                  goto L_0x780c5d5;
-                }
-    
-                goto L_0x780c65d;
-              } else {
-                uint64_t v23;
-                void* v24 = 3;
-                void* v25 = param_3->ptr_0;
-                void* v26 = 15;
-    
-                if ((param_3->ptr_0->u64_8 | param_3->ptr_0->u64_0) == 0) {
-                  uint64_t i_ecx_2 = 0xcbf29ce484222325;
-                  uint8_t* i_edx_2 = 0;
-                  int32_t prev_i_edx_2_6;
-                  do { // L_0x780c440
-                    prev_i_edx_2_6 = i_edx_2;
-                    i_edx_2++;
-                    i_ecx_2 = (i_ecx_2 ^ *(uint8_t*)((uint8_t*)&local_0xc0 + prev_i_edx_2_6)) * 0x100000001b3;
-                  } while (i_edx_2 < 3); // loop -> L_0x780c440
-    
-                  v23 = (i_ecx_2 ^ *(uint8_t*)((uint8_t*)&local_0xc0 + prev_i_edx_2_6)) * 0x100000001b3;
-                } else {
-                  auto prev_0x0_5 = param_3->ptr_0;
-                  v23 = call_0x42da5a0(prev_0x0_5, &local_0xc0);
-                  v24 = local_0xd0;
-                  v25 = prev_0x0_5;
-                  v26 = local_0xd8;
-                }
-    
-                void* v27 = v25->u64_18;
-                void* v28;
-                void* v29;
-                int64_t ret_0x340d9b0_31;
-                void* prev_0x30_8;
-    
-                if (v25->ptr_28->u64_8[(v25->u64_40 & v23) * 2] != v25->u64_18) {
-                  void* i_edi_2 = v25->ptr_28->u64_8[(v25->u64_40 & v23) * 2];
-                  uint8_t local_0xac = 0;
-                  void* prev_18 = v25->u64_18;
-                  void* prev_0x40v_rcx_2928 = v25->ptr_28->u64_0[(v25->u64_40 & v23) * 2 * 8];
-                  do { // L_0x780c491
-                    void* v30 = v26 >= 16 ? local_0xc0 : &local_0xc0;
-    
-                    if (v24 == (i_edi_2 + 0x10)->u64_10) {
-                    auto ret_0x8b26b24_30 = VCRUNTIME140!memcmp(v30, i_edi_2 + 0x10, v24);
-    
-                    if (ret_0x8b26b24_30 == 0) {
-                    if (i_edi_2 == 0) {
-                    v27 = prev_18;
-                    L_0x780c4d0:
-                    v28 = v27;
-                    } else {
-                    v28 = i_edi_2;
-                    }
-    
-                    break;
-                    }
-    
-                    if (i_edi_2 == prev_0x40v_rcx_2928) {
-                    v27 = prev_18;
-                    v28 = v27;
-                    break;
-                    }
-    
-                    i_edi_2 = i_edi_2->u64_8;
-                    } else {
-                    if (i_edi_2 == prev_0x40v_rcx_2928) {
-                    v27 = prev_18;
-                    goto L_0x780c4d0;
-                    }
-    
-                    i_edi_2 = i_edi_2->u64_8;
-                    }
-    
-                    if (v28 != param_3->ptr_0->u64_18) {
-                    prev_0x30_8 = v28->u64_30;
-                    ret_0x340d9b0_31 = call_0x340d9b0();
-    
-                    if (prev_0x30_8 == ret_0x340d9b0_31) {
-                    v29 = v28->u64_38 == 0 ? 0 : &v28->u64_40;
-                    v17 = local_0x50;
-                    v18 = v29->s32_4;
-                    v19 = v29->u64_0;
-                    v20 = v17;
-                    v21 = v18;
-                    v22 = v19;
-                    local_0x9c = v22;
-                    local_0xa0 = v21;
-                    std::string::_Tidy_deallocate(local_0xc0);
-                    call_0x43cecf0(&local_0x50, param_3);
-                    local_0xa4 = local_0x54 == 0 ? 0.0 : local_0x50;
-    
-                    if (!isnan(local_0x98) && local_0x98 == 0.0) {
-                    if (!isnan(local_0x9c) && local_0x9c == 0.0) {
-                    if (isnan(local_0xa0) || local_0xa0 != 0.0 || isnan(local_0x54 == 0 ? 0.0 : local_0x50) || local_0x54 != 0 && local_0x50 != 0.0) {
-                    goto L_0x780c5d5;
-                    }
-                    } else {
-                    goto L_0x780c5d5;
-                    }
-                    } else {
-                    goto L_0x780c5d5;
-                    }
-    
-                    goto L_0x780c65d;
-                    } else {
-                    call_0x42c2df0("Variant cast failed");
-                    return; // noreturn
-                    }
-    
-                    break;
-                    }
-    
-                    v20 = local_0x50;
-                    v21 = local_0x44;
-                    v22 = local_0x40;
-                    break;
-                  } while (true); // loop -> L_0x780c491
-    
-                  goto L_0x780c4d0;
-                } else {
-                  goto L_0x780c4d0;
-                }
-    
-                if (v28 == param_3->ptr_0->u64_18) {
-                  v20 = local_0x50;
-                  v21 = local_0x44;
-                  v22 = local_0x40;
-                  goto L_0x780c537;
-                } else {
-                  prev_0x30_8 = v28->u64_30;
-                  ret_0x340d9b0_31 = call_0x340d9b0();
-    
-                  if (prev_0x30_8 == ret_0x340d9b0_31) {
-                    v29 = v28->u64_38 == 0 ? 0 : &v28->u64_40;
-                    v17 = local_0x50;
-                    v18 = v29->s32_4;
-                    v19 = v29->u64_0;
-                    goto L_0x780c533;
-                  } else {
-                    call_0x42c2df0("Variant cast failed");
-                    return; // noreturn
-                  }
-                }
-              }
-            }
-          }
-        } else {
-          goto L_0x780c36f;
-        }
-      }
-    
-      uint64_t local_0xb4;
-      bool ret_0x780a470_26 = call_0x780a470(v1, local_0xb0, local_0xb4);
-    
-      if (!ret_0x780a470_26) {
-        goto L_0x780c36f;
       } else {
-        call_0x42c2df0("VirtualInput::SendPointerAction: position (%.1f, %.1f) hits CoreGUI.", (double)local_0xb0, (double)local_0xb4);
-        return; // noreturn
+        goto L_0x780c352;
       }
+    
+      call_0x42b45a0(v2, v3);
+      goto L_0x780c65d;
     }
   
   === [Instrucoes x86-64 do XREF Runtime #6 (0x780be50..0x780c6ff)] ===
@@ -3233,7 +3268,7 @@ Operação  : 0x780abd2: cmp byte [flag], imm8 ; fn=0x780aad0..0x780ad29
   * "VirtualInput::%s: DataModel is no longer available; cannot convert from ScreenInsets."  [@rdata 0xaaad290, ref @0x780d680, symbol/class]
   * "VirtualInput::%s: ScreenInsets must be None for window targets; window positions are already win"  [@rdata 0xaaad220, ref @0x780d690, symbol/class]
   * "VirtualInput::%s: position (%.1f, %.1f) hits CoreGUI."  [@rdata 0xaaad190, ref @0x780d1c5, symbol/class]
-  * "VirtualInput::%s: locked cursor position (%.1f, %.1f) hits CoreGUI."  [@rdata 0xaaad2f0, ref @0x780d4af, symbol/class]
+  * "VirtualInput::%s: position (%.1f, %.1f) [converted (%.1f, %.1f)] hits CoreGUI."  [@rdata 0xaaad1d0, ref @0x780d1e6, symbol/class]
 
 [Co-Flags na mesma função]
   * FFlagEnableInterstitialAdDuringJoin3 = true (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagEnableInterstitialAdDuringJoin3.txt
@@ -3244,5 +3279,5 @@ Operação  : 0x780abd2: cmp byte [flag], imm8 ; fn=0x780aad0..0x780ad29
   * DFStringTeleportErrorDebugUniverseIds = "" (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFStringTeleportErrorDebugUniverseIds.txt
   * FStringGameJoinStatusConsideredError = "12;29;30;31;32;33;" (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FStringGameJoinStatusConsideredError.txt
   * FFlagVirtualInputSendTouch = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagVirtualInputSendTouch.txt
-  * FLogBtidUtil = 6 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogBtidUtil.txt
+  * FLogBtidUtil = 6 (default, atual = 0) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogBtidUtil.txt
   * FFlagTrackBtidSessionChange3 = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagTrackBtidSessionChange3.txt

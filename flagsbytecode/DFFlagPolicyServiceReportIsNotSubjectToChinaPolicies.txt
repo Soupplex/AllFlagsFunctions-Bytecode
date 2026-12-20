@@ -20,6 +20,7 @@ Operação  : 0x12ef4d6: cmp byte [flag], imm8 ; fn=0x12ef400..0x12ef6f5
     
     void RBX::EngineSubsystem::func_0x12ef400(RBX::EngineSubsystem* this, void* param_2, void* param_3) {
       auto local_0x30 = param_2;
+      auto local_0x50 = this;
       auto local_0x70 = param_3->u64_0;
       auto local_0x78 = param_3->u64_8;
       uint64_t local_0x20;
@@ -27,8 +28,8 @@ Operação  : 0x12ef4d6: cmp byte [flag], imm8 ; fn=0x12ef400..0x12ef6f5
       uint64_t local_0x60 = 0;
       void* local_0x28;
     
-      if (local_0x28 != 0) {
-        local_0x28->u64_8++;
+      if (local_0x28) {
+        atomic_fetch_add(&local_0x28->s32_8, 1);
       }
     
       local_0x60 = local_0x20;
@@ -36,13 +37,12 @@ Operação  : 0x12ef4d6: cmp byte [flag], imm8 ; fn=0x12ef400..0x12ef6f5
       call_0x5b47a20(param_2->ptr_0, &local_0x60);
       uint64_t local_0x40 = 0;
     
-      if (local_0x28 != 0) {
-        local_0x28->u64_8++;
+      if (local_0x28) {
+        atomic_fetch_add(&local_0x28->s32_8, 1);
       }
     
       local_0x40 = local_0x20;
       auto local_0x48 = local_0x28;
-      auto local_0x50 = this;
       call_0x12eec90(this, param_2, &local_0x40);
       auto local_0x80 = param_3->u64_0;
       auto local_0x88 = param_3->u64_8;
@@ -69,7 +69,7 @@ Operação  : 0x12ef4d6: cmp byte [flag], imm8 ; fn=0x12ef400..0x12ef6f5
     
           if (prev_0x0_4 == ret_0x340e480_15) {
             void* v5 = ret_0x8cc6f0_5->ptr_8 == 0 ? 0 : ret_0x8cc6f0_5 + 0x10;
-            v1 = v5->u64_0;
+            v1 = v5->u8_0;
     
             if (v1 == 0) {
               auto* f_f0 = this->ptr_f0;
@@ -102,7 +102,7 @@ Operação  : 0x12ef4d6: cmp byte [flag], imm8 ; fn=0x12ef400..0x12ef6f5
           void* v6 = ret_0x8cc6f0_5->u64_0;
           uint64_t local_0xe0;
     
-          if (ret_0x8cc6f0_5->ptr_8 != 0) {
+          if (ret_0x8cc6f0_5->ptr_8) {
             (*ret_0x8cc6f0_5->ptr_8->u64_0)((ret_0x8cc6f0_5 + 0x10), &local_0xe0);
             v6 = local_0xd0;
           }
@@ -114,12 +114,12 @@ Operação  : 0x12ef4d6: cmp byte [flag], imm8 ; fn=0x12ef400..0x12ef6f5
             local_0xd0 = call_0x340e480();
             void* v7 = local_0xd8 == 0 ? 0 : &local_0xe0;
     
-            if (local_0xd8 != 0) {
-              auto prev_0x0_3 = v7->u64_0;
+            if (local_0xd8) {
+              auto prev_0x0_3 = v7->u8_0;
               (*local_0xd8->u64_10)(&local_0xe0);
               v1 = prev_0x0_3;
             } else {
-              v1 = v7->u64_0;
+              v1 = v7->u8_0;
             }
     
             if (v1 == 0) {
@@ -153,8 +153,8 @@ Operação  : 0x12ef4d6: cmp byte [flag], imm8 ; fn=0x12ef400..0x12ef6f5
         }
       }
     
-      if (local_0x28 != 0) {
-        int32_t atomic_19 = atomic_fetch_sub(&local_0x28->u64_8, 1);
+      if (local_0x28) {
+        int32_t atomic_19 = atomic_fetch_sub(&local_0x28->s32_8, 1);
     
         if (atomic_19 == 1) {
           local_0x28->vfunc_0x0(local_0x28);
@@ -166,22 +166,19 @@ Operação  : 0x12ef4d6: cmp byte [flag], imm8 ; fn=0x12ef400..0x12ef6f5
         }
       }
     
-      if (param_2->ptr_8 != 0) {
-        int32_t atomic_23 = atomic_fetch_sub(&param_2->ptr_8->u64_8, 1);
+      if (!param_2->ptr_8) return;
+      int32_t atomic_23 = atomic_fetch_sub(&param_2->ptr_8->s32_8, 1);
     
-        if (atomic_23 == 1) {
-          void* prev_8 = param_2->ptr_8;
-          param_2->ptr_8->vfunc_0x0(prev_8);
-          int32_t atomic_25 = atomic_fetch_sub(&param_2->ptr_8->s32_c, 1);
+      if (atomic_23 != 1) return;
+      void* prev_8 = param_2->ptr_8;
+      prev_8->vfunc_0x0(prev_8);
+      int32_t atomic_25 = atomic_fetch_sub(&prev_8->s32_c, 1);
     
-          if (atomic_25 == 1) {
-            param_2->ptr_8->vfunc_0x8(prev_8);
-            return;
-          }
-    
-          return;
-        }
+      if (atomic_25 == 1) {
+        prev_8->vfunc_0x8(prev_8);
       }
+    
+      return;
     }
   
   === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===
@@ -216,7 +213,7 @@ Operação  : 0x12ef4d6: cmp byte [flag], imm8 ; fn=0x12ef400..0x12ef6f5
     0x12ef467 | 0f 28 44 24 20                     | movaps xmm0, xmmword ptr [rsp + 0x20]
     0x12ef46c | 66 0f 7f 44 24 60                  | movdqa xmmword ptr [rsp + 0x60], xmm0
     0x12ef472 | 48 8d 54 24 60                     | lea rdx, [rsp + 0x60]
-    0x12ef477 | e8 a4 85 85 04                     | call 0x5b47a20 ; std::shared_ptr::_Decref
+    0x12ef477 | e8 a4 85 85 04                     | call 0x5b47a20
     0x12ef47c | 0f 57 c0                           | xorps xmm0, xmm0
     0x12ef47f | 66 0f 7f 44 24 40                  | movdqa xmmword ptr [rsp + 0x40], xmm0
     0x12ef485 | 48 8b 44 24 28                     | mov rax, qword ptr [rsp + 0x28]
@@ -373,11 +370,11 @@ Operação  : 0x12ef4d6: cmp byte [flag], imm8 ; fn=0x12ef400..0x12ef6f5
     L_0x12ef6c1:
     0x12ef6c1 | e8 8a 15 54 ff                     | call 0x830c50
     0x12ef6c6 | 48 8b 48 08                        | mov rcx, qword ptr [rax + 0x8]
-    0x12ef6ca | e8 71 60 52 ff                     | call 0x815740 ; Luau::AstAttr::fn_0x815740
+    0x12ef6ca | e8 71 60 52 ff                     | call 0x815740
     0x12ef6cf | 48 8b d8                           | mov rbx, rax
     0x12ef6d2 | 48 8b 8c 24 d0 00 00 00            | mov rcx, qword ptr [rsp + 0xd0]
     0x12ef6da | 48 8b 49 08                        | mov rcx, qword ptr [rcx + 0x8]
-    0x12ef6de | e8 5d 60 52 ff                     | call 0x815740 ; Luau::AstAttr::fn_0x815740
+    0x12ef6de | e8 5d 60 52 ff                     | call 0x815740
     0x12ef6e3 | 4c 8b c3                           | mov r8, rbx
     0x12ef6e6 | 48 8b d0                           | mov rdx, rax
     0x12ef6e9 | 48 8d 0d f8 0b b2 08               | lea rcx, [rip + 0x8b20bf8] ; "Unable to cast {} to {}"
@@ -409,71 +406,70 @@ Operação  : 0x12ef4d6: cmp byte [flag], imm8 ; fn=0x12ef400..0x12ef6f5
       auto local_0xb8 = 0;
       call_0x4acf460(&local_0x20, &local_0x70, 0, 0);
       auto ret_0x3417cd0_3 = call_0x3417cd0();
-      uint64_t local_0xc0;
-      void* prev_8;
-      void* v1;
     
       if (local_0x70 == ret_0x3417cd0_3) {
-        v1 = local_0x78 == 0 ? 0 : &local_0x80;
+        void* v1 = local_0x78 == 0 ? 0 : &local_0x80;
     
-        if (v1->ptr_8 != 0) {
-          v1->ptr_8->u64_8++;
+        if (v1->ptr_8) {
+          atomic_fetch_add(&v1->ptr_8->s32_8, 1);
         }
     
-        prev_8 = v1->ptr_8;
-        void* prev_0 = v1->ptr_0;
+        void* prev_8 = v1->ptr_8;
+        void* prev_0 = v1->u64_0;
+        uint64_t local_0xc0;
         call_0x85e990(&local_0xc0);
-        void* i_ebx = v1->ptr_0->field_0x18->u64_0;
+        void* i_ebx = prev_0->ptr_18->u64_0;
         void* local_0x30 = prev_0;
         void* local_0x38 = prev_8;
-        do { // L_0x12ef820
-          if (v1->ptr_0->field_0x18->u64_0 == v1->ptr_0->field_0x18) break;
+    
+        while (prev_0->ptr_18->u64_0 != prev_0->ptr_18) {
           std::string local_0x50;
           call_0x816960(&local_0x50, i_ebx + 0x10);
           auto v2 = api-ms-win-crt-string-l1-1-0!toupper((int8_t)local_0x50.c_str()->u8_0);
           local_0x50.c_str()->u8_0 = (uint8_t)v2;
           uint64_t local_0x40;
-          auto ret_0x8bb370_8 = call_0x8bb370(&local_0xc0, &local_0x40, &local_0x50);
-          ret_0x8bb370_8->ptr_0->u64_30 = i_ebx->u64_30;
+          auto ret_0x8bb370_15 = call_0x8bb370(&local_0xc0, &local_0x40, &local_0x50);
+          ret_0x8bb370_15->ptr_0->u64_30 = i_ebx->u64_30;
     
-          if (i_ebx + 0x38 != &ret_0x8bb370_8->ptr_0->u64_38) {
-            if (ret_0x8bb370_8->ptr_0->u64_38 != 0) {
-              ret_0x8bb370_8->vfunc_0x38->u64_10(&ret_0x8bb370_8->ptr_0->u64_40);
-              ret_0x8bb370_8->ptr_0->u64_38 = 0;
+          if (i_ebx + 0x38 != &ret_0x8bb370_15->ptr_0->u64_38) {
+            if (ret_0x8bb370_15->ptr_0->u64_38 != 0) {
+              ret_0x8bb370_15->vfunc_0x38->u64_10(&ret_0x8bb370_15->ptr_0->u64_40);
+              ret_0x8bb370_15->ptr_0->u64_38 = 0;
             }
     
             if ((i_ebx + 0x38)->u64_0 != 0) {
-              (*((i_ebx + 0x38)->u64_0)->u64_0)(((i_ebx + 0x38) + 8), &ret_0x8bb370_8->ptr_0->u64_40);
-              ret_0x8bb370_8->ptr_0->u64_38 = (i_ebx + 0x38)->u64_0;
+              (*((i_ebx + 0x38)->u64_0)->u64_0)(((i_ebx + 0x38) + 8), &ret_0x8bb370_15->ptr_0->u64_40);
+              ret_0x8bb370_15->ptr_0->u64_38 = (i_ebx + 0x38)->u64_0;
             }
           }
     
           local_0x50.~basic_string();
-          goto L_0x12ef8f5;
+          i_ebx = i_ebx->u64_0;
         }
-      } while (true); // loop -> L_0x12ef820
     
-      call_0x12e9360(param_2, &local_0xc0);
-      call_0x85ead0(&local_0xc0);
+        call_0x12e9360(param_2, &local_0xc0);
+        call_0x85ead0(&local_0xc0);
     
-      if (prev_8 != 0) {
-        int32_t atomic_14 = atomic_fetch_sub(&v1->ptr_8->u64_8, 1);
+        if (prev_8) {
+          int32_t atomic_8 = atomic_fetch_sub(&prev_8->s32_8, 1);
     
-        if (atomic_14 == 1) {
-          v1->ptr_8->vfunc_0x0(prev_8);
-          int32_t atomic_16 = atomic_fetch_sub(&v1->ptr_8->s32_c, 1);
+          if (atomic_8 == 1) {
+            prev_8->vfunc_0x0(prev_8);
+            int32_t atomic_10 = atomic_fetch_sub(&prev_8->s32_c, 1);
     
-          if (atomic_16 == 1) {
-            v1->ptr_8->vfunc_0x8(prev_8);
+            if (atomic_10 == 1) {
+              prev_8->vfunc_0x8(prev_8);
+            }
           }
         }
+    
+        if (local_0x78) {
+          (*local_0x78->u64_10)(&local_0x80);
+        }
+    
+        return;
       }
     
-      if (local_0x78 != 0) {
-        (*local_0x78->u64_10)(&local_0x80, local_0x78->u64_10);
-      }
-    
-      return;
       call_0x42c2df0("Variant cast failed");
       return; // noreturn
     }
@@ -661,15 +657,15 @@ Operação  : 0x12ef4d6: cmp byte [flag], imm8 ; fn=0x12ef400..0x12ef6f5
     void SubObj_0x12eec90::func_0x12eec90(SubObj_0x12eec90* this, void* param_2, void* param_3) {
       uint64_t local_0x20 = 0;
     
-      if (param_3->ptr_8 != 0) {
-        param_3->ptr_8->u64_8++;
+      if (param_3->ptr_8) {
+        atomic_fetch_add(&param_3->ptr_8->s32_8, 1);
       }
     
       local_0x20 = param_3->u64_0;
       uint64_t local_0x30 = 0;
     
-      if (param_2->ptr_8 != 0) {
-        param_2->ptr_8->u64_8++;
+      if (param_2->ptr_8) {
+        atomic_fetch_add(&param_2->ptr_8->s32_8, 1);
       }
     
       local_0x30 = param_2->u64_0;
@@ -677,22 +673,19 @@ Operação  : 0x12ef4d6: cmp byte [flag], imm8 ; fn=0x12ef400..0x12ef6f5
       auto local_0x28 = param_3->ptr_8;
       call_0x12ee4a0(this->u64_1d8, &local_0x30, &local_0x20);
     
-      if (param_3->ptr_8 != 0) {
-        int32_t atomic_2 = atomic_fetch_sub(&param_3->ptr_8->u64_8, 1);
+      if (!param_3->ptr_8) return;
+      int32_t atomic_2 = atomic_fetch_sub(&param_3->ptr_8->s32_8, 1);
     
-        if (atomic_2 == 1) {
-          void* prev_8 = param_3->ptr_8;
-          param_3->ptr_8->vfunc_0x0(prev_8);
-          int32_t atomic_4 = atomic_fetch_sub(&param_3->ptr_8->s32_c, 1);
+      if (atomic_2 != 1) return;
+      void* prev_8 = param_3->ptr_8;
+      prev_8->vfunc_0x0(prev_8);
+      int32_t atomic_4 = atomic_fetch_sub(&prev_8->s32_c, 1);
     
-          if (atomic_4 == 1) {
-            param_3->ptr_8->vfunc_0x8(prev_8);
-            return;
-          }
-    
-          return;
-        }
+      if (atomic_4 == 1) {
+        prev_8->vfunc_0x8(prev_8);
       }
+    
+      return;
     }
   
   === [Instrucoes x86-64 da Sub-Rotina Chamada (0x12eec90..0x12eed56)] ===
@@ -763,87 +756,81 @@ Operação  : 0x12ef4d6: cmp byte [flag], imm8 ; fn=0x12ef400..0x12ef6f5
       if (ret_0x48d81a0_1 != 0) {
         bool ret_0x48da520_2 = call_0x48da520(ret_0x48d81a0_1);
     
-        if (ret_0x48da520_2) {
-          L_0x12f2796:
-          uint64_t local_0x28;
-          auto ret_0x3552e60_3 = call_0x3552e60(&local_0x28);
-          std::string local_0x48;
-          void* v1 = ret_0x3552e60_3->u64_0;
-    
-          if (param_2->u64_0 != 0) {
-            void* prev_0 = ret_0x3552e60_3->u64_0;
-            call_0x81d870(&local_0x48, param_2->u64_0, param_2->u64_8);
-            v1 = prev_0;
-          }
-    
-          call_0x35517a0(v1, &sym_0xe012e70, &local_0x48);
-          local_0x48.~basic_string();
-          local_0x60 = 15;
-          local_0x48 = 0;
-          void* local_0x30;
-    
-          if (local_0x30 != 0) {
-            int32_t atomic_8 = atomic_fetch_sub(&local_0x30->u64_8, 1);
-    
-            if (atomic_8 == 1) {
-              local_0x30->vfunc_0x0(local_0x30);
-              int32_t atomic_10 = atomic_fetch_sub(&local_0x30->s32_c, 1);
-    
-              if (atomic_10 == 1) {
-                local_0x30->vfunc_0x8(local_0x30);
-              }
-            }
-          }
-    
-          double local_0x68 = 0.0;
-          double local_0x78 = 0.0;
-          uint64_t local_0x80 = 0;
-          uint64_t local_0x38;
-          auto ret_0x3552e60_12 = call_0x3552e60(&local_0x38);
-          call_0x354e380(ret_0x3552e60_12->u64_0, &local_0x68, 0);
-          void* local_0x40;
-    
-          if (local_0x40 != 0) {
-            int32_t atomic_14 = atomic_fetch_sub(&local_0x40->u64_8, 1);
-    
-            if (atomic_14 == 1) {
-              local_0x40->vfunc_0x0(local_0x40);
-              int32_t atomic_16 = atomic_fetch_sub(&local_0x40->s32_c, 1);
-    
-              if (atomic_16 == 1) {
-                local_0x40->vfunc_0x8(local_0x40);
-              }
-            }
-          }
-    
-          if ((local_0x80 & 0xfffffffffffffff8ULL) != 0) {
-            uint64_t v2 = 0;
-    
-            if (((uint8_t)(~((int8_t)(uint8_t)(local_0x80 & 0xfffffffffffffffcULL) >> 2)) & 0x1) == 0) {
-              v2 = (local_0x80 & 0xfffffffffffffff8ULL)->u64_18;
-            }
-    
-            auto mem_3_3 = local_0x80;
-            local_0x80 = 0;
-    
-            if (((int8_t)(uint8_t)mem_3_3 >> 1 & 0x1) != 0) {
-              if (v2 != 0) {
-                (*v2)(&local_0x68);
-              }
-            } else {
-              if (v2 != 0) {
-                (*v2)(local_0x68);
-              }
-    
-              call_0x42b45b0(local_0x68);
-            }
-          }
-        }
-    
-        return;
+        if (!ret_0x48da520_2) return;
       }
     
-      goto L_0x12f2796;
+      uint64_t local_0x28;
+      auto ret_0x3552e60_3 = call_0x3552e60(&local_0x28);
+      std::string local_0x48;
+      void* v1 = ret_0x3552e60_3->u64_0;
+    
+      if (param_2->u64_0 != 0) {
+        void* prev_0 = ret_0x3552e60_3->u64_0;
+        call_0x81d870(&local_0x48, param_2->u64_0, param_2->u64_8);
+        v1 = prev_0;
+      }
+    
+      call_0x35517a0(v1, &sym_0xe012e70, &local_0x48);
+      local_0x48.~basic_string();
+      local_0x60 = 15;
+      local_0x48 = 0;
+      void* local_0x30;
+    
+      if (local_0x30) {
+        int32_t atomic_7 = atomic_fetch_sub(&local_0x30->s32_8, 1);
+    
+        if (atomic_7 == 1) {
+          local_0x30->vfunc_0x0(local_0x30);
+          int32_t atomic_9 = atomic_fetch_sub(&local_0x30->s32_c, 1);
+    
+          if (atomic_9 == 1) {
+            local_0x30->vfunc_0x8(local_0x30);
+          }
+        }
+      }
+    
+      double local_0x68 = 0.0;
+      double local_0x78 = 0.0;
+      uint64_t local_0x80 = 0;
+      uint64_t local_0x38;
+      auto ret_0x3552e60_11 = call_0x3552e60(&local_0x38);
+      call_0x354e380(ret_0x3552e60_11->u64_0, &local_0x68, 0);
+      void* local_0x40;
+    
+      if (local_0x40) {
+        int32_t atomic_13 = atomic_fetch_sub(&local_0x40->s32_8, 1);
+    
+        if (atomic_13 == 1) {
+          local_0x40->vfunc_0x0(local_0x40);
+          int32_t atomic_15 = atomic_fetch_sub(&local_0x40->s32_c, 1);
+    
+          if (atomic_15 == 1) {
+            local_0x40->vfunc_0x8(local_0x40);
+          }
+        }
+      }
+    
+      if ((local_0x80 & 0xfffffffffffffff8ULL) == 0) return;
+      uint64_t v2 = 0;
+    
+      if ((((local_0x80 & 0xfffffffffffffffcULL) >> 2) & 1) != 0) {
+        v2 = (local_0x80 & 0xfffffffffffffff8ULL)->u64_18;
+      }
+    
+      auto mem_3_3 = local_0x80;
+      local_0x80 = 0;
+    
+      if (((mem_3_3 >> 1) & 1) != 0) {
+        if (v2 != 0) {
+          (*v2)(&local_0x68);
+        }
+      } else {
+        if (v2 != 0) {
+          (*v2)(local_0x68);
+        }
+    
+        call_0x42b45b0(local_0x68, local_0x78);
+      }
     }
   
   === [Instrucoes x86-64 da Sub-Rotina Chamada (0x12f2750..0x12f2962)] ===
@@ -1015,5 +1002,5 @@ Operação  : 0x12ef4d6: cmp byte [flag], imm8 ; fn=0x12ef400..0x12ef6f5
   * DFIntPolicyServiceHttpRequestBackoffScale = 1 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntPolicyServiceHttpRequestBackoffScale.txt
   * FFlagEnableVTRiskAssessment = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagEnableVTRiskAssessment.txt
   * DFIntPolicyServiceEndpointMigrationDualReadHundredthsPercentage2 = 10000 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntPolicyServiceEndpointMigrationDualReadHundredthsPercentage2.txt
-  * DFFlagUserPresenceTokenRccPlayerPolicy = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagUserPresenceTokenRccPlayerPolicy.txt
+  * DFFlagUserPresenceTokenRccPlayerPolicy = false (default, atual = true) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagUserPresenceTokenRccPlayerPolicy.txt
   * DFIntBrandProjectDecisionTelemetryThrottleHundredths = 2500 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntBrandProjectDecisionTelemetryThrottleHundredths.txt

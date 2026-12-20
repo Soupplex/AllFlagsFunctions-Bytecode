@@ -5,8 +5,8 @@ Insn RVA  : 0x991e45f
 Operação  : 0x991e45f: cmp byte [flag], imm8 ; fn=0x991e450..0x991e8dc
 
 [Disassembly .text]
-  === [Resumo do Efeito da FFlag no Engine (RBX::EngineSubsystem)] ===
-    Classe  : RBX::EngineSubsystem (Inferido)
+  === [Resumo do Efeito da FFlag no Engine (RBX::AppEnable)] ===
+    Classe  : RBX::AppEnable (Inferido)
     Padrão  : FFlagAppEnableSurfaceControllerErrorReport = true (default) [bool, mode=1]
     Papel   : Chave condicional (if/else gate) que ativa ou desativa este bloco de execução
     Fórmula : FFlagAppEnableSurfaceControllerErrorReport
@@ -14,13 +14,12 @@ Operação  : 0x991e45f: cmp byte [flag], imm8 ; fn=0x991e450..0x991e8dc
     [Wasm]  : w2c_WebClient_f167747(&DebugGraphicsPreferVulkan, 18521796, 3408624)
   
   === [Decompilacao C++ da Funcao 0x991e450..0x991e8dc] ===
-    // Flags: FFlagDebugGraphicsPreferOpenGL(false), FFlagAppEnableSurfaceControllerErrorReport(true), FLogSurfaceController(6), FFlagAppEnableSurfaceControllerNullReport(true)
+    // FFlag: FFlagAppEnableSurfaceControllerErrorReport(true)
+    // Co-flags: FFlagAppEnableSurfaceControllerNullReport(true), FLogSurfaceController(6), DFIntSurfaceControllerErrorTelemetryThrottleHundredthsPercent(500)
     bool func_0x991e450(void* param_2) {
-      uint64_t local_0x20;
-    
       if (FFlagAppEnableSurfaceControllerErrorReport) { // current: true
     
-        if ((uint8_t)FLogSurfaceController >= 6 && (uint8_t)((uint64_t)FLogSurfaceController >> 8) >= 2) {
+        if (FLog::ShouldLog(FLogSurfaceController, 6, 2)) {
           auto v1 = param_2->ptr_80->vfunc_0x8(param_2->ptr_80);
           param_2->u64_100 = "[FLog::SurfaceController] Mode {} failed: {}";
           param_2->u64_108 = 44;
@@ -36,11 +35,10 @@ Operação  : 0x991e45f: cmp byte [flag], imm8 ; fn=0x991e450..0x991e8dc
           param_2->s32_54 = *(uint32_t*)((uint8_t*)&FLogSurfaceController + 0x4);
           param_2->u64_58 = *(uint32_t*)((uint8_t*)&FLogSurfaceController + 0x8);
           param_2->s32_5c = *(uint32_t*)((uint8_t*)&FLogSurfaceController + 0xc);
-          local_0x20 = 1;
           call_0x42be820(param_2 + 0x50, 2, param_2 + 0x90, param_2 + 0xb0, 1);
         }
     
-        call_0x8ab790(param_2 + 0x190, &sym_0xa048df0, 1);
+        call_0x8ab790(param_2 + 0x190, &cfg_SurfaceControllerError, 1);
         param_2->u64_110 = "failure";
         param_2->u64_118 = 7;
         memcpy(&param_2->u64_50, &param_2->u64_110, 16);
@@ -62,30 +60,25 @@ Operação  : 0x991e45f: cmp byte [flag], imm8 ; fn=0x991e450..0x991e8dc
     
         if (FFlagAppEnableSurfaceControllerNullReport) { // current: true
           auto v3 = param_2->ptr_80->vfunc_0x8(param_2->ptr_80);
-          uint64_t i_edi_2 = -1;
-          do { // L_0x991e690
-            i_edi_2++;
-          } while (v3[i_edi_2] != 0); // loop -> L_0x991e690
+          uint64_t i_edi_2 = strlen(v3);
     
           if (i_edi_2 <= param_2->u64_158 - param_2->u64_150) {
             auto prev_150 = param_2->u64_150;
             param_2->u64_150 = param_2->u64_150 + i_edi_2;
-            int64_t v4 = param_2->u64_158 >= 16 ? param_2->u64_140 : param_2 + 0x140;
+            int64_t v4 = (uint64_t)param_2->u64_158 >= 16 ? param_2->u64_140 : param_2 + 0x140;
             VCRUNTIME140!memmove(v4 + prev_150, v3, i_edi_2);
-            i_edi_2[(v4 + prev_150)] = 0;
+            (v4 + prev_150)[i_edi_2] = 0;
           } else {
-            local_0x20 = i_edi_2;
             std::string::_Reallocate_grow_by(param_2 + 0x140, i_edi_2, 0, v3, i_edi_2);
           }
     
-          if (param_2->u64_158 - param_2->u64_150 >= 3) {
+          if ((uint64_t)(param_2->u64_158 - param_2->u64_150) >= 3) {
             auto prev_0x150_4 = param_2->u64_150;
             param_2->u64_150 = param_2->u64_150 + 3;
-            int64_t v5 = param_2->u64_158 >= 16 ? param_2->u64_140 : param_2 + 0x140;
+            int64_t v5 = (uint64_t)param_2->u64_158 >= 16 ? param_2->u64_140 : param_2 + 0x140;
             VCRUNTIME140!memmove(v5 + prev_0x150_4, " | ", 3);
             (v5 + prev_0x150_4)->u8_3 = 0;
           } else {
-            local_0x20 = 3;
             std::string::_Reallocate_grow_by(param_2 + 0x140, 3, 0, " | ", 3);
           }
         }
@@ -95,30 +88,25 @@ Operação  : 0x991e45f: cmp byte [flag], imm8 ; fn=0x991e450..0x991e8dc
         auto v6 = param_2->ptr_80->vfunc_0x8(param_2->ptr_80);
         call_0x344f140(2, "Mode %d failed: \"%s\"", param_2->s32_30, v6);
         auto v7 = param_2->ptr_80->vfunc_0x8(param_2->ptr_80);
-        uint64_t i_edi = -1;
-        do { // L_0x991e7d3
-          i_edi++;
-        } while (v7[i_edi] != 0); // loop -> L_0x991e7d3
+        uint64_t i_edi = strlen(v7);
     
         if (i_edi <= param_2->u64_158 - param_2->u64_150) {
           auto prev_0x150_1 = param_2->u64_150;
           param_2->u64_150 = param_2->u64_150 + i_edi;
-          int64_t v8 = param_2->u64_158 >= 16 ? param_2->u64_140 : param_2 + 0x140;
+          int64_t v8 = (uint64_t)param_2->u64_158 >= 16 ? param_2->u64_140 : param_2 + 0x140;
           VCRUNTIME140!memmove(v8 + prev_0x150_1, v7, i_edi);
-          i_edi[(v8 + prev_0x150_1)] = 0;
+          (v8 + prev_0x150_1)[i_edi] = 0;
         } else {
-          local_0x20 = i_edi;
           std::string::_Reallocate_grow_by(param_2 + 0x140, i_edi, 0, v7, i_edi);
         }
     
-        if (param_2->u64_158 - param_2->u64_150 >= 3) {
+        if ((uint64_t)(param_2->u64_158 - param_2->u64_150) >= 3) {
           auto prev_0x150_2 = param_2->u64_150;
           param_2->u64_150 = param_2->u64_150 + 3;
-          int64_t v9 = param_2->u64_158 >= 16 ? param_2->u64_140 : param_2 + 0x140;
+          int64_t v9 = (uint64_t)param_2->u64_158 >= 16 ? param_2->u64_140 : param_2 + 0x140;
           VCRUNTIME140!memmove(v9 + prev_0x150_2, " | ", 3);
           (v9 + prev_0x150_2)->u8_3 = 0;
         } else {
-          local_0x20 = 3;
           std::string::_Reallocate_grow_by(param_2 + 0x140, 3, 0, " | ", 3);
         }
       }
@@ -400,7 +388,7 @@ Operação  : 0x991e45f: cmp byte [flag], imm8 ; fn=0x991e450..0x991e8dc
   * "Mode %d failed: "%s""  [@rdata 0xa049fe0, ref @0x991e7af, literal, 20B]
 
 [Co-Flags na mesma função]
-  * FLogSurfaceController = 6 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogSurfaceController.txt
+  * FLogSurfaceController = 6 (default, atual = 0)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogSurfaceController.txt
   * FFlagAppEnableSurfaceControllerNullReport = true (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagAppEnableSurfaceControllerNullReport.txt
   * FFlagDebugGraphicsPreferOpenGL = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagDebugGraphicsPreferOpenGL.txt
   * FFlagDebugGraphicsPreferMetal = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagDebugGraphicsPreferMetal.txt

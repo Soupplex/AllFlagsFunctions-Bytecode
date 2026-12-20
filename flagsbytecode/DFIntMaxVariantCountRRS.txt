@@ -9,7 +9,7 @@ Operação  : 0x524601d: mov/math reg, [flag] ; fn=0x5245fb0..0x5246112
     Classe  : RBX::EnforceLua (Inferido)
     Padrão  : DFIntMaxVariantCountRRS = 100000 (default) [int, mode=2]
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
-    Fórmula : this->u8_198 != 0 && param_2->s32_0 > DFIntMaxVariantCountRRS
+    Fórmula : this->u8_198 != 0 && (uint32_t)param_2->s32_0 > DFIntMaxVariantCountRRS
     Altera  : this->s32_114, this->s32_118, this->u8_199
   
   === [Contexto do Chamador (Parent Caller Stack Trace & RCX/RDX)] ===
@@ -17,8 +17,8 @@ Operação  : 0x524601d: mov/math reg, [flag] ; fn=0x5245fb0..0x5246112
     [Child @0x5246a30] Papel   : Parâmetro de configuração lido diretamente pela rotina
     [Child @0x5246a30] Fórmula : call_0x3516c40(DFIntMaxVariantCountRRSPerMyriad)
     [XREF #2 @0x527c43a] Classe  : RBX::RemoteFunction (RTTI Resolvido)
-    [XREF #2 @0x527c43a] Fórmula : this->u8_184 != 0 && param_3->s32_0 > DFIntMaxVariantCountRRS
-    [XREF #2 @0x527c43a] Fórmula : call_0x3516c40(DFIntMaxVariantCountRRSPerMyriad)
+    [XREF #2 @0x527c43a] Fórmula : this->u8_184 != 0 && (uint32_t)param_3->s32_0 > DFIntMaxVariantCountRRS
+    [XREF #2 @0x527c43a] Fórmula : call_0x3516c40(DFIntMaxVariantCountRRSPerMyriad, v2)
     [XREF #2 @0x527c43a] Altera  : this->u8_185
   
   === [Decompilacao C++ da Funcao 0x5245fb0..0x5246112] ===
@@ -35,14 +35,18 @@ Operação  : 0x524601d: mov/math reg, [flag] ; fn=0x5245fb0..0x5246112
     };
     
     bool RBX::EnforceLua::func_0x5245fb0(RBX::EnforceLua* this, void* param_2) {
-      if (DFIntRemoteEventSingleInvocationSizeLimit > 0 && (param_2->s32_0 * 5 << 4) + param_2->s32_4 > DFIntRemoteEventSingleInvocationSizeLimit) {
-        call_0x5246250(&this->u64_b8, "single invocation memory size exceeded");
-        return true;
+      if (DFIntRemoteEventSingleInvocationSizeLimit > 0) {
+        int64_t idx_1 = (param_2->s32_0 * 5 << 4) + param_2->s32_4;
+    
+        if (idx_1 > DFIntRemoteEventSingleInvocationSizeLimit) {
+          call_0x5246250(&this->u64_b8, "single invocation memory size exceeded", idx_1);
+          return true;
+        }
       }
     
       auto* f_c0 = this->ptr_c0;
     
-      if (f_c0 == 0 || f_c0->u64_8 == 0) {
+      if (!f_c0 || f_c0->u64_8 == 0) {
         void* v1;
     
         if (DFIntRemoteEventMaxQueueMemBytes > 0 && (this->s32_114 * 5 << 4) + this->s32_118 > DFIntRemoteEventMaxQueueMemBytes) {
@@ -52,14 +56,14 @@ Operação  : 0x524601d: mov/math reg, [flag] ; fn=0x5245fb0..0x5246112
           return true;
         }
     
-        if (DFIntRemoteEventDelayedQueueLimit > 0 && this->u64_100 >= DFIntRemoteEventDelayedQueueLimit) {
+        if (DFIntRemoteEventDelayedQueueLimit > 0 && (uint64_t)this->u64_100 >= DFIntRemoteEventDelayedQueueLimit) {
           v1 = "queue exhausted";
           call_0x5246250(&this->u64_b8, v1);
           return true;
         }
       }
     
-      if (this->u8_198 != 0 && param_2->s32_0 > DFIntMaxVariantCountRRS) {
+      if (this->u8_198 != 0 && (uint32_t)param_2->s32_0 > DFIntMaxVariantCountRRS) {
         if (this->u8_199 == 0) {
           this->u8_199 = 1;
           call_0x5246a30(this, param_2->s32_0);
@@ -73,7 +77,7 @@ Operação  : 0x524601d: mov/math reg, [flag] ; fn=0x5245fb0..0x5246112
       } else {
         auto* f_c0_2 = this->ptr_c0;
     
-        if (f_c0_2 == 0 || f_c0_2->u64_8 == 0) {
+        if (!f_c0_2 || f_c0_2->u64_8 == 0) {
           this->s32_114 = this->s32_114 + param_2->s32_0;
           this->s32_118 = this->s32_118 + param_2->s32_4;
         }
@@ -186,53 +190,53 @@ Operação  : 0x524601d: mov/math reg, [flag] ; fn=0x5245fb0..0x5246112
     void SubObj_0x5246250::func_0x5246250(SubObj_0x5246250* this, int64_t param_2) {
       auto prev_s32_58 = this->s32_58;
       this->s32_58++;
-      int32_t v1;
-      uint64_t local_0x38;
+    
+      if ((prev_s32_58 & this->s32_58) != 0) return;
+      void* v1;
+      int32_t v2;
+      uint64_t local_0x58;
       uint64_t local_0x78;
+      auto* v3 = this->ptr_18;
     
-      if ((prev_s32_58 & this->s32_58) == 0) {
-        void* v2;
-        int32_t v3;
-        uint64_t local_0x58;
-        auto* v4 = this->ptr_18;
-    
-        if (v4 != 0) {
-          auto v5 = v4->vfunc_0xb0(v4, &local_0x78);
-          v2 = v5;
-          v3 = 1;
-        } else {
-          auto ret_0x42b4530_1 = call_0x42b4530(32);
-          uint64_t local_0x70 = 31;
-          ret_0x42b4530_1->u64_0 = "unknown instance";
-          ret_0x42b4530_1->u8_10 = 0;
-          local_0x58 = ret_0x42b4530_1;
-          v2 = &local_0x58;
-          v3 = 2;
-        }
-    
-        local_0x38 = 0;
-        uint64_t local_0x50;
-        local_0x38 = v2->u64_0;
-        local_0x50 = v2->u64_18;
-        v2->u64_10 = 0;
-        v2->u64_18 = 15;
-        v2->u64_0 = 0;
-        v1 = v3;
-    
-        if (((uint8_t)v3 & 0x2) != 0) {
-          local_0x58.~basic_string();
-          v1 = v3 & 0xfffffffd;
-        }
+      if (v3) {
+        auto v4 = v3->vfunc_0xb0(v3, &local_0x78);
+        v1 = v4;
+        v2 = 1;
+      } else {
+        auto ret_0x42b4530_1 = call_0x42b4530(32);
+        uint64_t local_0x70 = 31;
+        ret_0x42b4530_1->u64_0 = "unknown instance";
+        ret_0x42b4530_1->u8_10 = 0;
+        local_0x58 = ret_0x42b4530_1;
+        v1 = &local_0x58;
+        v2 = 2;
+        uint64_t local_0x68 = 16;
       }
     
-      if (((uint8_t)v1 & 0x1) != 0) {
+      uint64_t local_0x38 = 0;
+      uint64_t local_0x50;
+      local_0x38 = v1->u64_0;
+      local_0x50 = v1->u64_18;
+      auto prev_10 = v1->u64_10;
+      v1->u64_10 = 0;
+      v1->u64_18 = 15;
+      v1->u64_0 = 0;
+      int32_t v5 = v2;
+    
+      if (((uint8_t)v2 & 0x2) != 0) {
+        local_0x58.~basic_string();
+        v5 = v2 & 0xfffffffd;
+      }
+    
+      if (((uint8_t)v5 & 0x1) != 0) {
         local_0x78.~basic_string();
-        uint64_t local_0x90 = 15;
-        local_0x78 = 0;
+        std::string local_0x78;
       }
     
       call_0x344f140(3, "Remote event invocation %s for %s; did you forget to implement %s? (%u events dropped)", param_2, local_0x38.c_str(), this->u64_20, this->s32_58);
       local_0x38.~basic_string();
+      uint64_t local_0x48 = prev_10;
+      uint64_t local_0x40 = v1->u64_8;
     }
   
   === [Instrucoes x86-64 da Sub-Rotina Chamada (0x5246250..0x5246456)] ===
@@ -373,7 +377,7 @@ Operação  : 0x524601d: mov/math reg, [flag] ; fn=0x5245fb0..0x5246112
   === [Sub-Rotina Chamada: 0x5246a30..0x5246c6c via call @0x524603f (Direct Engine Sub-Call)] ===
     // Flags: FFlagMigrateBaseRemoteEventLegacyTelemetry(true), DFIntMaxVariantCountRRSPerMyriad(5000)
     struct SubObj_0x5246a30 {
-      /* +0x68 */ uint64_t u64_68;
+      /* +0x68 */ void*   ptr_68;
     };
     
     void SubObj_0x5246a30::func_0x5246a30(SubObj_0x5246a30* this, int64_t param_2) {
@@ -381,14 +385,21 @@ Operação  : 0x524601d: mov/math reg, [flag] ; fn=0x5245fb0..0x5246112
       uint64_t local_0x40;
     
       if (FFlagMigrateBaseRemoteEventLegacyTelemetry) { // current: true
-        call_0x885120(&local_0x40, &sym_0xa5e75d8, 1);
+        call_0x885120(&local_0x40, &cfg_RobloxRemoteVariantCountLimit, 1);
         local_0x20 = "VariantCount";
         uint64_t local_0x28 = 12;
         uint64_t local_0x320;
         call_0x3b29970(&local_0x320, &local_0x20, param_2, 1);
+        auto* f_68 = this->ptr_68;
+        void* v1 = f_68;
+    
+        if ((uint64_t)f_68->u64_18 >= 16) {
+          v1 = f_68->u64_0;
+        }
+    
         local_0x20 = "RemoteName";
         local_0x28 = 10;
-        call_0x3b29680(&local_0x320, &local_0x20, this->u64_68, 1);
+        call_0x3b29680(&local_0x320, &local_0x20, v1, 1);
         uint64_t local_0x368;
         call_0x3b3afb0(&local_0x368);
         call_0x881550(&local_0x40);
@@ -396,9 +407,16 @@ Operação  : 0x524601d: mov/math reg, [flag] ; fn=0x5245fb0..0x5246112
         bool ret_0x3516c40_1 = call_0x3516c40(DFIntMaxVariantCountRRSPerMyriad);
     
         if (ret_0x3516c40_1) {
-          call_0x3513750(&local_0x40, -1, 0);
+          call_0x3513750(&local_0x40, -1, 0, 0);
           call_0x35152e0(&local_0x40, "VariantCount", param_2);
-          call_0x3514f40(&local_0x40, "RemoteName", this->u64_68);
+          auto* f_68_2 = this->ptr_68;
+          void* v2 = f_68_2;
+    
+          if ((uint64_t)f_68_2->u64_18 >= 16) {
+            v2 = f_68_2->u64_0;
+          }
+    
+          call_0x3514f40(&local_0x40, "RemoteName", v2);
           local_0x20 = 0;
           auto ret_0x42b4530_5 = call_0x42b4530(32);
           ret_0x42b4530_5->u64_0 = "RobloxRemoteVariantCountLimit";
@@ -549,7 +567,7 @@ Operação  : 0x524601d: mov/math reg, [flag] ; fn=0x5245fb0..0x5246112
     // FFlag: DFIntMaxVariantCountRRS(100000)
     // Co-flags: DFFlagEnforceLuaAppsRemoteAllowList(true), DFIntRemoteFunctionSingleInvocationSizeLimit(0), DFIntRemoteFunctionMaxQueueMemBytes(0), DFIntRemoteFunctionDelayedQueueLimit(256), DFIntMaxVariantCountRRSPerMyriad(5000)
     struct RBX::RemoteFunction {
-      /* +0x68 */ uint64_t u64_68;
+      /* +0x68 */ void*   ptr_68;
       /* +0xd0 */ uint64_t u64_d0;
       /* +0xf0 */ uint64_t u64_f0;
       /* +0x138 */ uint64_t u64_138;
@@ -563,101 +581,111 @@ Operação  : 0x524601d: mov/math reg, [flag] ; fn=0x5245fb0..0x5246112
       void* v1;
     
       if (param_2 == global_0xe0104d0) {
-        if (DFIntRemoteFunctionSingleInvocationSizeLimit > 0 && (param_3->s32_0 * 5 << 4) + param_3->s32_4 > DFIntRemoteFunctionSingleInvocationSizeLimit) {
-          v1 = "onServerInvoke";
-          call_0x5243f60(&this->u64_138, "single invocation memory size exceeded", v1, this);
-        } else {
-          if ((this->u64_d0 & 0xfffffffffffffff8ULL) == 0) {
-            if (DFIntRemoteFunctionMaxQueueMemBytes != 0) {
-              auto ret_0x5243980_5 = call_0x5243980(&this->u64_138);
+        if (DFIntRemoteFunctionSingleInvocationSizeLimit > 0) {
+          int64_t idx_2 = (param_3->s32_0 * 5 << 4) + param_3->s32_4;
     
-              if (ret_0x5243980_5 > DFIntRemoteFunctionMaxQueueMemBytes) {
-                call_0x5243f60(&this->u64_138, "queue memory usage exceeded", "onServerInvoke", this);
-              } else if (DFIntRemoteFunctionDelayedQueueLimit > 0 && (int64_t)(this->u64_140 - this->u64_138) >> 5 >= DFIntRemoteFunctionDelayedQueueLimit) {
-                call_0x5243f60(&this->u64_138, "queue exhausted", "onServerInvoke", this);
-              } else {
-                call_0x52436c0(&this->u64_138, param_3);
-                L_0x527c42d:
-                if (this->u8_184 != 0 && param_3->s32_0 > DFIntMaxVariantCountRRS) {
-                  if (this->u8_185 == 0) {
-                    L_0x527c455:
-                    this->u8_185 = 1;
-                    auto prev_0 = param_3->s32_0;
-                    bool ret_0x3516c40_8 = call_0x3516c40(DFIntMaxVariantCountRRSPerMyriad);
-    
-                    if (ret_0x3516c40_8) {
-                    uint64_t local_0x40;
-                    call_0x3513750(&local_0x40, -1, 0);
-                    call_0x35152e0(&local_0x40, "VariantCount", prev_0);
-                    call_0x3514f40(&local_0x40, "RemoteName", this->u64_68);
-                    uint64_t local_0x20 = 0;
-                    auto ret_0x42b4530_12 = call_0x42b4530(32);
-                    ret_0x42b4530_12->u64_0 = "RobloxRemoteVariantCountLimit";
-                    ret_0x42b4530_12->u64_10 = global_0xa5e76e0;
-                    ret_0x42b4530_12->s32_18 = global_0xa5e76e8;
-                    ret_0x42b4530_12->u8_1c = global_0xa5e76ec;
-                    ret_0x42b4530_12->u8_1d = 0;
-                    local_0x20 = ret_0x42b4530_12;
-                    auto local_0x30 = 29;
-                    auto local_0x38 = 31;
-                    call_0x351ab00(&local_0x40, &local_0x20, DFIntMaxVariantCountRRSPerMyriad, 0);
-                    local_0x20.~basic_string();
-                    call_0x8458d0(&local_0x40);
-                    }
-                  }
-                } else if (this->u8_186 != 0 && DFFlagEnforceLuaAppsRemoteAllowList) { // current: true
-                  call_0x5243f60(&this->u64_138, "dropped because remote is not in allow list", "onServerInvoke", this);
-                } else {
-                  L_0x527c6a3:
-                }
-              }
-    
-              L_0x527c6a5:
-              return;
-            }
-    
-            if (DFIntRemoteFunctionDelayedQueueLimit > 0 && (int64_t)(this->u64_140 - this->u64_138) >> 5 >= DFIntRemoteFunctionDelayedQueueLimit) {
-              call_0x5243f60(&this->u64_138, "queue exhausted", "onServerInvoke", this);
-            } else {
-              call_0x52436c0(&this->u64_138, param_3);
-    
-              if (this->u8_184 != 0 && param_3->s32_0 > DFIntMaxVariantCountRRS) {
-                if (this->u8_185 == 0) {
-                  goto L_0x527c455;
-                }
-              } else if (this->u8_186 != 0 && DFFlagEnforceLuaAppsRemoteAllowList) { // current: true
-                call_0x5243f60(&this->u64_138, "dropped because remote is not in allow list", "onServerInvoke", this);
-              }
-            }
-    
+          if (idx_2 > DFIntRemoteFunctionSingleInvocationSizeLimit) {
+            v1 = "onServerInvoke";
+            call_0x5243f60(&this->u64_138, "single invocation memory size exceeded", v1, this);
+            L_0x527c6a5:
             return;
           }
-    
-          goto L_0x527c42d;
         }
-      } else {
-        if (param_2 == global_0xe0104c0) {
-          if (DFIntRemoteFunctionSingleInvocationSizeLimit > 0 && (param_3->s32_0 * 5 << 4) + param_3->s32_4 > DFIntRemoteFunctionSingleInvocationSizeLimit) {
+    
+        int64_t v2 = DFIntRemoteFunctionSingleInvocationSizeLimit;
+    
+        if ((this->u64_d0 & 0xfffffffffffffff8ULL) == 0) {
+          if (DFIntRemoteFunctionMaxQueueMemBytes != 0) {
+            auto ret_0x5243980_5 = call_0x5243980(&this->u64_138);
+    
+            if (ret_0x5243980_5 > DFIntRemoteFunctionMaxQueueMemBytes) {
+              call_0x5243f60(&this->u64_138, "queue memory usage exceeded", "onServerInvoke", this);
+              return;
+            }
+          }
+    
+          if (DFIntRemoteFunctionDelayedQueueLimit > 0 && (uint64_t)((int64_t)(this->u64_140 - this->u64_138) >> 5) >= DFIntRemoteFunctionDelayedQueueLimit) {
+            call_0x5243f60(&this->u64_138, "queue exhausted", "onServerInvoke", this);
+            goto L_0x527c6a5;
+          }
+    
+          call_0x52436c0(&this->u64_138, param_3);
+          v2 = param_3;
+        }
+    
+        if (this->u8_184 != 0 && (uint32_t)param_3->s32_0 > DFIntMaxVariantCountRRS) {
+          if (this->u8_185 == 0) {
+            this->u8_185 = 1;
+            auto prev_0 = param_3->s32_0;
+            bool ret_0x3516c40_8 = call_0x3516c40(DFIntMaxVariantCountRRSPerMyriad, v2);
+    
+            if (ret_0x3516c40_8) {
+              uint64_t local_0x40;
+              call_0x3513750(&local_0x40, -1, 0, 0);
+              call_0x35152e0(&local_0x40, "VariantCount", prev_0);
+              auto* f_68 = this->ptr_68;
+              void* v3 = f_68;
+    
+              if ((uint64_t)f_68->u64_18 >= 16) {
+                v3 = f_68->u64_0;
+              }
+    
+              call_0x3514f40(&local_0x40, "RemoteName", v3);
+              uint64_t local_0x20 = 0;
+              auto ret_0x42b4530_12 = call_0x42b4530(32);
+              ret_0x42b4530_12->u64_0 = "RobloxRemoteVariantCountLimit";
+              ret_0x42b4530_12->u64_10 = global_0xa5e76e0;
+              ret_0x42b4530_12->s32_18 = global_0xa5e76e8;
+              ret_0x42b4530_12->u8_1c = global_0xa5e76ec;
+              ret_0x42b4530_12->u8_1d = 0;
+              local_0x20 = ret_0x42b4530_12;
+              auto local_0x30 = 29;
+              auto local_0x38 = 31;
+              call_0x351ab00(&local_0x40, &local_0x20, DFIntMaxVariantCountRRSPerMyriad, 0);
+              local_0x20.~basic_string();
+              call_0x8458d0(&local_0x40);
+            }
+          }
+    
+          goto L_0x527c6a5;
+        }
+    
+        if (this->u8_186 != 0 && DFFlagEnforceLuaAppsRemoteAllowList) { // current: true
+          call_0x5243f60(&this->u64_138, "dropped because remote is not in allow list", "onServerInvoke", this);
+        } else {
+          L_0x527c6a3:
+        }
+    
+        goto L_0x527c6a5;
+      } else if (param_2 == global_0xe0104c0) {
+        int64_t ret_0x5243980_1;
+    
+        if (DFIntRemoteFunctionSingleInvocationSizeLimit > 0) {
+          int64_t idx_1 = (param_3->s32_0 * 5 << 4) + param_3->s32_4;
+    
+          if (idx_1 > DFIntRemoteFunctionSingleInvocationSizeLimit) {
             v1 = "onClientInvoke";
             call_0x5243f60(&this->u64_138, "single invocation memory size exceeded", v1, this);
           } else {
             if ((this->u64_f0 & 0xfffffffffffffff8ULL) == 0) {
               if (DFIntRemoteFunctionMaxQueueMemBytes != 0) {
-                auto ret_0x5243980_1 = call_0x5243980(&this->u64_138);
+                ret_0x5243980_1 = call_0x5243980(&this->u64_138);
     
                 if (ret_0x5243980_1 > DFIntRemoteFunctionMaxQueueMemBytes) {
                   call_0x5243f60(&this->u64_138, "queue memory usage exceeded", "onClientInvoke", this);
-                } else if (DFIntRemoteFunctionDelayedQueueLimit > 0 && (int64_t)(this->u64_140 - this->u64_138) >> 5 >= DFIntRemoteFunctionDelayedQueueLimit) {
-                  call_0x5243f60(&this->u64_138, "queue exhausted", "onClientInvoke", this);
                 } else {
-                  call_0x52436c0(&this->u64_138, param_3);
-                  goto L_0x527c6a3;
+                  L_0x527c65d:
+                  if (DFIntRemoteFunctionDelayedQueueLimit > 0 && (uint64_t)((int64_t)(this->u64_140 - this->u64_138) >> 5) >= DFIntRemoteFunctionDelayedQueueLimit) {
+                    call_0x5243f60(&this->u64_138, "queue exhausted", "onClientInvoke", this);
+                  } else {
+                    call_0x52436c0(&this->u64_138, param_3);
+                  }
                 }
     
                 goto L_0x527c6a5;
               }
     
-              if (DFIntRemoteFunctionDelayedQueueLimit > 0 && (int64_t)(this->u64_140 - this->u64_138) >> 5 >= DFIntRemoteFunctionDelayedQueueLimit) {
+              if (DFIntRemoteFunctionDelayedQueueLimit > 0 && (uint64_t)((int64_t)(this->u64_140 - this->u64_138) >> 5) >= DFIntRemoteFunctionDelayedQueueLimit) {
                 call_0x5243f60(&this->u64_138, "queue exhausted", "onClientInvoke", this);
               } else {
                 call_0x52436c0(&this->u64_138, param_3);
@@ -673,10 +701,24 @@ Operação  : 0x524601d: mov/math reg, [flag] ; fn=0x5245fb0..0x5246112
           goto L_0x527c6a5;
         }
     
-        goto L_0x527c6a3;
+        if ((this->u64_f0 & 0xfffffffffffffff8ULL) == 0) {
+          if (DFIntRemoteFunctionMaxQueueMemBytes != 0) {
+            ret_0x5243980_1 = call_0x5243980(&this->u64_138);
+    
+            if (ret_0x5243980_1 > DFIntRemoteFunctionMaxQueueMemBytes) {
+              call_0x5243f60(&this->u64_138, "queue memory usage exceeded", "onClientInvoke", this);
+            } else {
+              goto L_0x527c65d;
+            }
+    
+            goto L_0x527c6a5;
+          }
+    
+          goto L_0x527c65d;
+        }
       }
     
-      goto L_0x527c6a5;
+      goto L_0x527c6a3;
     }
   
   === [Instrucoes x86-64 do XREF Runtime #2 (0x527c310..0x527c6ca)] ===
@@ -940,11 +982,11 @@ Operação  : 0x524601d: mov/math reg, [flag] ; fn=0x5245fb0..0x5246112
 [Co-Flags na mesma função]
   * DFIntRemoteEventSingleInvocationSizeLimit = 0 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRemoteEventSingleInvocationSizeLimit.txt
   * DFIntRemoteEventMaxQueueMemBytes = 0 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRemoteEventMaxQueueMemBytes.txt
-  * DFIntRemoteEventDelayedQueueLimit = 256 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRemoteEventDelayedQueueLimit.txt
+  * DFIntRemoteEventDelayedQueueLimit = 256 (default, atual = 50000)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRemoteEventDelayedQueueLimit.txt
   * DFFlagEnforceLuaAppsRemoteAllowList = true (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagEnforceLuaAppsRemoteAllowList.txt
   * DFIntRemoteFunctionSingleInvocationSizeLimit = 0 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRemoteFunctionSingleInvocationSizeLimit.txt
   * DFIntRemoteFunctionMaxQueueMemBytes = 0 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRemoteFunctionMaxQueueMemBytes.txt
-  * DFIntRemoteFunctionDelayedQueueLimit = 256 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRemoteFunctionDelayedQueueLimit.txt
+  * DFIntRemoteFunctionDelayedQueueLimit = 256 (default, atual = 50000)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRemoteFunctionDelayedQueueLimit.txt
   * DFIntMaxVariantCountRRSPerMyriad = 5000 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntMaxVariantCountRRSPerMyriad.txt
   * FFlagMigrateBaseRemoteEventLegacyTelemetry = true (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagMigrateBaseRemoteEventLegacyTelemetry.txt
   * DFIntRemoteAbandonReportingThreshold = 1 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRemoteAbandonReportingThreshold.txt

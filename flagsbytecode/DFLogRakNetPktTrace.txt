@@ -11,21 +11,22 @@ Operação  : 0x418ae6e: mov/math reg, [flag] ; fn=0x418acf0..0x418aefc
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
     Fórmula : (uint8_t)RakNetPktTrace < 6
     Fórmula : (uint8_t)((uint64_t)RakNetPktTrace >> 8) < 3
-    [XREF #2 @0x418f3d9] Classe  : RBX::RakNet (Inferido)
-    [XREF #2 @0x418f3d9] Fórmula : RakNetPktTrace <= 0
-    [XREF #2 @0x418f3d9] Altera  : this->field_0x8->field_0xa08
-    [XREF #3 @0x418d681] Classe  : RBX::RakNet (Inferido)
-    [XREF #3 @0x418d681] Fórmula : RakNetPktTrace <= 0
-    [XREF #3 @0x418d681] Altera  : this->u8_82, this->s32_a10, this->s32_a14, this->s32_a18, this->s32_a1c
+    [XREF #2 @0x418d681] Classe  : RBX::RakNet (Inferido)
+    [XREF #2 @0x418d681] Fórmula : RakNetPktTrace <= 0
+    [XREF #2 @0x418d681] Altera  : this->u8_82, this->s32_a10, this->s32_a14, this->s32_a18, this->s32_a1c
+    [XREF #3 @0x418f3d9] Classe  : RBX::RakNet (Inferido)
+    [XREF #3 @0x418f3d9] Fórmula : RakNetPktTrace <= 0
     [XREF #4 @0x41a2ba5] Classe  : RBX::RakNet (Inferido)
     [XREF #4 @0x41a2ba5] Fórmula : RakNetPktTrace <= 0
   
   === [Decompilacao C++ da Funcao 0x418acf0..0x418aefc] ===
     // FFlag: DFLogRakNetPktTrace(0)
     // Co-flags: DFIntNumberOfBytesToLogForPktTracing(10)
-    void RBX::RakNet::func_0x418acf0(RBX::RakNet* this, int64_t param_2, void* param_3, int64_t param_4, int64_t param_5, int64_t param_6) {
+    auto RBX::RakNet::func_0x418acf0(RBX::RakNet* this, int64_t param_2, void* param_3, int64_t param_4, int64_t param_5, int64_t param_6) {
       if (param_3->u8_0 >= 1 && param_3->u8_0 <= 126) {
-        switch (__ImageBase->ptr_418af10[(param_3->u8_0 - 1)]) {
+        int64_t idx_1 = *(uint8_t*)((uint8_t*)__ImageBase + ((param_3->u8_0 - 1) + 0x418af10));
+    
+        switch (idx_1) {
           case 0:
             break;
           case 2:
@@ -37,7 +38,6 @@ Operação  : 0x418ae6e: mov/math reg, [flag] ; fn=0x418acf0..0x418aefc
         }
       }
     
-      uint64_t local_0x20 = 124;
       uint64_t local_0x270;
       call_0x41a08e0(this, 1, &local_0x270, 512, 124);
       int32_t v1 = 0;
@@ -47,11 +47,11 @@ Operação  : 0x418ae6e: mov/math reg, [flag] ; fn=0x418acf0..0x418aefc
       if (v2 >= 1) {
         uint8_t* i_ebx = 1;
         int32_t i_edi = 0;
-        do { // L_0x418add0
-          auto ret_0x864fd0_2 = call_0x864fd0(&local_0x470 + i_edi, 1024 - i_edi, "%#x ", i_ebx[param_3]);
+        do {
+          auto ret_0x864fd0_2 = call_0x864fd0(&local_0x470 + i_edi, 1024 - i_edi, "%#x ", param_3[i_ebx]);
           i_ebx++;
           i_edi = i_edi + ret_0x864fd0_2;
-        } while (i_ebx <= v2); // loop -> L_0x418add0
+        } while (i_ebx <= v2);
     
         v1 = i_edi;
       }
@@ -64,20 +64,18 @@ Operação  : 0x418ae6e: mov/math reg, [flag] ; fn=0x418acf0..0x418aefc
         uint64_t local_0x70;
     
         if (ret_0x41a0230_5) {
-          local_0x20 = 124;
           call_0x41a08e0(param_2, 1, &local_0x70, 512, 124);
         } else {
           local_0x70 = 0;
         }
     
-        if ((uint8_t)DFLogRakNetPktTrace >= 6 && (uint8_t)((uint64_t)DFLogRakNetPktTrace >> 8) >= 3) {
-          local_0x20 = &local_0x70;
+        if (FLog::ShouldLog(DFLogRakNetPktTrace, 6, 3)) {
           local_0x50 = DFLogRakNetPktTrace;
           FLog::Log("[DFLog::RakNetPktTrace] [%s][%s][ext=%s][%s][drop=%d][%#x][%s]");
           return;
         }
     
-        return;
+        return (uint64_t)DFLogRakNetPktTrace >> 8;
       }
     
       call_0x42ea010();
@@ -227,77 +225,87 @@ Operação  : 0x418ae6e: mov/math reg, [flag] ; fn=0x418acf0..0x418aefc
     };
     
     void SubObj_0x41a08e0::func_0x41a08e0(SubObj_0x41a08e0* this, int64_t param_2, void* param_3, void* param_4, int64_t param_5) {
-      if (param_4 > 0) {
-        uint64_t local_0x20 = 0;
+      if (param_4 <= 0) return;
+      uint64_t local_0x20 = 0;
+      float local_0x28 = 0.0;
+      float local_0x2c = 0.0;
+      float local_0x24 = 0.0;
     
-        if (this->u16_2 == global_0xe77848a && this->u16_0 == global_0xe778488) {
-          uint64_t i_eax;
-          uint64_t local_0x21;
-          double v1;
+      if (this->u16_2 == global_0xe77848a && this->u16_0 == global_0xe778488) {
+        uint64_t i_eax;
+        uint64_t local_0x21;
+        int64_t v1;
     
-          if (this->u16_0 == 2) {
-            if (this->s32_4 != global_0xe77848c) {
-              L_0x41a0942:
-              if ((uint8_t)param_2 != 0) {
-                local_0x20 = param_5;
-                v1 = WS2_32!#15(this->u16_2, param_2, param_3, param_4, param_5, 0.0);
-                call_0x41b4c90((uint16_t)v1, &local_0x21, 10);
-              }
+        if (this->u16_0 == 2) {
+          if (this->s32_4 != global_0xe77848c) {
+            L_0x41a0942:
+            local_0x28 = 0.0;
+            local_0x2c = 0.0;
+            local_0x24 = 0.0;
     
-              i_eax = -1;
-              L_0x41a0980:
-              do { // L_0x41a0980
-                i_eax++;
-              } while (*(uint8_t*)((uint8_t*)&local_0x20 + i_eax) != 0); // loop -> L_0x41a0980
-    
-              if (param_4 - i_eax < 0) {
-                param_3->u8_0 = 0;
-              } else {
-                auto ret_0x8b27492_4 = WS2_32!inet_ntop(this->u16_0 == 2 ? 2 : 23, this->u16_0 == 2 ? &this->s32_4 : &this->u64_8, param_3, param_4 - i_eax, 0.0, 0.0);
-    
-                if (ret_0x8b27492_4 == 0) {
-                  param_3->u8_0 = (uint8_t)ret_0x8b27492_4;
-                }
-    
-                if ((uint8_t)param_2 != 0) {
-                  void* i_ebx = param_3 - 1;
-                  do { // L_0x41a0a10
-                    i_ebx = i_ebx + 1;
-                  } while (i_ebx->u8_1 != 0); // loop -> L_0x41a0a10
-    
-                  int32_t i_ecx = 0;
-                  do { // L_0x41a0a21
-                    (i_ebx + 1)[i_ecx] = *(uint8_t*)((uint8_t*)&local_0x20 + i_ecx);
-                    i_ecx = i_ecx + 1;
-                  } while (*(uint8_t*)((uint8_t*)&local_0x20 + i_ecx) != 0); // loop -> L_0x41a0a21
-                }
-              }
-            } else {
-              api-ms-win-crt-string-l1-1-0!strncpy(param_3, &sym_0xa3e5908, param_4, param_4, 0.0, 0.0);
-    
-              if (param_4 <= 25) {
-                param_4->field_m0x1[param_3] = 0;
-              }
-            }
-          } else if (this->u16_0 == 23 && this->u64_8 == global_0xe778490 && this->u64_10 == global_0xe778498) {
-            api-ms-win-crt-string-l1-1-0!strncpy(param_3, &sym_0xa3e5908, param_4, param_4, 0.0, 0.0);
-    
-            if (param_4 <= 25) {
-              param_4->field_m0x1[param_3] = 0;
-            }
-          } else {
             if ((uint8_t)param_2 != 0) {
               local_0x20 = param_5;
-              v1 = WS2_32!#15(this->u16_2, param_2, param_3, param_4, param_5, 0.0);
+              v1 = WS2_32!#15(this->u16_2);
               call_0x41b4c90((uint16_t)v1, &local_0x21, 10);
             }
     
             i_eax = -1;
-            goto L_0x41a0980;
+            L_0x41a0980:
+            do {
+              i_eax++;
+            } while (*(uint8_t*)((uint8_t*)&local_0x20 + i_eax) != 0);
+    
+            if (param_4 - i_eax < 0) {
+              param_3->u8_0 = 0;
+            } else {
+              auto ret_0x8b27492_4 = WS2_32!inet_ntop(this->u16_0 == 2 ? 2 : 23, this->u16_0 == 2 ? &this->s32_4 : &this->u64_8, param_3, param_4 - i_eax, 0.0, 0.0);
+    
+              if (ret_0x8b27492_4 == 0) {
+                param_3->u8_0 = (uint8_t)ret_0x8b27492_4;
+              }
+    
+              if ((uint8_t)param_2 != 0) {
+                void* i_ebx = param_3 - 1;
+                do {
+                  i_ebx = i_ebx + 1;
+                } while (i_ebx->u8_1 != 0);
+    
+                int32_t i_ecx = 0;
+                do {
+                  (i_ebx + 1)[i_ecx] = *(uint8_t*)((uint8_t*)&local_0x20 + i_ecx);
+                  i_ecx = i_ecx + 1;
+                } while (*(uint8_t*)((uint8_t*)&local_0x20 + i_ecx) != 0);
+              }
+            }
+          } else {
+            api-ms-win-crt-string-l1-1-0!strncpy(param_3, &sym_0xa3e5908, param_4);
+    
+            if (param_4 <= 25) {
+              (*(uint8_t*)((uint8_t*)param_4 + (param_3 - 1))) = 0;
+            }
+          }
+        } else if (this->u16_0 == 23 && this->u64_8 == global_0xe778490 && this->u64_10 == global_0xe778498) {
+          api-ms-win-crt-string-l1-1-0!strncpy(param_3, &sym_0xa3e5908, param_4);
+    
+          if (param_4 <= 25) {
+            (*(uint8_t*)((uint8_t*)param_4 + (param_3 - 1))) = 0;
           }
         } else {
-          goto L_0x41a0942;
+          local_0x28 = 0.0;
+          local_0x2c = 0.0;
+          local_0x24 = 0.0;
+    
+          if ((uint8_t)param_2 != 0) {
+            local_0x20 = param_5;
+            v1 = WS2_32!#15(this->u16_2);
+            call_0x41b4c90((uint16_t)v1, &local_0x21, 10);
+          }
+    
+          i_eax = -1;
+          goto L_0x41a0980;
         }
+      } else {
+        goto L_0x41a0942;
       }
     }
   
@@ -427,7 +435,7 @@ Operação  : 0x418ae6e: mov/math reg, [flag] ; fn=0x418acf0..0x418aefc
       auto v1 = WS2_32!#9(0);
       this->u16_2 = v1;
       this->u16_1c = 0;
-      call_0x41a0440(this, param_2);
+      call_0x41a0440(this, param_2, 124);
       this->u16_1e = 65535;
       return this;
     }
@@ -508,327 +516,19 @@ Operação  : 0x418ae6e: mov/math reg, [flag] ; fn=0x418acf0..0x418aefc
     0x41a026d | 32 c0                              | xor al, al
     0x41a026f | c3                                 | ret
   
-  === [Decompilacao C++ do XREF Runtime #2: 0x418f290..0x418f59e (insn @0x418f3d9: cmp byte [flag], imm8)] ===
-    // FFlag: DFLogRakNetPktTrace(0)
-    // Co-flags: DFFlagRakNetMemorySubScopes(true), DFIntFirstValidPort(1024), DFFlagReportPktDropStats2(false)
-    struct RBX::RakNet {
-      /* +0x0 */ uint64_t u64_0;
-      /* +0x8 */ void*   ptr_8;
-    };
-    
-    bool RBX::RakNet::func_0x418f290(RBX::RakNet* this) {
-      int32_t v1 = DFFlagRakNetMemorySubScopes ? global_0xed40d08 : global_0xed40d00;
-      uint64_t local_0x40 = call_0x42bbc10(v1);
-      call_0x42c6f70("RakNet::RecvFromLoop");
-      call_0x3538860("RakNet::RecvFromLoop", 2);
-      auto* f_8 = this->ptr_8;
-      void* prev_ptr_8 = f_8;
-      call_0x41a2100(&f_8->s32_104);
-      auto local_0x60 = prev_ptr_8;
-      auto local_0x78 = &sym_0xa3e57e8 & 0xfffffffffffffffbULL | 0x2ULL;
-      uint64_t local_0xc0;
-      call_0x417f4c0(&local_0xc0, &local_0x60);
-    
-      if (this->ptr_8->u8_102 == 0) {
-        uint64_t i_ebx = this;
-        int64_t local_0x50 = 0;
-        int64_t local_0x48 = 0;
-        void* prev_0x0 = this->u64_0;
-        do { // L_0x418f360
-          auto ret_0x4182780_6 = call_0x4182780(&this->ptr_8->u64_478);
-          void* v2 = i_ebx;
-    
-          if (ret_0x4182780_6 != 0) {
-            ret_0x4182780_6->u64_600 = prev_0x0;
-            uint64_t local_0x30 = ret_0x4182780_6 + 0x608;
-            uint64_t local_0x28 = ret_0x4182780_6 + 0x5f8;
-            uint64_t local_0x20 = ret_0x4182780_6 + 0x5d8;
-            call_0x41a2940(prev_0x0, prev_ptr_8, ret_0x4182780_6, ret_0x4182780_6 + 0x5d4, ret_0x4182780_6 + 0x5d8, ret_0x4182780_6 + 0x5f8, ret_0x4182780_6 + 0x608);
-            auto ret_0x41a0740_9 = call_0x41a0740(ret_0x4182780_6 + 0x5d8);
-            uint8_t v3 = 0;
-    
-            if ((uint16_t)ret_0x41a0740_9 < DFIntFirstValidPort) {
-              if (DFLogRakNetPktTrace > 0) {
-                uint64_t local_0x80 = (ret_0x4182780_6 + 0x608)->u64_0;
-                uint64_t local_0x90 = (ret_0x4182780_6 + 0x608)->u64_10;
-                uint64_t local_0xa0 = (ret_0x4182780_6 + 0x5d8)->u64_0;
-                uint64_t local_0xb0 = (ret_0x4182780_6 + 0x5d8)->u64_10;
-                local_0x28 = 1;
-                local_0x20 = &sym_0xa3e37a8;
-                auto local_0xa8 = (ret_0x4182780_6 + 0x5d8)->u64_8;
-                auto local_0xb8 = (ret_0x4182780_6 + 0x5d8)->u64_18;
-                auto local_0x88 = (ret_0x4182780_6 + 0x608)->u64_8;
-                auto local_0x98 = (ret_0x4182780_6 + 0x608)->u64_18;
-                call_0x418acf0(&local_0xa0, &local_0x80, ret_0x4182780_6, ret_0x4182780_6->s32_5d4, &sym_0xa3e37a8, 1);
-              }
-    
-              if (DFFlagReportPktDropStats2) { // current: false
-                this->ptr_8->u64_a08++;
-                v3 = 1;
-              } else {
-                v3 = 1;
-              }
-            }
-    
-            int64_t v4 = v3;
-    
-            if (ret_0x4182780_6->s32_5d4 > 0 && v3 == 0) {
-              auto prev_5d4 = ret_0x4182780_6->s32_5d4;
-              bool ret_0x418eaf0_11 = call_0x418eaf0(prev_ptr_8, ret_0x4182780_6);
-    
-              if (ret_0x418eaf0_11) {
-                call_0x41b4440(&this->ptr_8->u64_7d8);
-                auto* f_8_2 = this->ptr_8;
-    
-                if (f_8_2->ptr_9b0 != 0) {
-                  f_8_2->ptr_9b0->vfunc_0x8(f_8_2->ptr_9b0, prev_5d4, 0.0);
-                  v2 = prev_5d4;
-                } else {
-                  v2 = prev_5d4;
-                }
-              } else {
-                v4 = prev_5d4;
-                call_0x41a0a70(&this->ptr_8->u64_498);
-                call_0x418f8c0(&this->ptr_8->u64_478, ret_0x4182780_6);
-                call_0x41a0a80(&this->ptr_8->u64_498);
-                v2 = v4;
-              }
-            } else {
-              call_0x41a0a70(&this->ptr_8->u64_498);
-              call_0x418f8c0(&this->ptr_8->u64_478, ret_0x4182780_6);
-              call_0x41a0a80(&this->ptr_8->u64_498);
-              v2 = v4;
-            }
-          } else {
-            call_0x41b4a60(30);
-          }
-    
-          i_ebx = v2;
-        } while (this->ptr_8->u8_102 == 0); // loop -> L_0x418f360
-      }
-    
-      uint64_t local_0xd8;
-      void* v5 = ((int8_t)(uint8_t)local_0xd8 >> 1 & 0x1) == 0 ? local_0xc0 : &local_0xc0;
-      (*(local_0xd8 & 0xfffffffffffffff8ULL)->u64_0)(v5);
-    
-      if ((local_0xd8 & 0xfffffffffffffffcULL & 0xfffffffffffffff8ULL) != 0) {
-        if (((uint8_t)(~((int8_t)(uint8_t)(local_0xd8 & 0xfffffffffffffffcULL) >> 2)) & 0x1) == 0) {
-          void* v6 = ((int8_t)(uint8_t)local_0xd8 >> 1 & 0x1) == 0 ? local_0xc0 : &local_0xc0;
-          (*((local_0xd8 & 0xfffffffffffffffcULL) & 0xfffffffffffffff8ULL)->u64_10)(v6, ((local_0xd8 & 0xfffffffffffffffcULL) & 0xfffffffffffffff8ULL)->u64_10);
-        }
-    
-        if (((int8_t)(uint8_t)local_0xd8 >> 1 & 0x1) == 0) {
-          call_0x42ba5d0(local_0xc0);
-        }
-      }
-    
-      call_0x42bbc10(local_0x40);
-      return false;
-    }
-  
-  === [Instrucoes x86-64 do XREF Runtime #2 (0x418f290..0x418f59e)] ===
-    0x418f290 | 48 89 5c 24 10                     | mov qword ptr [rsp + 0x10], rbx
-    0x418f295 | 48 89 6c 24 18                     | mov qword ptr [rsp + 0x18], rbp
-    0x418f29a | 48 89 74 24 20                     | mov qword ptr [rsp + 0x20], rsi
-    0x418f29f | 57                                 | push rdi
-    0x418f2a0 | 41 54                              | push r12
-    0x418f2a2 | 41 55                              | push r13
-    0x418f2a4 | 41 56                              | push r14
-    0x418f2a6 | 41 57                              | push r15
-    0x418f2a8 | 48 81 ec f0 00 00 00               | sub rsp, 0xf0
-    0x418f2af | 48 8b 05 42 10 f7 09               | mov rax, qword ptr [rip + 0x9f71042] ; __security_cookie (0xe1002f8)
-    0x418f2b6 | 48 33 c4                           | xor rax, rsp
-    0x418f2b9 | 48 89 84 24 e0 00 00 00            | mov qword ptr [rsp + 0xe0], rax
-    0x418f2c1 | 48 8b d9                           | mov rbx, rcx
-    0x418f2c4 | 8b 0d 36 1a bb 0a                  | mov ecx, dword ptr [rip + 0xabb1a36] ; [0xed40d00]
-    0x418f2ca | 80 3d ff 44 ed 09 00               | cmp byte ptr [rip + 0x9ed44ff], 0x0 ; DFFlagRakNetMemorySubScopes
-    0x418f2d1 | 0f 45 0d 30 1a bb 0a               | cmovnz ecx, dword ptr [rip + 0xabb1a30] ; [0xed40d08]
-    0x418f2d8 | e8 33 c9 12 00                     | call 0x42bbc10
-    0x418f2dd | 89 44 24 40                        | mov dword ptr [rsp + 0x40], eax
-    0x418f2e1 | 48 8d 0d a8 53 25 06               | lea rcx, [rip + 0x62553a8] ; "RakNet::RecvFromLoop"
-    0x418f2e8 | e8 83 7c 13 00                     | call 0x42c6f70
-    0x418f2ed | ba 02 00 00 00                     | mov edx, 0x2
-    0x418f2f2 | 48 8d 0d 97 53 25 06               | lea rcx, [rip + 0x6255397] ; "RakNet::RecvFromLoop"
-    0x418f2f9 | e8 62 95 3a ff                     | call 0x3538860
-    0x418f2fe | 48 8b 73 08                        | mov rsi, qword ptr [rbx + 0x8]
-    0x418f302 | 4c 8b 2b                           | mov r13, qword ptr [rbx]
-    0x418f305 | 33 c0                              | xor eax, eax
-    0x418f307 | 48 89 44 24 48                     | mov qword ptr [rsp + 0x48], rax
-    0x418f30c | 48 89 44 24 50                     | mov qword ptr [rsp + 0x50], rax
-    0x418f311 | 48 8d 8e 04 01 00 00               | lea rcx, [rsi + 0x104]
-    0x418f318 | e8 e3 2d 01 00                     | call 0x41a2100
-    0x418f31d | 48 89 74 24 60                     | mov qword ptr [rsp + 0x60], rsi
-    0x418f322 | 48 8d 05 bf 64 25 06               | lea rax, [rip + 0x62564bf] ; [0xa3e57e8]
-    0x418f329 | 48 83 e0 fb                        | and rax, -0x5
-    0x418f32d | 48 83 c8 02                        | or rax, 0x2
-    0x418f331 | 48 89 44 24 78                     | mov qword ptr [rsp + 0x78], rax
-    0x418f336 | 48 8d 54 24 60                     | lea rdx, [rsp + 0x60]
-    0x418f33b | 48 8d 8c 24 c0 00 00 00            | lea rcx, [rsp + 0xc0]
-    0x418f343 | e8 78 01 ff ff                     | call 0x417f4c0
-    0x418f348 | 90                                 | nop
-    0x418f349 | 0f b6 86 02 01 00 00               | movzx eax, byte ptr [rsi + 0x102]
-    0x418f350 | 90                                 | nop
-    0x418f351 | 84 c0                              | test al, al
-    0x418f353 | 0f 85 86 01 00 00                  | jne 0x418f4df
-    0x418f359 | 48 8d ae 78 04 00 00               | lea rbp, [rsi + 0x478]
-    L_0x418f360:
-    0x418f360 | 45 33 c0                           | xor r8d, r8d
-    0x418f363 | 48 8d 15 06 df c7 05               | lea rdx, [rip + 0x5c7df06] ; [0x9e0d270]
-    0x418f36a | 48 8b cd                           | mov rcx, rbp
-    0x418f36d | e8 0e 34 ff ff                     | call 0x4182780
-    0x418f372 | 48 8b f8                           | mov rdi, rax
-    0x418f375 | 48 85 c0                           | test rax, rax
-    0x418f378 | 0f 84 47 01 00 00                  | je 0x418f4c5
-    0x418f37e | 4c 89 a8 00 06 00 00               | mov qword ptr [rax + 0x600], r13
-    0x418f385 | 4c 8d a0 08 06 00 00               | lea r12, [rax + 0x608]
-    0x418f38c | 4c 8d b8 d8 05 00 00               | lea r15, [rax + 0x5d8]
-    0x418f393 | 48 8d 88 f8 05 00 00               | lea rcx, [rax + 0x5f8]
-    0x418f39a | 4c 89 64 24 30                     | mov qword ptr [rsp + 0x30], r12
-    0x418f39f | 48 89 4c 24 28                     | mov qword ptr [rsp + 0x28], rcx
-    0x418f3a4 | 4c 89 7c 24 20                     | mov qword ptr [rsp + 0x20], r15
-    0x418f3a9 | 4c 8d 88 d4 05 00 00               | lea r9, [rax + 0x5d4]
-    0x418f3b0 | 4c 8b c0                           | mov r8, rax
-    0x418f3b3 | 48 8b d6                           | mov rdx, rsi
-    0x418f3b6 | 49 8b cd                           | mov rcx, r13
-    0x418f3b9 | e8 82 35 01 00                     | call 0x41a2940
-    0x418f3be | 32 db                              | xor bl, bl
-    0x418f3c0 | 49 8b cf                           | mov rcx, r15
-    0x418f3c3 | e8 78 13 01 00                     | call 0x41a0740
-    0x418f3c8 | 0f b7 c0                           | movzx eax, ax
-    0x418f3cb | 3b 05 8f 43 ed 09                  | cmp eax, dword ptr [rip + 0x9ed438f] ; DFIntFirstValidPort
-    0x418f3d1 | 0f 8d 7e 00 00 00                  | jge 0x418f455
-    0x418f3d7 | b3 01                              | mov bl, 0x1
-    0x418f3d9 | 80 3d 90 44 ed 09 00               | cmp byte ptr [rip + 0x9ed4490], 0x0 ; DFLogRakNetPktTrace
-    0x418f3e0 | 76 63                              | jbe 0x418f445
-    0x418f3e2 | 41 0f 10 04 24                     | movups xmm0, xmmword ptr [r12]
-    0x418f3e7 | 0f 29 84 24 80 00 00 00            | movaps xmmword ptr [rsp + 0x80], xmm0
-    0x418f3ef | 41 0f 10 4c 24 10                  | movups xmm1, xmmword ptr [r12 + 0x10]
-    0x418f3f5 | 0f 29 8c 24 90 00 00 00            | movaps xmmword ptr [rsp + 0x90], xmm1
-    0x418f3fd | 41 0f 10 07                        | movups xmm0, xmmword ptr [r15]
-    0x418f401 | 0f 29 84 24 a0 00 00 00            | movaps xmmword ptr [rsp + 0xa0], xmm0
-    0x418f409 | 41 0f 10 4f 10                     | movups xmm1, xmmword ptr [r15 + 0x10]
-    0x418f40e | 0f 29 8c 24 b0 00 00 00            | movaps xmmword ptr [rsp + 0xb0], xmm1
-    0x418f416 | 88 5c 24 28                        | mov byte ptr [rsp + 0x28], bl
-    0x418f41a | 48 8d 05 87 43 25 06               | lea rax, [rip + 0x6254387] ; [0xa3e37a8]
-    0x418f421 | 48 89 44 24 20                     | mov qword ptr [rsp + 0x20], rax
-    0x418f426 | 44 8b 8f d4 05 00 00               | mov r9d, dword ptr [rdi + 0x5d4]
-    0x418f42d | 4c 8b c7                           | mov r8, rdi
-    0x418f430 | 48 8d 94 24 80 00 00 00            | lea rdx, [rsp + 0x80]
-    0x418f438 | 48 8d 8c 24 a0 00 00 00            | lea rcx, [rsp + 0xa0]
-    0x418f440 | e8 ab b8 ff ff                     | call 0x418acf0
-    L_0x418f445:
-    0x418f445 | 80 3d 7c 44 ed 09 00               | cmp byte ptr [rip + 0x9ed447c], 0x0 ; DFFlagReportPktDropStats2
-    0x418f44c | 74 07                              | je 0x418f455
-    0x418f44e | f0 ff 86 08 0a 00 00               | lock inc dword ptr [rsi + 0xa08]
-    L_0x418f455:
-    0x418f455 | 48 63 87 d4 05 00 00               | movsxd rax, dword ptr [rdi + 0x5d4]
-    0x418f45c | 85 c0                              | test eax, eax
-    0x418f45e | 7e 3c                              | jle 0x418f49c
-    0x418f460 | 84 db                              | test bl, bl
-    0x418f462 | 75 38                              | jne 0x418f49c
-    0x418f464 | 48 8b d8                           | mov rbx, rax
-    0x418f467 | 48 8b d7                           | mov rdx, rdi
-    0x418f46a | 48 8b ce                           | mov rcx, rsi
-    0x418f46d | e8 7e f6 ff ff                     | call 0x418eaf0
-    0x418f472 | 84 c0                              | test al, al
-    0x418f474 | 74 26                              | je 0x418f49c
-    0x418f476 | 48 8d 8e d8 07 00 00               | lea rcx, [rsi + 0x7d8]
-    0x418f47d | e8 be 4f 02 00                     | call 0x41b4440
-    0x418f482 | 48 8b 8e b0 09 00 00               | mov rcx, qword ptr [rsi + 0x9b0]
-    0x418f489 | 48 85 c9                           | test rcx, rcx
-    0x418f48c | 74 41                              | je 0x418f4cf
-    0x418f48e | 48 8b 01                           | mov rax, qword ptr [rcx]
-    0x418f491 | 0f 57 d2                           | xorps xmm2, xmm2
-    0x418f494 | 48 8b d3                           | mov rdx, rbx
-    0x418f497 | ff 50 08                           | call qword ptr [rax + 0x8]
-    0x418f49a | eb 33                              | jmp 0x418f4cf
-    L_0x418f49c:
-    0x418f49c | 48 8d 4d 20                        | lea rcx, [rbp + 0x20]
-    0x418f4a0 | e8 cb 15 01 00                     | call 0x41a0a70
-    0x418f4a5 | 45 33 c9                           | xor r9d, r9d
-    0x418f4a8 | 4c 8d 05 c1 dd c7 05               | lea r8, [rip + 0x5c7ddc1] ; [0x9e0d270]
-    0x418f4af | 48 8b d7                           | mov rdx, rdi
-    0x418f4b2 | 48 8b cd                           | mov rcx, rbp
-    0x418f4b5 | e8 06 04 00 00                     | call 0x418f8c0
-    0x418f4ba | 48 8d 4d 20                        | lea rcx, [rbp + 0x20]
-    0x418f4be | e8 bd 15 01 00                     | call 0x41a0a80
-    0x418f4c3 | eb 0a                              | jmp 0x418f4cf
-    L_0x418f4c5:
-    0x418f4c5 | b9 1e 00 00 00                     | mov ecx, 0x1e
-    0x418f4ca | e8 91 55 02 00                     | call 0x41b4a60
-    L_0x418f4cf:
-    0x418f4cf | 0f b6 86 02 01 00 00               | movzx eax, byte ptr [rsi + 0x102]
-    0x418f4d6 | 90                                 | nop
-    0x418f4d7 | 84 c0                              | test al, al
-    0x418f4d9 | 0f 84 81 fe ff ff                  | je 0x418f360
-    L_0x418f4df:
-    0x418f4df | 48 8b 94 24 d8 00 00 00            | mov rdx, qword ptr [rsp + 0xd8]
-    0x418f4e7 | 0f b6 c2                           | movzx eax, dl
-    0x418f4ea | d0 f8                              | sar al, 0x1
-    0x418f4ec | a8 01                              | test al, 0x1
-    0x418f4ee | 48 8d 8c 24 c0 00 00 00            | lea rcx, [rsp + 0xc0]
-    0x418f4f6 | 48 0f 44 8c 24 c0 00 00 00         | cmovz rcx, qword ptr [rsp + 0xc0]
-    0x418f4ff | 48 83 e2 f8                        | and rdx, -0x8
-    0x418f503 | 48 8b 02                           | mov rax, qword ptr [rdx]
-    0x418f506 | ff d0                              | call rax
-    0x418f508 | 90                                 | nop
-    0x418f509 | 48 8b 9c 24 d8 00 00 00            | mov rbx, qword ptr [rsp + 0xd8]
-    0x418f511 | 48 8b c3                           | mov rax, rbx
-    0x418f514 | 48 83 e0 fc                        | and rax, -0x4
-    0x418f518 | 48 a9 f8 ff ff ff                  | test rax, 0xfffffff8
-    0x418f51e | 74 41                              | je 0x418f561
-    0x418f520 | d0 fb                              | sar bl, 0x1
-    0x418f522 | 80 e3 01                           | and bl, 0x1
-    0x418f525 | 0f b6 c8                           | movzx ecx, al
-    0x418f528 | c0 f9 02                           | sar cl, 0x2
-    0x418f52b | f6 d1                              | not cl
-    0x418f52d | f6 c1 01                           | test cl, 0x1
-    0x418f530 | 75 1d                              | jne 0x418f54f
-    0x418f532 | 48 83 e0 f8                        | and rax, -0x8
-    0x418f536 | 48 8b 50 10                        | mov rdx, qword ptr [rax + 0x10]
-    0x418f53a | 48 8d 8c 24 c0 00 00 00            | lea rcx, [rsp + 0xc0]
-    0x418f542 | 84 db                              | test bl, bl
-    0x418f544 | 48 0f 44 8c 24 c0 00 00 00         | cmovz rcx, qword ptr [rsp + 0xc0]
-    0x418f54d | ff d2                              | call rdx
-    L_0x418f54f:
-    0x418f54f | 84 db                              | test bl, bl
-    0x418f551 | 75 0e                              | jne 0x418f561
-    0x418f553 | 48 8b 8c 24 c0 00 00 00            | mov rcx, qword ptr [rsp + 0xc0]
-    0x418f55b | e8 70 b0 12 00                     | call 0x42ba5d0
-    0x418f560 | 90                                 | nop
-    L_0x418f561:
-    0x418f561 | 8b 4c 24 40                        | mov ecx, dword ptr [rsp + 0x40]
-    0x418f565 | e8 a6 c6 12 00                     | call 0x42bbc10
-    0x418f56a | 90                                 | nop
-    0x418f56b | 33 c0                              | xor eax, eax
-    0x418f56d | 48 8b 8c 24 e0 00 00 00            | mov rcx, qword ptr [rsp + 0xe0]
-    0x418f575 | 48 33 cc                           | xor rcx, rsp
-    0x418f578 | e8 23 5c 99 04                     | call 0x8b251a0 ; __security_check_cookie
-    0x418f57d | 4c 8d 9c 24 f0 00 00 00            | lea r11, [rsp + 0xf0]
-    0x418f585 | 49 8b 5b 38                        | mov rbx, qword ptr [r11 + 0x38]
-    0x418f589 | 49 8b 6b 40                        | mov rbp, qword ptr [r11 + 0x40]
-    0x418f58d | 49 8b 73 48                        | mov rsi, qword ptr [r11 + 0x48]
-    0x418f591 | 49 8b e3                           | mov rsp, r11
-    0x418f594 | 41 5f                              | pop r15
-    0x418f596 | 41 5e                              | pop r14
-    0x418f598 | 41 5d                              | pop r13
-    0x418f59a | 41 5c                              | pop r12
-    0x418f59c | 5f                                 | pop rdi
-    0x418f59d | c3                                 | ret
-  
-  === [Decompilacao C++ do XREF Runtime #3: 0x418d0a0..0x418d862 (insn @0x418d681: cmp byte [flag], imm8)] ===
+  === [Decompilacao C++ do XREF Runtime #2: 0x418d0a0..0x418d862 (insn @0x418d681: cmp byte [flag], imm8)] ===
     // FFlag: DFLogRakNetPktTrace(0)
     // Co-flags: DFIntReportNumDataPacketsPerPeerEachCycle_HundredthsPercentage(0), DFFlagDebugRakNetLogAllPackets(false), DFFlagReportPktDropStats2(false)
     struct RBX::RakNet {
       /* +0x0 */ uint64_t u64_0;
       /* +0x80 */ uint8_t u8_80;
       /* +0x82 */ uint8_t u8_82;
-      /* +0x348 */ void*   ptr_348;
+      /* +0x348 */ uint64_t u64_348;
       /* +0x358 */ int32_t s32_358;
       /* +0x4a8 */ int32_t s32_4a8;
       /* +0x4ac */ int32_t s32_4ac;
       /* +0x4b0 */ int32_t s32_4b0;
-      /* +0x5a0 */ void*   ptr_5a0;
+      /* +0x5a0 */ uint64_t u64_5a0;
       /* +0x5a8 */ int32_t s32_5a8;
       /* +0x9c8 */ uint64_t u64_9c8;
       /* +0x9d0 */ uint64_t u64_9d0;
@@ -849,7 +549,7 @@ Operação  : 0x418ae6e: mov/math reg, [flag] ; fn=0x418acf0..0x418aefc
       uint64_t local_0x60 = v1 != 0;
       uint64_t local_0x70;
     
-      if (global_0xed414f0 > (__readgsqword(0x58)->ptr_0[(global_0xefa29f8 * 8)])[40]) {
+      if (global_0xed414f0 > (__readgsqword(0x58)[(global_0xefa29f8 * 8)])[40]) {
         call_0x12e0(&sym_0xed414f0);
     
         if (global_0xed414f0 == -1) {
@@ -859,10 +559,10 @@ Operação  : 0x418ae6e: mov/math reg, [flag] ; fn=0x418acf0..0x418aefc
         }
       }
     
-      call_0x3534f30(global_0xed414e8, "#clients: %u", this->s32_358, 0);
+      call_0x3534f30(global_0xed414e8, "#clients: %u", this->s32_358);
       uint64_t local_0x68;
     
-      if (global_0xed41500 > (__readgsqword(0x58)->ptr_0[(global_0xefa29f8 * 8)])[40]) {
+      if (global_0xed41500 > (__readgsqword(0x58)[(global_0xefa29f8 * 8)])[40]) {
         call_0x12e0(&sym_0xed41500);
     
         if (global_0xed41500 == -1) {
@@ -875,14 +575,14 @@ Operação  : 0x418ae6e: mov/math reg, [flag] ; fn=0x418acf0..0x418aefc
       call_0x41a0a70(&this->u64_4b8);
       int32_t v2;
     
-      if (this->s32_4a8 <= this->s32_4ac) {
+      if ((uint32_t)this->s32_4a8 <= this->s32_4ac) {
         v2 = this->s32_4ac - this->s32_4a8;
       } else {
         v2 = this->s32_4ac + (this->s32_4b0 - this->s32_4a8);
       }
     
       call_0x41a0a80(&this->u64_4b8);
-      call_0x3534f30(global_0xed414f8, "#bufferedPackets: %d", v2, 0);
+      call_0x3534f30(global_0xed414f8, "#bufferedPackets: %d", v2);
       uint64_t local_0x220;
       call_0x41a0190(&local_0x220);
       local_0x70 = 0;
@@ -895,16 +595,16 @@ Operação  : 0x418ae6e: mov/math reg, [flag] ; fn=0x418acf0..0x418aefc
         uint8_t* i_edx = &sym_0x9e0d270;
         void* i_r14d = ret_0x418bed0_13;
         int32_t i_esi = 0;
-        do { // L_0x418d270
+        do {
           void* v4 = i_edx;
           int32_t v5 = i_esi;
     
           if (this->s32_5a8 != 0) {
             int32_t i_ebx = i_esi;
-            do { // L_0x418d290
-              if ((this->ptr_5a0->ptr_0[(i_ebx + i_ebx) * 8])->ptr_0 == i_r14d->u64_600) break;
+            do {
+              if (this->u64_5a0[(i_ebx * 2) * 8]->u64_0 == i_r14d->u64_600) break;
               i_ebx++;
-            } while (i_ebx < this->s32_5a8); // loop -> L_0x418d290
+            } while (i_ebx < this->s32_5a8);
     
             v4 = &sym_0x9e0d270;
             v5 = i_ebx;
@@ -912,9 +612,13 @@ Operação  : 0x418ae6e: mov/math reg, [flag] ; fn=0x418acf0..0x418aefc
     
           bool v6 = this->u8_b02 != 0 && v5 == this->s32_b9c;
           int32_t v7 = i_esi;
+          uint64_t local_0xb0;
+          uint64_t local_0x160;
+          uint64_t local_0xf0;
+          uint16_t v8;
     
           if (v5 != this->s32_5a8 && !v6) {
-            uint64_t local_0x160 = 65536;
+            local_0x160 = 65536;
             uint64_t local_0x164 = v6;
             uint64_t local_0x168 = i_esi;
             uint64_t local_0x170 = i_esi;
@@ -931,14 +635,21 @@ Operação  : 0x418ae6e: mov/math reg, [flag] ; fn=0x418acf0..0x418aefc
             double local_0x201 = 0.0;
             uint64_t local_0xa0 = v4;
             uint64_t local_0xa8 = i_esi;
-            uint16_t v8 = (uint16_t)i_esi;
-            uint64_t local_0x20;
+            v8 = (uint16_t)i_esi;
+            float local_0x1ea = 0.0;
+            float local_0x1d2 = 0.0;
+            float local_0x1d6 = 0.0;
+            float local_0x1da = 0.0;
+            float local_0x1e2 = 0.0;
+            float local_0x1e6 = 0.0;
+            float local_0x205 = 0.0;
+            float local_0x209 = 0.0;
+            float local_0x20d = 0.0;
     
             if (this->u8_80 != 0) {
               uint64_t local_0xd0 = i_r14d;
               uint64_t local_0xd8 = i_r14d->s32_5d4;
               uint64_t local_0xe0 = local_0xd0;
-              local_0x20 = local_0x78;
               auto local_0xe8 = local_0xd8;
               auto ret_0x418e390_14 = call_0x418e390(this, i_r14d + 0x5d8, &local_0x160, &local_0xe0, local_0x78);
     
@@ -946,10 +657,9 @@ Operação  : 0x418ae6e: mov/math reg, [flag] ; fn=0x418acf0..0x418aefc
                 if (((uint8_t)(local_0x164 + 1) & 0xfd) == 0) {
                   local_0xa0 = local_0x168;
                   local_0xa8 = local_0x170;
-                  v8 = local_0x160;
-                } else {
-                  v8 = local_0x160;
                 }
+    
+                v8 = local_0x160;
               }
             }
     
@@ -959,86 +669,84 @@ Operação  : 0x418ae6e: mov/math reg, [flag] ; fn=0x418acf0..0x418aefc
     
             uint8_t v9 = (uint16_t)v8 > i_r14d->s32_5d4;
             uint8_t v10 = 1;
-            uint64_t local_0x28;
     
             if ((uint16_t)v8 <= i_r14d->s32_5d4) {
-              uint64_t local_0x88 = 0;
-              uint64_t local_0x90 = 0;
-              void* ptr_3 = this->u8_b02 != 0 ? (v5 << 4) + this->ptr_5a0 : this->ptr_5a0;
+              void* v11;
     
-              if (ptr_3->ptr_8 != 0) {
-                ptr_3->ptr_8->u64_8++;
+              if (this->u8_b02 != 0) {
+                void* ptr_1 = (v5 << 4) + this->u64_5a0;
+                v11 = ptr_1;
+              } else {
+                v11 = this->u64_5a0;
               }
     
-              local_0x88 = ptr_3->ptr_0;
-              local_0x90 = ptr_3->ptr_8;
-              local_0x20 = local_0x78;
+              uint64_t local_0x88 = 0;
+              uint64_t local_0x90 = 0;
+    
+              if (v11->ptr_8) {
+                atomic_fetch_add(&v11->ptr_8->s32_8, 1);
+              }
+    
+              local_0x88 = v11->u64_0;
+              local_0x90 = v11->ptr_8;
               auto ret_0x418c5a0_15 = call_0x418c5a0(i_r14d + 0x5d8, i_r14d + 0x608, this, &local_0x88, local_0x78);
-              uint8_t v11 = (uint8_t)ret_0x418c5a0_15;
-              uint8_t v12 = 1;
+              uint8_t v12 = (uint8_t)ret_0x418c5a0_15;
+              uint8_t v13 = 1;
     
               if ((uint8_t)ret_0x418c5a0_15 == 0) {
-                uint8_t v13;
-                uint64_t local_0x40;
-                uint64_t local_0xb0;
+                uint8_t v14;
+                void* idx_3;
                 uint64_t local_0xb8;
-                uint64_t local_0x48;
-                uint64_t local_0x38;
-                uint64_t local_0x30;
     
                 if (i_r14d->s32_5d4 - (uint16_t)v8 <= 2) {
-                  v13 = 1;
+                  v14 = 1;
                   L_0x418d4d8:
+                  idx_3 = (v5 << 4) + this->u64_5a0;
                   local_0xb0 = 0;
                   local_0xb8 = 0;
     
-                  if (((v5 << 4) + this->ptr_5a0)->u64_8 != 0) {
-                    (((v5 << 4) + this->ptr_5a0)->u64_8)->u64_8++;
+                  if (idx_3->ptr_8) {
+                    atomic_fetch_add(&idx_3->ptr_8->s32_8, 1);
                   }
     
                   L_0x418d4ff:
-                  local_0xb0 = ((v5 << 4) + this->ptr_5a0)->ptr_0;
-                  local_0xb8 = ((v5 << 4) + this->ptr_5a0)->u64_8;
-                  uint64_t local_0xf0 = local_0xa0;
-                  uint64_t local_0x50 = &local_0x160;
-                  local_0x48 = &local_0xf0;
-                  local_0x40 = v8;
-                  local_0x38 = local_0x78;
-                  local_0x30 = i_r14d->u64_5f8;
-                  local_0x28 = &local_0xb0;
-                  local_0x20 = this;
+                  local_0xb0 = idx_3->u64_0;
+                  local_0xb8 = idx_3->ptr_8;
+                  local_0xf0 = local_0xa0;
                   auto local_0xf8 = local_0xa8;
                   call_0x418dd70(i_r14d + 0x5d8, i_r14d + 0x608, (uint16_t)v8 + i_r14d, i_r14d->s32_5d4 - (uint16_t)v8, this, &local_0xb0, i_r14d->u64_5f8, local_0x78, v8, &local_0xf0, &local_0x160);
-                  v11 = v13;
-                  v12 = 0;
+                  v12 = v14;
+                  v13 = 0;
                 } else {
-                  void* v14;
-                  int64_t v15;
+                  void* v15;
+                  int64_t v16;
     
-                  if (((uint16_t)v8 + i_r14d)->ptr_0 <= 26 && (76949984 & 1ULL << ((uint16_t)v8 + i_r14d)->ptr_0) != 0) {
+                  if (((uint16_t)v8 + i_r14d)->u64_0 <= 26 && (76949984 & 1ULL << ((uint16_t)v8 + i_r14d)->u64_0) != 0) {
                     int64_t ret_0x41a01f0_17;
     
                     if (i_r14d->s32_5d4 - (uint16_t)v8 >= 25) {
                     if (((uint16_t)v8 + i_r14d)->u8_1 - global_0xa3e0c00 == 0) {
-                    v14 = ((uint16_t)v8 + i_r14d)->u8_9;
+                    v15 = ((uint16_t)v8 + i_r14d)->u8_9;
                     L_0x418d4c1:
-                    v15 = v14 - global_0xa3e0c08;
+                    v16 = v15 - global_0xa3e0c08;
                     } else {
-                    v15 = ((uint16_t)v8 + i_r14d)->u8_1 - global_0xa3e0c00;
+                    v16 = ((uint16_t)v8 + i_r14d)->u8_1 - global_0xa3e0c00;
                     }
     
                     L_0x418d4c8:
-                    if ((v15 == 0) != 0) {
-                    v13 = v15 == 0;
+                    if (v16 == 0) {
+                    v14 = v16 == 0;
+                    idx_3 = (v5 << 4) + this->u64_5a0;
                     local_0xb0 = 0;
                     local_0xb8 = 0;
     
-                    if (((v5 << 4) + this->ptr_5a0)->u64_8 != 0) {
-                    (((v5 << 4) + this->ptr_5a0)->u64_8)->u64_8++;
+                    if (idx_3->ptr_8) {
+                    atomic_fetch_add(&idx_3->ptr_8->s32_8, 1);
                     }
     
                     goto L_0x418d4ff;
-                    } else {
+                    }
+    
                     L_0x418d56d:
                     if (DFIntReportNumDataPacketsPerPeerEachCycle_HundredthsPercentage != 0) {
                     call_0x41a01c0(&local_0x220, i_r14d + 0x5d8);
@@ -1050,16 +758,10 @@ Operação  : 0x418ae6e: mov/math reg, [flag] ; fn=0x418acf0..0x418aefc
                     }
     
                     L_0x418d59c:
-                    local_0x48 = &local_0x160;
-                    local_0x40 = v8;
-                    local_0x38 = local_0xc0;
-                    local_0x30 = i_r14d + 0x608;
-                    local_0x28 = i_r14d->u64_5f8;
-                    local_0x20 = this;
                     bool ret_0x418d870_18 = call_0x418d870(this, i_r14d + 0x5d8, i_r14d, i_r14d->s32_5d4, this, i_r14d->u64_5f8, i_r14d + 0x608, local_0xc0, v8, &local_0x160);
     
                     if (!ret_0x418d870_18) {
-                    uint64_t local_0x100 = (i_r14d + 0x5d8)->ptr_0;
+                    uint64_t local_0x100 = (i_r14d + 0x5d8)->u64_0;
                     uint64_t local_0x110 = (i_r14d + 0x5d8)->u64_10;
                     auto local_0x108 = (i_r14d + 0x5d8)->u64_8;
                     auto local_0x118 = (i_r14d + 0x5d8)->u64_18;
@@ -1067,39 +769,34 @@ Operação  : 0x418ae6e: mov/math reg, [flag] ; fn=0x418acf0..0x418aefc
     
                     if (!ret_0x41a01f0_19) {
                     auto ret_0x4186bc0_20 = call_0x4186bc0(this, &local_0x100);
-                    auto* f_348 = this->ptr_348;
     
-                    if (ret_0x4186bc0_20 != -1 && f_348->ptr_0[ret_0x4186bc0_20 * 5288] == 1 && f_348 + ret_0x4186bc0_20 * 5288 != 0) {
-                    (f_348 + (ret_0x4186bc0_20 * 5288))->u64_13e0 = (uint64_t)(((uint64_t)(local_0x78 - mulhi(0x624dd2f1a9fbe77, local_0x78)) >> 1) + mulhi(0x624dd2f1a9fbe77, local_0x78)) >> 9;
-                    v11 = !ret_0x418d870_18;
-                    v12 = !ret_0x418d870_18;
-                    } else {
-                    v11 = !ret_0x418d870_18;
-                    v12 = !ret_0x418d870_18;
-                    }
-                    } else {
-                    v11 = !ret_0x418d870_18;
-                    v12 = !ret_0x418d870_18;
-                    }
-                    } else {
-                    v11 = !ret_0x418d870_18;
-                    v12 = !ret_0x418d870_18;
+                    if (ret_0x4186bc0_20 != -1 && this->u64_348[ret_0x4186bc0_20 * 5288] == 1) {
+                    void* ptr_2 = this->u64_348 + ret_0x4186bc0_20 * 5288;
+    
+                    if (this->u64_348 + ret_0x4186bc0_20 * 5288 != 0) {
+                    ptr_2->u64_13e0 = (uint64_t)(((uint64_t)(local_0x78 - mulhi(0x624dd2f1a9fbe77, local_0x78)) >> 1) + mulhi(0x624dd2f1a9fbe77, local_0x78)) >> 9;
                     }
                     }
+                    }
+                    }
+    
+                    v12 = !ret_0x418d870_18;
+                    v13 = !ret_0x418d870_18;
                     } else {
                     L_0x418d49e:
-                    if (((uint16_t)v8 + i_r14d)->ptr_0 == 25 && i_r14d->s32_5d4 - (uint16_t)v8 == 26) {
+                    if (((uint16_t)v8 + i_r14d)->u64_0 == 25 && i_r14d->s32_5d4 - (uint16_t)v8 == 26) {
                     if (((uint16_t)v8 + i_r14d)->u8_2 - global_0xa3e0c00 == 0) {
-                    v14 = ((uint16_t)v8 + i_r14d)->u8_a;
-                    v15 = v14 - global_0xa3e0c08;
+                    v15 = ((uint16_t)v8 + i_r14d)->u8_a;
+                    v16 = v15 - global_0xa3e0c08;
                     } else {
-                    v15 = ((uint16_t)v8 + i_r14d)->u8_2 - global_0xa3e0c00;
+                    v16 = ((uint16_t)v8 + i_r14d)->u8_2 - global_0xa3e0c00;
                     }
     
-                    if ((v15 == 0) != 0) {
-                    v13 = v15 == 0;
+                    if (v16 == 0) {
+                    v14 = v16 == 0;
                     goto L_0x418d4d8;
-                    } else {
+                    }
+    
                     if (DFIntReportNumDataPacketsPerPeerEachCycle_HundredthsPercentage != 0) {
                     call_0x41a01c0(&local_0x220, i_r14d + 0x5d8);
                     ret_0x41a01f0_17 = call_0x41a01f0(i_r14d + 0x5d8, &local_0x220);
@@ -1111,28 +808,25 @@ Operação  : 0x418ae6e: mov/math reg, [flag] ; fn=0x418acf0..0x418aefc
     
                     goto L_0x418d59c;
                     }
-                    } else {
+    
                     goto L_0x418d56d;
                     }
-                    }
-                  } else if (((uint16_t)v8 + i_r14d)->ptr_0 >= 120 && ((uint16_t)v8 + i_r14d)->ptr_0 <= 126 && (105 & 1ULL << (((uint16_t)v8 + i_r14d)->ptr_0 - 0x78)) != 0) {
+                  } else if (((uint16_t)v8 + i_r14d)->u64_0 >= 120 && ((uint16_t)v8 + i_r14d)->u64_0 <= 126 && (105 & 1ULL << (((uint16_t)v8 + i_r14d)->u64_0 - 0x78)) != 0) {
                     if (i_r14d->s32_5d4 - (uint16_t)v8 >= 25) {
                     if (((uint16_t)v8 + i_r14d)->u8_1 - global_0xa3e0c00 == 0) {
-                    v14 = ((uint16_t)v8 + i_r14d)->u8_9;
+                    v15 = ((uint16_t)v8 + i_r14d)->u8_9;
                     goto L_0x418d4c1;
-                    } else {
-                    v15 = ((uint16_t)v8 + i_r14d)->u8_1 - global_0xa3e0c00;
                     }
     
+                    v16 = ((uint16_t)v8 + i_r14d)->u8_1 - global_0xa3e0c00;
                     goto L_0x418d4c8;
-                    } else if (((uint16_t)v8 + i_r14d)->ptr_0 == 25 && i_r14d->s32_5d4 - (uint16_t)v8 == 26) {
+                    } else if (((uint16_t)v8 + i_r14d)->u64_0 == 25 && i_r14d->s32_5d4 - (uint16_t)v8 == 26) {
                     if (((uint16_t)v8 + i_r14d)->u8_2 - global_0xa3e0c00 == 0) {
-                    v14 = ((uint16_t)v8 + i_r14d)->u8_a;
+                    v15 = ((uint16_t)v8 + i_r14d)->u8_a;
                     goto L_0x418d4c1;
-                    } else {
-                    v15 = ((uint16_t)v8 + i_r14d)->u8_2 - global_0xa3e0c00;
                     }
     
+                    v16 = ((uint16_t)v8 + i_r14d)->u8_2 - global_0xa3e0c00;
                     goto L_0x418d4c8;
                     } else {
                     goto L_0x418d56d;
@@ -1143,39 +837,37 @@ Operação  : 0x418ae6e: mov/math reg, [flag] ; fn=0x418acf0..0x418aefc
                 }
               }
     
-              v9 = v11;
-              v10 = v12;
+              v9 = v12;
+              v10 = v13;
             }
     
             if (DFLogRakNetPktTrace > 0 && (v9 != 0 || DFFlagDebugRakNetLogAllPackets != v9)) { // current: false
               uint64_t local_0x120 = i_r14d->u64_608;
               uint64_t local_0x130 = i_r14d->u64_618;
-              uint64_t local_0x140 = (i_r14d + 0x5d8)->ptr_0;
+              uint64_t local_0x140 = (i_r14d + 0x5d8)->u64_0;
               uint64_t local_0x150 = (i_r14d + 0x5d8)->u64_10;
-              local_0x28 = v10;
-              local_0x20 = &sym_0xa3e37a8;
               auto local_0x148 = (i_r14d + 0x5d8)->u64_8;
               auto local_0x158 = (i_r14d + 0x5d8)->u64_18;
               auto local_0x128 = i_r14d->u64_610;
               auto local_0x138 = i_r14d->u64_620;
-              call_0x418acf0(&local_0x140, &local_0x120, (uint16_t)v8 + i_r14d, i_r14d->s32_5d4 - (uint16_t)v8, &sym_0xa3e37a8, v10);
+              call_0x418acf0(&local_0x140, &local_0x120, (uint16_t)v8 + i_r14d, i_r14d->s32_5d4 - (uint16_t)v8, &sym_0xa3e37a8, v10, i_r14d->u64_5f8, local_0x78, v8, &local_0xf0, &local_0x160);
             }
     
             if (DFFlagReportPktDropStats2 && v10 != 0 && this->u64_9e8 != 0) { // current: false
-              void* v16 = this->u64_9e0;
+              void* v17 = this->u64_9e0;
     
               if (this->u64_9e0 == this->u64_9c8) {
-                v16 = this->u64_9d0;
+                v17 = this->u64_9d0;
               }
     
-              (v16 - 0x20)->u64_8++;
-              (v16 - 0x20)->u64_10 = (v16 - 0x20)->u64_10 + i_r14d->s32_5d4;
+              (v17 - 0x20)->u64_8++;
+              (v17 - 0x20)->u64_10 = (v17 - 0x20)->u64_10 + i_r14d->s32_5d4;
               uint64_t local_0x80 = i_r14d->s32_5d4;
-              void* v17 = i_r14d->s32_5d4 >= (v16 - 0x20)->ptr_0 ? v16 - 0x20 : &local_0x80;
-              (v16 - 0x20)->ptr_0 = v17->ptr_0;
+              void* v18 = i_r14d->s32_5d4 >= (v17 - 0x20)->u64_0 ? v17 - 0x20 : &local_0x80;
+              (v17 - 0x20)->u64_0 = v18->s32_0;
               uint64_t local_0x84 = i_r14d->s32_5d4;
-              void* v18 = ((v16 - 0x20) + 4)->ptr_0 >= i_r14d->s32_5d4 ? v16 - 0x1c : &local_0x84;
-              ((v16 - 0x20) + 4)->ptr_0 = v18->ptr_0;
+              void* v19 = (v17 - 0x1c)->u64_0 >= i_r14d->s32_5d4 ? v17 - 0x1c : &local_0x84;
+              ((v17 - 0x20) + 4)->u64_0 = v19->s32_0;
             }
     
             if (local_0x1ce != 0) {
@@ -1194,14 +886,14 @@ Operação  : 0x418ae6e: mov/math reg, [flag] ; fn=0x418acf0..0x418aefc
           }
     
           call_0x41a0a70(&this->u64_498);
-          call_0x418f8c0(&this->u64_478, i_r14d);
+          call_0x418f8c0(&this->u64_478, i_r14d, &sym_0x9e0d270, 0, local_0x78, &local_0xb0, i_r14d->u64_5f8, local_0x78, v8, &local_0xf0, &local_0x160);
           call_0x41a0a80(&this->u64_498);
-          auto ret_0x418bed0_29 = call_0x418bed0(this, local_0x60, local_0x78, &local_0x68);
+          auto ret_0x418bed0_29 = call_0x418bed0(this, local_0x60, local_0x78, &local_0x68, local_0x78, &local_0xb0, i_r14d->u64_5f8, local_0x78, v8, &local_0xf0, &local_0x160);
           i_eax = ret_0x418bed0_29;
           i_edx = &sym_0x9e0d270;
           i_r14d = ret_0x418bed0_29;
           i_esi = v7;
-        } while (i_eax != 0); // loop -> L_0x418d270
+        } while (i_eax != 0);
     
         v3 = local_0x70;
       }
@@ -1216,7 +908,7 @@ Operação  : 0x418ae6e: mov/math reg, [flag] ; fn=0x418acf0..0x418aefc
       return local_0x68;
     }
   
-  === [Instrucoes x86-64 do XREF Runtime #3 (0x418d0a0..0x418d862)] ===
+  === [Instrucoes x86-64 do XREF Runtime #2 (0x418d0a0..0x418d862)] ===
     0x418d0a0 | 48 89 5c 24 20                     | mov qword ptr [rsp + 0x20], rbx
     0x418d0a5 | 55                                 | push rbp
     0x418d0a6 | 56                                 | push rsi
@@ -1646,17 +1338,17 @@ Operação  : 0x418ae6e: mov/math reg, [flag] ; fn=0x418acf0..0x418aefc
     0x418d758 | 80 bd ce 00 00 00 00               | cmp byte ptr [rbp + 0xce], 0x0
     0x418d75f | 74 0c                              | je 0x418d76d
     0x418d761 | 48 8d 8d b2 00 00 00               | lea rcx, [rbp + 0xb2]
-    0x418d768 | e8 d3 34 69 fc                     | call 0x820c40 ; TypedPropertyDescriptor::GetSet::fn_0x820c40
+    0x418d768 | e8 d3 34 69 fc                     | call 0x820c40
     L_0x418d76d:
     0x418d76d | 80 bd b1 00 00 00 00               | cmp byte ptr [rbp + 0xb1], 0x0
     0x418d774 | 74 0c                              | je 0x418d782
     0x418d776 | 48 8d 8d 95 00 00 00               | lea rcx, [rbp + 0x95]
-    0x418d77d | e8 be 34 69 fc                     | call 0x820c40 ; TypedPropertyDescriptor::GetSet::fn_0x820c40
+    0x418d77d | e8 be 34 69 fc                     | call 0x820c40
     L_0x418d782:
     0x418d782 | 80 bd 94 00 00 00 00               | cmp byte ptr [rbp + 0x94], 0x0
     0x418d789 | 74 09                              | je 0x418d794
     0x418d78b | 48 8d 4d 78                        | lea rcx, [rbp + 0x78]
-    0x418d78f | e8 ac 34 69 fc                     | call 0x820c40 ; TypedPropertyDescriptor::GetSet::fn_0x820c40
+    0x418d78f | e8 ac 34 69 fc                     | call 0x820c40
     L_0x418d794:
     0x418d794 | 33 f6                              | xor esi, esi
     L_0x418d796:
@@ -1711,16 +1403,309 @@ Operação  : 0x418ae6e: mov/math reg, [flag] ; fn=0x418acf0..0x418aefc
     0x418d860 | 5d                                 | pop rbp
     0x418d861 | c3                                 | ret
   
+  === [Decompilacao C++ do XREF Runtime #3: 0x418f290..0x418f59e (insn @0x418f3d9: cmp byte [flag], imm8)] ===
+    // FFlag: DFLogRakNetPktTrace(0)
+    // Co-flags: DFFlagRakNetMemorySubScopes(true), DFIntFirstValidPort(1024), DFFlagReportPktDropStats2(false)
+    struct RBX::RakNet {
+      /* +0x0 */ uint64_t u64_0;
+      /* +0x8 */ void*   ptr_8;
+    };
+    
+    bool RBX::RakNet::func_0x418f290(RBX::RakNet* this) {
+      int32_t v1 = DFFlagRakNetMemorySubScopes ? global_0xed40d08 : global_0xed40d00;
+      uint64_t local_0x40 = call_0x42bbc10(v1);
+      call_0x42c6f70("RakNet::RecvFromLoop");
+      call_0x3538860("RakNet::RecvFromLoop", 2);
+      auto* f_8 = this->ptr_8;
+      void* prev_ptr_8 = f_8;
+      call_0x41a2100(&f_8->s32_104);
+      auto local_0x60 = prev_ptr_8;
+      auto local_0x78 = &sym_0xa3e57e8 & 0xfffffffffffffffbULL | 0x2ULL;
+      uint64_t local_0xc0;
+      call_0x417f4c0(&local_0xc0, &local_0x60);
+    
+      if (prev_ptr_8->u8_102 == 0) {
+        uint64_t i_ebx = this;
+        void* prev_0x0 = this->u64_0;
+        do {
+          auto ret_0x4182780_6 = call_0x4182780(&prev_ptr_8->u64_478, &sym_0x9e0d270, 0);
+          void* v2 = i_ebx;
+    
+          if (ret_0x4182780_6 != 0) {
+            ret_0x4182780_6->u64_600 = prev_0x0;
+            call_0x41a2940(prev_0x0, prev_ptr_8, ret_0x4182780_6, ret_0x4182780_6 + 0x5d4, ret_0x4182780_6 + 0x5d8, ret_0x4182780_6 + 0x5f8, ret_0x4182780_6 + 0x608);
+            auto ret_0x41a0740_9 = call_0x41a0740(ret_0x4182780_6 + 0x5d8);
+            uint8_t v3 = 0;
+    
+            if ((uint16_t)ret_0x41a0740_9 < DFIntFirstValidPort) {
+              if (DFLogRakNetPktTrace > 0) {
+                uint64_t local_0x80 = (ret_0x4182780_6 + 0x608)->u64_0;
+                uint64_t local_0x90 = (ret_0x4182780_6 + 0x608)->u64_10;
+                uint64_t local_0xa0 = (ret_0x4182780_6 + 0x5d8)->u64_0;
+                uint64_t local_0xb0 = (ret_0x4182780_6 + 0x5d8)->u64_10;
+                auto local_0xa8 = (ret_0x4182780_6 + 0x5d8)->u64_8;
+                auto local_0xb8 = (ret_0x4182780_6 + 0x5d8)->u64_18;
+                auto local_0x88 = (ret_0x4182780_6 + 0x608)->u64_8;
+                auto local_0x98 = (ret_0x4182780_6 + 0x608)->u64_18;
+                call_0x418acf0(&local_0xa0, &local_0x80, ret_0x4182780_6, ret_0x4182780_6->s32_5d4, &sym_0xa3e37a8, 1);
+              }
+    
+              if (DFFlagReportPktDropStats2) { // current: false
+                atomic_fetch_add(&prev_ptr_8->s32_a08, 1);
+              }
+    
+              v3 = 1;
+            }
+    
+            int64_t v4 = v3;
+    
+            if (ret_0x4182780_6->s32_5d4 > 0 && v3 == 0) {
+              auto prev_5d4 = ret_0x4182780_6->s32_5d4;
+              bool ret_0x418eaf0_11 = call_0x418eaf0(prev_ptr_8, ret_0x4182780_6);
+    
+              if (ret_0x418eaf0_11) {
+                call_0x41b4440(&prev_ptr_8->u64_7d8);
+    
+                if (prev_ptr_8->ptr_9b0) {
+                  prev_ptr_8->ptr_9b0->vfunc_0x8(prev_ptr_8->ptr_9b0, prev_5d4, 0.0);
+                }
+    
+                v2 = prev_5d4;
+              } else {
+                v4 = prev_5d4;
+                call_0x41a0a70(&prev_ptr_8->u64_498);
+                call_0x418f8c0(&prev_ptr_8->u64_478, ret_0x4182780_6, &sym_0x9e0d270, 0);
+                call_0x41a0a80(&prev_ptr_8->u64_498);
+                v2 = v4;
+              }
+            } else {
+              call_0x41a0a70(&prev_ptr_8->u64_498);
+              call_0x418f8c0(&prev_ptr_8->u64_478, ret_0x4182780_6, &sym_0x9e0d270, 0);
+              call_0x41a0a80(&prev_ptr_8->u64_498);
+              v2 = v4;
+            }
+          } else {
+            call_0x41b4a60(30);
+          }
+    
+          i_ebx = v2;
+        } while (prev_ptr_8->u8_102 == 0);
+      }
+    
+      uint64_t local_0xd8;
+      void* v5 = ((local_0xd8 >> 1) & 1) == 0 ? local_0xc0 : &local_0xc0;
+      (*(local_0xd8 & 0xfffffffffffffff8ULL)->u64_0)(v5);
+    
+      if ((local_0xd8 & 0xfffffffffffffff8ULL) != 0) {
+        if ((((local_0xd8 & 0xfffffffffffffffcULL) >> 2) & 1) != 0) {
+          void* v6 = ((local_0xd8 >> 1) & 1) == 0 ? local_0xc0 : &local_0xc0;
+          (*((local_0xd8 & 0xfffffffffffffffcULL) & 0xfffffffffffffff8ULL)->u64_10)(v6);
+        }
+    
+        if (((local_0xd8 >> 1) & 1) == 0) {
+          call_0x42ba5d0(local_0xc0);
+        }
+      }
+    
+      call_0x42bbc10(local_0x40);
+      return false;
+    }
+  
+  === [Instrucoes x86-64 do XREF Runtime #3 (0x418f290..0x418f59e)] ===
+    0x418f290 | 48 89 5c 24 10                     | mov qword ptr [rsp + 0x10], rbx
+    0x418f295 | 48 89 6c 24 18                     | mov qword ptr [rsp + 0x18], rbp
+    0x418f29a | 48 89 74 24 20                     | mov qword ptr [rsp + 0x20], rsi
+    0x418f29f | 57                                 | push rdi
+    0x418f2a0 | 41 54                              | push r12
+    0x418f2a2 | 41 55                              | push r13
+    0x418f2a4 | 41 56                              | push r14
+    0x418f2a6 | 41 57                              | push r15
+    0x418f2a8 | 48 81 ec f0 00 00 00               | sub rsp, 0xf0
+    0x418f2af | 48 8b 05 42 10 f7 09               | mov rax, qword ptr [rip + 0x9f71042] ; __security_cookie (0xe1002f8)
+    0x418f2b6 | 48 33 c4                           | xor rax, rsp
+    0x418f2b9 | 48 89 84 24 e0 00 00 00            | mov qword ptr [rsp + 0xe0], rax
+    0x418f2c1 | 48 8b d9                           | mov rbx, rcx
+    0x418f2c4 | 8b 0d 36 1a bb 0a                  | mov ecx, dword ptr [rip + 0xabb1a36] ; [0xed40d00]
+    0x418f2ca | 80 3d ff 44 ed 09 00               | cmp byte ptr [rip + 0x9ed44ff], 0x0 ; DFFlagRakNetMemorySubScopes
+    0x418f2d1 | 0f 45 0d 30 1a bb 0a               | cmovnz ecx, dword ptr [rip + 0xabb1a30] ; [0xed40d08]
+    0x418f2d8 | e8 33 c9 12 00                     | call 0x42bbc10
+    0x418f2dd | 89 44 24 40                        | mov dword ptr [rsp + 0x40], eax
+    0x418f2e1 | 48 8d 0d a8 53 25 06               | lea rcx, [rip + 0x62553a8] ; "RakNet::RecvFromLoop"
+    0x418f2e8 | e8 83 7c 13 00                     | call 0x42c6f70
+    0x418f2ed | ba 02 00 00 00                     | mov edx, 0x2
+    0x418f2f2 | 48 8d 0d 97 53 25 06               | lea rcx, [rip + 0x6255397] ; "RakNet::RecvFromLoop"
+    0x418f2f9 | e8 62 95 3a ff                     | call 0x3538860
+    0x418f2fe | 48 8b 73 08                        | mov rsi, qword ptr [rbx + 0x8]
+    0x418f302 | 4c 8b 2b                           | mov r13, qword ptr [rbx]
+    0x418f305 | 33 c0                              | xor eax, eax
+    0x418f307 | 48 89 44 24 48                     | mov qword ptr [rsp + 0x48], rax
+    0x418f30c | 48 89 44 24 50                     | mov qword ptr [rsp + 0x50], rax
+    0x418f311 | 48 8d 8e 04 01 00 00               | lea rcx, [rsi + 0x104]
+    0x418f318 | e8 e3 2d 01 00                     | call 0x41a2100
+    0x418f31d | 48 89 74 24 60                     | mov qword ptr [rsp + 0x60], rsi
+    0x418f322 | 48 8d 05 bf 64 25 06               | lea rax, [rip + 0x62564bf] ; [0xa3e57e8]
+    0x418f329 | 48 83 e0 fb                        | and rax, -0x5
+    0x418f32d | 48 83 c8 02                        | or rax, 0x2
+    0x418f331 | 48 89 44 24 78                     | mov qword ptr [rsp + 0x78], rax
+    0x418f336 | 48 8d 54 24 60                     | lea rdx, [rsp + 0x60]
+    0x418f33b | 48 8d 8c 24 c0 00 00 00            | lea rcx, [rsp + 0xc0]
+    0x418f343 | e8 78 01 ff ff                     | call 0x417f4c0
+    0x418f348 | 90                                 | nop
+    0x418f349 | 0f b6 86 02 01 00 00               | movzx eax, byte ptr [rsi + 0x102]
+    0x418f350 | 90                                 | nop
+    0x418f351 | 84 c0                              | test al, al
+    0x418f353 | 0f 85 86 01 00 00                  | jne 0x418f4df
+    0x418f359 | 48 8d ae 78 04 00 00               | lea rbp, [rsi + 0x478]
+    L_0x418f360:
+    0x418f360 | 45 33 c0                           | xor r8d, r8d
+    0x418f363 | 48 8d 15 06 df c7 05               | lea rdx, [rip + 0x5c7df06] ; [0x9e0d270]
+    0x418f36a | 48 8b cd                           | mov rcx, rbp
+    0x418f36d | e8 0e 34 ff ff                     | call 0x4182780
+    0x418f372 | 48 8b f8                           | mov rdi, rax
+    0x418f375 | 48 85 c0                           | test rax, rax
+    0x418f378 | 0f 84 47 01 00 00                  | je 0x418f4c5
+    0x418f37e | 4c 89 a8 00 06 00 00               | mov qword ptr [rax + 0x600], r13
+    0x418f385 | 4c 8d a0 08 06 00 00               | lea r12, [rax + 0x608]
+    0x418f38c | 4c 8d b8 d8 05 00 00               | lea r15, [rax + 0x5d8]
+    0x418f393 | 48 8d 88 f8 05 00 00               | lea rcx, [rax + 0x5f8]
+    0x418f39a | 4c 89 64 24 30                     | mov qword ptr [rsp + 0x30], r12
+    0x418f39f | 48 89 4c 24 28                     | mov qword ptr [rsp + 0x28], rcx
+    0x418f3a4 | 4c 89 7c 24 20                     | mov qword ptr [rsp + 0x20], r15
+    0x418f3a9 | 4c 8d 88 d4 05 00 00               | lea r9, [rax + 0x5d4]
+    0x418f3b0 | 4c 8b c0                           | mov r8, rax
+    0x418f3b3 | 48 8b d6                           | mov rdx, rsi
+    0x418f3b6 | 49 8b cd                           | mov rcx, r13
+    0x418f3b9 | e8 82 35 01 00                     | call 0x41a2940
+    0x418f3be | 32 db                              | xor bl, bl
+    0x418f3c0 | 49 8b cf                           | mov rcx, r15
+    0x418f3c3 | e8 78 13 01 00                     | call 0x41a0740
+    0x418f3c8 | 0f b7 c0                           | movzx eax, ax
+    0x418f3cb | 3b 05 8f 43 ed 09                  | cmp eax, dword ptr [rip + 0x9ed438f] ; DFIntFirstValidPort
+    0x418f3d1 | 0f 8d 7e 00 00 00                  | jge 0x418f455
+    0x418f3d7 | b3 01                              | mov bl, 0x1
+    0x418f3d9 | 80 3d 90 44 ed 09 00               | cmp byte ptr [rip + 0x9ed4490], 0x0 ; DFLogRakNetPktTrace
+    0x418f3e0 | 76 63                              | jbe 0x418f445
+    0x418f3e2 | 41 0f 10 04 24                     | movups xmm0, xmmword ptr [r12]
+    0x418f3e7 | 0f 29 84 24 80 00 00 00            | movaps xmmword ptr [rsp + 0x80], xmm0
+    0x418f3ef | 41 0f 10 4c 24 10                  | movups xmm1, xmmword ptr [r12 + 0x10]
+    0x418f3f5 | 0f 29 8c 24 90 00 00 00            | movaps xmmword ptr [rsp + 0x90], xmm1
+    0x418f3fd | 41 0f 10 07                        | movups xmm0, xmmword ptr [r15]
+    0x418f401 | 0f 29 84 24 a0 00 00 00            | movaps xmmword ptr [rsp + 0xa0], xmm0
+    0x418f409 | 41 0f 10 4f 10                     | movups xmm1, xmmword ptr [r15 + 0x10]
+    0x418f40e | 0f 29 8c 24 b0 00 00 00            | movaps xmmword ptr [rsp + 0xb0], xmm1
+    0x418f416 | 88 5c 24 28                        | mov byte ptr [rsp + 0x28], bl
+    0x418f41a | 48 8d 05 87 43 25 06               | lea rax, [rip + 0x6254387] ; [0xa3e37a8]
+    0x418f421 | 48 89 44 24 20                     | mov qword ptr [rsp + 0x20], rax
+    0x418f426 | 44 8b 8f d4 05 00 00               | mov r9d, dword ptr [rdi + 0x5d4]
+    0x418f42d | 4c 8b c7                           | mov r8, rdi
+    0x418f430 | 48 8d 94 24 80 00 00 00            | lea rdx, [rsp + 0x80]
+    0x418f438 | 48 8d 8c 24 a0 00 00 00            | lea rcx, [rsp + 0xa0]
+    0x418f440 | e8 ab b8 ff ff                     | call 0x418acf0
+    L_0x418f445:
+    0x418f445 | 80 3d 7c 44 ed 09 00               | cmp byte ptr [rip + 0x9ed447c], 0x0 ; DFFlagReportPktDropStats2
+    0x418f44c | 74 07                              | je 0x418f455
+    0x418f44e | f0 ff 86 08 0a 00 00               | lock inc dword ptr [rsi + 0xa08]
+    L_0x418f455:
+    0x418f455 | 48 63 87 d4 05 00 00               | movsxd rax, dword ptr [rdi + 0x5d4]
+    0x418f45c | 85 c0                              | test eax, eax
+    0x418f45e | 7e 3c                              | jle 0x418f49c
+    0x418f460 | 84 db                              | test bl, bl
+    0x418f462 | 75 38                              | jne 0x418f49c
+    0x418f464 | 48 8b d8                           | mov rbx, rax
+    0x418f467 | 48 8b d7                           | mov rdx, rdi
+    0x418f46a | 48 8b ce                           | mov rcx, rsi
+    0x418f46d | e8 7e f6 ff ff                     | call 0x418eaf0
+    0x418f472 | 84 c0                              | test al, al
+    0x418f474 | 74 26                              | je 0x418f49c
+    0x418f476 | 48 8d 8e d8 07 00 00               | lea rcx, [rsi + 0x7d8]
+    0x418f47d | e8 be 4f 02 00                     | call 0x41b4440
+    0x418f482 | 48 8b 8e b0 09 00 00               | mov rcx, qword ptr [rsi + 0x9b0]
+    0x418f489 | 48 85 c9                           | test rcx, rcx
+    0x418f48c | 74 41                              | je 0x418f4cf
+    0x418f48e | 48 8b 01                           | mov rax, qword ptr [rcx]
+    0x418f491 | 0f 57 d2                           | xorps xmm2, xmm2
+    0x418f494 | 48 8b d3                           | mov rdx, rbx
+    0x418f497 | ff 50 08                           | call qword ptr [rax + 0x8]
+    0x418f49a | eb 33                              | jmp 0x418f4cf
+    L_0x418f49c:
+    0x418f49c | 48 8d 4d 20                        | lea rcx, [rbp + 0x20]
+    0x418f4a0 | e8 cb 15 01 00                     | call 0x41a0a70
+    0x418f4a5 | 45 33 c9                           | xor r9d, r9d
+    0x418f4a8 | 4c 8d 05 c1 dd c7 05               | lea r8, [rip + 0x5c7ddc1] ; [0x9e0d270]
+    0x418f4af | 48 8b d7                           | mov rdx, rdi
+    0x418f4b2 | 48 8b cd                           | mov rcx, rbp
+    0x418f4b5 | e8 06 04 00 00                     | call 0x418f8c0
+    0x418f4ba | 48 8d 4d 20                        | lea rcx, [rbp + 0x20]
+    0x418f4be | e8 bd 15 01 00                     | call 0x41a0a80
+    0x418f4c3 | eb 0a                              | jmp 0x418f4cf
+    L_0x418f4c5:
+    0x418f4c5 | b9 1e 00 00 00                     | mov ecx, 0x1e
+    0x418f4ca | e8 91 55 02 00                     | call 0x41b4a60
+    L_0x418f4cf:
+    0x418f4cf | 0f b6 86 02 01 00 00               | movzx eax, byte ptr [rsi + 0x102]
+    0x418f4d6 | 90                                 | nop
+    0x418f4d7 | 84 c0                              | test al, al
+    0x418f4d9 | 0f 84 81 fe ff ff                  | je 0x418f360
+    L_0x418f4df:
+    0x418f4df | 48 8b 94 24 d8 00 00 00            | mov rdx, qword ptr [rsp + 0xd8]
+    0x418f4e7 | 0f b6 c2                           | movzx eax, dl
+    0x418f4ea | d0 f8                              | sar al, 0x1
+    0x418f4ec | a8 01                              | test al, 0x1
+    0x418f4ee | 48 8d 8c 24 c0 00 00 00            | lea rcx, [rsp + 0xc0]
+    0x418f4f6 | 48 0f 44 8c 24 c0 00 00 00         | cmovz rcx, qword ptr [rsp + 0xc0]
+    0x418f4ff | 48 83 e2 f8                        | and rdx, -0x8
+    0x418f503 | 48 8b 02                           | mov rax, qword ptr [rdx]
+    0x418f506 | ff d0                              | call rax
+    0x418f508 | 90                                 | nop
+    0x418f509 | 48 8b 9c 24 d8 00 00 00            | mov rbx, qword ptr [rsp + 0xd8]
+    0x418f511 | 48 8b c3                           | mov rax, rbx
+    0x418f514 | 48 83 e0 fc                        | and rax, -0x4
+    0x418f518 | 48 a9 f8 ff ff ff                  | test rax, 0xfffffff8
+    0x418f51e | 74 41                              | je 0x418f561
+    0x418f520 | d0 fb                              | sar bl, 0x1
+    0x418f522 | 80 e3 01                           | and bl, 0x1
+    0x418f525 | 0f b6 c8                           | movzx ecx, al
+    0x418f528 | c0 f9 02                           | sar cl, 0x2
+    0x418f52b | f6 d1                              | not cl
+    0x418f52d | f6 c1 01                           | test cl, 0x1
+    0x418f530 | 75 1d                              | jne 0x418f54f
+    0x418f532 | 48 83 e0 f8                        | and rax, -0x8
+    0x418f536 | 48 8b 50 10                        | mov rdx, qword ptr [rax + 0x10]
+    0x418f53a | 48 8d 8c 24 c0 00 00 00            | lea rcx, [rsp + 0xc0]
+    0x418f542 | 84 db                              | test bl, bl
+    0x418f544 | 48 0f 44 8c 24 c0 00 00 00         | cmovz rcx, qword ptr [rsp + 0xc0]
+    0x418f54d | ff d2                              | call rdx
+    L_0x418f54f:
+    0x418f54f | 84 db                              | test bl, bl
+    0x418f551 | 75 0e                              | jne 0x418f561
+    0x418f553 | 48 8b 8c 24 c0 00 00 00            | mov rcx, qword ptr [rsp + 0xc0]
+    0x418f55b | e8 70 b0 12 00                     | call 0x42ba5d0
+    0x418f560 | 90                                 | nop
+    L_0x418f561:
+    0x418f561 | 8b 4c 24 40                        | mov ecx, dword ptr [rsp + 0x40]
+    0x418f565 | e8 a6 c6 12 00                     | call 0x42bbc10
+    0x418f56a | 90                                 | nop
+    0x418f56b | 33 c0                              | xor eax, eax
+    0x418f56d | 48 8b 8c 24 e0 00 00 00            | mov rcx, qword ptr [rsp + 0xe0]
+    0x418f575 | 48 33 cc                           | xor rcx, rsp
+    0x418f578 | e8 23 5c 99 04                     | call 0x8b251a0 ; __security_check_cookie
+    0x418f57d | 4c 8d 9c 24 f0 00 00 00            | lea r11, [rsp + 0xf0]
+    0x418f585 | 49 8b 5b 38                        | mov rbx, qword ptr [r11 + 0x38]
+    0x418f589 | 49 8b 6b 40                        | mov rbp, qword ptr [r11 + 0x40]
+    0x418f58d | 49 8b 73 48                        | mov rsi, qword ptr [r11 + 0x48]
+    0x418f591 | 49 8b e3                           | mov rsp, r11
+    0x418f594 | 41 5f                              | pop r15
+    0x418f596 | 41 5e                              | pop r14
+    0x418f598 | 41 5d                              | pop r13
+    0x418f59a | 41 5c                              | pop r12
+    0x418f59c | 5f                                 | pop rdi
+    0x418f59d | c3                                 | ret
+  
   === [Decompilacao C++ do XREF Runtime #4: 0x41a2b90..0x41a2ca7 (insn @0x41a2ba5: cmp byte [flag], imm8)] ===
     // FFlag: DFLogRakNetPktTrace(0)
     // Co-flags: DFFlagDebugRakNetLogAllPackets(false)
     void RBX::RakNet::func_0x41a2b90(RBX::RakNet* this, int64_t param_2, int64_t param_3, void* param_4, int64_t param_5, int64_t param_6, int64_t param_7, int64_t param_8) {
-      uint64_t local_0x20;
-      uint64_t local_0x28;
-    
       if (DFLogRakNetPktTrace > 0 && (param_6 == 0 || DFFlagDebugRakNetLogAllPackets)) { // current: false
-        local_0x28 = 0;
-        local_0x20 = &sym_0xa3e61c4;
         auto local_0x60 = param_4->u64_0;
         auto local_0x68 = param_4->u64_8;
         auto local_0x70 = param_4->u64_10;
@@ -1733,11 +1718,8 @@ Operação  : 0x418ae6e: mov/math reg, [flag] ; fn=0x418acf0..0x418aefc
       }
     
       if (this != -1) {
-        int64_t local_0xa0;
-        local_0x28 = &local_0xa0;
-        local_0x20 = param_5;
-        local_0xa0 = 0;
-        call_0x41a2f20(this, param_2, param_3, param_4, param_5, &local_0xa0, param_7, param_8);
+        auto local_0xa0 = 0;
+        call_0x41a2f20(this, param_2, param_3, param_4, param_5, &local_0xa0, param_7, param_8, param_5->u64_0, param_5->u64_8, param_5->u64_10, param_5->u64_18);
       }
     }
   
@@ -1834,6 +1816,6 @@ Operação  : 0x418ae6e: mov/math reg, [flag] ; fn=0x418acf0..0x418aefc
   * DFIntWaitOnUpdateNetworkLoopEndedMS = 10000 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntWaitOnUpdateNetworkLoopEndedMS.txt
   * DFIntRakNetMtuValue1InBytes = 1200 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRakNetMtuValue1InBytes.txt
   * DFIntRakNetMtuValue2InBytes = 1000 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRakNetMtuValue2InBytes.txt
-  * DFIntRakNetMtuValue3InBytes = 576 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRakNetMtuValue3InBytes.txt
+  * DFIntRakNetMtuValue3InBytes = 576 (default, atual = 900) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRakNetMtuValue3InBytes.txt
   * DFIntPktDropStatsRecordWindowInMillisecond = 1000 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntPktDropStatsRecordWindowInMillisecond.txt
   * DFIntPktDropStatsReportThreshold = 1000 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntPktDropStatsReportThreshold.txt

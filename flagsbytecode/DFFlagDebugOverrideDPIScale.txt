@@ -7,7 +7,7 @@ Operação  : 0x53308f6: cmp byte [flag], imm8 ; fn=0x53308f0..0x5330a68
 [Disassembly .text]
   === [Resumo do Efeito da FFlag no Engine (RBX::EngineSubsystem)] ===
     Classe  : RBX::EngineSubsystem (Inferido)
-    Padrão  : DFFlagDebugOverrideDPIScale = false (default) [bool, mode=2]
+    Padrão  : DFFlagDebugOverrideDPIScale = false (default, atual = true) [bool, mode=2]
     Papel   : Chave condicional (if/else gate) que ativa ou desativa este bloco de execução
     Fórmula : !DebugOverrideDPIScale
     Altera  : this->f32_d80
@@ -29,53 +29,53 @@ Operação  : 0x53308f6: cmp byte [flag], imm8 ; fn=0x53308f0..0x5330a68
         }
       }
     
-      if (isnan(param_2) || isnan(this->f32_d80) || param_2 != this->f32_d80) {
-        if ((uint8_t)FLogGraphics >= 6 && (uint8_t)((uint64_t)FLogGraphics >> 8) >= 3) {
-          FLog::Log("[FLog::Graphics] Setting screen DPI scale to %.2f (was %.2f)", (double)param_2, (double)this->f32_d80);
+      if (!isnan(param_2) && !isnan(this->f32_d80) && param_2 == this->f32_d80) return;
+    
+      if (FLog::ShouldLog(FLogGraphics, 6, 3)) {
+        FLog::Log("[FLog::Graphics] Setting screen DPI scale to %.2f (was %.2f)", (double)param_2, (double)this->f32_d80);
+      }
+    
+      this->f32_d80 = param_2;
+    
+      if (this->u64_c20 != 0 && FFlagUITextureUsingNewJobFlow7) { // current: false
+        call_0x542c1a0(this->u64_c20);
+      }
+    
+      auto* f_dd0 = this->ptr_dd0;
+      void* v1 = f_dd0 == 0 ? 0 : &f_dd0->u64_1f0;
+      int64_t v2 = 0;
+    
+      if (v1) {
+        auto ret_0xcfc2b0_2 = call_0xcfc2b0(v1);
+        int64_t v3 = 0;
+    
+        if (ret_0xcfc2b0_2 != 0) {
+          call_0x651eb80(ret_0xcfc2b0_2, this->f32_d80);
+          v3 = FFlagRelayoutTextOnScaleChange ? ret_0xcfc2b0_2 : 0;
         }
     
-        this->f32_d80 = param_2;
+        v2 = v3;
+      }
     
-        if (this->u64_c20 != 0 && FFlagUITextureUsingNewJobFlow7) { // current: false
-          call_0x542c1a0(this->u64_c20);
-        }
+      auto* f_dd0_2 = this->ptr_dd0;
     
-        auto* f_dd0 = this->ptr_dd0;
-        void* v1 = f_dd0 == 0 ? 0 : &f_dd0->u64_1f0;
-        int64_t v2 = 0;
+      if (f_dd0_2) {
+        bool ret_0x93b790_4 = call_0x93b790(f_dd0_2->u64_240 & 0xfffffffffffffff8ULL);
     
-        if (v1 != 0) {
-          auto ret_0xcfc2b0_2 = call_0xcfc2b0(v1);
-          int64_t v3 = 0;
+        if (ret_0x93b790_4) {
+          auto ret_0x93b390_5 = call_0x93b390(this->ptr_dd0->u64_240 & 0xfffffffffffffff8ULL);
+          call_0xd37440(ret_0x93b390_5, param_2);
+          call_0x5329cb0(this);
+          bool ret_0x3d35270_8 = call_0x3d35270();
     
-          if (ret_0xcfc2b0_2 != 0) {
-            call_0x651eb80(ret_0xcfc2b0_2, this->f32_d80);
-            v3 = FFlagRelayoutTextOnScaleChange ? ret_0xcfc2b0_2 : 0;
+          if (!ret_0x3d35270_8) {
+            call_0x5324690(this);
           }
-    
-          v2 = v3;
         }
+      }
     
-        auto* f_dd0_2 = this->ptr_dd0;
-    
-        if (f_dd0_2 != 0) {
-          bool ret_0x93b790_4 = call_0x93b790(f_dd0_2->u64_240 & 0xfffffffffffffff8ULL);
-    
-          if (ret_0x93b790_4) {
-            auto ret_0x93b390_5 = call_0x93b390(this->ptr_dd0->u64_240 & 0xfffffffffffffff8ULL);
-            call_0xd37440(ret_0x93b390_5, param_2);
-            call_0x5329cb0(this);
-            bool ret_0x3d35270_8 = call_0x3d35270();
-    
-            if (!ret_0x3d35270_8) {
-              call_0x5324690(this);
-            }
-          }
-        }
-    
-        if (v2 != 0) {
-          call_0x651c1e0(v2);
-        }
+      if (v2 != 0) {
+        call_0x651c1e0(v2);
       }
     }
   
@@ -203,8 +203,8 @@ Operação  : 0x53308f6: cmp byte [flag], imm8 ; fn=0x53308f0..0x5330a68
     // Flags: FIntDevGlyphAtlasWidth(2048), FIntDevGlyphAtlasHeight(4096), DFIntTexAtlasUpdateLineHeight(150), FFlagAddFontAtlasMipmaps(false), FFlagFontAtlasMipsAndRefactor2(true), FIntCoreGlyphAtlasSize(2048)
     struct SubObj_0x5329cb0 {
       /* +0xd8 */ void*   ptr_d8;
-      /* +0xce0 */ void*   ptr_ce0;
-      /* +0xce8 */ void*   ptr_ce8;
+      /* +0xce0 */ uint64_t u64_ce0;
+      /* +0xce8 */ uint64_t u64_ce8;
       /* +0xcf0 */ uint64_t u64_cf0;
       /* +0xcf8 */ uint64_t u64_cf8;
       /* +0xd80 */ float   f32_d80;
@@ -214,38 +214,54 @@ Operação  : 0x53308f6: cmp byte [flag], imm8 ; fn=0x53308f0..0x5330a68
       uint64_t local_0x4c = 0;
       auto ret_0x42bbc10_1 = call_0x42bbc10(global_0xe577098);
       bool ret_0x3d35270_2 = call_0x3d35270();
-      int32_t v1;
-      uint64_t local_0x20;
-      uint64_t local_0x28;
-      uint64_t local_0x30;
-      uint64_t local_0x38;
-      uint64_t local_0x78;
-      uint64_t local_0x60;
-      uint64_t local_0x70;
-      int32_t v2;
       uint64_t local_0x40;
-      float local_0x50;
     
       if (ret_0x3d35270_2) {
         auto ret_0x42b4530_16 = call_0x42b4530(56);
         local_0x40 = ret_0x42b4530_16;
-        int64_t v3;
+        int64_t v1;
     
         if (ret_0x42b4530_16 != 0) {
-          v3 = call_0x587e830(ret_0x42b4530_16);
+          v1 = call_0x587e830(ret_0x42b4530_16);
         } else {
-          v3 = 0;
+          v1 = 0;
+        }
+    
+        void* v2;
+    
+        if (&this->u64_cf0 != &local_0x40) {
+          void* prev_u64_cf0 = this->u64_cf0;
+          this->u64_cf0 = v1;
+    
+          if (prev_u64_cf0) {
+            call_0x587e990(prev_u64_cf0);
+            v2 = prev_u64_cf0;
+            call_0x42b45a0(v2);
+          }
+        } else if (v1 != 0) {
+          call_0x587e990(v1);
+          v2 = v1;
+          call_0x42b45a0(v2);
+        }
+    
+        call_0x587f230(this->u64_cf0, this, 0, this->f32_d80);
+        auto ret_0x42b4530_22 = call_0x42b4530(56);
+        local_0x40 = ret_0x42b4530_22;
+        int64_t v3 = 0;
+    
+        if (ret_0x42b4530_22 != 0) {
+          v3 = call_0x587e830(ret_0x42b4530_22);
         }
     
         void* v4;
     
-        if (&this->u64_cf0 != &local_0x40) {
-          void* prev_u64_cf0 = this->u64_cf0;
-          this->u64_cf0 = v3;
+        if (&this->u64_cf8 != &local_0x40) {
+          void* prev_u64_cf8 = this->u64_cf8;
+          this->u64_cf8 = v3;
     
-          if (prev_u64_cf0 != 0) {
-            call_0x587e990(prev_u64_cf0);
-            v4 = prev_u64_cf0;
+          if (prev_u64_cf8) {
+            call_0x587e990(prev_u64_cf8);
+            v4 = prev_u64_cf8;
             call_0x42b45a0(v4);
           }
         } else if (v3 != 0) {
@@ -254,119 +270,96 @@ Operação  : 0x53308f6: cmp byte [flag], imm8 ; fn=0x53308f0..0x5330a68
           call_0x42b45a0(v4);
         }
     
-        call_0x587f230(this->u64_cf0, this, 0, this->f32_d80);
-        auto ret_0x42b4530_22 = call_0x42b4530(56);
-        local_0x40 = ret_0x42b4530_22;
-        int64_t v5 = 0;
-    
-        if (ret_0x42b4530_22 != 0) {
-          v5 = call_0x587e830(ret_0x42b4530_22);
-        }
-    
-        void* v6;
-    
-        if (&this->u64_cf8 != &local_0x40) {
-          void* prev_u64_cf8 = this->u64_cf8;
-          this->u64_cf8 = v5;
-    
-          if (prev_u64_cf8 != 0) {
-            call_0x587e990(prev_u64_cf8);
-            v6 = prev_u64_cf8;
-            call_0x42b45a0(v6);
-          }
-        } else if (v5 != 0) {
-          call_0x587e990(v5);
-          v6 = v5;
-          call_0x42b45a0(v6);
-        }
-    
         call_0x587f230(this->u64_cf8, this, 1, this->f32_d80);
       } else {
-        v2 = 2048;
+        int32_t v5 = 2048;
         auto* f_d8 = this->ptr_d8;
     
-        if (f_d8 != 0) {
-          auto v7 = f_d8->vfunc_0xe0();
-          v2 = v7->s32_50;
+        if (f_d8) {
+          auto v6 = f_d8->vfunc_0xe0();
+          v5 = v6->s32_50;
         }
     
-        int32_t v8 = FIntDevGlyphAtlasWidth;
+        int32_t v7 = FIntDevGlyphAtlasWidth;
     
-        if (FIntDevGlyphAtlasWidth > v2) {
-          if (v2 < 0) {
-            v8 = 0;
-          } else if ((v2 - 1 & v2) != 0) {
-            int32_t i_eax_3 = v2 - 1 & v2;
+        if (FIntDevGlyphAtlasWidth > v5) {
+          if (v5 < 0) {
+            v7 = 0;
+          } else if ((v5 - 1 & v5) != 0) {
+            int32_t i_eax_3 = v5 - 1 & v5;
             int32_t prev_i_eax_3_2;
-            do { // L_0x5329e40
+            do {
               prev_i_eax_3_2 = i_eax_3;
               i_eax_3--;
               i_eax_3 = i_eax_3 & prev_i_eax_3_2;
-            } while (i_eax_3 != 0); // loop -> L_0x5329e40
+            } while (i_eax_3 != 0);
     
-            v8 = prev_i_eax_3_2;
+            v7 = prev_i_eax_3_2;
           } else {
-            v8 = v2;
+            v7 = v5;
           }
         } else if (FIntDevGlyphAtlasWidth < 0) {
-          v8 = 0;
+          v7 = 0;
         } else if ((FIntDevGlyphAtlasWidth - 1 & FIntDevGlyphAtlasWidth) != 0) {
           int32_t i_eax_2 = FIntDevGlyphAtlasWidth - 1 & FIntDevGlyphAtlasWidth;
           int32_t prev_i_eax_2_1;
-          do { // L_0x5329e60
+          do {
             prev_i_eax_2_1 = i_eax_2;
             i_eax_2--;
             i_eax_2 = i_eax_2 & prev_i_eax_2_1;
-          } while (i_eax_2 != 0); // loop -> L_0x5329e60
+          } while (i_eax_2 != 0);
     
-          v8 = prev_i_eax_2_1;
+          v7 = prev_i_eax_2_1;
         }
     
-        int32_t v9 = FIntDevGlyphAtlasHeight;
+        int32_t v8 = FIntDevGlyphAtlasHeight;
     
-        if (FIntDevGlyphAtlasHeight > v2) {
-          if (v2 < 0) {
-            v9 = 0;
-          } else if ((v2 - 1 & v2) != 0) {
-            int32_t i_eax_5 = v2 - 1 & v2;
+        if (FIntDevGlyphAtlasHeight > v5) {
+          if (v5 < 0) {
+            v8 = 0;
+          } else if ((v5 - 1 & v5) != 0) {
+            int32_t i_eax_5 = v5 - 1 & v5;
             int32_t prev_i_eax_5_4;
-            do { // L_0x5329e90
+            do {
               prev_i_eax_5_4 = i_eax_5;
               i_eax_5--;
               i_eax_5 = i_eax_5 & prev_i_eax_5_4;
-            } while (i_eax_5 != 0); // loop -> L_0x5329e90
+            } while (i_eax_5 != 0);
     
-            v9 = prev_i_eax_5_4;
+            v8 = prev_i_eax_5_4;
           } else {
-            v9 = v2;
+            v8 = v5;
           }
         } else if (FIntDevGlyphAtlasHeight < 0) {
-          v9 = 0;
+          v8 = 0;
         } else if ((FIntDevGlyphAtlasHeight - 1 & FIntDevGlyphAtlasHeight) != 0) {
           int32_t i_eax_4 = FIntDevGlyphAtlasHeight - 1 & FIntDevGlyphAtlasHeight;
           int32_t prev_i_eax_4_3;
-          do { // L_0x5329eb0
+          do {
             prev_i_eax_4_3 = i_eax_4;
             i_eax_4--;
             i_eax_4 = i_eax_4 & prev_i_eax_4_3;
-          } while (i_eax_4 != 0); // loop -> L_0x5329eb0
+          } while (i_eax_4 != 0);
     
-          v9 = prev_i_eax_4_3;
+          v8 = prev_i_eax_4_3;
         }
     
-        local_0x50 = (int64_t)((float)DFIntTexAtlasUpdateLineHeight * this->f32_d80);
+        float local_0x50 = (int64_t)((float)DFIntTexAtlasUpdateLineHeight * this->f32_d80);
         uint64_t local_0x48;
     
         if (FFlagAddFontAtlasMipmaps && FFlagFontAtlasMipsAndRefactor2) { // current: FFlagAddFontAtlasMipmaps=false, FFlagFontAtlasMipsAndRefactor2=true
-          local_0x48 = call_0x4176af0(v8, v9, 1);
+          local_0x48 = call_0x4176af0(v7, v8, 1);
         } else {
           local_0x48 = 1;
         }
     
         auto ret_0x42b4530_5 = call_0x42b4530(272);
         local_0x40 = ret_0x42b4530_5;
-        int64_t v10;
-        int32_t v11 = 0;
+        int64_t v9;
+        int32_t v10 = 0;
+        uint64_t local_0x78;
+        uint64_t local_0x60;
+        uint64_t local_0x70;
     
         if (ret_0x42b4530_5 != 0) {
           local_0x70 = 0;
@@ -380,94 +373,87 @@ Operação  : 0x53308f6: cmp byte [flag], imm8 ; fn=0x53308f0..0x5330a68
           ret_0x42b4530_6->u8_12 = 0;
           local_0x60 = ret_0x42b4530_6;
           local_0x4c = 1;
-          local_0x38 = &local_0x60;
-          local_0x30 = 1;
-          local_0x28 = local_0x48;
-          local_0x20 = local_0x50;
-          v10 = call_0x5545950(local_0x40, this, v8, v9, local_0x50, local_0x48, 1, &local_0x60);
-          v11 = 1;
+          v9 = call_0x5545950(local_0x40, this, v7, v8, local_0x50, local_0x48, 1, &local_0x60);
+          v10 = 1;
         } else {
-          v10 = 0;
+          v9 = 0;
         }
     
-        void* prev_ptr_ce0 = this->ptr_ce0;
-        this->ptr_ce0 = v10;
+        void* prev_u64_ce0 = this->u64_ce0;
+        this->u64_ce0 = v9;
     
-        if (prev_ptr_ce0 != 0) {
-          this->ptr_ce0->vfunc_0x0(prev_ptr_ce0, 1);
+        if (prev_u64_ce0) {
+          prev_u64_ce0->vfunc_0x0(prev_u64_ce0, 1);
         }
     
-        v1 = v11;
+        int32_t v11 = v10;
     
-        if (((uint8_t)v11 & 0x1) != 0) {
+        if (((uint8_t)v10 & 0x1) != 0) {
           local_0x60.~basic_string();
-          v1 = v11 & 0xfffffffe;
+          v11 = v10 & 0xfffffffe;
         }
-      }
     
-      int32_t v12 = v2;
+        int32_t v12 = v5;
     
-      if (FIntCoreGlyphAtlasSize > v2) {
-        if (v2 < 0) {
+        if (FIntCoreGlyphAtlasSize > v5) {
+          if (v5 < 0) {
+            v12 = 0;
+          } else {
+            int32_t i_eax = v5 - 1 & v5;
+    
+            if ((v5 - 1 & v5) != 0) {
+              int32_t prev_i_eax_7;
+              do {
+                prev_i_eax_7 = i_eax;
+                i_eax--;
+                i_eax = i_eax & prev_i_eax_7;
+              } while (i_eax != 0);
+    
+              v12 = prev_i_eax_7;
+            }
+          }
+        } else if (FIntCoreGlyphAtlasSize < 0) {
           v12 = 0;
         } else {
-          int32_t i_eax = v2 - 1 & v2;
+          int32_t i_eax_6 = FIntCoreGlyphAtlasSize - 1 & FIntCoreGlyphAtlasSize;
+          int32_t v13 = FIntCoreGlyphAtlasSize;
     
-          if ((v2 - 1 & v2) != 0) {
-            int32_t prev_i_eax_7;
-            do { // L_0x532a026
-              prev_i_eax_7 = i_eax;
-              i_eax--;
-              i_eax = i_eax & prev_i_eax_7;
-            } while (i_eax != 0); // loop -> L_0x532a026
+          if ((FIntCoreGlyphAtlasSize - 1 & FIntCoreGlyphAtlasSize) != 0) {
+            int32_t prev_i_eax_6_6;
+            do {
+              prev_i_eax_6_6 = i_eax_6;
+              i_eax_6--;
+              i_eax_6 = i_eax_6 & prev_i_eax_6_6;
+            } while (i_eax_6 != 0);
     
-            v12 = prev_i_eax_7;
+            v13 = prev_i_eax_6_6;
           }
-        }
-      } else if (FIntCoreGlyphAtlasSize < 0) {
-        v12 = 0;
-      } else {
-        int32_t i_eax_6 = FIntCoreGlyphAtlasSize - 1 & FIntCoreGlyphAtlasSize;
-        int32_t v13 = FIntCoreGlyphAtlasSize;
     
-        if ((FIntCoreGlyphAtlasSize - 1 & FIntCoreGlyphAtlasSize) != 0) {
-          int32_t prev_i_eax_6_6;
-          do { // L_0x532a042
-            prev_i_eax_6_6 = i_eax_6;
-            i_eax_6--;
-            i_eax_6 = i_eax_6 & prev_i_eax_6_6;
-          } while (i_eax_6 != 0); // loop -> L_0x532a042
-    
-          v13 = prev_i_eax_6_6;
+          v12 = v13;
         }
     
-        v12 = v13;
+        auto ret_0x42b4530_10 = call_0x42b4530(272);
+        local_0x40 = ret_0x42b4530_10;
+        int64_t v14 = 0;
+    
+        if (ret_0x42b4530_10 != 0) {
+          local_0x70 = 0;
+          local_0x78 = 15;
+          local_0x60 = 0;
+          local_0x4c = v11 | 0x2;
+          v14 = call_0x5545950(ret_0x42b4530_10, this, v12, v12, local_0x50, 1, 0, &local_0x60, ret_0x42b4530_10);
+        }
+    
+        void* prev_u64_ce8 = this->u64_ce8;
+        this->u64_ce8 = v14;
+    
+        if (prev_u64_ce8) {
+          prev_u64_ce8->vfunc_0x0(prev_u64_ce8, 1);
+        }
+    
+        std::string::_Tidy_deallocate(local_0x60);
       }
     
-      auto ret_0x42b4530_11 = call_0x42b4530(272);
-      local_0x40 = ret_0x42b4530_11;
-      int64_t v14 = 0;
-    
-      if (ret_0x42b4530_11 != 0) {
-        local_0x70 = 0;
-        local_0x78 = 15;
-        local_0x60 = 0;
-        local_0x4c = v1 | 0x2;
-        local_0x38 = &local_0x60;
-        local_0x30 = 0;
-        local_0x28 = 1;
-        local_0x20 = local_0x50;
-        v14 = call_0x5545950(ret_0x42b4530_11, this, v12, v12, local_0x50, 1, 0, &local_0x60, ret_0x42b4530_11);
-      }
-    
-      void* prev_ptr_ce8 = this->ptr_ce8;
-      this->ptr_ce8 = v14;
-    
-      if (prev_ptr_ce8 != 0) {
-        this->ptr_ce8->vfunc_0x0(prev_ptr_ce8, 1);
-      }
-    
-      std::string::_Tidy_deallocate(local_0x60);
       call_0x42bbc10(ret_0x42bbc10_1);
     }
   

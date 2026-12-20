@@ -12,7 +12,7 @@ Operação  : 0x140e386: cmp byte [flag], imm8 ; fn=0x140e380..0x140e3ed
     Fórmula : EnableAdPlacementInstance
     [XREF #2 @0x140e4a7] Classe  : RBX::Ads::AdPlacement (RTTI Resolvido)
     [XREF #2 @0x140e4a7] Fórmula : !EnableAdPlacementInstance
-    [XREF #2 @0x140e4a7] Altera  : this->field_0x130->field_0xc, this->u8_148
+    [XREF #2 @0x140e4a7] Altera  : this->u8_148
     [XREF #3 @0x140e3f6] Classe  : RBX::Ads::AdPlacement (RTTI Resolvido)
     [XREF #3 @0x140e3f6] Fórmula : EnableAdPlacementInstance
   
@@ -24,8 +24,9 @@ Operação  : 0x140e386: cmp byte [flag], imm8 ; fn=0x140e380..0x140e3ed
       }
     
       if (param_2 != 0) {
+        void* prev_18 = param_2->u64_18;
         auto ret_0xf199c0_1 = call_0xf199c0();
-        return param_2->ptr_18->u64_1c0 - ret_0xf199c0_1->u16_1c0 > ret_0xf199c0_1->u16_1c2 || param_2 == 0;
+        return (uint32_t)(prev_18->u16_1c0 - ret_0xf199c0_1->u16_1c0) > ret_0xf199c0_1->u16_1c2 || param_2 == 0;
       }
     
       return 1;
@@ -39,7 +40,7 @@ Operação  : 0x140e386: cmp byte [flag], imm8 ; fn=0x140e380..0x140e3ed
     0x140e390 | 75 0a                              | jne 0x140e39c
     0x140e392 | 48 83 c4 20                        | add rsp, 0x20
     0x140e396 | 5f                                 | pop rdi
-    0x140e397 | e9 a4 a8 41 ff                     | jmp 0x828c40 ; RBX::HitTestFilter::fn_0x828c40
+    0x140e397 | e9 a4 a8 41 ff                     | jmp 0x828c40
     L_0x140e39c:
     0x140e39c | 48 85 ff                           | test rdi, rdi
     0x140e39f | 74 3e                              | je 0x140e3df
@@ -77,110 +78,166 @@ Operação  : 0x140e386: cmp byte [flag], imm8 ; fn=0x140e380..0x140e3ed
     };
     
     void RBX::Ads::AdPlacement::func_0x140e470(RBX::Ads::AdPlacement* this, int64_t param_2) {
-      if (FFlagEnableAdPlacementInstance && this->u8_148 == 0) { // current: false
-        auto ret_0x48d81a0_1 = call_0x48d81a0(this);
-        uint8_t v1;
+      if (!FFlagEnableAdPlacementInstance || this->u8_148 != 0) return; // current: false
+      auto ret_0x48d81a0_1 = call_0x48d81a0(this);
+      uint8_t v1;
     
-        if (ret_0x48d81a0_1 != 0) {
-          bool ret_0x48e49d0_2 = call_0x48e49d0(ret_0x48d81a0_1);
-          v1 = ret_0x48e49d0_2;
+      if (ret_0x48d81a0_1 != 0) {
+        bool ret_0x48e49d0_2 = call_0x48e49d0(ret_0x48d81a0_1);
+        v1 = ret_0x48e49d0_2;
+      } else {
+        v1 = 0;
+      }
+    
+      if (param_2 == global_0xe013b30 && this->u64_138 <= 0) {
+        uint64_t local_0x40 = &this->u8_148;
+        auto prev_u8_148 = this->u8_148;
+        this->u8_148 = 1;
+        call_0x13730b0(&this->u64_b8, 0);
+        this->u8_148 = prev_u8_148;
+        int64_t local_0x48;
+    
+        if (v1 != 0) {
+          local_0x48 = prev_u8_148;
+          auto ret_0x349dbc0_17 = call_0x349dbc0(this, &local_0x40);
+          void* v2 = ret_0x349dbc0_17;
+    
+          if ((uint64_t)ret_0x349dbc0_17->u64_18 >= 16) {
+            v2 = ret_0x349dbc0_17->u64_0;
+          }
+    
+          call_0x344f140(3, "%s: PlacementId must be a number > 0, got: %lld", v2, this->u64_138);
+          local_0x40.~basic_string();
         } else {
-          v1 = 0;
+          local_0x48 = prev_u8_148;
+        }
+      } else if (param_2 == global_0xe013b38) {
+        void* v3 = this->ptr_130;
+        int32_t atomic_13;
+        int32_t atomic_11;
+        void* v4;
+        void* ret_0xf03000_6;
+        void* prev_18;
+        void* ret_0xec17a0_5;
+        void* prev_0x18_1;
+        int32_t atomic_3;
+        void* local_0x20;
+        void* local_0x28;
+        void* v5;
+        auto* v6 = this->ptr_130;
+    
+        if (v6) {
+          atomic_fetch_add(&v6->s32_c, 1);
+          local_0x20 = 0;
+          local_0x28 = 0;
+    
+          if (this->ptr_130->u64_8 != 0) {
+            int32_t i_eax = this->ptr_130->u64_8;
+            do {
+              if (atomic_cas(&this->ptr_130->u64_8, i_eax, i_eax + 1)) {
+                local_0x20 = this->u64_128;
+                local_0x28 = this->ptr_130;
+    
+                if (v3) {
+                  atomic_3 = atomic_fetch_sub(&v3->s32_c, 1);
+    
+                  if (atomic_3 == 1) {
+                    v3->vfunc_0x8(v3);
+                  }
+                }
+    
+                if (local_0x20) {
+                  prev_0x18_1 = local_0x20->u64_18;
+                  ret_0xec17a0_5 = call_0xec17a0();
+                  v5 = (uint32_t)(prev_0x18_1->u16_1c0 - ret_0xec17a0_5->u16_1c0) <= ret_0xec17a0_5->u16_1c2 ? local_0x20 : 0;
+    
+                  if (!v5) {
+                    prev_18 = local_0x20->u64_18;
+                    ret_0xf03000_6 = call_0xf03000(v5, prev_0x18_1->u16_1c0 - ret_0xec17a0_5->u16_1c0);
+                    v4 = (uint32_t)(prev_18->u16_1c0 - ret_0xf03000_6->u16_1c0) <= ret_0xf03000_6->u16_1c2 ? local_0x20 : 0;
+    
+                    if (!v4) {
+                    L_0x140e693:
+                    auto prev_0x148_3 = this->u8_148;
+                    this->u8_148 = 1;
+                    call_0x1372d20(&this->u64_b8, 0);
+                    this->u8_148 = prev_0x148_3;
+    
+                    if (v1 != 0) {
+                    std::string local_0x60;
+                    auto ret_0x349dbc0_8 = call_0x349dbc0(this, &local_0x60);
+                    void* v7 = ret_0x349dbc0_8;
+    
+                    if ((uint64_t)ret_0x349dbc0_8->u64_18 >= 16) {
+                    v7 = ret_0x349dbc0_8->u64_0;
+                    }
+    
+                    call_0x344f140(3, "%s: ActivationInstance must be a TextButton or ImageButton", v7);
+                    local_0x60.~basic_string();
+                    }
+    
+                    uint64_t local_0x30 = &this->u8_148;
+                    uint64_t local_0x38 = prev_0x148_3;
+                    }
+                  }
+                }
+    
+                if (local_0x28) {
+                  atomic_11 = atomic_fetch_sub(&local_0x28->s32_8, 1);
+    
+                  if (atomic_11 == 1) {
+                    local_0x28->vfunc_0x0(local_0x28);
+                    atomic_13 = atomic_fetch_sub(&local_0x28->s32_c, 1);
+    
+                    if (atomic_13 == 1) {
+                    local_0x28->vfunc_0x8();
+                    }
+                  }
+                }
+    
+                return;
+              }
+            } while (i_eax != 0);
+          }
+        } else {
+          local_0x20 = 0;
+          local_0x28 = 0;
+          v3 = 0;
         }
     
-        if (param_2 == global_0xe013b30 && this->u64_138 <= 0) {
-          uint64_t local_0x40 = &this->u8_148;
-          auto prev_u8_148 = this->u8_148;
-          this->u8_148 = 1;
-          call_0x13730b0(&this->u64_b8, 0);
-          this->u8_148 = prev_u8_148;
+        if (v3) {
+          atomic_3 = atomic_fetch_sub(&v3->s32_c, 1);
     
-          if (v1 != 0) {
-            auto local_0x48 = prev_u8_148;
-            auto ret_0x349dbc0_17 = call_0x349dbc0(this, &local_0x40);
-            void* v2 = ret_0x349dbc0_17;
-    
-            if (ret_0x349dbc0_17->u64_18 >= 16) {
-              v2 = ret_0x349dbc0_17->u64_0;
-            }
-    
-            call_0x344f140(3, "%s: PlacementId must be a number > 0, got: %lld", v2, this->u64_138);
-            local_0x40.~basic_string();
+          if (atomic_3 == 1) {
+            v3->vfunc_0x8(v3);
           }
-        } else if (param_2 == global_0xe013b38) {
-          void* v3 = this->ptr_130;
-          void* local_0x28;
-          void* local_0x20;
+        }
     
-          if (this->ptr_130 != 0) {
-            this->ptr_130->s32_c++;
-            local_0x20 = 0;
-            local_0x28 = 0;
+        if (local_0x20) {
+          prev_0x18_1 = local_0x20->u64_18;
+          ret_0xec17a0_5 = call_0xec17a0();
+          v5 = (uint32_t)(prev_0x18_1->u16_1c0 - ret_0xec17a0_5->u16_1c0) <= ret_0xec17a0_5->u16_1c2 ? local_0x20 : 0;
     
-            if (this->ptr_130->u64_8 != 0) {
-              int32_t i_eax = this->ptr_130->u64_8;
-              do { // L_0x140e5e0
-                if (atomic_cas(&this->ptr_130->u64_8, i_eax, i_eax + 1)) {
-                  local_0x20 = this->u64_128;
-                  local_0x28 = this->ptr_130;
-                  break;
-                }
-              } while (i_eax != 0); // loop -> L_0x140e5e0
-            }
-          } else {
-            local_0x20 = 0;
-            local_0x28 = 0;
-            v3 = 0;
-          }
+          if (!v5) {
+            prev_18 = local_0x20->u64_18;
+            ret_0xf03000_6 = call_0xf03000(v5, prev_0x18_1->u16_1c0 - ret_0xec17a0_5->u16_1c0);
+            v4 = (uint32_t)(prev_18->u16_1c0 - ret_0xf03000_6->u16_1c0) <= ret_0xf03000_6->u16_1c2 ? local_0x20 : 0;
     
-          if (v3 != 0) {
-            int32_t atomic_3 = atomic_fetch_sub(&v3->s32_c, 1);
-    
-            if (atomic_3 == 1) {
-              v3->vfunc_0x8(v3, v3, 0, this->u64_128, 0, 0);
+            if (!v4) {
+              goto L_0x140e693;
             }
           }
+        }
     
-          if (local_0x20 != 0) {
-            auto ret_0xec17a0_5 = call_0xec17a0();
-            void* v4 = local_0x20->ptr_18->u64_1c0 - ret_0xec17a0_5->u16_1c0 <= ret_0xec17a0_5->u16_1c2 ? local_0x20 : 0;
+        if (local_0x28) {
+          atomic_11 = atomic_fetch_sub(&local_0x28->s32_8, 1);
     
-            if (v4 == 0) {
-              auto ret_0xf03000_6 = call_0xf03000();
-              void* v5 = local_0x20->ptr_18->u64_1c0 - ret_0xf03000_6->u16_1c0 <= ret_0xf03000_6->u16_1c2 ? local_0x20 : 0;
+          if (atomic_11 == 1) {
+            local_0x28->vfunc_0x0(local_0x28);
+            atomic_13 = atomic_fetch_sub(&local_0x28->s32_c, 1);
     
-              if (v5 == 0) {
-                auto prev_0x148_3 = this->u8_148;
-                this->u8_148 = 1;
-                call_0x1372d20(&this->u64_b8, 0);
-                this->u8_148 = prev_0x148_3;
-    
-                if (v1 != 0) {
-                  std::string local_0x60;
-                  auto ret_0x349dbc0_8 = call_0x349dbc0(this, &local_0x60);
-                  void* v6 = ret_0x349dbc0_8;
-    
-                  if (ret_0x349dbc0_8->u64_18 >= 16) {
-                    v6 = ret_0x349dbc0_8->u64_0;
-                  }
-    
-                  call_0x344f140(3, "%s: ActivationInstance must be a TextButton or ImageButton", v6);
-                  local_0x60.~basic_string();
-                }
-              }
-            }
-          }
-    
-          if (local_0x28 != 0) {
-            int32_t atomic_12 = atomic_fetch_sub(&local_0x28->u64_8, 1);
-    
-            if (atomic_12 == 1) {
-              local_0x28->vfunc_0x0(local_0x28, v3, 0, this->u64_128, 0, 0);
-              int32_t atomic_14 = atomic_fetch_sub(&local_0x28->s32_c, 1);
-    
-              if (atomic_14 == 1) {
-                local_0x28->vfunc_0x8();
-              }
+            if (atomic_13 == 1) {
+              local_0x28->vfunc_0x8();
             }
           }
         }
@@ -237,7 +294,7 @@ Operação  : 0x140e386: cmp byte [flag], imm8 ; fn=0x140e380..0x140e3ed
     0x140e522 | 0f 84 36 02 00 00                  | je 0x140e75e
     0x140e528 | 48 8d 54 24 40                     | lea rdx, [rsp + 0x40]
     0x140e52d | 48 8b cd                           | mov rcx, rbp
-    0x140e530 | e8 8b f6 08 02                     | call 0x349dbc0 ; RBX::Instance::fn_0x349dbc0
+    0x140e530 | e8 8b f6 08 02                     | call 0x349dbc0
     0x140e535 | 90                                 | nop
     0x140e536 | 48 83 78 18 10                     | cmp qword ptr [rax + 0x18], 0x10
     0x140e53b | 72 03                              | jb 0x140e540
@@ -345,7 +402,7 @@ Operação  : 0x140e386: cmp byte [flag], imm8 ; fn=0x140e380..0x140e3ed
     0x140e6b6 | 74 6e                              | je 0x140e726
     0x140e6b8 | 48 8d 54 24 60                     | lea rdx, [rsp + 0x60]
     0x140e6bd | 48 8b cd                           | mov rcx, rbp
-    0x140e6c0 | e8 fb f4 08 02                     | call 0x349dbc0 ; RBX::Instance::fn_0x349dbc0
+    0x140e6c0 | e8 fb f4 08 02                     | call 0x349dbc0
     0x140e6c5 | 90                                 | nop
     0x140e6c6 | 48 83 78 18 10                     | cmp qword ptr [rax + 0x18], 0x10
     0x140e6cb | 72 03                              | jb 0x140e6d0
@@ -416,8 +473,9 @@ Operação  : 0x140e386: cmp byte [flag], imm8 ; fn=0x140e380..0x140e3ed
       }
     
       if (param_2 != 0) {
+        void* prev_18 = param_2->u64_18;
         auto ret_0xf199c0_1 = call_0xf199c0();
-        return param_2->ptr_18->u64_1c0 - ret_0xf199c0_1->u16_1c0 <= ret_0xf199c0_1->u16_1c2 && param_2 != 0;
+        return (uint32_t)(prev_18->u16_1c0 - ret_0xf199c0_1->u16_1c0) <= ret_0xf199c0_1->u16_1c2 && param_2 != 0;
       }
     
       return 0;
@@ -431,7 +489,7 @@ Operação  : 0x140e386: cmp byte [flag], imm8 ; fn=0x140e380..0x140e3ed
     0x140e400 | 75 0a                              | jne 0x140e40c
     0x140e402 | 48 83 c4 20                        | add rsp, 0x20
     0x140e406 | 5f                                 | pop rdi
-    0x140e407 | e9 34 a8 41 ff                     | jmp 0x828c40 ; RBX::HitTestFilter::fn_0x828c40
+    0x140e407 | e9 34 a8 41 ff                     | jmp 0x828c40
     L_0x140e40c:
     0x140e40c | 48 85 ff                           | test rdi, rdi
     0x140e40f | 74 3e                              | je 0x140e44f
@@ -488,7 +546,7 @@ Operação  : 0x140e386: cmp byte [flag], imm8 ; fn=0x140e380..0x140e3ed
   * FStringStudioTestRewardedVideoAdAssetUrl = "rbxassetid://77013990375904" (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FStringStudioTestRewardedVideoAdAssetUrl.txt
   * DFStringPwrErrorMessageTranslationKey = "Feature.PlayWithReward.Message.ErrorBanner.Body" (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFStringPwrErrorMessageTranslationKey.txt
   * DFIntAdPortalTouchCooldownMS = 2000 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAdPortalTouchCooldownMS.txt
-  * FLogAdOpportunityTracker = 6 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogAdOpportunityTracker.txt
+  * FLogAdOpportunityTracker = 6 (default, atual = 0) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogAdOpportunityTracker.txt
   * DFIntAdOpportunityTrackerStepIntervalMs = 1000 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAdOpportunityTrackerStepIntervalMs.txt
   * DFIntAdOpportunityTrackedInstancesMax = 1000 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAdOpportunityTrackedInstancesMax.txt
   * DFFlagAdOpportunityTrackerRoundToNearestPixel2 = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagAdOpportunityTrackerRoundToNearestPixel2.txt

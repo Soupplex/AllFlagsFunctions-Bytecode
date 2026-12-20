@@ -16,7 +16,10 @@ Operação  : 0x4b5399a: mov/math reg, [flag] ; fn=0x4b53930..0x4b53b03
     [Child @0x4b53b10] Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
     [Child @0x4b53b10] Fórmula : "[FLog::AssetSaveQueue] Skipping ejection for entry with empty data"
     [XREF #2 @0x94a59ae] Classe  : RBX::AssetSave (Inferido)
+    [XREF #2 @0x94a59ae] Fórmula : (uint8_t)AssetSaveQueue < 6
+    [XREF #2 @0x94a59ae] Fórmula : (uint8_t)((uint64_t)AssetSaveQueue >> 8) < 3
     [XREF #2 @0x94a59ae] Fórmula : "[FLog::AssetSaveQueue] Versioning asset {} denied ({}); minting a new asset instead"
+    [XREF #2 @0x94a59ae] Fórmula : *(uint32_t*)((uint8_t*)&AssetSaveQueue + 0x8)
   
   === [Decompilacao C++ da Funcao 0x4b53930..0x4b53b03] ===
     // FFlag: FLogAssetSaveQueue(6)
@@ -36,11 +39,7 @@ Operação  : 0x4b5399a: mov/math reg, [flag] ; fn=0x4b53930..0x4b53b03
           uint64_t local_0x40;
     
           if (ret_0x4b535c0_3->ptr_18->u64_10 == 0) {
-            if ((uint8_t)FLogAssetSaveQueue >= 6 && (uint8_t)((uint64_t)FLogAssetSaveQueue >> 8) >= 3) {
-              int64_t local_0x50 = 0;
-              int32_t local_0x54 = 0;
-              uint64_t local_0x150;
-              void* local_0x58 = &local_0x150;
+            if (FLog::ShouldLog(FLogAssetSaveQueue, 6, 3)) {
               local_0x40 = FLogAssetSaveQueue;
               FLog::Log("[FLog::AssetSaveQueue] Skipping ejection for entry with empty data");
             }
@@ -62,7 +61,6 @@ Operação  : 0x4b5399a: mov/math reg, [flag] ; fn=0x4b53930..0x4b53b03
           }
     
           call_0x1ca6260(ret_0x4b535c0_3);
-          uint64_t local_0x30 = ret_0x4b535c0_3;
         } else {
           call_0x42c2df0("Individual asset uploads are disabled");
           return; // noreturn
@@ -76,7 +74,7 @@ Operação  : 0x4b5399a: mov/math reg, [flag] ; fn=0x4b53930..0x4b53b03
       call_0x817bf0(param_2 + 0x68);
       call_0x81eca0(param_2 + 0x48);
     
-      if (param_2->ptr_8 != 0) {
+      if (param_2->ptr_8) {
         int32_t atomic_13 = atomic_fetch_sub(&param_2->ptr_8->s32_c, 1);
     
         if (atomic_13 == 1) {
@@ -231,18 +229,18 @@ Operação  : 0x4b5399a: mov/math reg, [flag] ; fn=0x4b53930..0x4b53b03
       memcpy(&this->u64_24, &param_2->u64_24, 16);
       this->s32_34 = param_2->s32_34;
       memcpy(&this->u64_38, &param_2->u64_38, 16);
-      call_0x823ba0(&this->u64_48);
+      call_0x823ba0(&this->u64_48, param_2 + 0x48);
       this->u8_88 = 0;
     
       if (param_2->u8_88 != 0) {
         this->u64_68 = 0;
         this->u64_78 = 0;
         this->u64_80 = 0;
-        memcpy(&this->u64_68, &param_2->u8_68, 16);
+        memcpy(&this->u64_68, &param_2->u64_68, 16);
         memcpy(&this->u64_78, &param_2->u64_78, 16);
         param_2->u64_78 = 0;
         param_2->u64_80 = 15;
-        param_2->u8_68 = 0;
+        param_2->u64_68 = 0;
         this->u8_88 = 1;
       }
     
@@ -252,11 +250,11 @@ Operação  : 0x4b5399a: mov/math reg, [flag] ; fn=0x4b53930..0x4b53b03
         this->u64_90 = 0;
         this->u64_a0 = 0;
         this->u64_a8 = 0;
-        memcpy(&this->u64_90, &param_2->u8_90, 16);
+        memcpy(&this->u64_90, &param_2->u64_90, 16);
         memcpy(&this->u64_a0, &param_2->u64_a0, 16);
         param_2->u64_a0 = 0;
         param_2->u64_a8 = 15;
-        param_2->u8_90 = 0;
+        param_2->u64_90 = 0;
         this->u8_b0 = 1;
         return this;
       }
@@ -355,7 +353,7 @@ Operação  : 0x4b5399a: mov/math reg, [flag] ; fn=0x4b53930..0x4b53b03
     
       auto v2 = param_2->vfunc_0x20(param_2, v1);
       auto v3 = api-ms-win-crt-stdio-l1-1-0!__acrt_iob_func(2);
-      call_0x821960(v3, "RSL PANIC: %s\\n", v2, 0);
+      call_0x821960(v3, "RSL PANIC: %s\\n", v2);
       api-ms-win-crt-runtime-l1-1-0!terminate();
       return; // noreturn
     }
@@ -423,92 +421,106 @@ Operação  : 0x4b5399a: mov/math reg, [flag] ; fn=0x4b53930..0x4b53b03
       if ((int64_t)(this->u64_10 - this->u64_8) >> 4 != 0xfffffffffffffff) {
         uint64_t v1 = 0xfffffffffffffff;
     
-        if ((int64_t)(this->u64_18 - this->u64_8) >> 4 <= 0xfffffffffffffff - ((uint64_t)((int64_t)(this->u64_18 - this->u64_8) >> 4) >> 1)) {
+        if ((uint64_t)((int64_t)(this->u64_18 - this->u64_8) >> 4) <= 0xfffffffffffffff - ((uint64_t)((int64_t)(this->u64_18 - this->u64_8) >> 4) >> 1)) {
           int64_t idx_1 = (uint64_t)((int64_t)(this->u64_18 - this->u64_8) >> 4) >> 1;
-          v1 = std::max<uint64_t>(idx_1 + ((int64_t)(this->u64_18 - this->u64_8) >> 4), ((int64_t)(this->u64_10 - this->u64_8) >> 4) + 1);
+          int64_t idx_2 = idx_1 + ((int64_t)(this->u64_18 - this->u64_8) >> 4);
+          v1 = std::max<uint64_t>(idx_2, ((int64_t)(this->u64_10 - this->u64_8) >> 4) + 1);
         }
     
         auto* v2 = this->ptr_0;
         auto v3 = v2->vfunc_0x8(v2, v1 << 4, 8);
-        uint64_t local_0x20 = (param_2 - this->u64_8 & 0xfffffffffffffff0ULL) + v3;
-        void* idx_2 = (param_2 - this->u64_8 & 0xfffffffffffffff0ULL) + v3;
+        void* idx_3 = (param_2 - this->u64_8 & 0xfffffffffffffff0ULL) + v3;
+        uint64_t local_0x20 = idx_3;
         void* prev_u64_8 = param_3->u64_8;
         param_3->u64_8 = 0;
-        idx_2->u64_0 = param_3->u64_0;
-        idx_2->u64_8 = prev_u64_8;
-        uint64_t local_0x88 = idx_2;
+        idx_3->u64_0 = param_3->u64_0;
+        idx_3->u64_8 = prev_u64_8;
+        void* v4 = idx_3;
+        int64_t v5 = v3;
     
         if (param_2 == this->u64_10) {
           void* i_r8d_2 = v3;
           uint8_t* i_eax_2 = this->u64_8;
     
           if (this->u64_8 != this->u64_10) {
-            do { // L_0x4b52452
-              void* prev_0x8_5 = i_eax_2->u64_8;
+            void* prev_0x8_5;
+            do {
+              prev_0x8_5 = i_eax_2->u64_8;
               i_eax_2->u64_8 = 0;
               i_r8d_2->u64_0 = i_eax_2->u64_0;
               i_r8d_2->u64_8 = prev_0x8_5;
               i_eax_2 += 0x10;
               i_r8d_2 = i_r8d_2 + 0x10;
-            } while (i_eax_2 != this->u64_10); // loop -> L_0x4b52452
+            } while (i_eax_2 != this->u64_10);
+    
+            v4 = prev_0x8_5;
+            v5 = i_r8d_2 + 0x10;
           }
         } else {
+          void* v6 = idx_3;
+          int64_t v7 = v3;
+    
           if (this->u64_8 != param_2) {
             void* i_r8d = v3;
             uint8_t* i_eax = this->u64_8;
-            do { // L_0x4b52480
-              void* prev_0x8_2 = i_eax->u64_8;
+            void* prev_0x8_2;
+            do {
+              prev_0x8_2 = i_eax->u64_8;
               i_eax->u64_8 = 0;
               i_r8d->u64_0 = i_eax->u64_0;
               i_r8d->u64_8 = prev_0x8_2;
               i_eax += 0x10;
               i_r8d = i_r8d + 0x10;
-            } while (i_eax != param_2); // loop -> L_0x4b52480
+            } while (i_eax != param_2);
+    
+            v6 = prev_0x8_2;
+            v7 = i_r8d + 0x10;
           }
     
-          local_0x88 = v3;
-    
           if (param_2 != this->u64_10) {
-            int64_t idx_3 = (param_2 - this->u64_8 & 0xfffffffffffffff0ULL) - param_2;
+            int64_t idx_4 = (param_2 - this->u64_8 & 0xfffffffffffffff0ULL) - param_2;
             void* i_edx = param_2 + 8;
-            do { // L_0x4b524c0
+            do {
               void* prev_ptr_0 = i_edx->u64_0;
               i_edx->u64_0 = 0;
-              (idx_3 + v3)->ptr_8[i_edx] = i_edx->field_m0x8;
-              (idx_3 + v3)->ptr_10[i_edx] = prev_ptr_0;
+              (*(uint64_t*)((uint8_t*)(idx_4 + v3) + (i_edx + 8))) = i_edx->field_m0x8;
+              (*(uint64_t*)((uint8_t*)(idx_4 + v3) + (i_edx + 0x10))) = prev_ptr_0;
               i_edx = i_edx + 0x10;
-            } while (i_edx - 8 != this->u64_10); // loop -> L_0x4b524c0
+            } while (i_edx - 8 != this->u64_10);
+    
+            v4 = i_edx;
+            v5 = idx_4 + v3;
+          } else {
+            v4 = v6;
+            v5 = v7;
           }
         }
     
-        uint64_t v4 = ((int64_t)(this->u64_10 - this->u64_8) >> 4) + 1;
+        uint64_t v8 = ((int64_t)(this->u64_10 - this->u64_8) >> 4) + 1;
     
         if (this->u64_8 != 0) {
           uint64_t i_ebx = this->u64_8;
-          int64_t local_0x98 = v1;
-          int64_t local_0x28 = idx_2 + 0x10;
-          int64_t local_0x30 = v3;
           void* prev_0x10 = this->u64_10;
-          uint64_t v5 = ((int64_t)(this->u64_10 - this->u64_8) >> 4) + 1;
+          uint64_t v9 = ((int64_t)(this->u64_10 - this->u64_8) >> 4) + 1;
     
           if (this->u64_8 != this->u64_10) {
             void* prev_0x8_7;
-            do { // L_0x4b524f3
+            do {
               prev_0x8_7 = this->u64_8;
-              call_0x1ca55b0(i_ebx);
+              call_0x1ca55b0(i_ebx, v4, v5, this->u64_10, idx_3, idx_3 + 0x10, v3);
               i_ebx += 0x10;
-            } while (i_ebx != prev_0x10); // loop -> L_0x4b524f3
+            } while (i_ebx != prev_0x10);
     
-            v5 = ((int64_t)(this->u64_10 - prev_0x8_7) >> 4) + 1;
+            v9 = ((int64_t)(this->u64_10 - prev_0x8_7) >> 4) + 1;
           }
     
-          auto* v6 = this->ptr_0;
-          v6->vfunc_0x10(v6, this->u64_8, this->u64_18 - this->u64_8 & 0xfffffffffffffff0ULL, 8, (param_2 - this->u64_8 & 0xfffffffffffffff0ULL) + v3, idx_2 + 0x10, v3);
-          v4 = v5;
+          auto* v10 = this->ptr_0;
+          v10->vfunc_0x10(v10, this->u64_8, this->u64_18 - this->u64_8 & 0xfffffffffffffff0ULL, 8, idx_3, idx_3 + 0x10, v3);
+          v8 = v9;
         }
     
         this->u64_8 = v3;
-        this->u64_10 = (v4 << 4) + v3;
+        this->u64_10 = (v8 << 4) + v3;
         this->u64_18 = (v1 << 4) + v3;
         return local_0x20;
       }
@@ -680,24 +692,20 @@ Operação  : 0x4b5399a: mov/math reg, [flag] ; fn=0x4b53930..0x4b53b03
       /* +0x20 */ int32_t s32_20;
       /* +0x24 */ int32_t s32_24;
       /* +0x30 */ void*   ptr_30;
-      /* +0x38 */ void*   ptr_38;
+      /* +0x38 */ uint64_t u64_38;
     };
     
     void SubObj_0x4b53b10::func_0x4b53b10(SubObj_0x4b53b10* this, void* param_2) {
-      uint64_t local_0x20;
+      int64_t local_0x120 = param_2;
       uint64_t local_0xa0;
       uint64_t local_0x88;
       void* local_0x80;
     
       if (param_2->ptr_18->u64_10 == 0) {
-        if ((uint8_t)FLogAssetSaveQueue >= 6 && (uint8_t)((uint64_t)FLogAssetSaveQueue >> 8) >= 3) {
+        if (FLog::ShouldLog(FLogAssetSaveQueue, 6, 3)) {
           local_0x80 = "[FLog::AssetSaveQueue] Skipping ejection for entry with empty data";
           local_0x88 = 66;
-          int64_t local_0xb0 = 0;
-          uint64_t local_0x128;
-          void* local_0xb8 = &local_0x128;
           local_0xa0 = FLogAssetSaveQueue;
-          local_0x20 = 1;
           FLog::Log("[FLog::AssetSaveQueue] Skipping ejection for entry with empty data");
         }
     
@@ -705,7 +713,7 @@ Operação  : 0x4b5399a: mov/math reg, [flag] ; fn=0x4b53930..0x4b53b03
         call_0x817bf0(param_2 + 0x68);
         call_0x81eca0(param_2 + 0x48);
     
-        if (param_2->ptr_8 != 0) {
+        if (param_2->ptr_8) {
           int32_t atomic_56 = atomic_fetch_sub(&param_2->ptr_8->s32_c, 1);
     
           if (atomic_56 == 1) {
@@ -713,445 +721,273 @@ Operação  : 0x4b5399a: mov/math reg, [flag] ; fn=0x4b53930..0x4b53b03
             return;
           }
         }
+      } else {
+        call_0x4b528a0(&this->s32_18, &local_0x80, param_2 + 0x24);
+        local_0x120 = param_2;
     
-        return;
-      }
+        if (!local_0x80 && local_0x88 == 0) {
+          void* local_0x38 = call_0x33e5440(&this->s32_18, local_0x80);
+          uint64_t local_0x40 = 0;
+          uint64_t local_0x48 = 0;
+          uint64_t local_0x50 = 0;
+          auto ret_0x33e5440_7 = call_0x33e5440();
+          void* local_0x68 = 0;
+          void* prev_ptr_30 = ret_0x33e5440_7->ptr_0->u64_30;
+          auto ret_0x33e54b0_8 = call_0x33e54b0();
+          auto local_0xd0 = 0;
+          auto local_0xc0 = 184;
+          auto local_0xc8 = 8;
+          auto v1 = (*prev_ptr_30)(ret_0x33e5440_7, &local_0x68, &local_0xd0, &local_0xc0, ret_0x33e54b0_8);
+          int32_t v2 = v1;
+          void* v3 = 0;
     
-      call_0x4b528a0(&this->s32_18, &local_0x80);
-      int64_t v1;
-      uint64_t local_0x50;
-      uint64_t local_0x48;
-      uint64_t local_0x40;
-      void* local_0x38;
+          if (v1 == 0) {
+            local_0x68->u64_0 = 0;
+            local_0x68->u64_8 = 0;
     
-      if (local_0x80 == 0 && local_0x88 == 0) {
-        local_0x38 = call_0x33e5440();
-        local_0x40 = 0;
-        local_0x48 = 0;
-        local_0x50 = 0;
-        auto ret_0x33e5440_7 = call_0x33e5440();
-        void* local_0x68 = 0;
-        void* prev_ptr_30 = ret_0x33e5440_7->ptr_0->u64_30;
-        auto ret_0x33e54b0_8 = call_0x33e54b0();
-        local_0x20 = ret_0x33e54b0_8;
-        auto local_0xd0 = 0;
-        auto local_0xc0 = 184;
-        auto local_0xc8 = 8;
-        auto v2 = (*prev_ptr_30)(ret_0x33e5440_7, &local_0x68, &local_0xd0, &local_0xc0, ret_0x33e54b0_8);
-        int32_t v3 = v2;
-        void* v4 = 0;
+            if (param_2->ptr_8) {
+              local_0x68->u64_0 = param_2->u64_0;
+              local_0x68->u64_8 = param_2->ptr_8;
+              atomic_fetch_add(&param_2->ptr_8->s32_c, 1);
+            }
     
-        if (v2 == 0) {
-          local_0x68->u64_0 = 0;
-          local_0x68->u64_8 = 0;
-    
-          if (param_2->ptr_8 != 0) {
-            local_0x68->u64_0 = param_2->u64_0;
-            local_0x68->u64_8 = param_2->ptr_8;
-            param_2->ptr_8->s32_c++;
+            local_0x68->u64_10 = param_2->u64_10;
+            local_0x68->u64_18 = param_2->ptr_18;
+            local_0x68->s32_20 = param_2->s32_20;
+            memcpy(&local_0x68->u64_24, &param_2->u64_24, 16);
+            local_0x68->s32_34 = param_2->s32_34;
+            memcpy(&local_0x68->u64_38, &param_2->u64_38, 16);
+            local_0x68->u64_60 = 0;
+            call_0x823dc0(&local_0x68->u64_48, param_2 + 0x48);
+            call_0x816900(&local_0x68->u64_68, param_2 + 0x68);
+            call_0x816900(&local_0x68->u64_90, param_2 + 0x90);
+            v2 = 0;
+            v3 = local_0x68;
           }
     
-          local_0x68->u64_10 = param_2->u64_10;
-          local_0x68->u64_18 = param_2->ptr_18;
-          local_0x68->u64_20 = param_2->s32_20;
-          memcpy(&local_0x68->s32_24, &param_2->u64_24, 16);
-          local_0x68->s32_34 = param_2->s32_34;
-          memcpy(&local_0x68->u64_38, &param_2->u64_38, 16);
-          local_0x68->u64_60 = 0;
-          call_0x823dc0(&local_0x68->u64_48, param_2 + 0x48);
-          call_0x816900(&local_0x68->u64_68, param_2 + 0x68);
-          call_0x816900(&local_0x68->u64_90, param_2 + 0x90);
-          v3 = 0;
-          v4 = local_0x68;
-        }
-    
-        int64_t v5 = 0;
-    
-        if (v3 != 0) {
-          auto v6 = ret_0x33e5440_7->vfunc_0x20(ret_0x33e5440_7, v3);
-          auto v7 = api-ms-win-crt-stdio-l1-1-0!__acrt_iob_func(2);
-          call_0x821960(v7, "RSL PANIC: %s\\n", v6, 0);
-          api-ms-win-crt-runtime-l1-1-0!terminate();
-          v5 = v6;
-        }
-    
-        void* local_0x58 = ret_0x33e5440_7;
-        void* local_0x60 = v4;
-        call_0x4b52370(&local_0x38, 0, &local_0x58);
-        int64_t v8 = v5;
-        int64_t v9;
-        int64_t v10;
-    
-        if (local_0x60 != 0) {
-          int64_t v11 = v5;
-          void* v12 = local_0x60;
-          int64_t idx_2;
-          void* v13;
-    
-          if (local_0x58 != 0) {
-            uint64_t local_0x90 = local_0x60;
-            int64_t v14 = v5;
-            void* v15 = local_0x60;
-    
-            if (local_0x60->u64_b0 != 0) {
-              void* v16;
-    
-              if (local_0x60->u64_a8 >= 16) {
-                v16 = local_0x60->ptr_90;
-    
-                if (local_0x60->u64_a8 + 1 >= 4096) {
-                  int64_t idx_1 = local_0x60->ptr_90 - local_0x60->ptr_90->field_m0x8;
-                  int32_t atomic_21;
-    
-                  if (idx_1 >= 8 && idx_1 <= 39) {
-                    v16 = local_0x60->ptr_90->field_m0x8;
-                    call_0x42b45a0(v16);
-                    L_0x4b53de9:
-                    local_0x60->u64_a0 = v5;
-                    local_0x60->u64_a8 = 15;
-                    local_0x60->ptr_90 = 0;
-    
-                    if (local_0x60->u64_88 != 0) {
-                    if (local_0x60->u64_80 >= 16) {
-                    v13 = local_0x60->ptr_68;
-                    int64_t idx_3;
-                    void* v17;
-                    void* v18;
-                    int64_t v19;
-    
-                    if (local_0x60->u64_80 + 1 >= 4096) {
-                    idx_2 = local_0x60->ptr_68 - local_0x60->ptr_68->field_m0x8;
-    
-                    if (idx_2 >= 8 && idx_2 <= 39) {
-                    v13 = local_0x60->ptr_68->field_m0x8;
-                    L_0x4b53e44:
-                    call_0x42b45a0(v13);
-                    L_0x4b53e49:
-                    local_0x60->u64_78 = v5;
-                    local_0x60->u64_80 = 15;
-                    local_0x60->ptr_68 = 0;
-                    L_0x4b53e5c:
-                    call_0x81eca0(&local_0x60->u64_48);
-    
-                    if (local_0x60->ptr_8 != 0) {
-                    atomic_21 = atomic_fetch_sub(&local_0x60->ptr_8->s32_c, 1);
-    
-                    if (atomic_21 == 1) {
-                    local_0x60->ptr_8->vfunc_0x8();
-                    }
-                    }
-    
-                    L_0x4b53e86:
-                    void* prev_0x30_6 = local_0x58->ptr_0->u64_30;
-                    auto ret_0x33e54b0_23 = call_0x33e54b0();
-                    local_0x20 = ret_0x33e54b0_23;
-                    auto local_0xf0 = 184;
-                    auto local_0xf8 = 8;
-                    auto local_0xe0 = v5;
-                    auto local_0xe8 = v5;
-                    auto v20 = (*prev_0x30_6)(local_0x58, &local_0x90, &local_0xf0, &local_0xe0, ret_0x33e54b0_23);
-    
-                    if (v20 != 0) {
-                    auto v21 = local_0x58->vfunc_0x20(local_0x58, v20, local_0x58->ptr_0->u64_20);
-                    auto v22 = api-ms-win-crt-stdio-l1-1-0!__acrt_iob_func(2);
-                    call_0x821960(v22, "RSL PANIC: %s\\n", v21, 0);
-                    api-ms-win-crt-runtime-l1-1-0!terminate();
-                    v14 = v21;
-                    v15 = prev_0x30_6;
-                    L_0x4b53f00:
-                    api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
-                    v11 = v14;
-                    v12 = v15;
-                    L_0x4b53f07:
-                    if (v12->u64_b0 != 0) {
-                    if (v12->u64_a8 >= 16) {
-                    v17 = v12->ptr_90;
-    
-                    if (v12->u64_a8 + 1 >= 4096) {
-                    idx_3 = v12->ptr_90 - v12->ptr_90->field_m0x8;
-    
-                    if (idx_3 >= 8 && idx_3 <= 39) {
-                    v17 = v12->ptr_90->field_m0x8;
-                    L_0x4b53f4c:
-                    call_0x42b45a0(v17);
-                    L_0x4b53f51:
-                    v12->u64_a0 = v11;
-                    v12->u64_a8 = 15;
-                    v12->ptr_90 = 0;
-                    L_0x4b53f6a:
-                    void* v23;
-    
-                    if (v12->u64_88 != 0) {
-                    if (v12->u64_80 < 16) {
-                    L_0x4b53fad:
-                    v12->u64_78 = v11;
-                    v12->u64_80 = 15;
-                    v12->u64_68 = 0;
-                    L_0x4b53fc0:
-                    call_0x81eca0(&v12->u64_48);
-                    v23 = v12;
-                    call_0x42b45a0(v23);
-                    v8 = v11;
-                    L_0x4b53ff2:
-                    if (global_0xee00410 == 0 || !FFlagSplitHashNoRehashOnExistingKey) { // current: true
-                    v9 = v8;
-                    }
-                    }
-                    } else {
-                    call_0x81eca0(&v12->u64_48);
-                    v23 = v12;
-    
-                    if (v12->ptr_8 != 0) {
-                    atomic_fetch_sub(&v12->ptr_8->s32_c, 1);
-                    v23 = local_0x60;
-                    }
-    
-                    call_0x42b45a0(v23);
-                    v8 = v11;
-    
-                    if (global_0xee00410 != 0 && FFlagSplitHashNoRehashOnExistingKey) { // current: true
-    
-                    if (this->s32_1c != 0) {
-                    v10 = v8;
-                    }
-                    } else {
-                    v9 = v8;
-                    }
-                    }
-                    } else {
-                    v19 = idx_3;
-                    v18 = v12->u64_a8 + 0x28;
-                    L_0x4b5401b:
-                    api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn(v19, v18);
-                    v9 = v11;
-    
-                    if (this->s32_18 == this->s32_1c) {
-                    call_0x4b52fc0(&this->s32_18, this->s32_1c + std::clamp(this->s32_1c, 16, 16384));
-                    v1 = v9;
-                    } else if (this->s32_1c != 0) {
-                    v10 = v9;
-                    int64_t idx_5 = this->ptr_30->u64_8[1 << (uint8_t)this->s32_24];
-    
-                    if (this->s32_18 + idx_5 * 4 < 1 << (uint8_t)this->s32_24) {
-                    v1 = v10;
-                    }
-                    } else {
-                    v1 = v9;
-                    }
-                    }
-                    } else {
-                    call_0x42b45a0(v17);
-                    goto L_0x4b53f51;
-                    }
-                    } else {
-                    goto L_0x4b53f51;
-                    }
-                    } else {
-                    if (v12->u64_88 != 0) {
-                    v12->u64_68.~basic_string();
-                    goto L_0x4b53fad;
-                    }
-                    } else {
-                    goto L_0x4b53fc0;
-                    }
-                    }
-                    } else {
-                    goto L_0x4b53ff2;
-                    }
-                    } else {
-                    api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
-                    v11 = v14;
-                    v12 = v15;
-    
-                    if (v12->u64_b0 != 0) {
-                    if (v12->u64_a8 >= 16) {
-                    v17 = v12->ptr_90;
-    
-                    if (v12->u64_a8 + 1 >= 4096) {
-                    idx_3 = v12->ptr_90 - v12->ptr_90->field_m0x8;
-    
-                    if (idx_3 >= 8 && idx_3 <= 39) {
-                    v17 = v12->ptr_90->field_m0x8;
-                    goto L_0x4b53f4c;
-                    } else {
-                    v19 = idx_3;
-                    v18 = v12->u64_a8 + 0x28;
-                    goto L_0x4b5401b;
-                    }
-                    } else {
-                    goto L_0x4b53f4c;
-                    }
-                    } else {
-                    goto L_0x4b53f51;
-                    }
-                    } else {
-                    goto L_0x4b53f6a;
-                    }
-                    }
-                    } else {
-                    call_0x42b45a0(v13);
-                    goto L_0x4b53e49;
-                    }
-                    } else {
-                    goto L_0x4b53e49;
-                    }
-                  } else {
-                    call_0x81eca0(&local_0x60->u64_48);
-    
-                    if (local_0x60->ptr_8 != 0) {
-                    atomic_21 = atomic_fetch_sub(&local_0x60->ptr_8->s32_c, 1);
-    
-                    if (atomic_21 == 1) {
-                    local_0x60->ptr_8->vfunc_0x8();
-                    }
-                    }
-    
-                    goto L_0x4b53e86;
-                  }
-                } else {
-                  goto L_0x4b53f00;
-                }
-              } else {
-                call_0x42b45a0(v16);
-                goto L_0x4b53de9;
-              }
-            } else {
-              goto L_0x4b53de9;
-            }
+          if (v2 != 0) {
+            auto v4 = ret_0x33e5440_7->vfunc_0x20(ret_0x33e5440_7, v2);
+            auto v5 = api-ms-win-crt-stdio-l1-1-0!__acrt_iob_func(2);
+            call_0x821960(v5, "RSL PANIC: %s\\n", v4);
+            api-ms-win-crt-runtime-l1-1-0!terminate();
+            return; // noreturn
           } else {
-            if (local_0x60->u64_88 != 0) {
-              if (local_0x60->u64_80 >= 16) {
-                v13 = local_0x60->ptr_68;
+            void* local_0x58 = ret_0x33e5440_7;
+            void* local_0x60 = v3;
+            call_0x4b52370(&local_0x38, 0, &local_0x58);
+            local_0x120 = param_2;
     
-                if (local_0x60->u64_80 + 1 >= 4096) {
-                  idx_2 = local_0x60->ptr_68 - local_0x60->ptr_68->field_m0x8;
+            if (local_0x60) {
+              if (local_0x58) {
+                uint64_t local_0x90 = local_0x60;
     
-                  if (idx_2 >= 8 && idx_2 <= 39) {
-                    v13 = local_0x60->ptr_68->field_m0x8;
-                    goto L_0x4b53e44;
-                  } else {
-                    goto L_0x4b53f00;
+                if (local_0x60->u8_b0 != 0) {
+                  (uint64_t)local_0x60->u64_90.~basic_string();
+                  local_0x60->u64_a0 = 0;
+                  local_0x60->u64_a8 = 15;
+                  local_0x60->u64_90 = 0;
+                }
+    
+                if (local_0x60->u8_88 != 0) {
+                  (uint64_t)local_0x60->u64_68.~basic_string();
+                  local_0x60->u64_78 = 0;
+                  local_0x60->u64_80 = 15;
+                  local_0x60->u64_68 = 0;
+                }
+    
+                call_0x81eca0(&local_0x60->u64_48);
+    
+                if (local_0x60->ptr_8) {
+                  int32_t atomic_25 = atomic_fetch_sub(&local_0x60->ptr_8->s32_c, 1);
+    
+                  if (atomic_25 == 1) {
+                    local_0x60->ptr_8->vfunc_0x8();
                   }
-                } else {
-                  goto L_0x4b53e44;
+                }
+    
+                void* prev_0x30_9 = local_0x58->ptr_0->u64_30;
+                auto ret_0x33e54b0_27 = call_0x33e54b0();
+                auto local_0xf0 = 184;
+                auto local_0xf8 = 8;
+                local_0x120 = param_2;
+                auto local_0xe0 = 0;
+                auto v6 = (*prev_0x30_9)(local_0x58, &local_0x90, &local_0xf0, &local_0xe0, ret_0x33e54b0_27);
+    
+                if (v6 != 0) {
+                  auto v7 = local_0x58->vfunc_0x20(local_0x58, v6);
+                  auto v8 = api-ms-win-crt-stdio-l1-1-0!__acrt_iob_func(2);
+                  call_0x821960(v8, "RSL PANIC: %s\\n", v7);
+                  api-ms-win-crt-runtime-l1-1-0!terminate();
+                  return; // noreturn
                 }
               } else {
-                goto L_0x4b53e49;
+                if (local_0x60->u8_b0 != 0) {
+                  (uint64_t)local_0x60->u64_90.~basic_string();
+                  local_0x60->u64_a0 = 0;
+                  local_0x60->u64_a8 = 15;
+                  local_0x60->u64_90 = 0;
+                }
+    
+                if (local_0x60->u8_88 != 0) {
+                  (uint64_t)local_0x60->u64_68.~basic_string();
+                  local_0x60->u64_78 = 0;
+                  local_0x60->u64_80 = 15;
+                  local_0x60->u64_68 = 0;
+                }
+    
+                call_0x81eca0(&local_0x60->u64_48);
+    
+                if (local_0x60->ptr_8) {
+                  int32_t atomic_18 = atomic_fetch_sub(&local_0x60->ptr_8->s32_c, 1);
+    
+                  if (atomic_18 == 1) {
+                    local_0x60->ptr_8->vfunc_0x8();
+                  }
+                }
+    
+                call_0x42b45a0(local_0x60);
               }
+            }
+    
+            int64_t idx_6;
+    
+            if (global_0xee00410 != 0 && FFlagSplitHashNoRehashOnExistingKey) { // current: true
+    
+              if (this->s32_1c == 0) {
+                call_0x4b52fc0(&this->s32_18, 16);
+              } else {
+                idx_6 = *(uint32_t*)((uint8_t*)this->ptr_30 + ((1 << (uint8_t)this->s32_24) * 4 + 8));
+    
+                if ((uint32_t)(this->s32_18 + idx_6 * 4) >= 1 << (uint8_t)this->s32_24) {
+                  call_0x4b544b0(&this->s32_18, this->s32_18 + idx_6 * 4);
+                }
+              }
+            } else if (this->s32_18 == this->s32_1c) {
+              int32_t v9 = 16384;
+    
+              if ((uint32_t)this->s32_1c <= 16384) {
+                v9 = std::max<uint32_t>(this->s32_1c, 16);
+              }
+    
+              call_0x4b52fc0(&this->s32_18, this->s32_1c + v9);
+            } else if (this->s32_1c != 0) {
+              idx_6 = *(uint32_t*)((uint8_t*)this->ptr_30 + ((1 << (uint8_t)this->s32_24) * 4 + 8));
+    
+              if ((uint32_t)(this->s32_18 + idx_6 * 4) >= 1 << (uint8_t)this->s32_24) {
+                call_0x4b544b0(&this->s32_18, this->s32_18 + idx_6 * 4);
+              }
+            }
+    
+            uint64_t local_0x70;
+            call_0x4b529d0(&this->s32_18, &local_0x70, param_2 + 0x24, 1);
+            uint64_t v10 = this->ptr_30[local_0x70 * 4] & this->s32_20;
+            void* v11;
+            void* v12;
+            uint64_t local_0x74;
+    
+            if (local_0x74 != 0) {
+              int64_t idx_7 = (this->ptr_30[local_0x70 * 4] & this->s32_20) * 3 << 4;
+              memcpy(&this->u64_38[idx_7], &param_2->u64_24, 16);
+              void* ptr_8 = this->u64_38 + idx_7;
+              void* mem_10_10 = local_0x50;
+              local_0x50 = 0;
+              void* mem_11_11 = local_0x48;
+              local_0x48 = 0;
+              void* mem_12_12 = local_0x40;
+              local_0x40 = 0;
+              ptr_8->u64_10 = local_0x38;
+              ptr_8->u64_18 = mem_12_12;
+              ptr_8->u64_20 = mem_11_11;
+              ptr_8->u64_28 = mem_10_10;
+              v10 = mem_10_10;
+              v11 = 0;
+              v12 = 0;
             } else {
-              goto L_0x4b53e5c;
+              v11 = local_0x48;
+              v12 = local_0x40;
+            }
+    
+            auto ret_0x42b4530_33 = call_0x42b4530(184, v10);
+            int64_t v13;
+    
+            if (ret_0x42b4530_33 != 0) {
+              v13 = call_0x4b535c0(ret_0x42b4530_33, param_2);
+            } else {
+              v13 = 0;
+            }
+    
+            uint64_t local_0x30 = v13;
+            void* v14 = 0;
+    
+            if (this->ptr_8 != this->u64_10) {
+              local_0x30 = 0;
+              this->ptr_8->u64_0 = v13;
+              this->ptr_8 = this->ptr_8 + 8;
+            } else {
+              call_0x4b52560(this, this->ptr_8, &local_0x30);
+              v14 = local_0x30;
+            }
+    
+            void* v15 = v11;
+            uint64_t v16 = v12;
+    
+            if (v14) {
+              call_0x817bf0(&v14->u64_90);
+              call_0x817bf0(&v14->u64_68);
+              call_0x81eca0(&v14->u64_48);
+              void* v17 = v14;
+              void* v18 = v11;
+              void* v19 = v12;
+    
+              if (v14->ptr_8) {
+                int32_t atomic_39 = atomic_fetch_sub(&v14->ptr_8->s32_c, 1);
+    
+                if (atomic_39 == 1) {
+                  v14->ptr_8->vfunc_0x8();
+                }
+    
+                v17 = local_0x30;
+                v18 = local_0x48;
+                v19 = local_0x40;
+              }
+    
+              call_0x42b45a0(v17);
+              v15 = v18;
+              v16 = v19;
+            }
+    
+            if (v16 != 0) {
+              if (v16 != v15) {
+                uint64_t i_ebx = v16;
+                do {
+                  call_0x1ca55b0(i_ebx);
+                  i_ebx += 0x10;
+                } while (i_ebx != v15);
+              }
+    
+              local_0x38->vfunc_0x10(local_0x38, v16, local_0x50 - v16 & 0xfffffffffffffff0ULL, 8);
             }
           }
         } else {
-          goto L_0x4b53f07;
-        }
-      } else {
-        goto L_0x4b53ff2;
-      }
+          void* idx_1 = (local_0x88 * 3 << 4) + local_0x80->u64_20;
+          auto ret_0x33e5440_2 = call_0x33e5440();
+          auto ret_0x4b527c0_3 = call_0x4b527c0(&local_0xa0, ret_0x33e5440_2, param_2);
     
-      uint64_t local_0x70;
-      call_0x4b529d0(&this->s32_18, &local_0x70, param_2 + 0x24, 1);
-      void* v24;
-      void* v25;
-      uint64_t local_0x74;
-    
-      if (local_0x74 != 0) {
-        int64_t idx_6 = this->ptr_30->u64_0[local_0x70 * 4] & this->s32_20;
-        memcpy(&this->ptr_38->u64_0[idx_6 * 3 << 4], &param_2->u64_24, 16);
-        void* mem_9_9 = local_0x50;
-        local_0x50 = v1;
-        void* mem_10_10 = local_0x48;
-        local_0x48 = v1;
-        void* mem_11_11 = local_0x40;
-        local_0x40 = v1;
-        auto v26 = this->ptr_38 + ((idx_6 * 3) << 4);
-        v26->u64_10 = local_0x38;
-        v26->u64_18 = mem_11_11;
-        v26->u64_20 = mem_10_10;
-        v26->u64_28 = mem_9_9;
-        v24 = v1;
-        v25 = v1;
-      } else {
-        v24 = local_0x48;
-        v25 = local_0x40;
-      }
-    
-      auto ret_0x42b4530_41 = call_0x42b4530(184);
-      int64_t v27;
-    
-      if (ret_0x42b4530_41 != 0) {
-        v27 = call_0x4b535c0(ret_0x42b4530_41, param_2);
-      } else {
-        v27 = v1;
-      }
-    
-      uint64_t local_0x30 = v27;
-      void* v28 = v1;
-    
-      if (this->ptr_8 != this->u64_10) {
-        local_0x30 = v1;
-        this->ptr_8->u64_0 = v27;
-        this->ptr_8 = this->ptr_8 + 8;
-      } else {
-        call_0x4b52560(this, this->ptr_8, &local_0x30);
-        v28 = local_0x30;
-      }
-    
-      void* v29 = v24;
-      uint64_t v30 = v25;
-    
-      if (v28 != 0) {
-        call_0x817bf0(&v28->u64_90);
-        call_0x817bf0(&v28->u64_68);
-        call_0x81eca0(&v28->u64_48);
-        void* v31 = v28;
-        void* v32 = v24;
-        void* v33 = v25;
-    
-        if (v28->ptr_8 != 0) {
-          int32_t atomic_47 = atomic_fetch_sub(&v28->ptr_8->s32_c, 1);
-    
-          if (atomic_47 == 1) {
-            v28->ptr_8->vfunc_0x8();
+          if (idx_1->ptr_20 != idx_1->u64_28) {
+            void* prev_0x8_1 = ret_0x4b527c0_3->u64_8;
+            ret_0x4b527c0_3->u64_8 = 0;
+            idx_1->ptr_20->u64_0 = ret_0x4b527c0_3->u64_0;
+            idx_1->ptr_20->u64_8 = prev_0x8_1;
+            idx_1->ptr_20 = idx_1->ptr_20 + 0x10;
+          } else {
+            call_0x4b52370(idx_1 + 0x10, idx_1->ptr_20, ret_0x4b527c0_3);
           }
     
-          v31 = local_0x30;
-          v32 = local_0x48;
-          v33 = local_0x40;
+          call_0x1ca55b0(&local_0xa0);
         }
     
-        call_0x42b45a0(v31);
-        v29 = v32;
-        v30 = v33;
+        call_0x1ca6260(param_2);
       }
-    
-      if (v30 != 0) {
-        if (v30 != v29) {
-          uint64_t i_ebx = v30;
-          int64_t local_0x120 = param_2;
-          do { // L_0x4b541d0
-            call_0x1ca55b0(i_ebx);
-            i_ebx += 0x10;
-          } while (i_ebx != v29); // loop -> L_0x4b541d0
-        }
-    
-        local_0x38->vfunc_0x10(local_0x38, v30, local_0x50 - v30 & 0xfffffffffffffff0ULL, 8);
-      }
-      auto ret_0x33e5440_2 = call_0x33e5440();
-      auto ret_0x4b527c0_3 = call_0x4b527c0(&local_0xa0, ret_0x33e5440_2, param_2);
-    
-      if ((((local_0x88 * 3) << 4) + local_0x80->u64_20)->u64_20 != (((local_0x88 * 3) << 4) + local_0x80->u64_20)->u64_28) {
-        void* prev_ptr_8 = ret_0x4b527c0_3->u64_8;
-        ret_0x4b527c0_3->u64_8 = 0;
-        ((((local_0x88 * 3) << 4) + local_0x80->u64_20)->u64_20)->u64_0 = ret_0x4b527c0_3->u64_0;
-        ((((local_0x88 * 3) << 4) + local_0x80->u64_20)->u64_20)->u64_8 = prev_ptr_8;
-        (((local_0x88 * 3) << 4) + local_0x80->u64_20)->u64_20 = (((local_0x88 * 3) << 4) + local_0x80->u64_20)->u64_20 + 0x10;
-      } else {
-        call_0x4b52370((local_0x88 * 3 << 4) + local_0x80->u64_20 + 0x10, (((local_0x88 * 3) << 4) + local_0x80->u64_20)->u64_20, ret_0x4b527c0_3);
-      }
-    
-      call_0x1ca55b0(&local_0xa0);
-      call_0x1ca6260(param_2);
     }
   
   === [Instrucoes x86-64 da Sub-Rotina Chamada (0x4b53b10..0x4b5428f)] ===
@@ -1688,9 +1524,6 @@ Operação  : 0x4b5399a: mov/math reg, [flag] ; fn=0x4b53930..0x4b53b03
       uint8_t atomic_1 = atomic_exchange(&this->ptr_0->u8_79, 1);
     
       if (atomic_1 == 0) {
-        int64_t ret_0xc65b00_3;
-        uint64_t local_0xe0;
-    
         if (this->ptr_0->u64_78 != atomic_1) {
           bool ret_0x94a55c0_2 = call_0x94a55c0(param_2);
     
@@ -1701,90 +1534,86 @@ Operação  : 0x4b5399a: mov/math reg, [flag] ; fn=0x4b53930..0x4b53b03
               v1 = 0;
             }
     
-            if (param_2->u64_a0 != 0 || v1) {
-              if (param_2->s32_cc != 1) {
-                uint64_t local_0x20;
-                uint64_t local_0x50;
-                uint64_t local_0x60;
-                uint64_t local_0x40;
+            if ((param_2->u64_a0 != 0 || v1) && param_2->s32_cc != 1) {
+              uint64_t local_0x60;
     
-                if ((uint8_t)FLogAssetSaveQueue >= 6 && (uint8_t)((uint64_t)FLogAssetSaveQueue >> 8) >= 3) {
-                  std::string local_0x1d8;
-                  auto ret_0x24a1870_5 = call_0x24a1870(param_2, &local_0x1d8);
-                  local_0x40 = "[FLog::AssetSaveQueue] Versioning asset {} denied ({}); minting a new asset instead";
-                  local_0x60 = this->ptr_0->u64_0->u64_48;
-                  void* v2 = ret_0x24a1870_5;
+              if (FLog::ShouldLog(FLogAssetSaveQueue, 6, 3)) {
+                std::string local_0x1d8;
+                auto ret_0x24a1870_5 = call_0x24a1870(param_2, &local_0x1d8);
+                local_0x60 = this->ptr_0->ptr_0->u64_48;
+                void* v2 = ret_0x24a1870_5;
     
-                  if (ret_0x24a1870_5->u64_18 >= 16) {
-                    v2 = ret_0x24a1870_5->u64_0;
-                  }
-    
-                  void* local_0x30 = v2;
-                  void* local_0x38 = ret_0x24a1870_5->u64_10;
-                  local_0x50 = 211;
-                  uint64_t local_0x1b8;
-                  void* local_0x58 = &local_0x1b8;
-                  int64_t local_0x48 = 83;
-                  void* mem_1_1 = local_0x50;
-                  local_0x50 = local_0x40;
-                  local_0x40 = FLogAssetSaveQueue;
-                  local_0x20 = 1;
-                  FLog::Log("[FLog::AssetSaveQueue] Versioning asset {} denied ({}); minting a new asset instead", mem_1_1);
-                  local_0x1d8.~basic_string();
+                if ((uint64_t)ret_0x24a1870_5->u64_18 >= 16) {
+                  v2 = ret_0x24a1870_5->u64_0;
                 }
     
-                uint64_t local_0x200;
-                auto* v3 = this->ptr_0;
-                auto* v4 = v3->u64_0;
-                local_0x200 = v4->u64_0;
-                uint64_t local_0x208;
-                call_0x816960(&local_0x208, &v4->u64_8);
-                uint64_t local_0x228;
-                call_0x816960(&local_0x228, &this->ptr_0->u64_0->u64_28);
-                uint64_t local_0x260;
-                call_0x816960(&local_0x260, &this->ptr_0->u64_0->u64_60);
-                uint64_t local_0x280;
-                call_0x816960(&local_0x280, &this->ptr_0->u64_0->u64_80);
-                uint64_t local_0x2a0;
-                call_0x816960(&local_0x2a0, &this->ptr_0->u64_0->u64_a0);
-                uint64_t local_0x2d8;
-                call_0x816d80(&local_0x2d8, &this->ptr_0->u64_0->u64_d8);
-                uint64_t local_0x320;
-                call_0x816960(&local_0x320, &this->ptr_0->u64_0->u64_120);
-                uint64_t local_0x218;
-    
-                if (local_0x218 == 0) {
-                  call_0x42d9dc0(&local_0x208);
-                }
-    
-                uint64_t local_0x80;
-                local_0x60 = &local_0x80;
-                call_0x823dc0(&local_0x80, &this->ptr_0->u64_58);
-                uint64_t local_0xa0;
-                local_0x40 = &local_0xa0;
-                call_0x823dc0(&local_0xa0, &this->ptr_0->u64_38);
-                uint64_t local_0xc0;
-                local_0x50 = &local_0xc0;
-                call_0x823dc0(&local_0xc0, &this->ptr_0->u64_18);
-                void* prev_10 = this->ptr_0->u64_10;
-                auto ret_0x33e5440_19 = call_0x33e5440();
-                uint64_t local_0x70;
-                auto ret_0x94a1030_20 = call_0x94a1030(&local_0x70, ret_0x33e5440_19, &local_0x200);
-                local_0x20 = &local_0x80;
-                call_0x94a6550(ret_0x94a1030_20, prev_10, &local_0xc0, &local_0xa0, &local_0x80, 0);
-                call_0xc68030(&local_0x200);
-              } else {
-                ret_0xc65b00_3 = call_0xc65b00(&local_0xe0, param_2);
-                call_0x520eb80(&this->ptr_0->u64_58, ret_0xc65b00_3);
+                FLog::Log("[FLog::AssetSaveQueue] Versioning asset {} denied ({}); minting a new asset instead", local_0x60, v2);
+                local_0x1d8.~basic_string();
+                uint64_t local_0x1b8 = local_0x60;
+                uint64_t local_0x68;
+                uint64_t local_0x1c0 = local_0x68;
+                uint64_t local_0x1c8 = v2;
+                uint64_t local_0x1d0 = ret_0x24a1870_5->u64_10;
               }
     
+              uint64_t local_0x200;
+              auto* v4 = this->ptr_0->u64_0;
+              local_0x200 = v4->u64_0;
+              auto prev_ptr_0 = v4;
+              uint64_t local_0x208;
+              call_0x816960(&local_0x208, &v4->u64_8);
+              uint64_t local_0x228;
+              call_0x816960(&local_0x228, &prev_ptr_0->u64_28);
+              uint64_t local_0x260;
+              call_0x816960(&local_0x260, &prev_ptr_0->u64_60);
+              uint64_t local_0x280;
+              call_0x816960(&local_0x280, &prev_ptr_0->u64_80);
+              uint64_t local_0x2a0;
+              call_0x816960(&local_0x2a0, &prev_ptr_0->u64_a0);
+              uint64_t local_0x2d8;
+              call_0x816d80(&local_0x2d8, &prev_ptr_0->u64_d8);
+              uint64_t local_0x320;
+              call_0x816960(&local_0x320, &prev_ptr_0->u64_120);
+              int64_t local_0x248 = 0;
+              int64_t local_0x250 = prev_ptr_0->u64_50;
+              int64_t local_0x258 = prev_ptr_0->s32_58;
+              int64_t local_0x25c = prev_ptr_0->s32_5c;
+              uint64_t local_0x218;
+    
+              if (local_0x218 == 0) {
+                local_0x248 = 0;
+                local_0x250 = prev_ptr_0->u64_50;
+                local_0x258 = prev_ptr_0->s32_58;
+                local_0x25c = prev_ptr_0->s32_5c;
+                call_0x42d9dc0(&local_0x208);
+              }
+    
+              uint64_t local_0x80;
+              local_0x60 = &local_0x80;
+              call_0x823dc0(&local_0x80, &this->ptr_0->u64_58);
+              uint64_t local_0xa0;
+              call_0x823dc0(&local_0xa0, &this->ptr_0->u64_38);
+              uint64_t local_0xc0;
+              call_0x823dc0(&local_0xc0, &this->ptr_0->u64_18);
+              void* prev_10 = this->ptr_0->u64_10;
+              auto ret_0x33e5440_18 = call_0x33e5440();
+              uint64_t local_0x70;
+              auto ret_0x94a1030_19 = call_0x94a1030(&local_0x70, ret_0x33e5440_18, &local_0x200);
+              call_0x94a6550(ret_0x94a1030_19, prev_10, &local_0xc0, &local_0xa0, &local_0x80, 0);
+              call_0xc68030(&local_0x200);
+              uint64_t local_0x319 = prev_ptr_0->u8_119;
+              uint64_t local_0x2c0 = prev_ptr_0->u16_c0;
+              uint64_t local_0x2c8 = prev_ptr_0->u64_c8;
+              uint64_t local_0x2d0 = prev_ptr_0->u8_d0;
+              uint64_t local_0x318 = prev_ptr_0->u8_118;
               call_0xc67e50(param_2);
               return;
             }
           }
         }
     
-        ret_0xc65b00_3 = call_0xc65b00(&local_0xe0, param_2);
+        uint64_t local_0xe0;
+        auto ret_0xc65b00_3 = call_0xc65b00(&local_0xe0, param_2);
         call_0x520eb80(&this->ptr_0->u64_58, ret_0xc65b00_3);
       }
     
@@ -2036,7 +1865,7 @@ Operação  : 0x4b5399a: mov/math reg, [flag] ; fn=0x4b53930..0x4b53b03
   * DFIntPlaceArchiveMaxContentRecordCount = 65534 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntPlaceArchiveMaxContentRecordCount.txt
   * DFIntPlaceArchiveTelemetryThrottleHundredthsPercent = 10000 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntPlaceArchiveTelemetryThrottleHundredthsPercent.txt
   * DFIntAssetEjectionModuleContentIdsMaxSizeBytes = 1048576 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAssetEjectionModuleContentIdsMaxSizeBytes.txt
-  * DFFlagDebugNetAssetSkipOnFail = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagDebugNetAssetSkipOnFail.txt
+  * DFFlagDebugNetAssetSkipOnFail = false (default, atual = true) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagDebugNetAssetSkipOnFail.txt
   * DFIntLeanDMAssetSaveQueueMaxCount = 10 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntLeanDMAssetSaveQueueMaxCount.txt
   * DFIntLeanDMAssetSaveQueueMinDataSize = 1048576 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntLeanDMAssetSaveQueueMinDataSize.txt
   * DFFlagVoxelFragmentBundleSkipServerPlaceId = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagVoxelFragmentBundleSkipServerPlaceId.txt

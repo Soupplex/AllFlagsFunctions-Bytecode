@@ -7,7 +7,7 @@ Operação  : 0x77d2bc7: mov/math reg, [flag] ; fn=0x77d2b40..0x77d2c4f
 [Disassembly .text]
   === [Resumo do Efeito da FFlag no Engine (RBX::LuauGc)] ===
     Classe  : RBX::LuauGc (Inferido)
-    Padrão  : FIntLuauGcStartupWorkingSetMb = 120 (default) [int, mode=1]
+    Padrão  : FIntLuauGcStartupWorkingSetMb = 120 (default, atual = 8012) [int, mode=1]
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
     Fórmula : ret_0x45f2650_2 < LuauGcStartupWorkingSetMb << 20
   
@@ -19,62 +19,84 @@ Operação  : 0x77d2bc7: mov/math reg, [flag] ; fn=0x77d2b40..0x77d2c4f
       /* +0x40 */ uint64_t u64_40;
     };
     
-    void RBX::LuauGc::func_0x77d2b40(RBX::LuauGc* this, int64_t param_3, int64_t param_4) {
+    void RBX::LuauGc::func_0x77d2b40(RBX::LuauGc* this) {
       uint64_t local_0x20 = 0;
       void* local_0x28 = 0;
       void* v1;
       void* v2;
+      int32_t atomic_5;
+      void* ret_0x93ed60_1;
+      int32_t atomic_7;
     
-      if (this->ptr_38 != 0 && this->ptr_38->u64_8 != 0) {
+      if (this->ptr_38 && this->ptr_38->u64_8 != 0) {
         int32_t i_eax = this->ptr_38->u64_8;
-        do { // L_0x77d2b70
+        do {
           if (atomic_cas(&this->ptr_38->u64_8, i_eax, i_eax + 1)) {
             local_0x20 = this->u64_30;
             local_0x28 = this->ptr_38;
             v1 = this->u64_30;
             v2 = this->ptr_38;
-            break;
-          }
-        } while (i_eax != 0); // loop -> L_0x77d2b70
     
-        v1 = local_0x20;
-        v2 = local_0x28;
-      } else {
-        v1 = local_0x20;
-        v2 = local_0x28;
-      }
+            if (v1 && &v1->u64_1f0 != 0) {
+              ret_0x93ed60_1 = call_0x93ed60(&v1->u64_1f0);
     
-      if (v1 != 0 && &v1->u64_1f0 != 0) {
-        auto ret_0x93ed60_1 = std::shared_ptr::_Decref(&v1->u64_1f0);
+              if (ret_0x93ed60_1->u64_0 != 0) {
+                L_0x77d2baa:
+                uint64_t local_0x40 = 2;
+                uint64_t local_0x44 = 1;
+                void* prev_0 = ret_0x93ed60_1->u64_0;
+                auto ret_0x45f2650_2 = call_0x45f2650(prev_0, local_0x40, 0);
     
-        if (ret_0x93ed60_1->u64_0 != 0) {
-          uint64_t local_0x40 = 2;
-          uint64_t local_0x44 = 1;
-          void* prev_0 = ret_0x93ed60_1->u64_0;
-          auto ret_0x45f2650_2 = call_0x45f2650(prev_0, local_0x40, 0);
+                if (ret_0x45f2650_2 >= FIntLuauGcStartupWorkingSetMb << 20) {
+                  call_0x77d6150(prev_0, "workingSetLimit");
+                  call_0x42c1990(this->u64_40);
+                }
+              }
+            }
     
-          if (ret_0x45f2650_2 >= FIntLuauGcStartupWorkingSetMb << 20) {
-            call_0x77d6150(prev_0, "workingSetLimit");
-            call_0x42c1990(this->u64_40);
-          }
-        }
-      }
+            if (v2) {
+              atomic_5 = atomic_fetch_sub(&v2->s32_8, 1);
     
-      if (v2 != 0) {
-        int32_t atomic_5 = atomic_fetch_sub(&v2->u64_8, 1);
+              if (atomic_5 == 1) {
+                local_0x28->vfunc_0x0(local_0x28);
+                atomic_7 = atomic_fetch_sub(&local_0x28->s32_c, 1);
     
-        if (atomic_5 == 1) {
-          local_0x28->vfunc_0x0(local_0x28, this->ptr_38, param_3, param_4, 0, 0);
-          int32_t atomic_7 = atomic_fetch_sub(&local_0x28->s32_c, 1);
+                if (atomic_7 == 1) {
+                  local_0x28->vfunc_0x8();
+                }
     
-          if (atomic_7 == 1) {
-            local_0x28->vfunc_0x8();
+                return;
+              }
+            }
+    
             return;
           }
+        } while (i_eax != 0);
+      }
     
-          return;
+      v1 = local_0x20;
+      v2 = local_0x28;
+    
+      if (v1 && &v1->u64_1f0 != 0) {
+        ret_0x93ed60_1 = call_0x93ed60(&v1->u64_1f0);
+    
+        if (ret_0x93ed60_1->u64_0 != 0) {
+          goto L_0x77d2baa;
         }
       }
+    
+      if (!v2) return;
+      atomic_5 = atomic_fetch_sub(&v2->s32_8, 1);
+    
+      if (atomic_5 != 1) return;
+      local_0x28->vfunc_0x0(local_0x28);
+      atomic_7 = atomic_fetch_sub(&local_0x28->s32_c, 1);
+    
+      if (atomic_7 == 1) {
+        local_0x28->vfunc_0x8();
+      }
+    
+      return;
     }
   
   === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===
@@ -107,7 +129,7 @@ Operação  : 0x77d2bc7: mov/math reg, [flag] ; fn=0x77d2b40..0x77d2c4f
     0x77d2b91 | 48 8d 88 f0 01 00 00               | lea rcx, [rax + 0x1f0]
     0x77d2b98 | 48 85 c9                           | test rcx, rcx
     0x77d2b9b | 74 53                              | je 0x77d2bf0
-    0x77d2b9d | e8 be c1 16 f9                     | call 0x93ed60 ; std::shared_ptr::_Decref
+    0x77d2b9d | e8 be c1 16 f9                     | call 0x93ed60
     0x77d2ba2 | 48 8b 30                           | mov rsi, qword ptr [rax]
     0x77d2ba5 | 48 85 f6                           | test rsi, rsi
     0x77d2ba8 | 74 46                              | je 0x77d2bf0
@@ -160,7 +182,7 @@ Operação  : 0x77d2bc7: mov/math reg, [flag] ; fn=0x77d2b40..0x77d2c4f
   
   === [Sub-Rotina Chamada: 0x77d6150..0x77d628a via call @0x77d2be1 (Direct Engine Sub-Call)] ===
     // Flags: FIntLuauGcGoalNormal(125), FLogLuaAppExperienceController(6)
-    void SubObj_0x77d6150::func_0x77d6150(SubObj_0x77d6150* this, int64_t param_2) {
+    auto SubObj_0x77d6150::func_0x77d6150(SubObj_0x77d6150* this, int64_t param_2) {
       uint8_t atomic_1 = atomic_exchange(&global_0xef53c78, 1);
     
       if (atomic_1 == 0) {
@@ -168,16 +190,21 @@ Operação  : 0x77d2bc7: mov/math reg, [flag] ; fn=0x77d2b40..0x77d2c4f
         auto ret_0x3415810_2 = call_0x3415810(&local_0x70, 3, 0);
         call_0x45f4320(this, ret_0x3415810_2, FIntLuauGcGoalNormal);
     
-        if ((uint8_t)FLogLuaAppExperienceController >= 6 && (uint8_t)((uint64_t)FLogLuaAppExperienceController >> 8) >= 4) {
+        if (FLog::ShouldLog(FLogLuaAppExperienceController, 6, 4)) {
           int64_t local_0x50 = param_2;
           int32_t local_0x40 = FIntLuauGcGoalNormal;
-          int64_t local_0x60 = 193;
-          uint64_t local_0x88;
-          void* local_0x68 = &local_0x88;
-          FLog::Log("[FLog::LuaAppExperienceController] GC goal restored to {}% (reason: {})", local_0x60);
+          auto mem_1_1 = local_0x50;
+          local_0x50 = 193;
+          auto mem_2_2 = local_0x40;
+          local_0x40 = "[FLog::LuaAppExperienceController] GC goal restored to {}% (reason: {})";
+          FLog::Log("[FLog::LuaAppExperienceController] GC goal restored to {}% (reason: {})", mem_2_2, mem_1_1);
           return;
         }
+    
+        return (uint64_t)FLogLuaAppExperienceController >> 8;
       }
+    
+      return atomic_1;
     }
   
   === [Instrucoes x86-64 da Sub-Rotina Chamada (0x77d6150..0x77d628a)] ===
@@ -250,12 +277,12 @@ Operação  : 0x77d2bc7: mov/math reg, [flag] ; fn=0x77d2b40..0x77d2c4f
   * "[FLog::LuaAppExperienceController] LuaAppExperienceController: preload: RunService already runni"  [@rdata 0xaaa51d0, ref @0x77d6281, FLog format]
 
 [Co-Flags na mesma função]
-  * FIntLuauGcGoalNormal = 125 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntLuauGcGoalNormal.txt
-  * FLogLuaAppExperienceController = 6 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogLuaAppExperienceController.txt
+  * FIntLuauGcGoalNormal = 125 (default, atual = 250)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntLuauGcGoalNormal.txt
+  * FLogLuaAppExperienceController = 6 (default, atual = 0)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogLuaAppExperienceController.txt
   * FFlagLuaAppInferredCrashReportOnStateChange = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagLuaAppInferredCrashReportOnStateChange.txt
   * FFlagLuauStartupGcSuppression = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagLuauStartupGcSuppression.txt
   * FIntLuauGcGoalStartup = 400 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntLuauGcGoalStartup.txt
-  * FIntDestroyLuaAppV2ThresholdMB = 4096 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntDestroyLuaAppV2ThresholdMB.txt
+  * FIntDestroyLuaAppV2ThresholdMB = 4096 (default, atual = 512) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntDestroyLuaAppV2ThresholdMB.txt
   * DFFlagDeferInExperienceRbxmFallbackTriggers = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagDeferInExperienceRbxmFallbackTriggers.txt
   * FFlagReportLogSize = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagReportLogSize.txt
   * FIntReportLogSizeHundredthPercent = 0 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntReportLogSizeHundredthPercent.txt

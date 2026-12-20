@@ -10,7 +10,7 @@ Operação  : 0x3f3e8b6: mov/math reg, [flag] ; fn=0x3f3e790..0x3f3eb0b
     Padrão  : DFIntRestartFmodRecordingCooldownMs = 4000 (default) [int, mode=2]
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
     Fórmula : (local_0x30 - this->f64_160) * 1000.0 > (double)DFIntRestartFmodRecordingCooldownMs
-    Altera  : this->field_0x158->field_0x8, this->s32_13c, this->f64_160
+    Altera  : this->s32_13c, this->f64_160
   
   === [Decompilacao C++ da Funcao 0x3f3e790..0x3f3eb0b] ===
     // FFlag: DFIntRestartFmodRecordingCooldownMs(4000)
@@ -34,13 +34,13 @@ Operação  : 0x3f3e8b6: mov/math reg, [flag] ; fn=0x3f3e790..0x3f3eb0b
       call_0x815740(&local_0x48);
       auto* v1 = this->ptr_158;
     
-      if (v1 != 0) {
-        v1->u64_8++;
+      if (v1) {
+        atomic_fetch_add(&v1->u64_8, 1);
       }
     
       local_0x48 = this->u64_150;
-      uint64_t local_0x50 = v1;
-      void* prev_ptr_158 = v1;
+      uint64_t local_0x50 = this->ptr_158;
+      void* prev_ptr_158 = this->ptr_158;
       void* prev_u64_150 = this->u64_150;
       call_0x820c40();
     
@@ -48,7 +48,7 @@ Operação  : 0x3f3e8b6: mov/math reg, [flag] ; fn=0x3f3e790..0x3f3eb0b
         call_0x33e5b20(local_0x38);
       }
     
-      if (prev_u64_150 != 0) {
+      if (prev_u64_150) {
         call_0x3fa4560(this->u64_28, &this->s32_134, &this->s32_138);
         bool ret_0x3f4e240_6 = call_0x3f4e240(prev_u64_150);
     
@@ -62,10 +62,7 @@ Operação  : 0x3f3e8b6: mov/math reg, [flag] ; fn=0x3f3e790..0x3f3eb0b
             }
     
             if ((local_0x30 - this->f64_160) * 1000.0 > (double)DFIntRestartFmodRecordingCooldownMs) {
-              if ((uint8_t)FLogAudio >= 6 && (uint8_t)((uint64_t)FLogAudio >> 8) >= 3) {
-                int64_t local_0x60 = 0;
-                uint64_t local_0xf0;
-                void* local_0x68 = &local_0xf0;
+              if (FLog::ShouldLog(FLogAudio, 6, 3)) {
                 FLog::Log("[FLog::Audio] SharedFmodRecording::update failed. Requesting restart...");
               }
     
@@ -81,41 +78,32 @@ Operação  : 0x3f3e8b6: mov/math reg, [flag] ; fn=0x3f3e790..0x3f3eb0b
     
           if (v2 % 10000 < DFIntReportLatencyStatsHundredthsPercentage) {
             uint64_t local_0xb0 = 0;
-            uint64_t i_r8d = -1;
-            do { // L_0x3f3e9d0
-              i_r8d++;
-            } while ("AudioDevicePlayDelayMs"[i_r8d] != 0); // loop -> L_0x3f3e9d0
-    
+            uint64_t i_r8d = strlen("AudioDevicePlayDelayMs");
             auto local_0xc0 = 0;
             auto local_0xc8 = 15;
             call_0x81d870(&local_0xb0, "AudioDevicePlayDelayMs", i_r8d);
-            call_0x3f2c7a0(&local_0xb0, (double)prev_s32_134, 0, 0);
+            call_0x3f2c7a0(&local_0xb0, (double)prev_s32_134);
             local_0xb0.~basic_string();
             uint64_t local_0xd0 = 0;
-            uint64_t i_r8d_2 = -1;
-            do { // L_0x3f3ea51
-              i_r8d_2++;
-            } while ("AudioDeviceRecordDelayMs"[i_r8d_2] != 0); // loop -> L_0x3f3ea51
-    
+            uint64_t i_r8d_2 = strlen("AudioDeviceRecordDelayMs");
             auto local_0xe0 = 0;
             auto local_0xe8 = 15;
             call_0x81d870(&local_0xd0, "AudioDeviceRecordDelayMs", i_r8d_2);
-            call_0x3f2c7a0(&local_0xd0, (double)(this->s32_138 + ret_0x3f4d3f0_7), 0, 0);
+            call_0x3f2c7a0(&local_0xd0, (double)(this->s32_138 + ret_0x3f4d3f0_7));
             local_0xd0.~basic_string();
           }
         }
       }
     
-      if (prev_ptr_158 != 0) {
-        int32_t atomic_19 = atomic_fetch_sub(&this->ptr_158->u64_8, 1);
+      if (!prev_ptr_158) return;
+      int32_t atomic_19 = atomic_fetch_sub(&prev_ptr_158->s32_8, 1);
     
-        if (atomic_19 == 1) {
-          this->ptr_158->vfunc_0x0(prev_ptr_158);
-          int32_t atomic_21 = atomic_fetch_sub(&this->ptr_158->s32_c, 1);
+      if (atomic_19 == 1) {
+        prev_ptr_158->vfunc_0x0(prev_ptr_158);
+        int32_t atomic_21 = atomic_fetch_sub(&prev_ptr_158->s32_c, 1);
     
-          if (atomic_21 == 1) {
-            this->ptr_158->vfunc_0x8(prev_ptr_158);
-          }
+        if (atomic_21 == 1) {
+          prev_ptr_158->vfunc_0x8(prev_ptr_158);
         }
       }
     }
@@ -141,7 +129,7 @@ Operação  : 0x3f3e8b6: mov/math reg, [flag] ; fn=0x3f3e790..0x3f3eb0b
     0x3f3e7d4 | c6 44 24 40 01                     | mov byte ptr [rsp + 0x40], 0x1
     0x3f3e7d9 | e8 a2 72 4a ff                     | call 0x33e5a80
     0x3f3e7de | 48 8d 4c 24 48                     | lea rcx, [rsp + 0x48]
-    0x3f3e7e3 | e8 58 6f 8d fc                     | call 0x815740 ; Luau::AstAttr::fn_0x815740
+    0x3f3e7e3 | e8 58 6f 8d fc                     | call 0x815740
     0x3f3e7e8 | 48 8b 9f 58 01 00 00               | mov rbx, qword ptr [rdi + 0x158]
     0x3f3e7ef | 48 85 db                           | test rbx, rbx
     0x3f3e7f2 | 74 0b                              | je 0x3f3e7ff
@@ -152,7 +140,7 @@ Operação  : 0x3f3e8b6: mov/math reg, [flag] ; fn=0x3f3e790..0x3f3eb0b
     0x3f3e806 | 4c 89 74 24 48                     | mov qword ptr [rsp + 0x48], r14
     0x3f3e80b | 48 89 5c 24 50                     | mov qword ptr [rsp + 0x50], rbx
     0x3f3e810 | 48 8d 4c 24 48                     | lea rcx, [rsp + 0x48]
-    0x3f3e815 | e8 26 24 8e fc                     | call 0x820c40 ; TypedPropertyDescriptor::GetSet::fn_0x820c40
+    0x3f3e815 | e8 26 24 8e fc                     | call 0x820c40
     0x3f3e81a | 90                                 | nop
     0x3f3e81b | 80 7c 24 40 00                     | cmp byte ptr [rsp + 0x40], 0x0
     0x3f3e820 | 74 0b                              | je 0x3f3e82d
@@ -223,7 +211,7 @@ Operação  : 0x3f3e8b6: mov/math reg, [flag] ; fn=0x3f3e790..0x3f3eb0b
     0x3f3e942 | f2 0f 11 97 60 01 00 00            | movsd qword ptr [rdi + 0x160], xmm2
     0x3f3e94a | b8 01 00 00 00                     | mov eax, 0x1
     0x3f3e94f | 86 87 46 01 00 00                  | xchg byte ptr [rdi + 0x146], al
-    0x3f3e955 | e9 5d 01 00 00                     | jmp 0x3f3eab7 ; std::shared_ptr::_Decref
+    0x3f3e955 | e9 5d 01 00 00                     | jmp 0x3f3eab7
     L_0x3f3e95a:
     0x3f3e95a | 49 8b ce                           | mov rcx, r14
     0x3f3e95d | e8 8e ea 00 00                     | call 0x3f4d3f0
@@ -358,22 +346,21 @@ Operação  : 0x3f3e8b6: mov/math reg, [flag] ; fn=0x3f3e790..0x3f3eb0b
       int64_t local_0x40;
     
       if (ret_0x3fb5960_1 == 0) {
-        auto ret_0x3fb1df0_2 = call_0x3fb1df0(local_0x38);
+        auto ret_0x3fb1df0_2 = call_0x3fb1df0(local_0x38, param_2, param_3);
     
         if (ret_0x3fb1df0_2 != 0) {
           v1 = ret_0x3fb1df0_2;
     
-          if ((global_0xe05b380->u64_10 & 0x80) != 0) {
+          if ((global_0xe05b380->u8_10 & 0x80) != 0) {
             local_0x40 = 0;
             call_0x3fa28b0(v1, 1, this, "System::getOutputLatency", &local_0x40);
-            v2 = v1;
-          } else {
-            v2 = v1;
           }
+    
+          v2 = v1;
         } else {
           v2 = ret_0x3fb1df0_2;
         }
-      } else if ((global_0xe05b380->u64_10 & 0x80) != 0) {
+      } else if ((global_0xe05b380->u8_10 & 0x80) != 0) {
         local_0x40 = 0;
         call_0x3fa28b0(v1, 1, this, "System::getOutputLatency", &local_0x40);
         v2 = v1;
@@ -482,7 +469,7 @@ Operação  : 0x3f3e8b6: mov/math reg, [flag] ; fn=0x3f3e790..0x3f3eb0b
     0x3f4e252 | c6 44 24 28 01                     | mov byte ptr [rsp + 0x28], 0x1
     0x3f4e257 | e8 24 78 49 ff                     | call 0x33e5a80
     0x3f4e25c | 48 8d 4c 24 30                     | lea rcx, [rsp + 0x30]
-    0x3f4e261 | e8 da 74 8c fc                     | call 0x815740 ; Luau::AstAttr::fn_0x815740
+    0x3f4e261 | e8 da 74 8c fc                     | call 0x815740
     0x3f4e266 | 90                                 | nop
     0x3f4e267 | 48 8b 4b 28                        | mov rcx, qword ptr [rbx + 0x28]
     0x3f4e26b | 48 85 c9                           | test rcx, rcx
@@ -494,7 +481,7 @@ Operação  : 0x3f3e8b6: mov/math reg, [flag] ; fn=0x3f3e790..0x3f3eb0b
     0x3f4e279 | 0f b6 d8                           | movzx ebx, al
     L_0x3f4e27c:
     0x3f4e27c | 48 8d 4c 24 30                     | lea rcx, [rsp + 0x30]
-    0x3f4e281 | e8 ba 29 8d fc                     | call 0x820c40 ; TypedPropertyDescriptor::GetSet::fn_0x820c40
+    0x3f4e281 | e8 ba 29 8d fc                     | call 0x820c40
     0x3f4e286 | 90                                 | nop
     0x3f4e287 | 80 7c 24 28 00                     | cmp byte ptr [rsp + 0x28], 0x0
     0x3f4e28c | 74 0b                              | je 0x3f4e299
@@ -543,7 +530,7 @@ Operação  : 0x3f3e8b6: mov/math reg, [flag] ; fn=0x3f3e790..0x3f3eb0b
     0x3f4d402 | c6 44 24 28 01                     | mov byte ptr [rsp + 0x28], 0x1
     0x3f4d407 | e8 74 86 49 ff                     | call 0x33e5a80
     0x3f4d40c | 48 8d 4c 24 30                     | lea rcx, [rsp + 0x30]
-    0x3f4d411 | e8 2a 83 8c fc                     | call 0x815740 ; Luau::AstAttr::fn_0x815740
+    0x3f4d411 | e8 2a 83 8c fc                     | call 0x815740
     0x3f4d416 | 90                                 | nop
     0x3f4d417 | 48 8b 4b 28                        | mov rcx, qword ptr [rbx + 0x28]
     0x3f4d41b | 48 85 c9                           | test rcx, rcx
@@ -555,7 +542,7 @@ Operação  : 0x3f3e8b6: mov/math reg, [flag] ; fn=0x3f3e790..0x3f3eb0b
     0x3f4d429 | 33 db                              | xor ebx, ebx
     L_0x3f4d42b:
     0x3f4d42b | 48 8d 4c 24 30                     | lea rcx, [rsp + 0x30]
-    0x3f4d430 | e8 0b 38 8d fc                     | call 0x820c40 ; TypedPropertyDescriptor::GetSet::fn_0x820c40
+    0x3f4d430 | e8 0b 38 8d fc                     | call 0x820c40
     0x3f4d435 | 90                                 | nop
     0x3f4d436 | 80 7c 24 28 00                     | cmp byte ptr [rsp + 0x28], 0x0
     0x3f4d43b | 74 0b                              | je 0x3f4d448
@@ -676,4 +663,4 @@ Operação  : 0x3f3e8b6: mov/math reg, [flag] ; fn=0x3f3e790..0x3f3eb0b
   * DFFlagDebugMuteVoiceOutputThroughFmod = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagDebugMuteVoiceOutputThroughFmod.txt
   * FFlagFmodPlaybackSilenceWhenNewApiActive = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagFmodPlaybackSilenceWhenNewApiActive.txt
   * FFlagFmodPlaybackSilenceNewRenderGroupInstantly = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagFmodPlaybackSilenceNewRenderGroupInstantly.txt
-  * FIntFmodSmallPoolSize = 4096 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntFmodSmallPoolSize.txt
+  * FIntFmodSmallPoolSize = 4096 (default, atual = 8192) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntFmodSmallPoolSize.txt

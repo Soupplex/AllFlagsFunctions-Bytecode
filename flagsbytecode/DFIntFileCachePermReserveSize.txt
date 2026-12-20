@@ -7,7 +7,7 @@ Operação  : 0x36d7f44: mov/math reg, [flag] ; fn=0x36d7de0..0x36d7fc2
 [Disassembly .text]
   === [Resumo do Efeito da FFlag no Engine (RBX::RbxStorage::FileCache)] ===
     Classe  : RBX::RbxStorage::FileCache (RTTI Resolvido)
-    Padrão  : DFIntFileCachePermReserveSize = 100 (default) [int, mode=2]
+    Padrão  : DFIntFileCachePermReserveSize = 100 (default, atual = 1000) [int, mode=2]
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
     Fórmula : FileCachePermReserveSize <= 0
     Fórmula : call_0x36c50c0(&local_0x70, FileCachePermReserveSize)
@@ -23,14 +23,23 @@ Operação  : 0x36d7f44: mov/math reg, [flag] ; fn=0x36d7de0..0x36d7fc2
         auto ret_0x37b8fc0_2 = call_0x37b8fc0(param_3);
     
         if (ret_0x37b8fc0_2 != 5) {
-          if ((uint8_t)DFLogRbxStorage >= 6 && (uint8_t)((uint64_t)DFLogRbxStorage >> 8) >= 2) {
+          if (FLog::ShouldLog(DFLogRbxStorage, 6, 2)) {
             int32_t local_0x60 = call_0x37b8fb0(local_0x30);
-            void* local_0x40 = &local_0x30;
-            void* local_0x48 = &sym_0x8855a0;
-            local_0x40 = 241;
+            auto mem_1_1 = local_0x60;
+            local_0x60 = 241;
+            FLog::Log("[DFLog::RbxStorage] FileCache::keys [ERROR] keys(StorageCategory) not supported for non-permanent category: {} - {}", mem_1_1, &local_0x30);
+            uint64_t local_0xc0 = &local_0x30;
+            uint64_t local_0x40 = DFLogRbxStorage;
+            uint64_t local_0xc8 = &sym_0x8855a0;
+            uint64_t local_0x48 = *(uint32_t*)((uint8_t*)&DFLogRbxStorage + 0x8);
             uint64_t local_0xb0;
-            local_0x48 = &local_0xb0;
-            FLog::Log("[DFLog::RbxStorage] FileCache::keys [ERROR] keys(StorageCategory) not supported for non-permanent category: {} - {}", local_0x40);
+            uint64_t local_0x68 = &local_0xb0;
+            local_0xb0 = mem_1_1;
+            uint64_t local_0x58 = 115;
+            uint64_t local_0x50 = "[DFLog::RbxStorage] FileCache::keys [ERROR] keys(StorageCategory) not supported for non-permanent category: {} - {}";
+            uint64_t local_0xb8 = local_0x68;
+            uint64_t local_0x44 = *(uint32_t*)((uint8_t*)&DFLogRbxStorage + 0x4);
+            uint64_t local_0x4c = *(uint32_t*)((uint8_t*)&DFLogRbxStorage + 0xc);
           }
     
           call_0x17394f0(param_2);
@@ -47,10 +56,12 @@ Operação  : 0x36d7f44: mov/math reg, [flag] ; fn=0x36d7de0..0x36d7fc2
           auto local_0xa0 = 7;
           auto local_0xa8 = 8;
           call_0x81c150(&local_0x88, 16, ret_0x42b4530_3);
+          int64_t local_0x80 = 0;
+          int64_t local_0x78 = ret_0x42b4530_3;
     
           if (DFIntFileCachePermReserveSize > 0) {
-            auto local_0x78 = ret_0x42b4530_3;
-            auto local_0x80 = 0;
+            local_0x78 = ret_0x42b4530_3;
+            local_0x80 = 0;
             call_0x36c50c0(&local_0x70, DFIntFileCachePermReserveSize);
           }
     
@@ -193,7 +204,9 @@ Operação  : 0x36d7f44: mov/math reg, [flag] ; fn=0x36d7de0..0x36d7fc2
   === [Sub-Rotina Chamada: 0x37b8fc0..0x37b9000 via call @0x36d7e18 (Direct Engine Sub-Call)] ===
     auto func_0x37b8fc0(int64_t param_1) {
       if (param_1 <= 45) {
-        switch ((__ImageBase->ptr_37b9000[__ImageBase->ptr_37b9014[param_1]] + __ImageBase)) {
+        void* ptr_1 = *(uint32_t*)((uint8_t*)__ImageBase + (*(uint8_t*)((uint8_t*)param_1 + (__ImageBase + 0x37b9014)) * 4 + 0x37b9000)) + __ImageBase;
+    
+        switch (ptr_1) {
           case 4:
             return 5;
           case 1:
@@ -254,7 +267,7 @@ Operação  : 0x36d7f44: mov/math reg, [flag] ; fn=0x36d7de0..0x36d7fc2
     
     void SubObj_0x36c50c0::func_0x36c50c0(SubObj_0x36c50c0* this, int64_t param_2) {
       float v1 = (float)param_2 / this->f32_0 + 0.5f;
-      auto ret_0x8b270c6_1 = api-ms-win-crt-math-l1-1-0!ceilf((float)this->u64_10 / this->f32_0);
+      auto ret_0x8b270c6_1 = api-ms-win-crt-math-l1-1-0!ceilf((float)this->u64_10 / this->f32_0, param_2 >= 0 ? param_2 : param_2 & 0x1);
     
       if (std::max<uint64_t>((uint64_t)ret_0x8b270c6_1, (uint64_t)v1) > this->u64_38) {
         call_0x36bc4f0(this, std::max<uint64_t>((uint64_t)ret_0x8b270c6_1, (uint64_t)v1));
@@ -343,12 +356,13 @@ Operação  : 0x36d7f44: mov/math reg, [flag] ; fn=0x36d7de0..0x36d7fc2
       auto ret_0x85c5e0_2 = call_0x85c5e0(&local_0x78, ret_0x37b8fb0_1);
       void* v1 = ret_0x85c5e0_2;
     
-      if (ret_0x85c5e0_2->u64_18 - ret_0x85c5e0_2->u64_10 >= 1) {
+      if ((uint64_t)(ret_0x85c5e0_2->u64_18 - ret_0x85c5e0_2->u64_10) >= 1) {
+        void* ptr_1 = ret_0x85c5e0_2->u64_10 + 1;
         auto prev_10 = ret_0x85c5e0_2->u64_10;
-        ret_0x85c5e0_2->u64_10++;
+        ret_0x85c5e0_2->u64_10 = ptr_1;
         void* v2 = ret_0x85c5e0_2;
     
-        if (ret_0x85c5e0_2->u64_18 >= 16) {
+        if ((uint64_t)ret_0x85c5e0_2->u64_18 >= 16) {
           v2 = ret_0x85c5e0_2->u64_0;
         }
     
@@ -372,18 +386,18 @@ Operação  : 0x36d7f44: mov/math reg, [flag] ; fn=0x36d7de0..0x36d7fc2
       uint64_t local_0x38 = 0;
       uint64_t local_0x48 = 0;
       uint64_t local_0x50;
-      local_0x38 = v1->u8_0;
+      local_0x38 = v1->u64_0;
       local_0x48 = v1->u64_10;
       local_0x50 = v1->u64_18;
       v1->u64_10 = 0;
       v1->u64_18 = 15;
-      v1->u8_0 = 0;
+      v1->u64_0 = 0;
       void* local_0x58 = 0;
       uint64_t local_0x68 = global_0x9e27510;
       local_0x58 = 0;
-      int64_t local_0x74;
-      int64_t local_0x70;
-      int64_t local_0x6c;
+      int64_t local_0x70 = *(uint32_t*)((uint8_t*)&global_0x9e27510 + 0x8);
+      int64_t local_0x6c = *(uint32_t*)((uint8_t*)&global_0x9e27510 + 0x4);
+      int64_t local_0x74 = *(uint32_t*)((uint8_t*)&global_0x9e27510 + 0xc);
     
       if (local_0x48 != 0) {
         auto ret_0x32d7940_7 = call_0x32d7940();
@@ -394,23 +408,26 @@ Operação  : 0x36d7f44: mov/math reg, [flag] ; fn=0x36d7de0..0x36d7fc2
       }
     
       uint64_t local_0x98;
-      auto ret_0x8e74d0_9 = call_0x8e74d0(&local_0x98);
-      call_0x32d7570(ret_0x8e74d0_9, &local_0x58);
-      call_0x8e74d0(this);
+      auto ret_0x8e74d0_9 = call_0x8e74d0(&local_0x98, param_2);
+      auto ret_0x32d7570_10 = call_0x32d7570(ret_0x8e74d0_9, &local_0x58);
+      call_0x8e74d0(this, ret_0x32d7570_10);
       call_0x817fa0(&local_0x98);
     
       if (local_0x70 >= 8) {
         void* v4 = local_0x58;
+        int64_t v5 = local_0x70 * 2 + 2;
     
         if (local_0x70 * 2 + 2 >= 4096) {
           if (local_0x58 - local_0x58->field_m0x8 < 8 || local_0x58 - local_0x58->field_m0x8 > 39) {
-            api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn(local_0x58->field_m0x8, local_0x70 * 2 + 0x29);
+            api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
+            return; // noreturn
           } else {
             v4 = local_0x58->field_m0x8;
+            v5 = local_0x70 * 2 + 0x29;
           }
         }
     
-        call_0x42b45a0(v4);
+        call_0x42b45a0(v4, v5);
       }
     
       local_0x68 = global_0x9e27510;
@@ -650,12 +667,12 @@ Operação  : 0x36d7f44: mov/math reg, [flag] ; fn=0x36d7de0..0x36d7fc2
   * "[DFLog::RbxStorage] FileCache::keys [ERROR] keys(StorageCategory) not supported for non-permanen"  [@rdata 0xa1b81d0, ref @0x36d7e5a, FLog format]
 
 [Co-Flags na mesma função]
-  * DFLogRbxStorage = 6 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFLogRbxStorage.txt
+  * DFLogRbxStorage = 6 (default, atual = 0)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFLogRbxStorage.txt
   * FIntFileCacheDirAttemptCount = 3 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntFileCacheDirAttemptCount.txt
   * DFFlagFileCacheDisableFileBuffer = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagFileCacheDisableFileBuffer.txt
   * DFFlagFileCacheFlushAfterWrite = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagFileCacheFlushAfterWrite.txt
-  * DFIntFileCacheReserveSize = 10000 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntFileCacheReserveSize.txt
+  * DFIntFileCacheReserveSize = 10000 (default, atual = 100000) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntFileCacheReserveSize.txt
   * DFFlagFileCacheDirSizeYield = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagFileCacheDirSizeYield.txt
-  * DFFlagFileCacheClearYield = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagFileCacheClearYield.txt
-  * DFFlagFileCacheCheckSize = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagFileCacheCheckSize.txt
+  * DFFlagFileCacheClearYield = false (default, atual = true) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagFileCacheClearYield.txt
+  * DFFlagFileCacheCheckSize = false (default, atual = true) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagFileCacheCheckSize.txt
   * FFlagCoreScriptPatcherFilesystemFallback = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagCoreScriptPatcherFilesystemFallback.txt

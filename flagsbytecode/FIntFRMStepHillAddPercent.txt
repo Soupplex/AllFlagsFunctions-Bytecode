@@ -41,7 +41,6 @@ Operação  : 0x439f147: mov/math reg, [flag] ; fn=0x439efc0..0x439f24c
       /* +0x339 */ uint8_t u8_339;
       /* +0x340 */ int32_t s32_340;
       /* +0x3fc */ int32_t s32_3fc;
-      /* +0x408 */ uint64_t u64_408[];
       /* +0x410 */ double  f64_410;
     };
     
@@ -72,10 +71,18 @@ Operação  : 0x439f147: mov/math reg, [flag] ; fn=0x439efc0..0x439f24c
           call_0x42be260(&local_0x30, "[FLog::FRM] Stepping FRM quality, old: %u, new : %u", prev_s32_54, this->s32_54, 0);
         }
     
-        this->s32_340 = this->ptr_48->s32_c != 2 ? this->ptr_c[(this->s32_54 + 0x12) * 56] : this->s32_3fc;
-        float v1 = this->ptr_8[(this->s32_54 + 0x12) * 56];
+        int32_t v1;
+    
+        if (this->ptr_48->s32_c != 2) {
+          v1 = *(uint32_t*)((uint8_t*)this + (((this->s32_54 + 0x12) * 56) + 12));
+        } else {
+          v1 = this->s32_3fc;
+        }
+    
+        this->s32_340 = v1;
+        float v2 = *(float*)((uint8_t*)this + (((this->s32_54 + 0x12) * 56) + 8));
         this->u8_339 = 0;
-        this->f32_110 = v1 * v1;
+        this->f32_110 = v2 * v2;
         this->fRMRecomputeDistanceFrameDelay_0xcc = FIntFRMRecomputeDistanceFrameDelay;
         call_0x43ba640(&this->u64_170);
         call_0x43ba640(&this->u64_1a8);
@@ -87,26 +94,27 @@ Operação  : 0x439f147: mov/math reg, [flag] ; fn=0x439efc0..0x439f24c
         if (this->s32_54 > 1) {
           if ((uint8_t)param_2 != this->u8_d0 && this->s32_d4 < 10) {
             if ((uint8_t)param_2 == 0) {
-              double v2;
+              double v3;
     
               if (FFlagFRMStepHillAsPercentOfTarget) { // current: false
                 auto ret_0x439b940_4 = call_0x439b940(this, this->s32_54 + 1);
     
                 if ((uint8_t)param_3 != 0) {
-                  v2 = (double)(ret_0x439b940_4 * (float)FIntFRMStepHillAddPercent) / 100.0 / 10.0;
+                  v3 = (double)(ret_0x439b940_4 * (float)FIntFRMStepHillAddPercent) / 100.0 / 10.0;
                 } else {
-                  v2 = (double)(ret_0x439b940_4 * (float)FIntFRMStepHillAddPercent) / 100.0;
+                  v3 = (double)(ret_0x439b940_4 * (float)FIntFRMStepHillAddPercent) / 100.0;
                 }
               } else if ((uint8_t)param_3 != 0) {
-                v2 = 0.1;
+                v3 = 0.1;
               } else {
-                v2 = 1.0;
+                v3 = 1.0;
               }
     
-              double v3 = v2 + this->u64_408[(this->s32_54 + 1) * 56];
-              local_0x78 = v3;
-              void* v4 = ((uint8_t*)&this->f64_410 + ((this->s32_54 + 1) * 56))->u64_0 <= v3 ? (uint8_t*)&this->f64_410 + (this->s32_54 + 1) * 56 : &local_0x78;
-              this->u64_408[((this->s32_54 + 1) * 56)] = v4->u64_0;
+              void* ptr_1 = (uint8_t*)&this->f64_410 + (this->s32_54 + 1) * 56;
+              double v4 = v3 + *(double*)((uint8_t*)this + (((this->s32_54 + 1) * 56) + 0x408));
+              local_0x78 = v4;
+              void* v5 = ptr_1->f64_0 <= v4 ? ptr_1 : &local_0x78;
+              (*(uint64_t*)((uint8_t*)this + (((this->s32_54 + 1) * 56) + 0x408))) = v5->u64_0;
             }
     
             this->s32_d4++;
@@ -322,6 +330,7 @@ Operação  : 0x439f147: mov/math reg, [flag] ; fn=0x439efc0..0x439f24c
       int32_t v1;
       double v2;
       int64_t ret_0x439b8b0_1;
+      auto v3 = (uint8_t*)sym_0xee11df0 + (param_2 + 0x136);
     
       if (FFlagFRMUseStaticTargetModes) { // current: true
     
@@ -330,12 +339,12 @@ Operação  : 0x439f147: mov/math reg, [flag] ; fn=0x439efc0..0x439f24c
           if (this->f32_ae4 <= 0.0 || FFlagFRMUseSteppedFrameTimeTarget) { // current: true
     
             if (FFlagEnableFRMLockstepTableOverrides) { // current: true
-              bool v3 = sym_0xee11df0->ptr_136[param_2] != 0;
+              bool v4 = *(uint8_t*)v3 != 0;
             } else {
-              v3 = 0;
+              v4 = 0;
             }
     
-            if (FFlagFRMUseSteppedFrameTimeTarget && param_2 != 0 && !v3) { // current: true
+            if (FFlagFRMUseSteppedFrameTimeTarget && param_2 != 0 && !v4) { // current: true
               L_0x439bac2:
               ret_0x439b8b0_1 = call_0x439b8b0(this, param_2);
               return tailcall_0x4399a90(this, ret_0x439b8b0_1);
@@ -351,15 +360,16 @@ Operação  : 0x439f147: mov/math reg, [flag] ; fn=0x439efc0..0x439f24c
             } else {
               if (DFIntFRMConstantFrameTimeTargetMs <= 0) {
                 if (FIntFRMConstantFrameTimeTargetMsStatic <= 0) {
-                  v2 = this->f64_0[(param_2 + 0x12) * 56];
+                  v2 = this[(param_2 + 0x12) * 56];
                   L_0x439bb08:
                   return tailcall_0x4399a90(this, v2);
                 }
     
                 v1 = FIntFRMConstantFrameTimeTargetMsStatic;
+              } else {
+                v1 = DFIntFRMConstantFrameTimeTargetMs;
               }
     
-              v1 = DFIntFRMConstantFrameTimeTargetMs;
               return (float)v1;
             }
     
@@ -374,11 +384,10 @@ Operação  : 0x439f147: mov/math reg, [flag] ; fn=0x439efc0..0x439f24c
     
           if (DFIntFRMConstantFrameTimeTargetMs <= 0) {
             if (FIntFRMConstantFrameTimeTargetMsStatic <= 0) {
-              double v4 = this->f64_0[(param_2 + 0x12) * 56];
-              bool v5 = !isnan(v4) && !isnan(global_0x9e56c58) && v4 == global_0x9e56c58;
+              bool v5 = !isnan(this[(param_2 + 0x12) * 56]) && !isnan(global_0x9e56c58) && this[(param_2 + 0x12) * 56] == global_0x9e56c58;
     
               if (FFlagEnableFRMLockstepTableOverrides) { // current: true
-                bool v6 = sym_0xee11df0->ptr_136[param_2] != 0;
+                bool v6 = *(uint8_t*)v3 != 0;
               } else {
                 v6 = 0;
               }
@@ -395,16 +404,18 @@ Operação  : 0x439f147: mov/math reg, [flag] ; fn=0x439efc0..0x439f24c
                 }
     
                 v2 = global_0xa4a7008;
+              } else {
+                v2 = this[(param_2 + 0x12) * 56];
               }
     
-              v2 = v4;
               goto L_0x439bb08;
-            } else {
-              v1 = FIntFRMConstantFrameTimeTargetMsStatic;
             }
+    
+            v1 = FIntFRMConstantFrameTimeTargetMsStatic;
+          } else {
+            v1 = DFIntFRMConstantFrameTimeTargetMs;
           }
     
-          v1 = DFIntFRMConstantFrameTimeTargetMs;
           return (float)v1;
         }
     
@@ -565,7 +576,7 @@ Operação  : 0x439f147: mov/math reg, [flag] ; fn=0x439efc0..0x439f24c
 [Co-Flags na mesma função]
   * FFlagDeviceRecoveryQualityDemotion = false (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagDeviceRecoveryQualityDemotion.txt
   * FLogFRM = 0 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogFRM.txt
-  * FIntFRMRecomputeDistanceFrameDelay = 100 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntFRMRecomputeDistanceFrameDelay.txt
+  * FIntFRMRecomputeDistanceFrameDelay = 100 (default, atual = 16)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntFRMRecomputeDistanceFrameDelay.txt
   * FFlagFRMStepHillAsPercentOfTarget = false (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagFRMStepHillAsPercentOfTarget.txt
   * FFlagFRMUseStaticTargetModes = true (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagFRMUseStaticTargetModes.txt
   * DFFlagFRMEnableExternalFrameTimeTargetTable = false (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagFRMEnableExternalFrameTimeTargetTable.txt

@@ -1,6 +1,6 @@
 FFlag     : DFIntRakNetNakResendDelayRttPercent
 RVA .data : 0xe0640f8
-XREFs     : 3 total (3 em runtime)
+XREFs     : 1 total (1 em runtime)
 Insn RVA  : 0x41aa88f
 Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
 
@@ -8,10 +8,12 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
   === [Resumo do Efeito da FFlag no Engine (RBX::EngineSubsystem)] ===
     Classe  : RBX::EngineSubsystem (Inferido)
     Padrão  : DFIntRakNetNakResendDelayRttPercent = 0 (default) [int, mode=2]
-    Papel   : Parâmetro de configuração lido diretamente pela rotina
+    Papel   : Multiplicador / Escala aplicado sobre limites ou métricas da função
+    Fórmula : DFIntRakNetNakResendDelayRttPercent == 0
+    Fórmula : DFIntRakNetNakResendDelayMs * 1000 == 0 && DFIntRakNetNakResendDelayRttPercent > 0
+    Fórmula : (uint64_t)v44 * DFIntRakNetNakResendDelayRttPercent - mulhi(0x47ae147ae147ae15, (uint64_t)v44 * DFIntRakNetNakResendDelayRttPercent)
+    Fórmula : std::min((uint64_t)(((uint64_t)v41 >> 1) + mulhi(0x47ae147ae147ae15, (uint64_t)v44 * DFIntRakNetNakResendDelayRttPercent)) >> 6, DFIntRakNetNakResendDelayMsMax * 1000)
     Altera  : this->u64_390, this->s32_4d8, this->s32_4dc, this->u8_1b4, this->s32_1b8, this->s32_f8
-    [XREF #2 @0x41aec52] Classe  : RBX::EncryptionFail (Inferido)
-    [XREF #2 @0x41aec52] Altera  : this->u8_1b4, this->s32_1b8, this->f64_e60, this->f64_e58, this->u8_e70, this->f64_e68
   
   === [Decompilacao C++ da Funcao 0x41a9990..0x41abd2d] ===
     // FFlag: DFIntRakNetNakResendDelayRttPercent(0)
@@ -25,7 +27,7 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
       /* +0x80 */ int32_t s32_80;
       /* +0x88 */ uint8_t u8_88;
       /* +0xa8 */ int32_t s32_a8;
-      /* +0xd0 */ void*   ptr_d0;
+      /* +0xd0 */ uint64_t u64_d0;
       /* +0xd8 */ uint64_t u64_d8;
       /* +0xf8 */ int32_t s32_f8;
       /* +0x104 */ int32_t s32_104;
@@ -58,11 +60,11 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
       /* +0x504 */ int32_t s32_504;
       /* +0x508 */ int32_t s32_508;
       /* +0x6c4 */ int32_t s32_6c4[];
-      /* +0x6c7 */ uint8_t u8_6c7[];
+      /* +0x6c7 */ uint8_t u8_6c7;
       /* +0x744 */ int32_t s32_744[];
-      /* +0x7d0 */ int32_t s32_7d0[];
+      /* +0x7d0 */ int32_t s32_7d0;
       /* +0xac8 */ int32_t s32_ac8[];
-      /* +0xb48 */ void*   ptr_b48;
+      /* +0xb48 */ uint64_t u64_b48;
       /* +0xb50 */ uint64_t u64_b50;
       /* +0xb54 */ int32_t s32_b54;
       /* +0xb58 */ int32_t s32_b58;
@@ -101,6 +103,7 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
       uint64_t local_0x160 = param_8;
       uint64_t local_0x140 = param_10;
       uint64_t local_0x60 = param_11;
+      int64_t local_0x128 = param_6;
     
       if (!DFFlagRakNetEarlyOutDeadConnection || this->u8_1b4 == 0) { // current: true
         uint64_t local_0x54 = 0;
@@ -111,12 +114,10 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
           local_0x54 = 1;
         }
     
-        uint64_t local_0x20;
         uint64_t local_0x620;
     
         if (DFLogNetworkTrace > 0) {
-          local_0x20 = 124;
-          call_0x41a08e0(param_4, 1, &local_0x620, 1025, 124);
+          call_0x41a08e0(param_4, 1, &local_0x620, 1025, std::bit_cast<double>(124));
         }
     
         this->u64_390 = this->u64_390 + param_3;
@@ -127,6 +128,13 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
           this->s32_4dc++;
         }
     
+        uint64_t local_0x88;
+        uint64_t local_0x80;
+        uint64_t local_0x84;
+        uint64_t local_0x8c;
+        auto v1 = (uint8_t*)&DFLogNetworkTrace + 0xc;
+        auto v2 = (uint8_t*)&DFLogNetworkTrace + 0x8;
+    
         if (local_0x58 > 2 && param_2 != 0) {
           this->s32_f8 = call_0x41b4910();
     
@@ -134,12 +142,17 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
             bool ret_0x41bafa0_11 = call_0x41bafa0(this->u64_0);
     
             if (ret_0x41bafa0_11) {
-              uint64_t local_0x80 = param_2;
-              uint64_t local_0x88 = param_3;
+              local_0x80 = param_2;
+              local_0x88 = param_3;
+              local_0x128 = param_6;
               bool ret_0x41ba8b0_14 = call_0x41ba8b0(this->u64_0, &local_0x80);
               uint64_t local_0x68;
               uint64_t local_0x148;
               uint64_t local_0x6c;
+              uint64_t local_0x168;
+              uint64_t local_0x164;
+              uint64_t local_0x16c;
+              uint64_t local_0x64;
     
               if (!ret_0x41ba8b0_14) {
                 this->s32_104 = this->s32_f8;
@@ -147,37 +160,45 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
                 this->u64_108++;
                 call_0x41ad030(&this->u64_e18, param_7, param_3);
     
-                if (this->u64_110 > DFIntDecryptionFailDisconnectThreshold) {
+                if ((uint64_t)this->u64_110 > DFIntDecryptionFailDisconnectThreshold) {
                   call_0x33e5a80(&this->u64_df8);
                   uint64_t prev_u64_df0 = this->u64_df0;
                   call_0x33e5b20(&this->u64_df8);
-                  float v1 = (float)prev_u64_df0;
-                  float v2 = 0.0;
+                  float v3 = (float)prev_u64_df0;
+                  float v4 = 0.0;
     
-                  if (v1 > 0.0) {
+                  if (v3 > 0.0) {
                     call_0x33e5a80(&this->u64_e28);
                     uint64_t prev_u64_e20 = this->u64_e20;
                     call_0x33e5b20(&this->u64_e28);
-                    v2 = (float)prev_u64_e20 / v1;
+                    v4 = (float)prev_u64_e20 / v3;
                   }
     
-                  if ((uint8_t)DFLogRakNetMissingPingPong >= 6 && (uint8_t)((uint64_t)DFLogRakNetMissingPingPong >> 8) >= 6) {
+                  if (FLog::ShouldLog(DFLogRakNetMissingPingPong, 6, 6)) {
                     local_0x140 = "[DFLog::RakNetMissingPingPong] Decryption failure rate: {}, failed to decrypt last {} packets";
                     local_0x148 = 93;
                     local_0x60 = this->u64_110;
-                    local_0x160 = v2;
+                    local_0x160 = v4;
                     local_0x80 = 73;
+                    float mem_44_44 = local_0x88;
                     local_0x88 = &local_0x160;
+                    auto mem_45_45 = local_0x60;
                     local_0x60 = DFLogRakNetMissingPingPong;
+                    auto mem_46_46 = local_0x68;
                     local_0x68 = *(uint32_t*)((uint8_t*)&DFLogRakNetMissingPingPong + 0x8);
                     local_0x6c = *(uint32_t*)((uint8_t*)&DFLogRakNetMissingPingPong + 0xc);
-                    local_0x20 = 1;
-                    FLog::Log("[DFLog::RakNetMissingPingPong] Decryption failure rate: {}, failed to decrypt last {} packets", 1);
+                    FLog::Log("[DFLog::RakNetMissingPingPong] Decryption failure rate: {}, failed to decrypt last {} packets", v4, mem_45_45);
+                    uint64_t local_0x178 = mem_46_46;
+                    local_0x168 = mem_44_44;
+                    local_0x164 = local_0x84;
+                    local_0x16c = local_0x8c;
+                    uint64_t local_0x170 = mem_45_45;
+                    local_0x64 = *(uint32_t*)((uint8_t*)&DFLogRakNetMissingPingPong + 0x4);
                   }
     
                   this->u8_1b4 = 1;
                   this->s32_1b8 = 303;
-                  call_0x41b30c0(this, param_4, (int32_t)(v2 * 100.0f), param_12);
+                  call_0x41b30c0(this, param_4, (int32_t)(v4 * 100.0f), param_12);
                 }
     
                 bool ret_0x41b5810_162 = call_0x41b5810(&this->u64_520, 2);
@@ -196,20 +217,18 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
                 uint64_t local_0x180;
                 call_0x41a1330(&local_0x180, param_2, mem_2_2 - 0x12, 0);
                 uint64_t local_0xda = 0;
-                auto v3 = this->ptr_c00->vfunc_0xe8();
-                uint64_t local_0x28 = (uint8_t)(~((uint8_t)this->u64_e78 >> 7)) & 0x1;
-                local_0x20 = (uint8_t)((uint64_t)this->u64_e78 >> 23) & 0x1;
+                auto v5 = this->ptr_c00->vfunc_0xe8();
                 uint64_t local_0xc0;
-                call_0x41a8370(&local_0xc0, &local_0x180, (uint8_t)v3);
+                call_0x41a8370(&local_0xc0, &local_0x180, (uint8_t)v5, (uint8_t)((uint64_t)this->u64_e78 >> 21) & 0x1, std::bit_cast<double>((uint8_t)((uint64_t)this->u64_e78 >> 23) & 0x1), std::bit_cast<double>((uint8_t)(~((uint8_t)this->u64_e78 >> 7)) & 0x1));
     
                 if ((this->u64_e78 & 2097152) != 0 && local_0xda != 0) {
-                  auto v4 = ((uint64_t)(param_7 - mulhi(0x624dd2f1a9fbe77, param_7)) >> 1) + mulhi(0x624dd2f1a9fbe77, param_7);
+                  auto v6 = ((uint64_t)(param_7 - mulhi(0x624dd2f1a9fbe77, param_7)) >> 1) + mulhi(0x624dd2f1a9fbe77, param_7);
     
                   if (this->s32_500 == 0) {
-                    this->s32_500 = (uint64_t)v4 >> 9;
+                    this->s32_500 = (uint64_t)v6 >> 9;
                   }
     
-                  this->s32_504 = (uint64_t)v4 >> 9;
+                  this->s32_504 = (uint64_t)v6 >> 9;
                   this->s32_4e8 = this->s32_4e8 + local_0x58;
                   this->s32_4ec++;
     
@@ -220,19 +239,39 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
                     this->s32_4f0 = this->s32_4f0 + local_0x58;
                     this->s32_4f4++;
                     } else {
-                    this->s32_508 = (uint64_t)v4 >> 9;
+                    this->s32_508 = (uint64_t)v6 >> 9;
                     }
                   }
                 }
     
-                int32_t v5 = local_0x58;
+                int32_t v7 = local_0x58;
+                uint64_t local_0x9c;
+                int64_t ret_0x41b5810_104;
+                int64_t v8;
+                int64_t ret_0x41a7fe0_122;
+                int64_t ret_0x41b5810_147;
+                int64_t ret_0x41a7fe0_86;
+                uint64_t local_0xd1;
+                int32_t v9;
+                void* prev_ptr_c00;
+                int32_t v10;
+                int64_t ret_0x41b5b70_87;
+                int64_t ret_0x41b5810_111;
+                void* v11;
+                int64_t v12;
+                void* v13;
+                int32_t v14;
+                uint64_t local_0xd5;
+                int64_t ret_0x41b5810_150;
+                uint64_t local_0xd0;
+                uint64_t local_0xa0;
     
-                if (((uint8_t)(~((uint8_t)this->u64_e78 >> 7)) & 0x1) != 0) {
+                if (((uint8_t)this->u64_e78 >> 7 & 1) == 0) {
                   uint64_t local_0x190;
                   uint64_t local_0xd8;
     
                   if (local_0xd8 * 8 > local_0x190) {
-                    bool ret_0x41b5810_153 = call_0x41b5810(&this->u64_520, 5);
+                    bool ret_0x41b5810_153 = call_0x41b5810(&this->u64_520, 5, this->u64_e78);
     
                     if (ret_0x41b5810_153) {
                     this->u8_1b4 = 1;
@@ -248,32 +287,25 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
                     call_0x41a1ab0(&local_0x180, local_0x190 - local_0xd8 * 8, 0);
                     auto mem_4_4 = local_0x58;
                     local_0x58 = local_0x58 - local_0xd8;
-                    v5 = mem_4_4 - local_0xd8;
+                    v7 = mem_4_4 - local_0xd8;
                     uint64_t local_0x5c;
-                    void* local_0x128;
-                    uint64_t local_0x9c;
-                    uint64_t local_0x38;
-                    uint64_t local_0xd5;
-                    uint64_t local_0xd1;
-                    uint64_t local_0xd0;
                     uint64_t local_0x98;
-                    uint64_t local_0x30;
-                    uint64_t local_0xa0;
-                    uint64_t local_0xa8;
                     uint64_t local_0x90;
-                    auto v6 = (uint8_t*)&DFLogNetworkTrace + 0x8;
+                    uint64_t local_0xa8;
     
                     if (local_0xd5 == 0) {
-                    if ((uint8_t)DFLogNetworkTrace >= 6 && (uint8_t)((uint64_t)DFLogNetworkTrace >> 8) >= 3) {
+                    if (FLog::ShouldLog(DFLogNetworkTrace, 6, 3)) {
                     local_0x80 = DFLogNetworkTrace;
-                    local_0x88 = *(uint32_t*)v6;
-                    FLog::Log("[DFLog::NetworkTrace] Incoming packet error: dhf.isValid==false, length=%d, address=%s", v5 * 8, &local_0x620);
+                    local_0x88 = *(uint32_t*)v2;
+                    FLog::Log("[DFLog::NetworkTrace] Incoming packet error: dhf.isValid==false, length=%d, address=%s", v7 * 8, &local_0x620);
+                    local_0x84 = *(uint32_t*)((uint8_t*)&DFLogNetworkTrace + 0x4);
+                    local_0x8c = *(uint32_t*)v1;
                     }
     
                     this->s32_130 = this->s32_f8;
-                    bool ret_0x41b5810_150 = call_0x41b5810(&this->u64_520, 5);
+                    ret_0x41b5810_150 = call_0x41b5810(&this->u64_520, 5);
     
-                    if (ret_0x41b5810_150) {
+                    if ((uint8_t)ret_0x41b5810_150 != 0) {
                     this->u8_1b4 = 1;
                     this->s32_1b8 = 303;
                     }
@@ -286,31 +318,33 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
                     } else if (local_0xd0 != 0) {
                     this->u64_150 = param_7;
                     local_0xa0 = 0;
-                    bool v7 = this->ptr_c00->vfunc_0xe8();
+                    v12 = this->ptr_c00->vfunc_0xe8();
     
-                    if (v7) {
+                    if ((uint8_t)v12 != 0) {
                     local_0xa0 = param_7 - local_0xc0;
     
                     if (param_7 - local_0xc0 > 10000000) {
-                    auto v8 = this->ptr_c00->vfunc_0xd0();
+                    v8 = this->ptr_c00->vfunc_0xd0();
                     local_0xa0 = (uint64_t)v8;
                     }
                     }
     
                     call_0x41a7710(&this->u64_c70);
-                    bool ret_0x41a7fe0_122 = call_0x41a7fe0(&this->u64_c70, &local_0x180);
+                    ret_0x41a7fe0_122 = call_0x41a7fe0(&this->u64_c70, &local_0x180);
     
-                    if (!ret_0x41a7fe0_122) {
-                    if ((uint8_t)DFLogNetworkTrace >= 6 && (uint8_t)((uint64_t)DFLogNetworkTrace >> 8) >= 3) {
+                    if ((uint8_t)ret_0x41a7fe0_122 == 0) {
+                    if (FLog::ShouldLog(DFLogNetworkTrace, 6, 3)) {
                     local_0x80 = DFLogNetworkTrace;
-                    local_0x88 = *(uint32_t*)v6;
-                    FLog::Log("[DFLog::NetworkTrace] Incoming packet error: incomingAcks.Deserialize failed, length=%d, address=%s", v5 * 8, &local_0x620);
+                    local_0x88 = *(uint32_t*)v2;
+                    FLog::Log("[DFLog::NetworkTrace] Incoming packet error: incomingAcks.Deserialize failed, length=%d, address=%s", v7 * 8, &local_0x620);
+                    local_0x84 = *(uint32_t*)((uint8_t*)&DFLogNetworkTrace + 0x4);
+                    local_0x8c = *(uint32_t*)v1;
                     }
     
                     this->s32_134 = this->s32_f8;
-                    bool ret_0x41b5810_147 = call_0x41b5810(&this->u64_520, 6);
+                    ret_0x41b5810_147 = call_0x41b5810(&this->u64_520, 6);
     
-                    if (ret_0x41b5810_147) {
+                    if ((uint8_t)ret_0x41b5810_147 != 0) {
                     this->u8_1b4 = 1;
                     this->s32_1b8 = 303;
                     }
@@ -321,12 +355,13 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
                     call_0x42bbc10(local_0x50);
                     }
                     } else {
+                    L_0x41aa04e:
                     local_0x98 = 0;
                     local_0xa8 = 0;
                     local_0x90 = 0;
                     local_0x5c = 0;
-                    int32_t v9 = 0;
-                    int32_t v10 = 0;
+                    int32_t v15 = 0;
+                    int32_t v16 = 0;
                     uint64_t local_0xd6;
     
                     if (local_0xd6 != 0) {
@@ -334,15 +369,16 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
                     call_0x41a4c90(&local_0x180, &local_0x5c);
                     local_0x98 = local_0xa8;
                     local_0x90 = local_0x5c;
-                    v9 = local_0x5c;
-                    v10 = local_0xa8;
+                    v15 = local_0x5c;
+                    v16 = local_0xa8;
                     }
     
-                    int32_t v11;
-                    int32_t v12;
                     uint64_t i_r13d_4;
                     int32_t i_r9d_3;
                     uint8_t* i_ebx_5;
+                    int32_t v17;
+                    int32_t v18;
+                    int32_t v19;
     
                     if (this->u8_88 != 0) {
                     bool ret_0x41b5b70_125 = call_0x41b5b70(&this->u64_c70, 16777214);
@@ -365,31 +401,34 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
                     local_0x80 = this;
                     local_0x88 = DFFlagRakNetMemorySubScopes;
                     call_0x41a4fc0(&this->u64_c70, &this->u64_90, &local_0x80);
-                    int32_t v13;
+                    int32_t v20;
     
-                    if (this->s32_40 <= this->s32_44) {
-                    v13 = this->s32_44 - this->s32_40;
+                    if ((uint32_t)this->s32_40 <= this->s32_44) {
+                    v20 = this->s32_44 - this->s32_40;
                     } else {
-                    v13 = this->s32_44 + (this->s32_48 - this->s32_40);
+                    v20 = this->s32_44 + (this->s32_48 - this->s32_40);
                     }
     
                     local_0x5c = this->s32_a8;
-                    call_0x41b5960(&this->u64_c70, &local_0x5c, v13);
+                    call_0x41b5960(&this->u64_c70, &local_0x5c, v20);
                     local_0x5c = 0;
-                    v12 = v9;
-                    v11 = v10;
+                    v19 = v15;
+                    v18 = v16;
+                    v17 = 0;
     
-                    if (this->s32_c78 > 0) {
+                    if ((uint32_t)this->s32_c78 > 0) {
                     i_ebx_5 = &this->u64_c70;
                     i_r9d_3 = 0;
                     i_r13d_4 = param_7;
-                    local_0x128 = param_6;
                     L_0x41aa190:
-                    do { // L_0x41aa190
-                    if ((i_ebx_5->ptr_0->u64_0[i_r9d_3 * 8] > i_ebx_5->ptr_0->field_0x4[i_r9d_3 * 8] | i_ebx_5->ptr_0->field_0x4[i_r9d_3 * 8] == 16777215) != 0) {
-                    if ((uint8_t)DFLogNetworkTrace >= 6 && (uint8_t)((uint64_t)DFLogNetworkTrace >> 8) >= 3) {
+                    int32_t v21;
+                    do {
+                    if (((uint32_t)i_ebx_5->ptr_0[i_r9d_3 * 8] > *(uint32_t*)((uint8_t*)i_ebx_5->ptr_0 + (i_r9d_3 * 8 + 4)) | *(uint32_t*)((uint8_t*)i_ebx_5->ptr_0 + (i_r9d_3 * 8 + 4)) == 16777215) != 0) {
+                    if (FLog::ShouldLog(DFLogNetworkTrace, 6, 3)) {
                     local_0x80 = DFLogNetworkTrace;
-                    local_0x88 = *(uint32_t*)v6;
+                    local_0x84 = *(uint32_t*)((uint8_t*)&DFLogNetworkTrace + 0x4);
+                    local_0x88 = *(uint32_t*)v2;
+                    local_0x8c = *(uint32_t*)v1;
                     FLog::Log("[DFLog::NetworkTrace] Incoming packet error: incomingAcks minIndex > maxIndex, length=%d, address=%s", local_0x58 * 8, &local_0x620);
                     }
     
@@ -408,31 +447,28 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
                     }
     
                     L_0x41abc3e:
-                    std::shared_ptr::_Decref(local_0xb8);
+                    call_0x8174f0(local_0xb8);
                     L_0x41abcf8:
                     return false;
                     }
     
                     int32_t i_r8d = i_r9d_3;
                     void* i_edx_2 = i_ebx_5->ptr_0;
-                    int32_t i_ebx_4 = i_ebx_5->ptr_0->u64_0[i_r9d_3 * 8];
+                    int32_t i_ebx_4 = i_ebx_5->ptr_0[i_r9d_3 * 8];
                     uint64_t i_edi_4 = local_0xa0;
                     int32_t i_r9d_2 = i_r9d_3;
                     uint64_t i_r13d_3 = i_r13d_4;
-                    int32_t v14;
-                    void* v15;
-                    do { // L_0x41aa1c0
-                    v14 = i_r9d_2;
-                    v15 = i_r13d_3;
-    
-                    if (i_ebx_4 > i_edx_2->ptr_4[i_r8d * 8]) break;
+                    v21 = i_r9d_2;
+                    void* v22 = i_r13d_3;
+                    do {
+                    if (i_ebx_4 > *(uint32_t*)((uint8_t*)i_edx_2 + (i_r8d * 8 + 4))) break;
                     local_0x160 = 0;
-                    void* v16 = i_r13d_3;
+                    void* v23 = i_r13d_3;
     
-                    if (this->u8_88 == 0 && this->s32_80 > 0) {
+                    if (this->u8_88 == 0 && (uint32_t)this->s32_80 > 0) {
                     int32_t i_r12d_2 = 0;
-                    do { // L_0x41aa1f0
-                    if (this->ptr_78->u64_0[(i_r12d_2 * 2) * 8] == i_ebx_4) {
+                    do {
+                    if (this->ptr_78[(i_r12d_2 * 2) * 8] == i_ebx_4) {
                     auto ret_0x41a6f50_131 = call_0x41a6f50(this);
                     local_0xa8 = ret_0x41a6f50_131;
                     ret_0x41a6f50_131->s32_48 = 0;
@@ -440,72 +476,86 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
                     ret_0x41a6f50_131->ptr_40 = ret_0x42b4d90_132;
                     ret_0x41a6f50_131->s32_18 = 40;
                     ret_0x42b4d90_132->u8_0 = 14;
-                    ret_0x41a6f50_131->ptr_40->u8_1 = this->ptr_78->field_0x4[(i_r12d_2 * 2) * 8];
-                    call_0x418e5e0(&this->u64_10, &local_0xa8);
+                    ret_0x41a6f50_131->ptr_40->s32_1 = *(uint32_t*)((uint8_t*)this->ptr_78 + ((i_r12d_2 + i_r12d_2) * 8 + 4));
+                    call_0x418e5e0(&this->u64_10, &local_0xa8, &sym_0x9e0d270, 0);
     
                     if (DFFlagRakNetMemorySubScopes) { // current: true
                     this->u64_fd0 = this->u64_fd0 + 0x115;
                     }
     
                     if (i_r12d_2 < this->s32_80) {
+                    int32_t i_r9d = i_r12d_2;
+    
+                    if (i_r12d_2 < this->s32_80 - 1) {
+                    do {
+                    void* idx_16 = ((i_r9d + 1) << 4) + this->ptr_78;
+                    void* idx_17 = (i_r9d << 4) + this->ptr_78;
+                    idx_17->s32_0 = idx_16->s32_0;
+                    idx_17->s32_4 = idx_16->s32_4;
+                    idx_17->u64_8 = idx_16->u64_8;
+                    i_r9d = i_r9d + 1;
+                    } while (i_r9d < this->s32_80 - 1);
+                    }
+    
                     this->s32_80--;
                     }
                     } else {
                     i_r12d_2++;
                     }
-                    } while (i_r12d_2 < this->s32_80); // loop -> L_0x41aa1f0
+                    } while (i_r12d_2 < this->s32_80);
     
-                    v16 = local_0xe0;
+                    v23 = local_0xe0;
                     }
     
                     local_0xa8 = i_ebx_4;
                     auto ret_0x41a95f0_134 = call_0x41a95f0(this, &local_0xa8, &local_0x160);
-                    void* v17 = i_edi_4;
+                    void* v24 = i_edi_4;
     
                     if (ret_0x41a95f0_134 != 0 || local_0x160 != 0) {
-                    auto* f_c00 = this->ptr_c00;
-                    bool v18 = f_c00->vfunc_0xe8(f_c00, f_c00->u64_0);
-                    void* v19;
+                    bool v25 = this->ptr_c00->vfunc_0xe8();
+                    void* v26;
+                    void* v27;
     
-                    if (v18) {
-                    v19 = i_edi_4;
+                    if (v25) {
+                    v26 = i_edi_4;
     
-                    if (v19 != 0) {
+                    if (v26) {
                     L_0x41aa330:
-                    this->u64_b80 = v19;
-                    this->u64_b88[this->u8_bb0] = v19;
+                    this->u64_b80 = v26;
+                    this->u64_b88[this->u8_bb0] = v26;
                     this->u8_bb0 = (uint8_t)((this->u8_bb0 + 1) - (((uint32_t)(this->u8_bb0 + 1) / 5) * 5));
                     }
-                    } else if (v16 > local_0x160) {
-                    v19 = v16 - local_0x160;
     
-                    if (v19 != 0) {
+                    v27 = v26;
+                    } else if (v23 > local_0x160) {
+                    v26 = v23 - local_0x160;
+    
+                    if (v26) {
                     goto L_0x41aa330;
                     }
+    
+                    v27 = v26;
+                    } else {
+                    v27 = 0;
                     }
     
                     local_0x9c = i_ebx_4;
-                    uint64_t local_0x40 = &local_0x9c;
-                    local_0x38 = this->u8_bc8;
-                    local_0x30 = this->u64_c58;
                     uint64_t local_0xcc;
-                    local_0x28 = (double)local_0xcc;
-                    local_0x20 = 0;
                     uint64_t local_0xd2;
-                    auto* f_c00_2 = this->ptr_c00;
-                    f_c00_2->vfunc_0x80(f_c00_2, v16, v19, local_0xd2, 0.0, (double)local_0xcc, this->u64_c58, this->u8_bc8, &local_0x9c);
+                    auto* f_c00 = this->ptr_c00;
+                    f_c00->vfunc_0x80(f_c00, v23, v27, local_0xd2, 0.0, (double)local_0xcc, std::bit_cast<double>(this->u64_c58), this->u8_bc8, &local_0x9c);
     
                     if (ret_0x41a95f0_134 != 0) {
                     void* i_r14d_2 = ret_0x41a95f0_134;
-                    do { // L_0x41aa3d0
+                    do {
                     local_0xa8 = i_r14d_2->s32_0;
-                    call_0x41adb10(this, &local_0xa8);
+                    call_0x41adb10(this, &local_0xa8, v23, local_0xf8);
                     i_r14d_2 = i_r14d_2->u64_8;
-                    } while (i_r14d_2 != 0); // loop -> L_0x41aa3d0
+                    } while (i_r14d_2 != 0);
     
                     local_0xa8 = i_ebx_4;
                     call_0x41ad950(this, &local_0xa8);
-                    v17 = local_0xa0;
+                    v24 = local_0xa0;
                     }
                     }
     
@@ -513,25 +563,26 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
                     i_r8d = local_0x5c;
                     i_edx_2 = this->u64_c70;
                     i_ebx_4 = i_ebx_4 & 0xffffff;
-                    i_edi_4 = v17;
+                    i_edi_4 = v24;
                     i_r9d_2 = local_0x5c;
-                    i_r13d_3 = v16;
-                    } while (i_ebx_4 >= i_edx_2->ptr_0[i_r8d * 8]); // loop -> L_0x41aa1c0
+                    i_r13d_3 = v23;
+                    } while (i_ebx_4 >= i_edx_2[i_r8d * 8]);
     
-                    v14 = i_r8d;
-                    v15 = i_r13d_3;
-                    local_0x5c = v14 + 1;
+                    v21 = i_r8d;
+                    v22 = i_r13d_3;
+                    local_0x5c = v21 + 1;
                     i_ebx_5 = &this->u64_c70;
-                    i_r9d_3 = v14 + 1;
-                    i_r13d_4 = v15;
-                    } while (i_r9d_3 < this->s32_c78); // loop -> L_0x41aa190
+                    i_r9d_3 = v21 + 1;
+                    i_r13d_4 = v22;
+                    } while (i_r9d_3 < this->s32_c78);
     
-                    v12 = local_0x90;
-                    v11 = local_0x98;
+                    v19 = local_0x90;
+                    v18 = local_0x98;
+                    v17 = v21 + 1;
                     }
     
-                    auto* f_c00_3 = this->ptr_c00;
-                    f_c00_3->vfunc_0x88(f_c00_3, v11, v12);
+                    auto* f_c00_2 = this->ptr_c00;
+                    f_c00_2->vfunc_0x88(f_c00_2, v18, v19, v17);
                     L_0x41aa9d8:
                     this->s32_12c = this->s32_f8;
                     this->u64_110 = 0;
@@ -543,74 +594,74 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
                     call_0x42bbc10(local_0x50);
                     }
     
-                    std::shared_ptr::_Decref(local_0xb8);
+                    call_0x8174f0(local_0xb8);
                     return true;
                     }
     
-                    std::shared_ptr::_Decref(local_0xb8);
+                    call_0x8174f0(local_0xb8);
                     return false;
                     }
     
                     local_0x5c = 0;
-                    v12 = v9;
-                    v11 = v10;
+                    v19 = v15;
+                    v18 = v16;
+                    v17 = 0;
     
-                    if (this->s32_c78 > 0) {
+                    if ((uint32_t)this->s32_c78 > 0) {
                     i_ebx_5 = &this->u64_c70;
                     i_r9d_3 = 0;
                     i_r13d_4 = param_7;
-                    local_0x128 = param_6;
                     goto L_0x41aa190;
                     }
     
-                    auto* f_c00_4 = this->ptr_c00;
-                    f_c00_4->vfunc_0x88(f_c00_4, v11, v12);
+                    auto* f_c00_3 = this->ptr_c00;
+                    f_c00_3->vfunc_0x88(f_c00_3, v18, v19, v17);
                     goto L_0x41aa9d8;
                     }
-    
-                    goto L_0x41abc3e;
                     } else if (local_0xd1 != 0) {
                     local_0x68 = 0;
                     local_0x60 = 0;
-                    bool ret_0x41a7fe0_86 = call_0x41a7fe0(&local_0x60, &local_0x180);
+                    ret_0x41a7fe0_86 = call_0x41a7fe0(&local_0x60, &local_0x180);
     
-                    if (!ret_0x41a7fe0_86) {
-                    if ((uint8_t)DFLogNetworkTrace >= 6 && (uint8_t)((uint64_t)DFLogNetworkTrace >> 8) >= 3) {
+                    if ((uint8_t)ret_0x41a7fe0_86 == 0) {
+                    if (FLog::ShouldLog(DFLogNetworkTrace, 6, 3)) {
                     local_0x80 = DFLogNetworkTrace;
-                    local_0x88 = *(uint32_t*)v6;
-                    FLog::Log("[DFLog::NetworkTrace] Incoming packet error: incomingNAKs.Deserialize failed, length=%d, address=%s", v5 * 8, &local_0x620);
+                    local_0x88 = *(uint32_t*)v2;
+                    FLog::Log("[DFLog::NetworkTrace] Incoming packet error: incomingNAKs.Deserialize failed, length=%d, address=%s", v7 * 8, &local_0x620);
+                    local_0x84 = *(uint32_t*)((uint8_t*)&DFLogNetworkTrace + 0x4);
+                    local_0x8c = *(uint32_t*)v1;
                     }
     
                     this->s32_13c = this->s32_f8;
-                    bool ret_0x41b5810_111 = call_0x41b5810(&this->u64_520, 9);
+                    ret_0x41b5810_111 = call_0x41b5810(&this->u64_520, 9);
     
-                    if (ret_0x41b5810_111) {
+                    if ((uint8_t)ret_0x41b5810_111 != 0) {
                     this->u8_1b4 = 1;
                     this->s32_1b8 = 303;
                     }
     
                     if (local_0x6c != 0) {
-                    int32_t v20 = local_0x6c;
-                    void* v21 = local_0x60;
+                    v14 = local_0x6c;
+                    v11 = local_0x60;
     
                     if (local_0x6c > 0x200) {
                     if (local_0x60 != 0) {
-                    call_0x8b24d0c(local_0x60, 8, (local_0x60 - 8)->u64_0, &sym_0x820c40);
+                    call_0x8b24d0c(local_0x60, 8, (local_0x60 - 8)->ptr_0, &sym_0x820c40);
                     call_0x42b45a0(local_0x60 - 8);
                     }
     
                     local_0x6c = 0;
                     local_0x60 = 0;
-                    v20 = 0;
-                    v21 = 0;
+                    v14 = 0;
+                    v11 = 0;
                     }
     
                     local_0x68 = 0;
     
-                    if (v20 != 0) {
-                    if (v21 != 0) {
-                    call_0x8b24d0c(v21, 8, (v21 - 8)->u64_0, &sym_0x820c40);
-                    call_0x42b45a0(v21 - 8);
+                    if (v14 != 0) {
+                    if (v11) {
+                    call_0x8b24d0c(v11, 8, (v11 - 8)->ptr_0, &sym_0x820c40);
+                    call_0x42b45a0(v11 - 8);
                     }
     
                     local_0x68 = 0;
@@ -624,47 +675,47 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
                     call_0x42bbc10(local_0x50);
                     }
                     } else {
-                    void* v22;
+                    void* v28;
                     void* i_ecx_2;
-                    int32_t v23;
+                    void* v29;
                     void* i_edi_3;
-                    void* v24;
+                    int32_t v30;
                     void* i_eax;
     
                     if (this->u8_88 != 0) {
-                    bool ret_0x41b5b70_87 = call_0x41b5b70(&local_0x60, 16777215);
+                    ret_0x41b5b70_87 = call_0x41b5b70(&local_0x60, 16777215);
     
-                    if (!ret_0x41b5b70_87) {
+                    if ((uint8_t)ret_0x41b5b70_87 == 0) {
                     this->s32_140 = this->s32_f8;
-                    bool ret_0x41b5810_104 = call_0x41b5810(&this->u64_520, 10);
+                    ret_0x41b5810_104 = call_0x41b5810(&this->u64_520, 10);
     
-                    if (ret_0x41b5810_104) {
+                    if ((uint8_t)ret_0x41b5810_104 != 0) {
                     this->u8_1b4 = 1;
                     this->s32_1b8 = 303;
                     }
     
                     if (local_0x6c != 0) {
-                    int32_t v25 = local_0x6c;
-                    void* v26 = local_0x60;
+                    v10 = local_0x6c;
+                    v13 = local_0x60;
     
                     if (local_0x6c > 0x200) {
                     if (local_0x60 != 0) {
-                    call_0x8b24d0c(local_0x60, 8, (local_0x60 - 8)->u64_0, &sym_0x820c40);
+                    call_0x8b24d0c(local_0x60, 8, (local_0x60 - 8)->ptr_0, &sym_0x820c40);
                     call_0x42b45a0(local_0x60 - 8);
                     }
     
                     local_0x6c = 0;
                     local_0x60 = 0;
-                    v25 = 0;
-                    v26 = 0;
+                    v10 = 0;
+                    v13 = 0;
                     }
     
                     local_0x68 = 0;
     
-                    if (v25 != 0) {
-                    if (v26 != 0) {
-                    call_0x8b24d0c(v26, 8, (v26 - 8)->u64_0, &sym_0x820c40);
-                    call_0x42b45a0(v26 - 8);
+                    if (v10 != 0) {
+                    if (v13) {
+                    call_0x8b24d0c(v13, 8, (v13 - 8)->ptr_0, &sym_0x820c40);
+                    call_0x42b45a0(v13 - 8);
                     }
     
                     local_0x68 = 0;
@@ -678,37 +729,38 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
                     call_0x42bbc10(local_0x50);
                     }
                     } else {
-                    auto* f_c00_5 = this->ptr_c00;
-                    f_c00_5->vfunc_0x78(f_c00_5, param_7, &local_0x60);
-                    int32_t v27;
+                    prev_ptr_c00 = this->ptr_c00;
+                    prev_ptr_c00->vfunc_0x78(prev_ptr_c00, param_7, &local_0x60);
     
-                    if (this->s32_40 <= this->s32_44) {
-                    v27 = this->s32_44 - this->s32_40;
+                    if ((uint32_t)this->s32_40 <= this->s32_44) {
+                    v9 = this->s32_44 - this->s32_40;
                     } else {
-                    v27 = this->s32_44 + (this->s32_48 - this->s32_40);
+                    v9 = this->s32_44 + (this->s32_48 - this->s32_40);
                     }
     
                     local_0x9c = this->s32_a8;
-                    call_0x41b5960(&local_0x60, &local_0x9c, v27);
+                    call_0x41b5960(&local_0x60, &local_0x9c, v9);
+                    L_0x41aa796:
                     local_0x98 = 0;
-                    v24 = local_0x60;
+                    v29 = local_0x60;
     
                     if (local_0x68 > 0) {
                     i_eax = 0;
                     i_ecx_2 = local_0x60;
                     i_edi_3 = local_0xe0;
-                    local_0x128 = param_6;
                     L_0x41aa7c0:
-                    void* v28;
-                    do { // L_0x41aa7c0
+                    void* v31;
+                    do {
                     local_0x160 = i_eax;
-                    local_0x90 = i_ecx_2[i_eax * 8];
+                    local_0x90 = *(uint32_t*)((uint8_t*)i_ecx_2 + i_eax * 8);
     
-                    if (i_ecx_2[i_eax * 8] > i_ecx_2->ptr_4[i_eax * 8]) {
-                    if ((uint8_t)DFLogNetworkTrace >= 6 && (uint8_t)((uint64_t)DFLogNetworkTrace >> 8) >= 3) {
+                    if (*(uint32_t*)((uint8_t*)i_ecx_2 + i_eax * 8) > *(uint32_t*)((uint8_t*)i_ecx_2 + (i_eax * 8 + 4))) {
+                    if (FLog::ShouldLog(DFLogNetworkTrace, 6, 3)) {
                     local_0x80 = DFLogNetworkTrace;
-                    local_0x88 = *(uint32_t*)v6;
+                    local_0x88 = *(uint32_t*)v2;
                     FLog::Log("[DFLog::NetworkTrace] Incoming packet error: incomingNAKs minIndex>maxIndex, length=%d, address=%s", local_0x58 * 8, &local_0x620);
+                    local_0x84 = *(uint32_t*)((uint8_t*)&DFLogNetworkTrace + 0x4);
+                    local_0x8c = *(uint32_t*)v1;
                     }
     
                     this->s32_140 = this->s32_f8;
@@ -719,30 +771,30 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
                     this->s32_1b8 = 303;
                     }
     
-                    int32_t v29 = local_0x6c;
-                    void* v30 = local_0x60;
+                    int32_t v32 = local_0x6c;
+                    void* v33 = local_0x60;
     
                     if (local_0x6c != 0) {
                     if (local_0x6c <= 0x200) {
                     local_0x68 = 0;
                     } else {
                     if (local_0x60 != 0) {
-                    call_0x8b24d0c(local_0x60, 8, (local_0x60 - 8)->u64_0, &sym_0x820c40);
+                    call_0x8b24d0c(local_0x60, 8, (local_0x60 - 8)->ptr_0, &sym_0x820c40);
                     call_0x42b45a0(local_0x60 - 8);
                     }
     
                     local_0x6c = 0;
                     local_0x60 = 0;
                     local_0x68 = 0;
-                    v29 = 0;
-                    v30 = 0;
+                    v32 = 0;
+                    v33 = 0;
                     }
                     }
     
-                    if (v29 != 0) {
-                    if (v30 != 0) {
-                    call_0x8b24d0c(v30, 8, (v30 - 8)->u64_0, &sym_0x820c40);
-                    call_0x42b45a0(v30 - 8);
+                    if (v32 != 0) {
+                    if (v33) {
+                    call_0x8b24d0c(v33, 8, (v33 - 8)->ptr_0, &sym_0x820c40);
+                    call_0x42b45a0(v33 - 8);
                     }
     
                     local_0x68 = 0;
@@ -756,98 +808,151 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
                     }
     
                     L_0x41aab55:
-                    std::shared_ptr::_Decref(local_0xb8);
+                    call_0x8174f0(local_0xb8);
                     goto L_0x41abcf8;
                     }
     
                     void* i_ecx = i_ecx_2;
-                    int32_t i_ebx_3 = i_ecx_2[i_eax * 8];
+                    int32_t i_ebx_3 = *(uint32_t*)((uint8_t*)i_ecx_2 + i_eax * 8);
                     void* i_edi_2 = i_edi_3;
                     int32_t i_r13d_2 = i_eax;
-                    void* v31;
-                    do { // L_0x41aa7e0
-                    v28 = i_ecx;
-                    v31 = i_edi_2;
-    
-                    if (i_ebx_3 > i_ecx->ptr_4[i_r13d_2 * 8]) break;
+                    v31 = i_ecx;
+                    void* v34 = i_edi_2;
+                    do {
+                    if (i_ebx_3 > *(uint32_t*)((uint8_t*)i_ecx + (i_r13d_2 * 8 + 4))) break;
     
                     if (this->u8_88 == 0) {
                     local_0x9c = i_ebx_3;
-                    auto* f_c00_6 = this->ptr_c00;
-                    f_c00_6->vfunc_0x70(f_c00_6, i_edi_2, &local_0x9c);
+                    auto* f_c00_4 = this->ptr_c00;
+                    f_c00_4->vfunc_0x70(f_c00_4, i_edi_2, &local_0x9c);
                     }
     
                     local_0x5c = i_ebx_3;
                     auto ret_0x41a95f0_98 = call_0x41a95f0(this, &local_0x5c, &local_0x140);
-                    int32_t v32 = i_ebx_3;
-                    void* v33 = i_edi_2;
-                    void* v34 = i_r13d_2;
+                    int32_t v35 = i_ebx_3;
+                    void* v36 = i_edi_2;
+                    void* v37 = i_r13d_2;
     
                     if (ret_0x41a95f0_98 != 0) {
                     void* i_esi_4 = ret_0x41a95f0_98;
-                    do { // L_0x41aa840
-                    int32_t v35;
-                    auto* f_d0 = this->ptr_d0;
-                    auto v36 = (int64_t)(this->u64_d8 - f_d0) >> 3;
+                    do {
+                    int32_t v38;
+                    auto v39 = (int64_t)(this->u64_d8 - this->u64_d0) >> 3;
     
-                    if ((v36 - 1 & (int64_t)(this->u64_d8 - f_d0) >> 3) == 0) {
-                    v35 = i_esi_4->s32_0 & v36 - 1;
+                    if ((v39 - 1 & (int64_t)(this->u64_d8 - this->u64_d0) >> 3) == 0) {
+                    v38 = i_esi_4->s32_0 & v39 - 1;
                     } else {
-                    v35 = (uint32_t)i_esi_4->s32_0 % (uint32_t)v36;
+                    v38 = (uint32_t)i_esi_4->s32_0 % (uint32_t)v39;
                     }
     
-                    if (f_d0->ptr_0[v35 * 8] != 0 && (f_d0->ptr_0[v35 * 8])->u64_30 != 0) {
-                    f_d0->ptr_0[v35 * 8]->u64_38 = 1;
+                    if (this->u64_d0[v38 * 8] != 0 && this->u64_d0[v38 * 8]->u64_30 != 0) {
+                    void* v40 = this->u64_d0[v38 * 8];
+                    int64_t v41;
+                    uint64_t v42;
+                    int32_t v43;
+                    void* mem_31_31;
+                    int64_t v44;
+                    void* v45;
+    
+                    if (DFIntRakNetNakResendDelayMs == 0) {
+                    if (DFIntRakNetNakResendDelayRttPercent == 0) {
+                    (this->u64_d0[v38 * 8])->u64_30 = local_0xe0;
+                    } else {
+                    v42 = DFIntRakNetNakResendDelayMs * 1000; // 0
+                    v45 = this->u64_d0[v38 * 8];
+    
+                    if (DFIntRakNetNakResendDelayMs * 1000 == 0 && DFIntRakNetNakResendDelayRttPercent > 0) { // 0
+                    mem_31_31 = this->u64_d0[v38 * 8];
+                    v44 = this->ptr_c00->vfunc_0xd0();
+                    v41 = (uint64_t)v44 * DFIntRakNetNakResendDelayRttPercent - mulhi(0x47ae147ae147ae15, (uint64_t)v44 * DFIntRakNetNakResendDelayRttPercent);
+    
+                    if (DFIntRakNetNakResendDelayMsMax * 1000 != 0) { // 0
+                    v43 = std::min((uint64_t)(((uint64_t)v41 >> 1) + mulhi(0x47ae147ae147ae15, (uint64_t)v44 * DFIntRakNetNakResendDelayRttPercent)) >> 6, DFIntRakNetNakResendDelayMsMax * 1000); // 0
+                    v42 = v43;
+                    } else {
+                    v42 = (uint64_t)(((uint64_t)v41 >> 1) + mulhi(0x47ae147ae147ae15, (uint64_t)v44 * DFIntRakNetNakResendDelayRttPercent)) >> 6;
+                    }
+    
+                    v45 = mem_31_31;
+                    }
+    
+                    v45->u64_30 = v42 + local_0xe0;
+                    v40 = v45;
+                    }
+                    } else if (DFIntRakNetNakResendDelayMs != -1) {
+                    v42 = DFIntRakNetNakResendDelayMs * 1000; // 0
+                    v45 = this->u64_d0[v38 * 8];
+    
+                    if (DFIntRakNetNakResendDelayMs * 1000 == 0 && DFIntRakNetNakResendDelayRttPercent > 0) { // 0
+                    mem_31_31 = this->u64_d0[v38 * 8];
+                    v44 = this->ptr_c00->vfunc_0xd0();
+                    v41 = (uint64_t)v44 * DFIntRakNetNakResendDelayRttPercent - mulhi(0x47ae147ae147ae15, (uint64_t)v44 * DFIntRakNetNakResendDelayRttPercent);
+    
+                    if (DFIntRakNetNakResendDelayMsMax * 1000 != 0) { // 0
+                    v43 = std::min((uint64_t)(((uint64_t)v41 >> 1) + mulhi(0x47ae147ae147ae15, (uint64_t)v44 * DFIntRakNetNakResendDelayRttPercent)) >> 6, DFIntRakNetNakResendDelayMsMax * 1000); // 0
+                    v42 = v43;
+                    } else {
+                    v42 = (uint64_t)(((uint64_t)v41 >> 1) + mulhi(0x47ae147ae147ae15, (uint64_t)v44 * DFIntRakNetNakResendDelayRttPercent)) >> 6;
+                    }
+    
+                    v45 = mem_31_31;
+                    }
+    
+                    v45->u64_30 = v42 + local_0xe0;
+                    v40 = v45;
+                    }
+    
+                    v40->u8_38 = 1;
                     }
     
                     i_esi_4 = i_esi_4->u64_8;
-                    } while (i_esi_4 != 0); // loop -> L_0x41aa840
+                    } while (i_esi_4 != 0);
     
-                    v32 = local_0x90;
-                    v33 = local_0xe0;
-                    v34 = local_0x160;
+                    v35 = local_0x90;
+                    v36 = local_0xe0;
+                    v37 = local_0x160;
                     }
     
-                    local_0x90 = v32 + 1 & 0xffffff;
+                    local_0x90 = v35 + 1 & 0xffffff;
                     i_ecx = local_0x60;
-                    i_ebx_3 = v32 + 1 & 0xffffff;
-                    i_edi_2 = v33;
-                    i_r13d_2 = v34;
-                    } while (i_ebx_3 >= i_ecx->ptr_0[i_r13d_2 * 8]); // loop -> L_0x41aa7e0
+                    i_ebx_3 = v35 + 1 & 0xffffff;
+                    i_edi_2 = v36;
+                    i_r13d_2 = v37;
+                    } while (i_ebx_3 >= i_ecx[i_r13d_2 * 8]);
     
-                    v28 = i_ecx;
-                    v31 = i_edi_2;
-                    auto mem_33_33 = local_0x98;
+                    v31 = i_ecx;
+                    v34 = i_edi_2;
+                    auto mem_34_34 = local_0x98;
                     local_0x98++;
-                    i_eax = mem_33_33 + 1;
-                    i_ecx_2 = v28;
-                    i_edi_3 = v31;
-                    } while (i_eax < local_0x68); // loop -> L_0x41aa7c0
+                    i_eax = mem_34_34 + 1;
+                    i_ecx_2 = v31;
+                    i_edi_3 = v34;
+                    } while (i_eax < local_0x68);
     
-                    v24 = v28;
+                    v29 = v31;
                     }
     
                     if (local_0x6c != 0) {
-                    v23 = local_0x6c;
-                    v22 = v24;
+                    v30 = local_0x6c;
+                    v28 = v29;
     
                     if (local_0x6c > 0x200) {
-                    if (v24 != 0) {
-                    call_0x8b24d0c(v24, 8, (v24 - 8)->u64_0, &sym_0x820c40);
-                    call_0x42b45a0(v24 - 8);
+                    if (v29) {
+                    call_0x8b24d0c(v29, 8, (v29 - 8)->ptr_0, &sym_0x820c40);
+                    call_0x42b45a0(v29 - 8);
                     }
     
                     local_0x6c = 0;
                     local_0x60 = 0;
-                    v23 = 0;
-                    v22 = 0;
+                    v30 = 0;
+                    v28 = 0;
                     }
     
                     local_0x68 = 0;
     
-                    if (v23 != 0 && v22 != 0) {
-                    call_0x8b24d0c(v22, 8, (v22 - 8)->u64_0, &sym_0x820c40);
-                    call_0x42b45a0(v22 - 8);
+                    if (v30 != 0 && v28) {
+                    call_0x8b24d0c(v28, 8, (v28 - 8)->ptr_0, &sym_0x820c40);
+                    call_0x42b45a0(v28 - 8);
                     }
                     }
     
@@ -855,42 +960,41 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
                     goto L_0x41aa9d8;
                     }
     
-                    std::shared_ptr::_Decref(local_0xb8);
+                    call_0x8174f0(local_0xb8);
                     goto L_0x41abcf8;
                     }
     
                     local_0x98 = 0;
-                    v24 = local_0x60;
+                    v29 = local_0x60;
     
                     if (local_0x68 > 0) {
                     i_eax = 0;
                     i_ecx_2 = local_0x60;
                     i_edi_3 = local_0xe0;
-                    local_0x128 = param_6;
                     goto L_0x41aa7c0;
                     }
     
                     if (local_0x6c != 0) {
-                    v23 = local_0x6c;
-                    v22 = v24;
+                    v30 = local_0x6c;
+                    v28 = v29;
     
                     if (local_0x6c > 0x200) {
-                    if (v24 != 0) {
-                    call_0x8b24d0c(v24, 8, (v24 - 8)->u64_0, &sym_0x820c40);
-                    call_0x42b45a0(v24 - 8);
+                    if (v29) {
+                    call_0x8b24d0c(v29, 8, (v29 - 8)->ptr_0, &sym_0x820c40);
+                    call_0x42b45a0(v29 - 8);
                     }
     
                     local_0x6c = 0;
                     local_0x60 = 0;
-                    v23 = 0;
-                    v22 = 0;
+                    v30 = 0;
+                    v28 = 0;
                     }
     
                     local_0x68 = 0;
     
-                    if (v23 != 0 && v22 != 0) {
-                    call_0x8b24d0c(v22, 8, (v22 - 8)->u64_0, &sym_0x820c40);
-                    call_0x42b45a0(v22 - 8);
+                    if (v30 != 0 && v28) {
+                    call_0x8b24d0c(v28, 8, (v28 - 8)->ptr_0, &sym_0x820c40);
+                    call_0x42b45a0(v28 - 8);
                     }
                     }
     
@@ -899,19 +1003,20 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
     
                     goto L_0x41aab55;
                     } else {
+                    L_0x41aab63:
                     uint64_t local_0xc8;
                     local_0x9c = local_0xc8;
-                    local_0x28 = &local_0x98;
-                    local_0x20 = v5;
                     uint64_t local_0xd3;
-                    auto* f_c00_7 = this->ptr_c00;
-                    bool v37 = f_c00_7->vfunc_0x60(f_c00_7, &local_0x9c, local_0xd3, param_7, v5, &local_0x98);
+                    auto* f_c00_5 = this->ptr_c00;
+                    bool v46 = f_c00_5->vfunc_0x60(f_c00_5, &local_0x9c, local_0xd3, param_7, std::bit_cast<double>(v7), std::bit_cast<double>(&local_0x98));
     
-                    if (!v37) {
-                    if ((uint8_t)DFLogNetworkTrace >= 6 && (uint8_t)((uint64_t)DFLogNetworkTrace >> 8) >= 3) {
+                    if (!v46) {
+                    if (FLog::ShouldLog(DFLogNetworkTrace, 6, 3)) {
                     local_0x80 = DFLogNetworkTrace;
-                    local_0x88 = *(uint32_t*)v6;
-                    FLog::Log("[DFLog::NetworkTrace] Incoming packet error: congestionManager->OnGotPacket failed, length=%d, address=%s", v5 * 8, &local_0x620);
+                    local_0x88 = *(uint32_t*)v2;
+                    FLog::Log("[DFLog::NetworkTrace] Incoming packet error: congestionManager->OnGotPacket failed, length=%d, address=%s", v7 * 8, &local_0x620);
+                    local_0x84 = *(uint32_t*)((uint8_t*)&DFLogNetworkTrace + 0x4);
+                    local_0x8c = *(uint32_t*)v1;
                     }
     
                     this->s32_144 = this->s32_f8;
@@ -927,48 +1032,54 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
                     if (local_0x54 != 0) {
                     call_0x42bbc10(local_0x50);
                     }
-                    } else {
+    
+                    L_0x41abbfb:
+                    call_0x8174f0(local_0xb8);
+                    goto L_0x41abcf8;
+                    }
+    
                     uint64_t local_0xac = 0;
-                    uint8_t v38 = 0;
+                    uint8_t v47 = 0;
     
                     if (DFFlagRakNetMemorySubScopes) { // current: true
                     local_0xa8 = call_0x42bbc10(global_0xed40d30);
                     local_0xac = 1;
-                    v38 = 1;
+                    v47 = 1;
                     }
     
-                    uint8_t v39 = v38;
+                    uint8_t v48 = v47;
     
                     if (local_0x98 != 0) {
                     int32_t i_ebx = local_0x98;
-                    local_0x128 = param_6;
-                    do { // L_0x41aac60
+                    do {
                     local_0x90 = local_0xc8 - i_ebx;
                     uint64_t local_0x93 = 0;
                     call_0x41ac680(&this->u64_c90, &local_0x90);
                     i_ebx--;
-                    } while (i_ebx != 0); // loop -> L_0x41aac60
+                    } while (i_ebx != 0);
     
-                    v39 = local_0xac;
+                    v48 = local_0xac;
                     }
     
-                    if (v39 != 0) {
+                    if (v48 != 0) {
                     call_0x42bbc10(local_0xa8);
                     }
     
                     uint64_t local_0xd4;
                     this->u8_ca0 = local_0xd4;
-                    bool v40 = this->ptr_c00->vfunc_0xe8();
+                    bool v49 = this->ptr_c00->vfunc_0xe8();
                     local_0x5c = local_0xc8;
-                    call_0x41ae920(this, &local_0x5c, v40 ? local_0xc0 : 0);
+                    call_0x41ae920(this, &local_0x5c, v49 ? local_0xc0 : 0);
                     auto ret_0x41a78b0_25 = call_0x41a78b0(this, &local_0x180, param_7);
                     local_0xa0 = ret_0x41a78b0_25;
     
                     if (ret_0x41a78b0_25 == 0) {
-                    if ((uint8_t)DFLogNetworkTrace >= 6 && (uint8_t)((uint64_t)DFLogNetworkTrace >> 8) >= 3) {
+                    if (FLog::ShouldLog(DFLogNetworkTrace, 6, 3)) {
                     local_0x80 = DFLogNetworkTrace;
-                    local_0x88 = *(uint32_t*)v6;
+                    local_0x88 = *(uint32_t*)v2;
                     FLog::Log("[DFLog::NetworkTrace] Incoming packet error: CreateInternalPacketFromBitStream failed, length=%d, address=%s", local_0x58 * 8, &local_0x620);
+                    local_0x84 = *(uint32_t*)((uint8_t*)&DFLogNetworkTrace + 0x4);
+                    local_0x8c = *(uint32_t*)v1;
                     }
     
                     this->s32_148 = this->s32_f8;
@@ -984,37 +1095,41 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
                     if (local_0x54 != 0) {
                     call_0x42bbc10(local_0x50);
                     }
-                    } else {
+    
+                    call_0x8174f0(local_0xb8);
+                    goto L_0x41abcf8;
+                    }
+    
                     uint8_t* i_r14d = param_9;
                     uint8_t* i_esi = 0;
                     void* i_edi = ret_0x41a78b0_25;
                     uint64_t i_r12d = param_8;
                     uint64_t i_r13d = param_7;
-                    do { // L_0x41aad91
+                    do {
                     if (this->u8_b64 != 0) {
-                    call_0x42b45a0(this->ptr_b48);
-                    this->ptr_b48 = call_0x42b4530(512);
+                    call_0x42b45a0(this->u64_b48);
+                    this->u64_b48 = call_0x42b4530(512);
                     this->s32_b58 = 512;
                     this->u64_b50 = 0;
                     this->s32_b60 = i_esi;
                     this->u8_b63 = 0;
                     }
     
-                    int32_t v41 = i_esi;
-                    int64_t v42 = i_edi;
-                    int32_t v43;
-                    void* v44 = i_r13d;
+                    int32_t v50 = i_esi;
+                    int64_t v51 = i_edi;
+                    int32_t v52;
+                    void* v53 = i_r13d;
                     int64_t ret_0x41a78b0_78;
     
                     if ((i_edi->s32_1c - 1 & 0xfffffffc) == 0 && i_edi->s32_1c != 2 && i_edi->u8_c >= 32) {
-                    if ((uint8_t)DFLogNetworkTrace >= 6 && (uint8_t)((uint64_t)DFLogNetworkTrace >> 8) >= 3) {
-                    uint64_t local_0x130 = DFLogNetworkTrace;
+                    if (FLog::ShouldLog(DFLogNetworkTrace, 6, 3)) {
                     FLog::Log("[DFLog::NetworkTrace] Incoming packet error: internalPacket->orderingChannel >= NUMBER_OF_ORDERED_STREAMS, length=%d, address=%s", local_0x58 * 8, &local_0x620);
                     }
     
+                    L_0x41aae44:
                     call_0x41ad030(&this->u64_d88, i_r13d, (uint64_t)(i_edi->s32_18 + 7) >> 3);
     
-                    if (i_r14d != 0) {
+                    if (i_r14d) {
                     this->s32_4e0 = this->s32_4e0 + ((uint32_t)(i_edi->s32_18 + 7) >> 3);
                     this->s32_4e4++;
                     }
@@ -1025,164 +1140,178 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
                     }
     
                     L_0x41aaea6:
-                    call_0x41a88e0(this, v42);
-                    call_0x41ad800(this, v42);
-                    v43 = v41;
+                    call_0x41a88e0(this, v51, &sym_0x9e0d270, 0);
+                    call_0x41ad800(this, v51);
+                    v52 = v50;
                     L_0x41ab292:
-                    ret_0x41a78b0_78 = call_0x41a78b0(this, &local_0x180, v44);
+                    ret_0x41a78b0_78 = call_0x41a78b0(this, &local_0x180, v53);
                     local_0xa0 = ret_0x41a78b0_78;
     
-                    if (ret_0x41a78b0_78 == 0) {
-                    goto L_0x41aa9d5;
-                    }
-    
+                    if (ret_0x41a78b0_78 == 0) break;
                     i_r14d = param_9;
-                    i_esi = v43;
+                    i_esi = v52;
                     i_edi = ret_0x41a78b0_78;
                     i_r12d = local_0x160;
-                    i_r13d = v44;
-                    }
-    
-                    int32_t v45 = i_esi;
+                    i_r13d = v53;
+                    } else {
+                    int32_t v54 = i_esi;
+                    int32_t v55;
+                    void* v56;
+                    int32_t v57;
+                    int32_t i_ebx_2;
+                    int32_t v58;
+                    int32_t v59;
+                    void* v60;
+                    int32_t v61;
+                    int64_t ret_0x41af8c0_40;
+                    int32_t v62;
+                    int64_t v63;
+                    int64_t ret_0x41af8c0_42;
+                    int32_t i_esi_2;
     
                     if (i_edi->s32_1c >= 2 && i_edi->s32_1c <= 4) {
                     this->u64_158 = i_r13d;
-                    int32_t v46 = i_esi;
+                    int32_t v64 = i_esi;
+                    uint64_t local_0x158;
+                    uint64_t local_0x150;
     
                     if ((i_edi->s32_0 - this->s32_b60 & 0xffffff) == 0) {
-                    int32_t v47;
+                    int32_t v65;
     
-                    if (this->u64_b50 <= this->s32_b54) {
-                    v47 = this->s32_b54 - this->u64_b50;
+                    if ((uint32_t)this->u64_b50 <= this->s32_b54) {
+                    v65 = this->s32_b54 - this->u64_b50;
                     } else {
-                    v47 = this->s32_b54 + (this->s32_b58 - this->u64_b50);
+                    v65 = this->s32_b54 + (this->s32_b58 - this->u64_b50);
                     }
     
-                    if (v47 != 0) {
-                    int32_t v48 = this->u64_b50 + 1 == this->s32_b58 ? i_esi : this->u64_b50 + 1;
-                    this->u64_b50 = v48;
+                    if (v65 != 0) {
+                    int32_t v66 = this->u64_b50 + 1 == this->s32_b58 ? i_esi : this->u64_b50 + 1;
+                    this->u64_b50 = v66;
                     }
     
                     this->s32_b60++;
                     this->u8_b63 = 0;
-                    do { // L_0x41ab040
-                    int32_t v49;
+                    L_0x41ab040:
+                    do {
+                    int32_t v67;
     
-                    if (this->u64_b50 <= this->s32_b54) {
-                    v49 = this->s32_b54 - this->u64_b50;
+                    if ((uint32_t)this->u64_b50 <= this->s32_b54) {
+                    v67 = this->s32_b54 - this->u64_b50;
                     } else {
-                    v49 = this->s32_b54 + (this->s32_b58 - this->u64_b50);
+                    v67 = this->s32_b54 + (this->s32_b58 - this->u64_b50);
                     }
     
-                    if (v49 == 0) {
-                    v45 = v46;
+                    if (v67 == 0) {
+                    v54 = v64;
                     break;
                     }
     
-                    if (this->ptr_b48->u64_0[this->u64_b50] != 0) {
-                    v45 = v46;
+                    if (this->u64_b48[this->u64_b50] != 0) {
+                    v54 = v64;
                     break;
                     }
     
                     this->u64_b50++;
-                    int32_t v50 = this->u64_b50 == this->s32_b58 ? v46 : this->u64_b50;
-                    this->u64_b50 = v50;
+                    int32_t v68 = this->u64_b50 == this->s32_b58 ? v64 : this->u64_b50;
+                    this->u64_b50 = v68;
                     this->s32_b60++;
                     this->u8_b63 = 0;
-                    } while (true); // loop -> L_0x41ab040
+                    } while (true);
     
-                    int32_t v51 = v45;
-                    void* v52 = i_r12d;
+                    v59 = v54;
+                    v60 = i_r12d;
     
-                    if (this->s32_b58 > 512) {
-                    int64_t idx_3 = this->u64_b50 <= this->s32_b54 ? this->s32_b54 - this->u64_b50 : this->s32_b54 - this->u64_b50 + this->s32_b58;
+                    if ((uint32_t)this->s32_b58 > 512) {
+                    v61 = (uint32_t)this->u64_b50 <= this->s32_b54 ? this->s32_b54 - this->u64_b50 : this->s32_b54 - this->u64_b50 + this->s32_b58;
     
-                    if (this->s32_b58 > idx_3 * 3) {
-                    auto ret_0x41af8c0_40 = call_0x41af8c0(&this->ptr_b48);
-                    int32_t i_ebx_2 = 1;
-                    int32_t v53 = 1;
-                    int32_t v54;
-                    int64_t v55;
+                    if ((uint32_t)this->s32_b58 > v61 * 3) {
+                    ret_0x41af8c0_40 = call_0x41af8c0(&this->u64_b48);
+                    i_ebx_2 = 1;
+                    v62 = 1;
                     int64_t ret_0x42b4530_41;
     
                     if (ret_0x41af8c0_40 >= 1) {
-                    do { // L_0x41ab0f7
+                    L_0x41ab0f7:
+                    do {
                     i_ebx_2 = i_ebx_2 * 2;
-                    } while (i_ebx_2 <= ret_0x41af8c0_40); // loop -> L_0x41ab0f7
+                    } while (i_ebx_2 <= ret_0x41af8c0_40);
     
                     if (i_ebx_2 * 2 == 0) {
-                    v54 = i_ebx_2 * 2;
-                    v55 = v45;
+                    v58 = i_ebx_2 * 2;
+                    v63 = v54;
                     } else {
-                    v53 = i_ebx_2 * 2;
-                    ret_0x42b4530_41 = call_0x42b4530(v53);
-                    v54 = v53;
-                    v55 = ret_0x42b4530_41;
+                    v62 = i_ebx_2 * 2;
+                    L_0x41ab106:
+                    ret_0x42b4530_41 = call_0x42b4530(v62);
+                    v58 = v62;
+                    v63 = ret_0x42b4530_41;
                     }
                     } else {
-                    ret_0x42b4530_41 = call_0x42b4530(v53);
-                    v54 = v53;
-                    v55 = ret_0x42b4530_41;
+                    ret_0x42b4530_41 = call_0x42b4530(v62);
+                    v58 = v62;
+                    v63 = ret_0x42b4530_41;
                     }
     
-                    auto ret_0x41af8c0_42 = call_0x41af8c0(&this->ptr_b48);
+                    ret_0x41af8c0_42 = call_0x41af8c0(&this->u64_b48);
     
                     if (ret_0x41af8c0_42 != 0) {
-                    int32_t i_esi_2 = v45;
+                    i_esi_2 = v54;
+                    L_0x41ab120:
                     int64_t ret_0x41af8c0_43;
-                    do { // L_0x41ab120
-                    int64_t idx_4 = (uint32_t)(this->u64_b50 + i_esi_2) % (uint32_t)this->s32_b58;
-                    i_esi_2[v55] = this->ptr_b48->u64_0[idx_4];
+                    do {
+                    int64_t idx_5 = (uint32_t)(this->u64_b50 + i_esi_2) % (uint32_t)this->s32_b58;
+                    i_esi_2[v63] = this->u64_b48[idx_5];
                     i_esi_2++;
-                    ret_0x41af8c0_43 = call_0x41af8c0(&this->ptr_b48);
-                    } while (i_esi_2 < ret_0x41af8c0_43); // loop -> L_0x41ab120
+                    ret_0x41af8c0_43 = call_0x41af8c0(&this->u64_b48);
+                    } while (i_esi_2 < ret_0x41af8c0_43);
                     }
     
-                    int32_t v56;
-    
-                    if (this->u64_b50 <= this->s32_b54) {
-                    v56 = this->s32_b54 - this->u64_b50;
+                    if ((uint32_t)this->u64_b50 <= this->s32_b54) {
+                    v57 = this->s32_b54 - this->u64_b50;
                     } else {
-                    v56 = this->s32_b54 - this->u64_b50 + this->s32_b58;
+                    v57 = this->s32_b54 - this->u64_b50 + this->s32_b58;
                     }
     
-                    this->s32_b54 = v56;
-                    this->s32_b58 = v54;
+                    L_0x41ab16c:
+                    this->s32_b54 = v57;
+                    this->s32_b58 = v58;
                     this->u64_b50 = 0;
-                    call_0x42b45a0(this->ptr_b48);
-                    this->ptr_b48 = v55;
-                    v51 = 0;
-                    v52 = local_0x160;
+                    call_0x42b45a0(this->u64_b48);
+                    this->u64_b48 = v63;
+                    v59 = 0;
+                    v60 = local_0x160;
                     }
                     }
     
-                    int32_t v57 = v51;
-                    void* v58 = i_edi;
-                    uint8_t v59;
-                    int32_t v60;
-                    int32_t v61;
+                    v55 = v59;
+                    v56 = i_edi;
+                    int32_t prev_0xc;
+                    uint8_t v69;
+                    int32_t v70;
+                    int32_t v71;
+                    int32_t v72;
+                    int32_t i_edx;
+                    int64_t idx_12;
+                    void* v73;
     
-                    if (i_edi->s32_14 > 0) {
+                    if ((uint32_t)i_edi->s32_14 > 0) {
                     if ((i_edi->s32_1c - 1 & 0xfffffffc) != 0 || i_edi->s32_1c == 2) {
                     i_edi->u8_c = 255;
                     }
     
+                    L_0x41ab1b2:
                     auto prev_e = i_edi->u16_e;
                     call_0x41ac950(this, i_edi, i_r13d);
                     uint64_t local_0x108 = 0;
                     uint64_t local_0x110 = 0;
     
-                    if (local_0xb8->ptr_8 != 0) {
-                    local_0xb8->ptr_8->u64_8++;
+                    if (local_0xb8->ptr_8) {
+                    atomic_fetch_add(&local_0xb8->ptr_8->s32_8, 1);
                     }
     
                     local_0x108 = local_0xb8->u64_0;
                     local_0x110 = local_0xb8->ptr_8;
-                    local_0x38 = local_0x60;
-                    local_0x30 = local_0x140;
-                    local_0x28 = v52;
-                    local_0x20 = local_0xf8;
-                    auto ret_0x41a7130_46 = call_0x41a7130(this, (uint16_t)prev_e, i_r13d, &local_0x108, local_0xf8, v52, local_0x140, local_0x60);
+                    auto ret_0x41a7130_46 = call_0x41a7130(this, (uint16_t)prev_e, i_r13d, &local_0x108, std::bit_cast<double>(local_0xf8), std::bit_cast<double>(v60), std::bit_cast<double>(local_0x140), local_0x60);
                     local_0xa0 = ret_0x41a7130_46;
     
                     if (ret_0x41a7130_46 == 0) {
@@ -1193,17 +1322,29 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
                     }
     
                     auto* f_e98 = this->ptr_e98;
-                    void* v62 = f_e98->u64_90 < this->s32_ea0 ? &this->s32_ea0 : &f_e98->u64_90;
-                    f_e98->u64_90 = v62->u64_0;
+                    void* v74 = f_e98->u64_90 < this->s32_ea0 ? &this->s32_ea0 : &f_e98->u64_90;
+                    f_e98->u64_90 = v74->s32_0;
     
                     if (this->s32_ea0 >= DFIntCLI57133B) {
                     f_e98->s32_94++;
     
                     if (this->u8_ea4 == 0) {
                     this->u8_ea4 = 1;
-                    std::string local_0x140;
+    
+                    if (FLog::ShouldLog(FLogNetwork, 6, 3)) {
+                    local_0x80 = FLogNetwork;
+                    local_0x88 = *(uint32_t*)((uint8_t*)&FLogNetwork + 0x8);
+                    FLog::Log("[FLog::Network] Rx: Peer %s exceeded total incomplete datagram byte cap of %d", &local_0x620, DFIntCLI57133B);
+                    local_0x84 = *(uint32_t*)((uint8_t*)&FLogNetwork + 0x4);
+                    local_0x8c = *(uint32_t*)((uint8_t*)&FLogNetwork + 0xc);
+                    }
+    
+                    local_0x150 = 0;
+                    local_0x158 = 15;
+                    local_0x140 = 0;
                     call_0x81d870(&local_0x140, "RakNetRxIncompleteDatagramByteCapExceeded", 41);
                     call_0x3466b10(&local_0x140, 1, 0);
+                    local_0x140.~basic_string();
                     }
     
                     call_0x41b5810(&this->u64_520, 14);
@@ -1215,99 +1356,192 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
                     call_0x42bbc10(local_0x50);
                     }
     
-                    std::shared_ptr::_Decref(local_0xb8);
-                    goto L_0x41abcf8;
+                    goto L_0x41abbfb;
                     }
     
-                    v43 = 0;
-                    ret_0x41a78b0_78 = call_0x41a78b0(this, &local_0x180, v44);
+                    v52 = 0;
+                    ret_0x41a78b0_78 = call_0x41a78b0(this, &local_0x180, v53);
                     local_0xa0 = ret_0x41a78b0_78;
     
-                    if (ret_0x41a78b0_78 == 0) {
-                    goto L_0x41aa9d5;
-                    }
-    
+                    if (ret_0x41a78b0_78 == 0) break;
                     i_r14d = param_9;
-                    i_esi = v43;
+                    i_esi = v52;
                     i_edi = ret_0x41a78b0_78;
                     i_r12d = local_0x160;
-                    i_r13d = v44;
-                    }
-    
-                    int32_t v63 = (uint32_t)(ret_0x41a7130_46->s32_18 + 7) >> 3 != 0 ? (uint32_t)(ret_0x41a7130_46->s32_18 + 7) >> 3 : 0;
-                    this->s32_ea0 = this->s32_ea0 - v63;
+                    i_r13d = v53;
+                    } else {
+                    int32_t v75 = (uint32_t)(ret_0x41a7130_46->s32_18 + 7) >> 3 != 0 ? (uint32_t)(ret_0x41a7130_46->s32_18 + 7) >> 3 : 0;
+                    this->s32_ea0 = this->s32_ea0 - v75;
     
                     if (DFFlagRakNetMemorySubScopes) { // current: true
-                    this->u64_fc8 = this->u64_fc8 - v63;
-                    v57 = 0;
-                    v58 = ret_0x41a7130_46;
-                    } else {
-                    v57 = 0;
-                    v58 = ret_0x41a7130_46;
+                    this->u64_fc8 = this->u64_fc8 - v75;
                     }
     
-                    if ((v58->s32_1c - 1 & 0xfffffffc) == 0 && v58->s32_1c != 2) {
-                    if (v58->s32_4 == this->s32_6c4[v58->u8_c]) {
-                    if (v58->s32_1c != 4 && v58->s32_1c != 1) {
-                    call_0x41ad030(&this->u64_d58, i_r13d, (uint64_t)(v58->s32_18 + 7) >> 3);
-                    call_0x418e5e0(&this->u64_10, &local_0xa0);
-                    this->s32_6c4[v58->u8_c]++;
-                    this->u8_6c7[v58->u8_c * 4] = 0;
-                    this->s32_744[v58->u8_c] = v57;
-                    v60 = this->s32_7d0[v58->u8_c * 3 * 8];
-                    v61 = v57;
-                    v59 = v58->u8_c;
+                    v55 = 0;
+                    v56 = ret_0x41a7130_46;
+                    L_0x41ab2f6:
+                    if ((v56->s32_1c - 1 & 0xfffffffc) == 0 && v56->s32_1c != 2) {
+                    if (v56->s32_4 == this->s32_6c4[v56->u8_c]) {
+                    int64_t v76;
     
-                    if (!FFlagCLI222117) { // current: false
-                    v43 = v61;
-                    v44 = local_0xe0;
+                    if (v56->s32_1c != 4 && v56->s32_1c != 1) {
+                    call_0x41ad030(&this->u64_d58, i_r13d, (uint64_t)(v56->s32_18 + 7) >> 3, v56->s32_4);
+                    call_0x418e5e0(&this->u64_10, &local_0xa0, &sym_0x9e0d270, 0);
+    
+                    if (DFFlagRakNetMemorySubScopes) { // current: true
+                    this->u64_fd0 = this->u64_fd0 + ((uint64_t)(v56->s32_18 + 7) >> 3) + 0x110;
+                    }
+    
+                    this->s32_6c4[v56->u8_c]++;
+                    (*(uint8_t*)((uint8_t*)this + (v56->u8_c * 4 + 0x6c7))) = 0;
+                    this->s32_744[v56->u8_c] = v55;
+                    v72 = *(uint32_t*)((uint8_t*)this + ((v56->u8_c * 3) * 8 + 0x7d0));
+                    v70 = v55;
+                    v69 = v56->u8_c;
+    
+                    if (*(uint32_t*)((uint8_t*)this + ((v56->u8_c * 3) * 8 + 0x7d0)) != 0) {
+                    idx_12 = (v56->u8_c + 0x53) * 3;
+                    i_edx = *(uint32_t*)((uint8_t*)this + ((v56->u8_c * 3) * 8 + 0x7d0));
+                    prev_0xc = v56->u8_c;
+                    v71 = i_edx;
+                    L_0x41ab3e0:
+                    do {
+                    if ((this + idx_12 * 8)->ptr_0->ptr_8->s32_4 != this->s32_6c4[prev_0xc]) break;
+                    auto ret_0x41acf10_65 = call_0x41acf10(this + idx_12 * 8, 0);
+                    local_0xa0 = ret_0x41acf10_65;
+    
+                    if (FFlagCLI221822) { // current: true
+                    this->s32_eb4 = this->s32_eb4 + (0xfffffef0ULL - ((uint32_t)(ret_0x41acf10_65->s32_18 + 7) >> 3));
+                    }
+    
+                    if (DFFlagRakNetMemorySubScopes) { // current: true
+                    this->u64_fc0 = this->u64_fc0 - (((uint64_t)(ret_0x41acf10_65->s32_18 + 7) >> 3) + 0x110);
+                    this->u64_fd0 = this->u64_fd0 + ((uint64_t)(ret_0x41acf10_65->s32_18 + 7) >> 3) + 0x110;
+                    }
+    
+                    call_0x41ad030(&this->u64_d58, local_0xe0, (uint64_t)(ret_0x41acf10_65->s32_18 + 7) >> 3);
+                    call_0x418e5e0(&this->u64_10, &local_0xa0, &sym_0x9e0d270, 0);
+    
+                    if (ret_0x41acf10_65->s32_1c == 3) {
+                    this->s32_6c4[prev_0xc]++;
+                    (*(uint8_t*)((uint8_t*)this + (prev_0xc * 4 + 0x6c7))) = 0;
+                    } else {
+                    this->s32_744[prev_0xc] = ret_0x41acf10_65->s32_8;
+                    }
+    
+                    i_edx = *(uint32_t*)((uint8_t*)this + ((v56->u8_c * 3) * 8 + 0x7d0));
+                    } while (i_edx != 0);
+    
+                    v71 = i_edx;
+                    v72 = v71;
+                    v70 = 0;
+                    v69 = prev_0xc;
+                    }
+    
+                    if (FFlagCLI222117) { // current: false
+                    v73 = v72 == 0 ? v70 : local_0xe0;
+                    this->u64_ec0[v69] = v73;
+                    }
+    
+                    v52 = v70;
+                    v53 = local_0xe0;
+                    } else if ((uint32_t)this->s32_744[v56->u8_c] > 8388607) {
+                    if ((uint32_t)v56->s32_8 >= (this->s32_744[v56->u8_c] - 0x7ffffe & 0xffffff) && (uint32_t)v56->s32_8 < this->s32_744[v56->u8_c]) {
+                    v50 = v55;
+                    v51 = v56;
+                    call_0x41a88e0(this, v51, &sym_0x9e0d270, 0);
+                    call_0x41ad800(this, v51);
+                    v52 = v50;
+                    } else {
+                    L_0x41ab527:
+                    this->s32_744[v56->u8_c] = v56->s32_8;
+                    L_0x41ab52f:
+                    call_0x41ad030(&this->u64_d58, i_r13d, (uint64_t)(v56->s32_18 + 7) >> 3);
+    
+                    if ((DFFlagRakNetPingTrace || DFFlagDataPingTrace2) && v56->u64_108 != 0) { // current: DFFlagRakNetPingTrace=false, DFFlagDataPingTrace2=false
+                    v76 = this->ptr_e98->vfunc_0xe8();
+                    call_0x41bd100(global_0xed40e58 != 0 ? global_0xed40e58->u64_18 : v55, v56->u64_108, (uint8_t)v76, 70);
+                    }
+    
+                    call_0x418e5e0(&this->u64_10, &local_0xa0, &sym_0x9e0d270, 0);
+    
+                    if (DFFlagRakNetMemorySubScopes) { // current: true
+                    this->u64_fd0 = this->u64_fd0 + ((uint64_t)(v56->s32_18 + 7) >> 3) + 0x110;
+                    }
+    
+                    v52 = v55;
+                    }
+                    } else {
+                    if ((uint32_t)v56->s32_8 < (this->s32_744[v56->u8_c] - 0x800000 & 0xffffff) && (uint32_t)v56->s32_8 >= this->s32_744[v56->u8_c]) {
+                    this->s32_744[v56->u8_c] = v56->s32_8;
+                    call_0x41ad030(&this->u64_d58, i_r13d, (uint64_t)(v56->s32_18 + 7) >> 3);
+    
+                    if ((DFFlagRakNetPingTrace || DFFlagDataPingTrace2) && v56->u64_108 != 0) { // current: DFFlagRakNetPingTrace=false, DFFlagDataPingTrace2=false
+                    v76 = this->ptr_e98->vfunc_0xe8();
+                    call_0x41bd100(global_0xed40e58 != 0 ? global_0xed40e58->u64_18 : v55, v56->u64_108, (uint8_t)v76, 70);
+                    }
+    
+                    call_0x418e5e0(&this->u64_10, &local_0xa0, &sym_0x9e0d270, 0);
+    
+                    if (DFFlagRakNetMemorySubScopes) { // current: true
+                    this->u64_fd0 = this->u64_fd0 + ((uint64_t)(v56->s32_18 + 7) >> 3) + 0x110;
+                    }
+    
+                    v52 = v55;
+                    } else {
+                    v50 = v55;
+                    v51 = v56;
+                    goto L_0x41aaea6;
                     }
                     }
     
                     goto L_0x41ab292;
                     }
     
-                    int64_t ret_0x42bbc10_47;
-                    int64_t idx_6;
                     int64_t idx_7;
                     uint64_t local_0xf4;
+                    int64_t idx_8;
+                    int64_t ret_0x42bbc10_47;
                     uint64_t local_0xf0;
     
-                    if (this->s32_6c4[v58->u8_c] > 8388607) {
-                    if (v58->s32_4 >= (this->s32_6c4[v58->u8_c] - 0x7ffffe & 0xffffff) && v58->s32_4 < this->s32_6c4[v58->u8_c]) {
-                    v41 = v57;
-                    v42 = v58;
-                    call_0x41a88e0(this, v42);
-                    call_0x41ad800(this, v42);
-                    v43 = v41;
-                    goto L_0x41ab292;
+                    if ((uint32_t)this->s32_6c4[v56->u8_c] > 8388607) {
+                    if ((uint32_t)v56->s32_4 >= (this->s32_6c4[v56->u8_c] - 0x7ffffe & 0xffffff) && (uint32_t)v56->s32_4 < this->s32_6c4[v56->u8_c]) {
+                    v50 = v55;
+                    v51 = v56;
+                    goto L_0x41aaea6;
                     }
     
                     L_0x41ab5c6:
-                    if (this->s32_7d0[v58->u8_c * 3 * 8] == 0) {
-                    this->s32_ac8[v58->u8_c] = this->s32_6c4[v58->u8_c];
+                    if (*(uint32_t*)((uint8_t*)this + ((v56->u8_c * 3) * 8 + 0x7d0)) == 0) {
+                    this->s32_ac8[v56->u8_c] = this->s32_6c4[v56->u8_c];
                     }
     
-                    idx_6 = v58->s32_1c != 4 ? 1048575 : v58->s32_8;
-                    idx_7 = (v58->s32_4 - this->s32_ac8[v58->u8_c] & 0xffffff) << 20;
+                    idx_7 = v56->s32_1c != 4 ? 1048575 : v56->s32_8;
+                    idx_8 = (v56->s32_4 - this->s32_ac8[v56->u8_c] & 0xffffff) << 20;
                     local_0xf4 = 0;
     
                     if (DFFlagRakNetMemorySubScopes) { // current: true
-                    ret_0x42bbc10_47 = call_0x42bbc10(global_0xed40d1c);
+                    ret_0x42bbc10_47 = call_0x42bbc10(global_0xed40d1c, v56->s32_1c, v56->u8_c, v56->s32_4);
                     local_0xf0 = ret_0x42bbc10_47;
                     local_0xf4 = 1;
                     }
     
                     L_0x41ab636:
-                    uint64_t local_0x118 = idx_6 + idx_7;
-                    uint64_t local_0x120 = v58;
-                    auto prev_8 = (this + (((v58->u8_c + 0x53) * 3) * 8))->u64_8;
-                    call_0x41ac3e0(this + (v58->u8_c + 0x53) * 3 * 8, &local_0x118);
+                    void* ptr_9 = this + (v56->u8_c + 0x53) * 3 * 8;
+                    uint64_t local_0x118 = idx_7 + idx_8;
+                    uint64_t local_0x120 = v56;
+                    auto prev_8 = ptr_9->s32_8;
+                    call_0x41ac3e0(ptr_9, &local_0x118, &sym_0x9e0d270, 0);
     
                     if (prev_8 != 0) {
                     int32_t i_esi_3 = prev_8;
-                    do { // L_0x41ab670
-                    } while (i_esi_3 != 0); // loop -> L_0x41ab670
+                    do {
+                    if (ptr_9->ptr_0[((uint32_t)(i_esi_3 - 1) >> 1) * 2 * 8] <= idx_7 + idx_8) break;
+                    auto mem_16_16 = ptr_9->ptr_0[(i_esi_3 * 2) * 8];
+                    memcpy(&ptr_9->ptr_0[(i_esi_3 * 2) * 8], &ptr_9->ptr_0[((uint32_t)(i_esi_3 - 1) >> 1) * 2 * 8], 16);
+                    ptr_9->ptr_0[((uint32_t)(i_esi_3 - 1) >> 1) * 2 * 8] = mem_16_16;
+                    i_esi_3 = (uint32_t)(i_esi_3 - 1) >> 1;
+                    } while (i_esi_3 != 0);
                     }
     
                     if (local_0xf4 != 0) {
@@ -1315,66 +1549,110 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
                     }
     
                     if (DFFlagRakNetMemorySubScopes) { // current: true
-                    this->u64_fc0 = this->u64_fc0 + ((uint64_t)(v58->s32_18 + 7) >> 3) + 0x110;
+                    this->u64_fc0 = this->u64_fc0 + ((uint64_t)(v56->s32_18 + 7) >> 3) + 0x110;
                     }
     
                     if (FFlagCLI221822) { // current: true
-                    this->s32_eb4 = this->s32_eb4 + ((uint32_t)(v58->s32_18 + 7) >> 3) + 0x110;
+                    this->s32_eb4 = this->s32_eb4 + ((uint32_t)(v56->s32_18 + 7) >> 3) + 0x110;
                     auto* f_e98_2 = this->ptr_e98;
-                    void* v64 = f_e98_2->u64_98 < this->s32_eb4 ? &this->s32_eb4 : &f_e98_2->u64_98;
-                    f_e98_2->u64_98 = v64->u64_0;
+                    void* v77 = f_e98_2->u64_98 < this->s32_eb4 ? &this->s32_eb4 : &f_e98_2->u64_98;
+                    f_e98_2->u64_98 = v77->s32_0;
+    
+                    if (this->s32_eb4 >= DFIntCLI221822B) {
                     f_e98_2->s32_9c++;
     
                     if (this->u8_eb8 != 0) {
-                    break;
+                    L_0x41ab898:
+                    call_0x41b5810(&this->u64_520, 15);
+                    this->u8_1b4 = 1;
+                    this->s32_1b8 = 299;
+                    call_0x41a1400(&local_0x180);
+    
+                    if (local_0x54 != 0) {
+                    call_0x42bbc10(local_0x50);
+                    }
+    
+                    call_0x8174f0(local_0xb8);
+                    goto L_0x41abcf8;
                     }
     
                     this->u8_eb8 = 1;
-                    local_0x20 = 124;
                     uint64_t local_0xa30;
-                    call_0x41a08e0(local_0xf8, 1, &local_0xa30, 1025, 124);
+                    call_0x41a08e0(local_0xf8, 1, &local_0xa30, 1025, std::bit_cast<double>(124));
     
                     if ((uint8_t)FLogNetwork < 6) {
-                    break;
+                    L_0x41ab850:
+                    uint64_t local_0x300;
+                    auto ret_0x885b10_51 = call_0x885b10(&local_0x300, &sym_0xa3e6470, 1);
+                    void* idx_11 = ret_0x885b10_51 + 8 + ret_0x885b10_51->ptr_8->s32_4;
+                    idx_11->vfunc_0x30();
+                    uint64_t local_0x5e0;
+                    call_0x881360(&local_0x5e0);
+                    uint64_t local_0x370;
+                    call_0x881410(&local_0x370);
+                    goto L_0x41ab898;
                     }
     
                     if ((uint8_t)((uint64_t)FLogNetwork >> 8) < 3) {
-                    break;
+                    goto L_0x41ab850;
                     }
     
                     local_0x140 = "[FLog::Network] Rx: Peer {} exceeded ordered heap byte cap of {} (channel={}, heapSize={}, orderedReadIndex={})";
                     local_0x148 = 111;
                     local_0x60 = &local_0xa30;
                     local_0x160 = DFIntCLI221822B;
-                    local_0xf8 = v58->u8_c;
-                    local_0xe0 = this->s32_7d0[v58->u8_c * 3 * 8];
-                    local_0xa8 = this->s32_6c4[v58->u8_c];
+                    local_0xf8 = v56->u8_c;
+                    local_0xe0 = *(uint32_t*)((uint8_t*)this + ((v56->u8_c * 3) * 8 + 0x7d0));
+                    local_0xa8 = this->s32_6c4[v56->u8_c];
                     local_0x80 = 139804;
                     uint64_t local_0x2b0;
                     local_0x88 = &local_0x2b0;
+                    auto mem_21_21 = local_0x60;
                     local_0x60 = FLogNetwork;
+                    auto mem_22_22 = local_0x68;
                     local_0x68 = *(uint32_t*)((uint8_t*)&FLogNetwork + 0x8);
                     local_0x6c = *(uint32_t*)((uint8_t*)&FLogNetwork + 0xc);
-                    local_0x20 = 1;
-                    FLog::Log("[FLog::Network] Rx: Peer {} exceeded ordered heap byte cap of {} (channel={}, heapSize={}, orderedReadIndex={})", 1);
+                    FLog::Log("[FLog::Network] Rx: Peer {} exceeded ordered heap byte cap of {} (channel={}, heapSize={}, orderedReadIndex={})", mem_21_21, local_0x160, local_0xf8, local_0xe0, local_0xa8);
+                    uint64_t local_0x2b8 = mem_22_22;
+                    uint64_t local_0x2f8;
+                    uint64_t local_0xb0;
+                    local_0x2f8 = local_0xb0;
+                    local_0x2b0 = mem_21_21;
+                    uint64_t local_0x2c0 = local_0x160;
+                    uint64_t local_0x2c4 = local_0x164;
+                    uint64_t local_0x2c8 = local_0x168;
+                    uint64_t local_0x2cc = local_0x16c;
+                    uint64_t local_0x2d0 = local_0xf8;
+                    uint64_t local_0x100;
+                    uint64_t local_0x2d8 = local_0x100;
+                    uint64_t local_0x2e0 = local_0xe0;
+                    uint64_t local_0xe8;
+                    uint64_t local_0x2e8 = local_0xe8;
+                    uint64_t local_0x2f0 = local_0xa8;
+                    uint64_t local_0x2f4 = local_0xac;
+                    uint64_t local_0x2fc;
+                    uint64_t local_0xb4;
+                    local_0x2fc = local_0xb4;
+                    local_0x64 = *(uint32_t*)((uint8_t*)&FLogNetwork + 0x4);
                     break;
                     }
+                    }
     
-                    v43 = 0;
+                    v52 = 0;
                     goto L_0x41ab292;
                     }
     
-                    if (v58->s32_4 < (this->s32_6c4[v58->u8_c] - 0x800000 & 0xffffff) && v58->s32_4 >= this->s32_6c4[v58->u8_c]) {
-                    if (this->s32_7d0[v58->u8_c * 3 * 8] == 0) {
-                    this->s32_ac8[v58->u8_c] = this->s32_6c4[v58->u8_c];
+                    if ((uint32_t)v56->s32_4 < (this->s32_6c4[v56->u8_c] - 0x800000 & 0xffffff) && (uint32_t)v56->s32_4 >= this->s32_6c4[v56->u8_c]) {
+                    if (*(uint32_t*)((uint8_t*)this + ((v56->u8_c * 3) * 8 + 0x7d0)) == 0) {
+                    this->s32_ac8[v56->u8_c] = this->s32_6c4[v56->u8_c];
                     }
     
-                    idx_6 = v58->s32_1c != 4 ? 1048575 : v58->s32_8;
-                    idx_7 = (v58->s32_4 - this->s32_ac8[v58->u8_c] & 0xffffff) << 20;
+                    idx_7 = v56->s32_1c != 4 ? 1048575 : v56->s32_8;
+                    idx_8 = (v56->s32_4 - this->s32_ac8[v56->u8_c] & 0xffffff) << 20;
                     local_0xf4 = 0;
     
                     if (DFFlagRakNetMemorySubScopes) { // current: true
-                    ret_0x42bbc10_47 = call_0x42bbc10(global_0xed40d1c);
+                    ret_0x42bbc10_47 = call_0x42bbc10(global_0xed40d1c, v56->s32_1c, v56->u8_c, v56->s32_4);
                     local_0xf0 = ret_0x42bbc10_47;
                     local_0xf4 = 1;
                     }
@@ -1382,76 +1660,62 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
                     goto L_0x41ab636;
                     }
     
-                    v41 = v57;
-                    v42 = v58;
+                    v50 = v55;
+                    v51 = v56;
                     goto L_0x41aaea6;
                     }
     
-                    call_0x41ad030(&this->u64_d58, i_r13d, (uint64_t)(v58->s32_18 + 7) >> 3);
-    
-                    if (DFFlagRakNetPingTrace || DFFlagDataPingTrace2) { // current: DFFlagRakNetPingTrace=false, DFFlagDataPingTrace2=false
-    
-                    if (v58->u64_108 != 0) {
-                    auto v65 = this->ptr_e98->vfunc_0xe8();
-                    call_0x41bd100(global_0xed40e58 != 0 ? global_0xed40e58->u64_18 : v57, v58->u64_108, (uint8_t)v65, 70);
+                    goto L_0x41ab52f;
                     }
-                    }
-    
-                    call_0x418e5e0(&this->u64_10, &local_0xa0);
-    
-                    if (DFFlagRakNetMemorySubScopes) { // current: true
-                    this->u64_fd0 = this->u64_fd0 + ((uint64_t)(v58->s32_18 + 7) >> 3) + 0x110;
-                    v43 = v57;
                     } else {
-                    v43 = v57;
-                    }
-    
-                    goto L_0x41ab292;
-                    }
-    
-                    if ((v58->s32_1c - 1 & 0xfffffffc) == 0 && v58->s32_1c != 2) {
-                    if (v58->s32_4 == this->s32_6c4[v58->u8_c]) {
-                    if (v58->s32_1c != 4 && v58->s32_1c != 1) {
-                    call_0x41ad030(&this->u64_d58, i_r13d, (uint64_t)(v58->s32_18 + 7) >> 3);
-                    call_0x418e5e0(&this->u64_10, &local_0xa0);
+                    if ((v56->s32_1c - 1 & 0xfffffffc) == 0 && v56->s32_1c != 2) {
+                    if (v56->s32_4 == this->s32_6c4[v56->u8_c]) {
+                    if (v56->s32_1c != 4 && v56->s32_1c != 1) {
+                    call_0x41ad030(&this->u64_d58, i_r13d, (uint64_t)(v56->s32_18 + 7) >> 3, v56->s32_4);
+                    call_0x418e5e0(&this->u64_10, &local_0xa0, &sym_0x9e0d270, 0);
     
                     if (DFFlagRakNetMemorySubScopes) { // current: true
-                    this->u64_fd0 = this->u64_fd0 + ((uint64_t)(v58->s32_18 + 7) >> 3) + 0x110;
+                    this->u64_fd0 = this->u64_fd0 + ((uint64_t)(v56->s32_18 + 7) >> 3) + 0x110;
                     }
     
-                    this->s32_6c4[v58->u8_c]++;
-                    this->u8_6c7[v58->u8_c * 4] = 0;
-                    this->s32_744[v58->u8_c] = v57;
-                    v60 = this->s32_7d0[v58->u8_c * 3 * 8];
-                    v61 = v57;
-                    v59 = v58->u8_c;
+                    this->s32_6c4[v56->u8_c]++;
+                    (*(uint8_t*)((uint8_t*)this + (v56->u8_c * 4 + 0x6c7))) = 0;
+                    this->s32_744[v56->u8_c] = v55;
+                    v72 = *(uint32_t*)((uint8_t*)this + ((v56->u8_c * 3) * 8 + 0x7d0));
+                    v70 = v55;
+                    v69 = v56->u8_c;
     
-                    if (this->s32_7d0[v58->u8_c * 3 * 8] != 0) {
-                    int32_t i_edx = this->s32_7d0[v58->u8_c * 3 * 8];
-                    int32_t prev_0xc = v58->u8_c;
-                    do { // L_0x41ab3e0
-                    } while (i_edx != 0); // loop -> L_0x41ab3e0
-    
-                    v_rdx_21 = i_edx;
-                    v60 = v_rdx_21;
-                    v61 = 0;
-                    v59 = prev_0xc;
+                    if (*(uint32_t*)((uint8_t*)this + ((v56->u8_c * 3) * 8 + 0x7d0)) != 0) {
+                    idx_12 = (v56->u8_c + 0x53) * 3;
+                    i_edx = *(uint32_t*)((uint8_t*)this + ((v56->u8_c * 3) * 8 + 0x7d0));
+                    prev_0xc = v56->u8_c;
+                    v71 = i_edx;
+                    goto L_0x41ab3e0;
                     }
     
                     if (FFlagCLI222117) { // current: false
-                    void* v66 = v60 == 0 ? v61 : local_0xe0;
-                    this->u64_ec0[v59] = v66;
-                    v43 = v61;
-                    v44 = local_0xe0;
+                    v73 = v72 == 0 ? v70 : local_0xe0;
+                    this->u64_ec0[v69] = v73;
+                    }
+    
+                    v52 = v70;
+                    v53 = local_0xe0;
                     } else {
-                    v43 = v61;
-                    v44 = local_0xe0;
+                    if ((uint32_t)this->s32_744[v56->u8_c] > 8388607) {
+                    if ((uint32_t)v56->s32_8 >= (this->s32_744[v56->u8_c] - 0x7ffffe & 0xffffff) && (uint32_t)v56->s32_8 < this->s32_744[v56->u8_c]) {
+                    v50 = v55;
+                    v51 = v56;
+                    goto L_0x41aaea6;
+                    } else {
+                    goto L_0x41ab527;
                     }
                     } else {
-                    if (this->s32_744[v58->u8_c] <= 8388607) {
-                    if (v58->s32_8 >= (this->s32_744[v58->u8_c] - 0x800000 & 0xffffff) || v58->s32_8 < this->s32_744[v58->u8_c]) {
-                    v41 = v57;
-                    v42 = v58;
+                    if ((uint32_t)v56->s32_8 < (this->s32_744[v56->u8_c] - 0x800000 & 0xffffff) && (uint32_t)v56->s32_8 >= this->s32_744[v56->u8_c]) {
+                    goto L_0x41ab527;
+                    } else {
+                    v50 = v55;
+                    v51 = v56;
+                    goto L_0x41aaea6;
                     }
                     }
                     }
@@ -1459,36 +1723,445 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
                     goto L_0x41ab292;
                     }
     
-                    if (this->s32_6c4[v58->u8_c] > 8388607) {
-                    if (v58->s32_4 >= (this->s32_6c4[v58->u8_c] - 0x7ffffe & 0xffffff) && v58->s32_4 < this->s32_6c4[v58->u8_c]) {
-                    v41 = v57;
-                    v42 = v58;
+                    if ((uint32_t)this->s32_6c4[v56->u8_c] > 8388607) {
+                    if ((uint32_t)v56->s32_4 >= (this->s32_6c4[v56->u8_c] - 0x7ffffe & 0xffffff) && (uint32_t)v56->s32_4 < this->s32_6c4[v56->u8_c]) {
+                    v50 = v55;
+                    v51 = v56;
+                    goto L_0x41aaea6;
+                    } else {
+                    goto L_0x41ab5c6;
+                    }
+                    } else {
+                    if ((uint32_t)v56->s32_4 < (this->s32_6c4[v56->u8_c] - 0x800000 & 0xffffff) && (uint32_t)v56->s32_4 >= this->s32_6c4[v56->u8_c]) {
+                    goto L_0x41ab5c6;
+                    } else {
+                    v50 = v55;
+                    v51 = v56;
                     goto L_0x41aaea6;
                     }
+                    }
+                    } else {
+                    goto L_0x41ab52f;
+                    }
+                    }
+                    } else {
+                    if ((uint32_t)(i_edi->s32_0 - this->s32_b60 & 0xffffff) <= 8388607) {
+                    int32_t v78;
     
-                    goto L_0x41ab5c6;
+                    if ((uint32_t)this->u64_b50 <= this->s32_b54) {
+                    v78 = this->s32_b54 - this->u64_b50;
+                    } else {
+                    v78 = this->s32_b54 + (this->s32_b58 - this->u64_b50);
                     }
     
-                    if (v58->s32_4 < (this->s32_6c4[v58->u8_c] - 0x800000 & 0xffffff) && v58->s32_4 >= this->s32_6c4[v58->u8_c]) {
-                    goto L_0x41ab5c6;
+                    if ((uint32_t)(i_edi->s32_0 - this->s32_b60 & 0xffffff) < v78) {
+                    void* v79;
+    
+                    if ((uint32_t)(this->u64_b50 + (i_edi->s32_0 - this->s32_b60 & 0xffffff)) >= this->s32_b58) {
+                    void* ptr_2 = this->u64_b50 - this->s32_b58 + (i_edi->s32_0 - this->s32_b60 & 0xffffff) + this->u64_b48;
+                    v79 = ptr_2;
+                    } else {
+                    void* ptr_1 = this->u64_b50 + (i_edi->s32_0 - this->s32_b60 & 0xffffff) + this->u64_b48;
+                    v79 = ptr_1;
                     }
     
-                    v41 = v57;
-                    v42 = v58;
+                    if (v79->u8_0 != 0) {
+                    int32_t v80 = (uint32_t)(this->u64_b50 + (i_edi->s32_0 - this->s32_b60 & 0xffffff)) >= this->s32_b58 ? this->u64_b50 - this->s32_b58 : this->u64_b50;
+                    int64_t idx_3 = v80 + (i_edi->s32_0 - this->s32_b60 & 0xffffff);
+                    this->u64_b48[idx_3] = 0;
+                    goto L_0x41ab040;
+                    } else {
+                    call_0x41ad030(&this->u64_d88, i_r13d, (uint64_t)(i_edi->s32_18 + 7) >> 3);
+    
+                    if (i_r14d) {
+                    this->s32_4e0 = this->s32_4e0 + ((uint32_t)(i_edi->s32_18 + 7) >> 3);
+                    this->s32_4e4++;
+                    }
+    
+                    if ((this->u64_e78 & 2097152) != 0 && local_0xda != 0) {
+                    this->s32_4f8 = this->s32_4f8 + ((uint32_t)(i_edi->s32_18 + 7) >> 3);
+                    this->s32_4fc++;
+                    }
+    
+                    goto L_0x41aaea6;
+                    }
+                    } else {
+                    if ((uint32_t)(i_edi->s32_0 - this->s32_b60 & 0xffffff) > (DFIntCLI71353H & 0xffffff)) {
+                    if (FLog::ShouldLog(DFLogNetworkTrace, 6, 3)) {
+                    local_0x80 = DFLogNetworkTrace;
+                    local_0x88 = *(uint32_t*)v2;
+                    FLog::Log("[DFLog::NetworkTrace] Incoming packet error: holeCount > %d, length=%d, address=%s", DFIntCLI71353H, local_0x58 * 8);
+                    local_0x84 = *(uint32_t*)((uint8_t*)&DFLogNetworkTrace + 0x4);
+                    local_0x8c = *(uint32_t*)v1;
+                    }
+    
+                    call_0x41ad030(&this->u64_d88, i_r13d, (uint64_t)(i_edi->s32_18 + 7) >> 3);
+    
+                    if (i_r14d) {
+                    this->s32_4e0 = this->s32_4e0 + ((uint32_t)(i_edi->s32_18 + 7) >> 3);
+                    this->s32_4e4++;
+                    }
+    
+                    if ((this->u64_e78 & 2097152) != 0 && local_0xda != 0) {
+                    this->s32_4f8 = this->s32_4f8 + ((uint32_t)(i_edi->s32_18 + 7) >> 3);
+                    this->s32_4fc++;
+                    }
+    
+                    call_0x41a88e0(this, i_edi, &sym_0x9e0d270, 0);
+                    call_0x41ad800(this, i_edi);
+                    local_0x150 = i_esi;
+                    local_0x158 = 15;
+                    local_0x140 = 0;
+                    call_0x81d870(&local_0x140, "RakNetRxHoleCountCapExceeded", 28);
+                    call_0x3466b10(&local_0x140, 1, 0);
+                    local_0x140.~basic_string();
+                    call_0x41b5810(&this->u64_520, 13);
+                    this->u8_1b4 = 1;
+                    this->s32_1b8 = 299;
+                    call_0x41a1400(&local_0x180);
+    
+                    if (local_0x54 != 0) {
+                    call_0x42bbc10(local_0x50);
+                    }
+    
+                    goto L_0x41abbfb;
+                    }
+    
+                    do {
+                    int32_t v81;
+    
+                    if ((uint32_t)this->u64_b50 <= this->s32_b54) {
+                    v81 = this->s32_b54 - this->u64_b50;
+                    } else {
+                    v81 = this->s32_b54 + (this->s32_b58 - this->u64_b50);
+                    }
+    
+                    if ((uint32_t)(i_edi->s32_0 - this->s32_b60 & 0xffffff) <= v81) break;
+                    uint64_t local_0x94 = 1;
+                    call_0x41ad400(&this->u64_b48, &local_0x94, &sym_0x9e0d270, 0);
+                    } while (true);
+    
+                    uint64_t local_0x70 = 0;
+                    call_0x41ad400(&this->u64_b48, &local_0x70, &sym_0x9e0d270, 0);
+                    v64 = 0;
+                    goto L_0x41ab040;
+                    }
+                    } else {
+                    goto L_0x41aae44;
+                    }
+                    }
+                    } else {
+                    v59 = v54;
+                    v60 = i_r12d;
+    
+                    if ((uint32_t)this->s32_b58 > 512) {
+                    v61 = (uint32_t)this->u64_b50 <= this->s32_b54 ? this->s32_b54 - this->u64_b50 : this->s32_b54 - this->u64_b50 + this->s32_b58;
+    
+                    if ((uint32_t)this->s32_b58 > v61 * 3) {
+                    ret_0x41af8c0_40 = call_0x41af8c0(&this->u64_b48);
+                    i_ebx_2 = 1;
+                    v62 = 1;
+    
+                    if (ret_0x41af8c0_40 >= 1) {
+                    goto L_0x41ab0f7;
+                    } else {
+                    goto L_0x41ab106;
+                    }
+    
+                    ret_0x41af8c0_42 = call_0x41af8c0(&this->u64_b48);
+    
+                    if (ret_0x41af8c0_42 != 0) {
+                    i_esi_2 = v54;
+                    goto L_0x41ab120;
+                    }
+    
+                    if ((uint32_t)this->u64_b50 <= this->s32_b54) {
+                    v57 = this->s32_b54 - this->u64_b50;
+                    } else {
+                    v57 = this->s32_b54 - this->u64_b50 + this->s32_b58;
+                    }
+    
+                    goto L_0x41ab16c;
+                    }
+                    }
+    
+                    v55 = v59;
+                    v56 = i_edi;
+    
+                    if ((uint32_t)i_edi->s32_14 > 0) {
+                    if ((i_edi->s32_1c - 1 & 0xfffffffc) != 0 || i_edi->s32_1c == 2) {
+                    i_edi->u8_c = 255;
+                    }
+    
+                    goto L_0x41ab1b2;
+                    } else {
+                    goto L_0x41ab2f6;
                     }
                     }
                     }
-                    } while (true); // loop -> L_0x41aad91
+                    } while (true);
+    
+                    goto L_0x41aa9d5;
                     }
+                  }
+                } else {
+                  if (local_0xd5 == 0) {
+                    if (FLog::ShouldLog(DFLogNetworkTrace, 6, 3)) {
+                    local_0x80 = DFLogNetworkTrace;
+                    local_0x88 = *(uint32_t*)v2;
+                    FLog::Log("[DFLog::NetworkTrace] Incoming packet error: dhf.isValid==false, length=%d, address=%s", v7 * 8, &local_0x620);
+                    local_0x84 = *(uint32_t*)((uint8_t*)&DFLogNetworkTrace + 0x4);
+                    local_0x8c = *(uint32_t*)v1;
+                    }
+    
+                    this->s32_130 = this->s32_f8;
+                    ret_0x41b5810_150 = call_0x41b5810(&this->u64_520, 5);
+    
+                    if ((uint8_t)ret_0x41b5810_150 != 0) {
+                    this->u8_1b4 = 1;
+                    this->s32_1b8 = 303;
+                    }
+    
+                    call_0x41a1400(&local_0x180);
+    
+                    if (local_0x54 != 0) {
+                    call_0x42bbc10(local_0x50);
+                    }
+                  } else {
+                    if (local_0xd0 != 0) {
+                    this->u64_150 = param_7;
+                    local_0xa0 = 0;
+                    v12 = this->ptr_c00->vfunc_0xe8();
+    
+                    if ((uint8_t)v12 != 0) {
+                    local_0xa0 = param_7 - local_0xc0;
+    
+                    if (param_7 - local_0xc0 > 10000000) {
+                    v8 = this->ptr_c00->vfunc_0xd0();
+                    local_0xa0 = (uint64_t)v8;
+                    }
+                    }
+    
+                    call_0x41a7710(&this->u64_c70);
+                    ret_0x41a7fe0_122 = call_0x41a7fe0(&this->u64_c70, &local_0x180);
+    
+                    if ((uint8_t)ret_0x41a7fe0_122 == 0) {
+                    if (FLog::ShouldLog(DFLogNetworkTrace, 6, 3)) {
+                    local_0x80 = DFLogNetworkTrace;
+                    local_0x88 = *(uint32_t*)v2;
+                    FLog::Log("[DFLog::NetworkTrace] Incoming packet error: incomingAcks.Deserialize failed, length=%d, address=%s", v7 * 8, &local_0x620);
+                    local_0x84 = *(uint32_t*)((uint8_t*)&DFLogNetworkTrace + 0x4);
+                    local_0x8c = *(uint32_t*)v1;
+                    }
+    
+                    this->s32_134 = this->s32_f8;
+                    ret_0x41b5810_147 = call_0x41b5810(&this->u64_520, 6);
+    
+                    if ((uint8_t)ret_0x41b5810_147 != 0) {
+                    this->u8_1b4 = 1;
+                    this->s32_1b8 = 303;
+                    }
+    
+                    call_0x41a1400(&local_0x180);
+    
+                    if (local_0x54 != 0) {
+                    call_0x42bbc10(local_0x50);
+                    }
+                    } else {
+                    goto L_0x41aa04e;
+                    }
+                    } else {
+                    if (local_0xd1 != 0) {
+                    local_0x68 = 0;
+                    local_0x60 = 0;
+                    ret_0x41a7fe0_86 = call_0x41a7fe0(&local_0x60, &local_0x180);
+    
+                    if ((uint8_t)ret_0x41a7fe0_86 == 0) {
+                    if (FLog::ShouldLog(DFLogNetworkTrace, 6, 3)) {
+                    local_0x80 = DFLogNetworkTrace;
+                    local_0x88 = *(uint32_t*)v2;
+                    FLog::Log("[DFLog::NetworkTrace] Incoming packet error: incomingNAKs.Deserialize failed, length=%d, address=%s", v7 * 8, &local_0x620);
+                    local_0x84 = *(uint32_t*)((uint8_t*)&DFLogNetworkTrace + 0x4);
+                    local_0x8c = *(uint32_t*)v1;
+                    }
+    
+                    this->s32_13c = this->s32_f8;
+                    ret_0x41b5810_111 = call_0x41b5810(&this->u64_520, 9);
+    
+                    if ((uint8_t)ret_0x41b5810_111 != 0) {
+                    this->u8_1b4 = 1;
+                    this->s32_1b8 = 303;
+                    }
+    
+                    if (local_0x6c != 0) {
+                    v14 = local_0x6c;
+                    v11 = local_0x60;
+    
+                    if (local_0x6c > 0x200) {
+                    if (local_0x60 != 0) {
+                    call_0x8b24d0c(local_0x60, 8, (local_0x60 - 8)->ptr_0, &sym_0x820c40);
+                    call_0x42b45a0(local_0x60 - 8);
+                    }
+    
+                    local_0x6c = 0;
+                    local_0x60 = 0;
+                    v14 = 0;
+                    v11 = 0;
+                    }
+    
+                    local_0x68 = 0;
+    
+                    if (v14 != 0) {
+                    if (v11) {
+                    call_0x8b24d0c(v11, 8, (v11 - 8)->ptr_0, &sym_0x820c40);
+                    call_0x42b45a0(v11 - 8);
+                    }
+    
+                    local_0x68 = 0;
+                    local_0x60 = 0;
+                    }
+                    }
+    
+                    call_0x41a1400(&local_0x180);
+    
+                    if (local_0x54 != 0) {
+                    call_0x42bbc10(local_0x50);
+                    }
+                    } else {
+                    if (this->u8_88 != 0) {
+                    ret_0x41b5b70_87 = call_0x41b5b70(&local_0x60, 16777215);
+    
+                    if ((uint8_t)ret_0x41b5b70_87 == 0) {
+                    this->s32_140 = this->s32_f8;
+                    ret_0x41b5810_104 = call_0x41b5810(&this->u64_520, 10);
+    
+                    if ((uint8_t)ret_0x41b5810_104 != 0) {
+                    this->u8_1b4 = 1;
+                    this->s32_1b8 = 303;
+                    }
+    
+                    if (local_0x6c != 0) {
+                    v10 = local_0x6c;
+                    v13 = local_0x60;
+    
+                    if (local_0x6c > 0x200) {
+                    if (local_0x60 != 0) {
+                    call_0x8b24d0c(local_0x60, 8, (local_0x60 - 8)->ptr_0, &sym_0x820c40);
+                    call_0x42b45a0(local_0x60 - 8);
+                    }
+    
+                    local_0x6c = 0;
+                    local_0x60 = 0;
+                    v10 = 0;
+                    v13 = 0;
+                    }
+    
+                    local_0x68 = 0;
+    
+                    if (v10 != 0) {
+                    if (v13) {
+                    call_0x8b24d0c(v13, 8, (v13 - 8)->ptr_0, &sym_0x820c40);
+                    call_0x42b45a0(v13 - 8);
+                    }
+    
+                    local_0x68 = 0;
+                    local_0x60 = 0;
+                    }
+                    }
+    
+                    call_0x41a1400(&local_0x180);
+    
+                    if (local_0x54 != 0) {
+                    call_0x42bbc10(local_0x50);
+                    }
+                    } else {
+                    prev_ptr_c00 = this->ptr_c00;
+                    prev_ptr_c00->vfunc_0x78(prev_ptr_c00, param_7, &local_0x60);
+    
+                    if ((uint32_t)this->s32_40 <= this->s32_44) {
+                    v9 = this->s32_44 - this->s32_40;
+                    } else {
+                    v9 = this->s32_44 + (this->s32_48 - this->s32_40);
+                    }
+    
+                    local_0x9c = this->s32_a8;
+                    call_0x41b5960(&local_0x60, &local_0x9c, v9);
+                    goto L_0x41aa796;
+                    }
+    
+                    goto L_0x41aab55;
+                    }
+    
+                    goto L_0x41aa796;
+                    }
+    
+                    goto L_0x41aab55;
+                    } else {
+                    goto L_0x41aab63;
                     }
                     }
                   }
                 }
               }
+            } else {
+              call_0x41b5810(&this->u64_520, 3);
+              this->u8_1b4 = 1;
+              this->s32_1b8 = 300;
+    
+              if (local_0x54 != 0) {
+                call_0x42bbc10(local_0x50);
+              }
+            }
+          } else {
+            call_0x41b5810(&this->u64_520, 3);
+            this->u8_1b4 = 1;
+            this->s32_1b8 = 300;
+    
+            if (local_0x54 != 0) {
+              call_0x42bbc10(local_0x50);
             }
           }
+        } else {
+          if (FLog::ShouldLog(DFLogNetworkTrace, 6, 3)) {
+            local_0x80 = DFLogNetworkTrace;
+            local_0x88 = *(uint32_t*)v2;
+            FLog::Log("[DFLog::NetworkTrace] Incoming packet error: length <= 2 || buffer == 0, length=%d, address=%s", local_0x58 * 8, &local_0x620);
+            local_0x84 = *(uint32_t*)((uint8_t*)&DFLogNetworkTrace + 0x4);
+            local_0x8c = *(uint32_t*)v1;
+          }
+    
+          bool ret_0x41b5810_4 = call_0x41b5810(&this->u64_520, 0);
+    
+          if (ret_0x41b5810_4) {
+            this->u8_1b4 = 1;
+            this->s32_1b8 = 303;
+          }
+    
+          if (local_0x54 != 0) {
+            call_0x42bbc10(local_0x50);
+          }
+    
+          if (local_0xb8->ptr_8) {
+            int32_t atomic_6 = atomic_fetch_sub(&local_0xb8->ptr_8->s32_8, 1);
+    
+            if (atomic_6 == 1) {
+              void* prev_0x8_1 = local_0xb8->ptr_8;
+              prev_0x8_1->vfunc_0x0(prev_0x8_1);
+              int32_t atomic_8 = atomic_fetch_sub(&prev_0x8_1->s32_c, 1);
+    
+              if (atomic_8 == 1) {
+                prev_0x8_1->vfunc_0x8(prev_0x8_1);
+              }
+            } else {
+              atomic_6;
+            }
+          }
+    
+          goto L_0x41abcf8;
         }
       }
+    
+      goto L_0x41abc3e;
     }
   
   === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===
@@ -2557,7 +3230,7 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
     0x41aaa1d | 90                                 | nop
     L_0x41aaa1e:
     0x41aaa1e | 48 8b 4d b8                        | mov rcx, qword ptr [rbp - 0x48]
-    0x41aaa22 | e8 c9 ca 66 fc                     | call 0x8174f0 ; std::shared_ptr::_Decref
+    0x41aaa22 | e8 c9 ca 66 fc                     | call 0x8174f0
     0x41aaa27 | b0 01                              | mov al, 0x1
     0x41aaa29 | e9 cc 12 00 00                     | jmp 0x41abcfa
     L_0x41aaa2e:
@@ -2643,7 +3316,7 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
     0x41aab54 | 90                                 | nop
     L_0x41aab55:
     0x41aab55 | 48 8b 4d b8                        | mov rcx, qword ptr [rbp - 0x48]
-    0x41aab59 | e8 92 c9 66 fc                     | call 0x8174f0 ; std::shared_ptr::_Decref
+    0x41aab59 | e8 92 c9 66 fc                     | call 0x8174f0
     0x41aab5e | e9 95 11 00 00                     | jmp 0x41abcf8
     L_0x41aab63:
     0x41aab63 | 49 8b 8f 00 0c 00 00               | mov rcx, qword ptr [r15 + 0xc00]
@@ -3513,7 +4186,7 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
     0x41ab8d9 | 90                                 | nop
     L_0x41ab8da:
     0x41ab8da | 48 8b 4d b8                        | mov rcx, qword ptr [rbp - 0x48]
-    0x41ab8de | e8 0d bc 66 fc                     | call 0x8174f0 ; std::shared_ptr::_Decref
+    0x41ab8de | e8 0d bc 66 fc                     | call 0x8174f0
     0x41ab8e3 | e9 10 04 00 00                     | jmp 0x41abcf8
     L_0x41ab8e8:
     0x41ab8e8 | 48 8b de                           | mov rbx, rsi
@@ -3704,7 +4377,7 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
     0x41abbfa | 90                                 | nop
     L_0x41abbfb:
     0x41abbfb | 48 8b 4d b8                        | mov rcx, qword ptr [rbp - 0x48]
-    0x41abbff | e8 ec b8 66 fc                     | call 0x8174f0 ; std::shared_ptr::_Decref
+    0x41abbff | e8 ec b8 66 fc                     | call 0x8174f0
     0x41abc04 | e9 ef 00 00 00                     | jmp 0x41abcf8
     L_0x41abc09:
     0x41abc09 | 49 8d 8f 20 05 00 00               | lea rcx, [r15 + 0x520]
@@ -3719,7 +4392,7 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
     0x41abc3d | 90                                 | nop
     L_0x41abc3e:
     0x41abc3e | 48 8b 4d b8                        | mov rcx, qword ptr [rbp - 0x48]
-    0x41abc42 | e8 a9 b8 66 fc                     | call 0x8174f0 ; std::shared_ptr::_Decref
+    0x41abc42 | e8 a9 b8 66 fc                     | call 0x8174f0
     0x41abc47 | e9 ac 00 00 00                     | jmp 0x41abcf8
     L_0x41abc4c:
     0x41abc4c | 48 8b 05 7d 79 eb 09               | mov rax, qword ptr [rip + 0x9eb797d] ; DFLogNetworkTrace
@@ -3797,77 +4470,87 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
     };
     
     void SubObj_0x41a08e0::func_0x41a08e0(SubObj_0x41a08e0* this, int64_t param_2, void* param_3, void* param_4, int64_t param_5) {
-      if (param_4 > 0) {
-        uint64_t local_0x20 = 0;
+      if (param_4 <= 0) return;
+      uint64_t local_0x20 = 0;
+      float local_0x28 = 0.0;
+      float local_0x2c = 0.0;
+      float local_0x24 = 0.0;
     
-        if (this->u16_2 == global_0xe77848a && this->u16_0 == global_0xe778488) {
-          uint64_t i_eax;
-          uint64_t local_0x21;
-          double v1;
+      if (this->u16_2 == global_0xe77848a && this->u16_0 == global_0xe778488) {
+        uint64_t i_eax;
+        uint64_t local_0x21;
+        int64_t v1;
     
-          if (this->u16_0 == 2) {
-            if (this->s32_4 != global_0xe77848c) {
-              L_0x41a0942:
-              if ((uint8_t)param_2 != 0) {
-                local_0x20 = param_5;
-                v1 = WS2_32!#15(this->u16_2, param_2, param_3, param_4, param_5, 0.0);
-                call_0x41b4c90((uint16_t)v1, &local_0x21, 10);
-              }
+        if (this->u16_0 == 2) {
+          if (this->s32_4 != global_0xe77848c) {
+            L_0x41a0942:
+            local_0x28 = 0.0;
+            local_0x2c = 0.0;
+            local_0x24 = 0.0;
     
-              i_eax = -1;
-              L_0x41a0980:
-              do { // L_0x41a0980
-                i_eax++;
-              } while (*(uint8_t*)((uint8_t*)&local_0x20 + i_eax) != 0); // loop -> L_0x41a0980
-    
-              if (param_4 - i_eax < 0) {
-                param_3->u8_0 = 0;
-              } else {
-                auto ret_0x8b27492_4 = WS2_32!inet_ntop(this->u16_0 == 2 ? 2 : 23, this->u16_0 == 2 ? &this->s32_4 : &this->u64_8, param_3, param_4 - i_eax, 0.0, 0.0);
-    
-                if (ret_0x8b27492_4 == 0) {
-                  param_3->u8_0 = (uint8_t)ret_0x8b27492_4;
-                }
-    
-                if ((uint8_t)param_2 != 0) {
-                  void* i_ebx = param_3 - 1;
-                  do { // L_0x41a0a10
-                    i_ebx = i_ebx + 1;
-                  } while (i_ebx->u8_1 != 0); // loop -> L_0x41a0a10
-    
-                  int32_t i_ecx = 0;
-                  do { // L_0x41a0a21
-                    (i_ebx + 1)[i_ecx] = *(uint8_t*)((uint8_t*)&local_0x20 + i_ecx);
-                    i_ecx = i_ecx + 1;
-                  } while (*(uint8_t*)((uint8_t*)&local_0x20 + i_ecx) != 0); // loop -> L_0x41a0a21
-                }
-              }
-            } else {
-              api-ms-win-crt-string-l1-1-0!strncpy(param_3, &sym_0xa3e5908, param_4, param_4, 0.0, 0.0);
-    
-              if (param_4 <= 25) {
-                param_4->field_m0x1[param_3] = 0;
-              }
-            }
-          } else if (this->u16_0 == 23 && this->u64_8 == global_0xe778490 && this->u64_10 == global_0xe778498) {
-            api-ms-win-crt-string-l1-1-0!strncpy(param_3, &sym_0xa3e5908, param_4, param_4, 0.0, 0.0);
-    
-            if (param_4 <= 25) {
-              param_4->field_m0x1[param_3] = 0;
-            }
-          } else {
             if ((uint8_t)param_2 != 0) {
               local_0x20 = param_5;
-              v1 = WS2_32!#15(this->u16_2, param_2, param_3, param_4, param_5, 0.0);
+              v1 = WS2_32!#15(this->u16_2);
               call_0x41b4c90((uint16_t)v1, &local_0x21, 10);
             }
     
             i_eax = -1;
-            goto L_0x41a0980;
+            L_0x41a0980:
+            do {
+              i_eax++;
+            } while (*(uint8_t*)((uint8_t*)&local_0x20 + i_eax) != 0);
+    
+            if (param_4 - i_eax < 0) {
+              param_3->u8_0 = 0;
+            } else {
+              auto ret_0x8b27492_4 = WS2_32!inet_ntop(this->u16_0 == 2 ? 2 : 23, this->u16_0 == 2 ? &this->s32_4 : &this->u64_8, param_3, param_4 - i_eax, 0.0, 0.0);
+    
+              if (ret_0x8b27492_4 == 0) {
+                param_3->u8_0 = (uint8_t)ret_0x8b27492_4;
+              }
+    
+              if ((uint8_t)param_2 != 0) {
+                void* i_ebx = param_3 - 1;
+                do {
+                  i_ebx = i_ebx + 1;
+                } while (i_ebx->u8_1 != 0);
+    
+                int32_t i_ecx = 0;
+                do {
+                  (i_ebx + 1)[i_ecx] = *(uint8_t*)((uint8_t*)&local_0x20 + i_ecx);
+                  i_ecx = i_ecx + 1;
+                } while (*(uint8_t*)((uint8_t*)&local_0x20 + i_ecx) != 0);
+              }
+            }
+          } else {
+            api-ms-win-crt-string-l1-1-0!strncpy(param_3, &sym_0xa3e5908, param_4);
+    
+            if (param_4 <= 25) {
+              (*(uint8_t*)((uint8_t*)param_4 + (param_3 - 1))) = 0;
+            }
+          }
+        } else if (this->u16_0 == 23 && this->u64_8 == global_0xe778490 && this->u64_10 == global_0xe778498) {
+          api-ms-win-crt-string-l1-1-0!strncpy(param_3, &sym_0xa3e5908, param_4);
+    
+          if (param_4 <= 25) {
+            (*(uint8_t*)((uint8_t*)param_4 + (param_3 - 1))) = 0;
           }
         } else {
-          goto L_0x41a0942;
+          local_0x28 = 0.0;
+          local_0x2c = 0.0;
+          local_0x24 = 0.0;
+    
+          if ((uint8_t)param_2 != 0) {
+            local_0x20 = param_5;
+            v1 = WS2_32!#15(this->u16_2);
+            call_0x41b4c90((uint16_t)v1, &local_0x21, 10);
+          }
+    
+          i_eax = -1;
+          goto L_0x41a0980;
         }
+      } else {
+        goto L_0x41a0942;
       }
     }
   
@@ -3996,7 +4679,7 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
       auto local_0x28 = param_2;
       auto local_0x30 = &this->u64_10;
       auto local_0x38 = 1;
-      call_0x41ad250(&this->u64_18, &local_0x20);
+      call_0x41ad250(&this->u64_18, &local_0x20, &sym_0x9e0d270, 0);
       this->u64_0 = this->u64_0 + param_3;
       this->u64_8 = this->u64_8 + param_3;
       call_0x33e5b20(&this->u64_10);
@@ -4094,856 +4777,6 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
     0x41bafa9 | f6 d0                              | not al
     0x41bafab | c0 e8 07                           | shr al, 0x7
     0x41bafae | c3                                 | ret
-  
-  === [Decompilacao C++ do XREF Runtime #2: 0x41ae990..0x41af0da (insn @0x41aec52: lea reg, [flag])] ===
-    // FFlag: DFIntRakNetNakResendDelayRttPercent(0)
-    // Co-flags: DFIntEncryptionFailThreshold(100), DFFlagRakNetUseSlidingWindow4(false), FFlagCLI241527Transport(false), FFlagCLI243920(false)
-    struct RBX::EncryptionFail {
-      /* +0x0 */ uint64_t u64_0;
-      /* +0x118 */ uint64_t u64_118;
-      /* +0x120 */ uint64_t u64_120;
-      /* +0x128 */ int32_t s32_128;
-      /* +0x14c */ int32_t s32_14c;
-      /* +0x1b4 */ uint8_t u8_1b4;
-      /* +0x1b8 */ int32_t s32_1b8;
-      /* +0x388 */ uint64_t u64_388;
-      /* +0x3a8 */ uint64_t u64_3a8;
-      /* +0x438 */ int32_t s32_438;
-      /* +0xc00 */ void*   ptr_c00;
-      /* +0xe50 */ double  f64_e50;
-      /* +0xe58 */ double  f64_e58;
-      /* +0xe60 */ double  f64_e60;
-      /* +0xe68 */ double  f64_e68;
-      /* +0xe70 */ uint8_t u8_e70;
-      /* +0xe78 */ uint8_t u8_e78;
-      /* +0xe80 */ uint64_t u64_e80;
-      /* +0xe88 */ uint64_t u64_e88;
-      /* +0xe98 */ uint64_t u64_e98;
-    };
-    
-    void RBX::EncryptionFail::func_0x41ae990(RBX::EncryptionFail* this, void* param_2, int64_t param_3, void* param_4, int64_t param_5, int64_t param_6, int64_t param_7, int64_t param_8) {
-      void* local_0x70 = param_3;
-      void* local_0x90 = param_2;
-      uint64_t local_0x98 = param_7;
-      auto v1 = param_4->vfunc_0x10(param_4);
-      uint64_t local_0x62 = 0;
-    
-      if (param_6->u64_0 != 0) {
-        local_0x62 = call_0x3ece720(param_6->u64_0);
-      }
-    
-      int32_t v2 = v1;
-      void* v3;
-      uint64_t local_0x60;
-    
-      if (this->u64_0 != 0) {
-        bool ret_0x41bafa0_3 = call_0x41bafa0(this->u64_0);
-    
-        if (ret_0x41bafa0_3) {
-          local_0x60 = 1;
-          auto v4 = param_4->vfunc_0x8(param_4);
-          uint64_t local_0x80 = v4;
-          call_0x41a1680(param_4, v1 + 0x12);
-    
-          if ((this->u8_e78 & 0x80) == 0) {
-            auto* f_c00 = this->ptr_c00;
-            auto v5 = f_c00->vfunc_0xc8(f_c00, f_c00->u64_0);
-            auto v6 = param_4->vfunc_0x10(param_4, param_4->u64_0);
-            int32_t i_ebx = 0;
-            int64_t local_0xd0 = param_2;
-            int32_t v7 = 0;
-    
-            if (v6 < v5) {
-              int64_t v8;
-              do { // L_0x41aea81
-                auto v9 = param_4->vfunc_0x10(param_4, param_4->u64_0);
-                void* v10 = this->u64_e80;
-    
-                if ((int64_t)(this->u64_e88 - this->u64_e80) >> 2 > 0) {
-                  uint64_t i_ecx = (int64_t)(this->u64_e88 - this->u64_e80) >> 2;
-                  uint64_t i_r8d = this->u64_e80;
-                  do { // L_0x41aeab0
-                    uint64_t v11;
-    
-                    if ((i_r8d + (((uint64_t)i_ecx >> 1) * 4))->u64_0 < v9 + i_ebx) {
-                    v11 = i_ecx + (-1 - ((uint64_t)i_ecx >> 1));
-                    } else {
-                    v11 = (uint64_t)i_ecx >> 1;
-                    }
-    
-                    i_r8d = (i_r8d + (((uint64_t)i_ecx >> 1) * 4))->u64_0 < v9 + i_ebx ? i_r8d + ((uint64_t)i_ecx >> 1) * 4 + 4 : i_r8d;
-                    i_ecx = v11;
-                  } while (i_ecx > 0); // loop -> L_0x41aeab0
-    
-                  v10 = i_r8d;
-                }
-    
-                if (v10 == this->u64_e88) {
-                  v7 = i_ebx;
-                  break;
-                }
-    
-                if (v9 + i_ebx < v10->s32_0) {
-                  v7 = i_ebx;
-                  break;
-                }
-    
-                int32_t prev_i_ebx_1 = i_ebx;
-                i_ebx++;
-                v8 = param_4->vfunc_0x10(param_4, param_2, v10, v9 + prev_i_ebx_1);
-              } while (v8 + i_ebx < v5); // loop -> L_0x41aea81
-    
-              v7 = i_ebx;
-            }
-    
-            auto v12 = param_4->vfunc_0x10(param_4);
-            call_0x41a1680(param_4, v7 + v12);
-            auto prev_10 = param_4->s32_10;
-            call_0x41a1ab0(param_4, param_8, 0);
-            uint64_t local_0x64 = v7;
-            bool ret_0x418ac40_13 = call_0x418ac40();
-            void* v13;
-    
-            if (!ret_0x418ac40_13) {
-              uint64_t local_0x68;
-              call_0x41a1a80(&local_0x64, &local_0x68, 2);
-              v13 = &local_0x68;
-            } else {
-              v13 = &local_0x64;
-            }
-    
-            call_0x41a1fe0(param_4, v13, 16, 1);
-            call_0x41a1ab0(param_4, prev_10, 0);
-            auto ret_0x8b270cc_17 = api-ms-win-crt-math-l1-1-0!_dclass(v7 != 0 ? 1.0 : 0.0);
-    
-            if (ret_0x8b270cc_17 <= 0) {
-              double v14;
-    
-              if (this->u8_e70 != 0) {
-                v14 = v7 != 0 ? 1.0 : 0.0;
-              } else {
-                v14 = (1.0 - this->f64_e50) * this->f64_e60 + this->f64_e50 * (v7 != 0 ? 1.0 : 0.0);
-              }
-    
-              this->f64_e60 = v14;
-              this->f64_e58 = v7 != 0 ? 1.0 : 0.0;
-              this->u8_e70 = 0;
-              this->f64_e68 = (1.0 - this->f64_e50) * this->f64_e68 + this->f64_e50 * ((v7 != 0 ? 1.0 : 0.0) - v14) * ((v7 != 0 ? 1.0 : 0.0) - v14);
-            }
-          }
-    
-          auto v15 = param_4->vfunc_0x10(param_4);
-          void* v16;
-          int64_t v17;
-          int64_t ret_0x41bae80_22;
-          auto v18 = (uint64_t)(((uint64_t)(param_5 - mulhi(0x624dd2f1a9fbe77, param_5)) >> 1) + mulhi(0x624dd2f1a9fbe77, param_5)) >> 9;
-    
-          if (DFFlagRakNetUseSlidingWindow4) { // current: false
-            auto* f_c00_2 = this->ptr_c00;
-            void* prev_50 = f_c00_2->ptr_0->u64_50;
-            void* prev_ptr_c00 = f_c00_2;
-            auto v19 = param_4->vfunc_0x8(param_4);
-            uint64_t local_0x20 = 1;
-            bool v20 = (*prev_50)(prev_ptr_c00, param_5, (v19 + local_0x62), (v15 - 0x12), 1);
-            uint64_t local_0x410;
-            uint64_t local_0x130;
-            uint64_t local_0x1a0;
-    
-            if (FFlagCLI241527Transport && !v20) { // current: false
-              auto ret_0x885b10_50 = call_0x885b10(&local_0x130, &sym_0xa3e64a0, 1);
-              void* ptr_10 = ((ret_0x885b10_50 + 8) + ret_0x885b10_50->ptr_8->s32_4)->u64_0;
-              (*ptr_10->u64_30)();
-              call_0x881360(&local_0x410);
-              call_0x881410(&local_0x1a0);
-              this->u8_1b4 = 1;
-              this->s32_1b8 = 296;
-              std::shared_ptr::_Decref(param_2);
-              return;
-            }
-    
-            if (FFlagCLI243920) { // current: false
-              v17 = param_4->vfunc_0x8(param_4);
-              local_0x80 = v17;
-            }
-    
-            local_0x80 = local_0x80 + local_0x62;
-            auto local_0x88 = v15 - local_0x62;
-            ret_0x41bae80_22 = call_0x41bae80(this->u64_0, &local_0x80);
-    
-            if (ret_0x41bae80_22 == 0) {
-              this->u64_120 = 0;
-              this->s32_128 = v18;
-              v16 = 0;
-            } else {
-              L_0x41aed29:
-              this->u64_118++;
-              this->u64_120++;
-              call_0x23816f0(&local_0x130, &sym_0xa3e6428, 1);
-              call_0x3b2da60(&local_0x410);
-              call_0x3b28a10(&local_0x410);
-              call_0x3b29970(&local_0x410, std::string_view("encryptionResult", 16), ret_0x41bae80_22, 1);
-              call_0x3b29970(&local_0x410, std::string_view("datacenter", 10), global_0xe02ab4c, 1);
-              auto ret_0x41bb0f0_28 = call_0x41bb0f0(this->u64_0);
-              call_0x3b29ef0(&local_0x410, std::string_view("rakIsAesGcm", 11), (uint8_t)ret_0x41bb0f0_28, 1);
-              uint64_t local_0x458;
-              call_0x3b3afb0(&local_0x458);
-              call_0x881550(&local_0x130);
-              v16 = this->u64_120;
-            }
-    
-            if (v16 > DFIntEncryptionFailThreshold) {
-              call_0x41b3440(this, local_0x70, ret_0x41bae80_22, v18);
-            }
-    
-            int32_t atomic_46;
-            int32_t atomic_48;
-    
-            if (ret_0x41bae80_22 != 0) {
-              v3 = param_2->ptr_8;
-            } else {
-              v2 = v15;
-              L_0x41aee8c:
-              call_0x41ad030(&this->u64_db8, param_5, v2);
-              this->s32_14c = param_5;
-              uint64_t local_0x110 = local_0x70->u64_0;
-              bool ret_0x41a0230_34 = call_0x41a0230(&this->u64_ff0, &sym_0xe778488);
-              void* v21 = &sym_0xe778488;
-    
-              if (ret_0x41a0230_34) {
-                auto local_0x118 = local_0x70->u64_8;
-                auto local_0x120 = local_0x70->u64_10;
-                auto local_0x128 = local_0x70->u64_18;
-                call_0x41a01c0(&local_0x110, &this->u64_ff0);
-                v21 = &this->u64_ff0;
-              }
-    
-              void* prev_u64_e98 = this->u64_e98;
-              auto v22 = param_4->vfunc_0x8(param_4, v21);
-              local_0x70 = 0;
-    
-              if (param_2->ptr_8 != 0) {
-                param_2->ptr_8->u64_8++;
-              }
-    
-              local_0x70 = param_2->u64_0;
-              local_0x20 = local_0x98;
-              auto local_0x78 = param_2->ptr_8;
-              auto ret_0x41a2d10_37 = call_0x41a2d10(&local_0x70, v22, v2, &local_0x110, local_0x98, 1, prev_u64_e98, this, param_5, &sym_0x9e0d270, 0);
-              call_0x419fa60(this->u64_e98, ret_0x41a2d10_37);
-    
-              if (DFFlagRakNetUseSlidingWindow4 && local_0x60 == 0) { // current: false
-                auto* f_c00_3 = this->ptr_c00;
-                void* prev_0x50_7 = f_c00_3->ptr_0->u64_50;
-                void* prev_0xc00_8 = f_c00_3;
-                auto v23 = param_4->vfunc_0x8(param_4, ret_0x41a2d10_37, param_4->u64_0);
-                local_0x20 = 0;
-                bool v24 = (*prev_0x50_7)(prev_0xc00_8, param_5, (v23 + local_0x62), v2, 0);
-    
-                if (FFlagCLI241527Transport && !v24) { // current: false
-                  auto ret_0x885b10_41 = call_0x885b10(&local_0x130, &sym_0xa3e64a0, 1);
-                  void* ptr_9 = ((ret_0x885b10_41 + 8) + ret_0x885b10_41->ptr_8->s32_4)->u64_0;
-                  (*ptr_9->u64_30)();
-                  call_0x881360(&local_0x410);
-                  call_0x881410(&local_0x1a0);
-                  this->u8_1b4 = 1;
-                  this->s32_1b8 = 296;
-                  std::shared_ptr::_Decref(local_0x90);
-                  return;
-                }
-    
-                if (param_4->u8_8 != 0) {
-                  this->u64_3a8 = this->u64_3a8 + v2;
-                }
-    
-                if (DFFlagRakNetUseSlidingWindow4) { // current: false
-                  this->s32_438 = this->s32_438 + v2;
-                }
-    
-                if (ret_0x41a2d10_37 == 0 || ret_0x41a2d10_37 == -3) {
-                  this->u64_388 = this->u64_388 + v2;
-                }
-    
-                v3 = local_0x90->u64_8;
-                L_0x41af078:
-                if (v3 != 0) {
-                  atomic_46 = atomic_fetch_sub(&v3->u64_8, 1);
-    
-                  if (atomic_46 == 1) {
-                    v3->vfunc_0x0(v3);
-                    atomic_48 = atomic_fetch_sub(&v3->s32_c, 1);
-    
-                    if (atomic_48 == 1) {
-                    v3->vfunc_0x8(v3);
-                    return;
-                    }
-    
-                    return;
-                  }
-    
-                  return;
-                }
-    
-                return;
-              }
-    
-              if (param_4->u8_8 != 0) {
-                this->u64_3a8 = this->u64_3a8 + v2;
-              }
-    
-              if (DFFlagRakNetUseSlidingWindow4) { // current: false
-                this->s32_438 = this->s32_438 + v2;
-              }
-    
-              if (ret_0x41a2d10_37 == 0 || ret_0x41a2d10_37 == -3) {
-                this->u64_388 = this->u64_388 + v2;
-              }
-    
-              v3 = local_0x90->u64_8;
-            }
-    
-            if (v3 != 0) {
-              atomic_46 = atomic_fetch_sub(&v3->u64_8, 1);
-    
-              if (atomic_46 == 1) {
-                v3->vfunc_0x0(v3);
-                atomic_48 = atomic_fetch_sub(&v3->s32_c, 1);
-    
-                if (atomic_48 == 1) {
-                  v3->vfunc_0x8(v3);
-                  return;
-                }
-    
-                return;
-              }
-    
-              return;
-            }
-    
-            return;
-          }
-    
-          if (FFlagCLI243920) { // current: false
-            v17 = param_4->vfunc_0x8(param_4);
-            local_0x80 = v17;
-          }
-    
-          local_0x80 = local_0x80 + local_0x62;
-          auto local_0x88 = v15 - local_0x62;
-          ret_0x41bae80_22 = call_0x41bae80(this->u64_0, &local_0x80);
-    
-          if (ret_0x41bae80_22 == 0) {
-            this->u64_120 = 0;
-            this->s32_128 = v18;
-            v16 = 0;
-          } else {
-            goto L_0x41aed29;
-          }
-    
-          if (v16 > DFIntEncryptionFailThreshold) {
-            call_0x41b3440(this, local_0x70, ret_0x41bae80_22, v18);
-          }
-    
-          if (ret_0x41bae80_22 != 0) {
-            v3 = param_2->ptr_8;
-          } else {
-            v2 = v15;
-            goto L_0x41aee8c;
-          }
-    
-          goto L_0x41af078;
-        } else {
-          local_0x60 = 0;
-          this->u8_1b4 = 1;
-          this->s32_1b8 = 300;
-        }
-    
-        goto L_0x41aee8c;
-      }
-    
-      local_0x60 = 0;
-      this->u8_1b4 = 1;
-      this->s32_1b8 = 300;
-      goto L_0x41aee8c;
-    }
-  
-  === [Instrucoes x86-64 do XREF Runtime #2 (0x41ae990..0x41af0da)] ===
-    0x41ae990 | 48 8b c4                           | mov rax, rsp
-    0x41ae993 | 55                                 | push rbp
-    0x41ae994 | 53                                 | push rbx
-    0x41ae995 | 56                                 | push rsi
-    0x41ae996 | 57                                 | push rdi
-    0x41ae997 | 41 54                              | push r12
-    0x41ae999 | 41 55                              | push r13
-    0x41ae99b | 41 56                              | push r14
-    0x41ae99d | 41 57                              | push r15
-    0x41ae99f | 48 8d a8 f8 fb ff ff               | lea rbp, [rax - 0x408]
-    0x41ae9a6 | 48 81 ec c8 04 00 00               | sub rsp, 0x4c8
-    0x41ae9ad | 0f 29 70 a8                        | movaps xmmword ptr [rax - 0x58], xmm6
-    0x41ae9b1 | 0f 29 78 98                        | movaps xmmword ptr [rax - 0x68], xmm7
-    0x41ae9b5 | 48 8b 05 3c 19 f5 09               | mov rax, qword ptr [rip + 0x9f5193c] ; __security_cookie (0xe1002f8)
-    0x41ae9bc | 48 33 c4                           | xor rax, rsp
-    0x41ae9bf | 48 89 85 90 03 00 00               | mov qword ptr [rbp + 0x390], rax
-    0x41ae9c6 | 4d 8b f1                           | mov r14, r9
-    0x41ae9c9 | 4c 89 44 24 70                     | mov qword ptr [rsp + 0x70], r8
-    0x41ae9ce | 4c 8b e2                           | mov r12, rdx
-    0x41ae9d1 | 48 89 55 90                        | mov qword ptr [rbp - 0x70], rdx
-    0x41ae9d5 | 48 8b f1                           | mov rsi, rcx
-    0x41ae9d8 | 48 89 55 d0                        | mov qword ptr [rbp - 0x30], rdx
-    0x41ae9dc | 48 8b 9d 38 04 00 00               | mov rbx, qword ptr [rbp + 0x438]
-    0x41ae9e3 | 48 8b 85 40 04 00 00               | mov rax, qword ptr [rbp + 0x440]
-    0x41ae9ea | 48 89 45 98                        | mov qword ptr [rbp - 0x68], rax
-    0x41ae9ee | 49 8b 01                           | mov rax, qword ptr [r9]
-    0x41ae9f1 | 49 8b c9                           | mov rcx, r9
-    0x41ae9f4 | ff 50 10                           | call qword ptr [rax + 0x10]
-    0x41ae9f7 | 44 8b e8                           | mov r13d, eax
-    0x41ae9fa | 33 c0                              | xor eax, eax
-    0x41ae9fc | 66 89 44 24 62                     | mov word ptr [rsp + 0x62], ax
-    0x41aea01 | 48 8b 0b                           | mov rcx, qword ptr [rbx]
-    0x41aea04 | 48 85 c9                           | test rcx, rcx
-    0x41aea07 | 74 0c                              | je 0x41aea15
-    0x41aea09 | 33 d2                              | xor edx, edx
-    0x41aea0b | e8 10 fd d1 ff                     | call 0x3ece720
-    0x41aea10 | 66 89 44 24 62                     | mov word ptr [rsp + 0x62], ax
-    L_0x41aea15:
-    0x41aea15 | 48 8b 0e                           | mov rcx, qword ptr [rsi]
-    0x41aea18 | 49 c7 c7 ff ff ff ff               | mov r15, -0x1
-    0x41aea1f | 48 85 c9                           | test rcx, rcx
-    0x41aea22 | 0f 84 4e 04 00 00                  | je 0x41aee76
-    0x41aea28 | e8 73 c5 00 00                     | call 0x41bafa0
-    0x41aea2d | 84 c0                              | test al, al
-    0x41aea2f | 0f 84 41 04 00 00                  | je 0x41aee76
-    0x41aea35 | c6 44 24 60 01                     | mov byte ptr [rsp + 0x60], 0x1
-    0x41aea3a | 49 8b 06                           | mov rax, qword ptr [r14]
-    0x41aea3d | 49 8b ce                           | mov rcx, r14
-    0x41aea40 | ff 50 08                           | call qword ptr [rax + 0x8]
-    0x41aea43 | 48 89 45 80                        | mov qword ptr [rbp - 0x80], rax
-    0x41aea47 | 41 8d 55 12                        | lea edx, [r13 + 0x12]
-    0x41aea4b | 49 8b ce                           | mov rcx, r14
-    0x41aea4e | e8 2d 2c ff ff                     | call 0x41a1680
-    0x41aea53 | f6 86 78 0e 00 00 80               | test byte ptr [rsi + 0xe78], 0x80
-    0x41aea5a | 0f 85 8f 01 00 00                  | jne 0x41aebef
-    0x41aea60 | 48 8b 8e 00 0c 00 00               | mov rcx, qword ptr [rsi + 0xc00]
-    0x41aea67 | 48 8b 11                           | mov rdx, qword ptr [rcx]
-    0x41aea6a | ff 92 c8 00 00 00                  | call qword ptr [rdx + 0xc8]
-    0x41aea70 | 8b f8                              | mov edi, eax
-    0x41aea72 | 33 db                              | xor ebx, ebx
-    0x41aea74 | 49 8b 16                           | mov rdx, qword ptr [r14]
-    0x41aea77 | 49 8b ce                           | mov rcx, r14
-    0x41aea7a | ff 52 10                           | call qword ptr [rdx + 0x10]
-    0x41aea7d | 3b c7                              | cmp eax, edi
-    0x41aea7f | 73 70                              | jae 0x41aeaf1
-    L_0x41aea81:
-    0x41aea81 | 49 8b 16                           | mov rdx, qword ptr [r14]
-    0x41aea84 | 49 8b ce                           | mov rcx, r14
-    0x41aea87 | ff 52 10                           | call qword ptr [rdx + 0x10]
-    0x41aea8a | 44 8d 0c 18                        | lea r9d, [rax + rbx]
-    0x41aea8e | 4c 8b 96 88 0e 00 00               | mov r10, qword ptr [rsi + 0xe88]
-    0x41aea95 | 4c 8b 86 80 0e 00 00               | mov r8, qword ptr [rsi + 0xe80]
-    0x41aea9c | 49 8b ca                           | mov rcx, r10
-    0x41aea9f | 49 2b c8                           | sub rcx, r8
-    0x41aeaa2 | 48 c1 f9 02                        | sar rcx, 0x2
-    0x41aeaa6 | 48 85 c9                           | test rcx, rcx
-    0x41aeaa9 | 7e 2b                              | jle 0x41aead6
-    0x41aeaab | 0f 1f 44 00 00                     | nop
-    L_0x41aeab0:
-    0x41aeab0 | 48 8b d1                           | mov rdx, rcx
-    0x41aeab3 | 48 d1 ea                           | shr rdx, 0x1
-    0x41aeab6 | 49 8d 04 90                        | lea rax, [r8 + rdx*4]
-    0x41aeaba | 44 39 08                           | cmp dword ptr [rax], r9d
-    0x41aeabd | 73 0f                              | jae 0x41aeace
-    0x41aeabf | 4c 8d 40 04                        | lea r8, [rax + 0x4]
-    0x41aeac3 | 49 8b c7                           | mov rax, r15
-    0x41aeac6 | 48 2b c2                           | sub rax, rdx
-    0x41aeac9 | 48 03 c8                           | add rcx, rax
-    0x41aeacc | eb 03                              | jmp 0x41aead1
-    L_0x41aeace:
-    0x41aeace | 48 8b ca                           | mov rcx, rdx
-    L_0x41aead1:
-    0x41aead1 | 48 85 c9                           | test rcx, rcx
-    0x41aead4 | 7f da                              | jg 0x41aeab0
-    L_0x41aead6:
-    0x41aead6 | 4d 3b c2                           | cmp r8, r10
-    0x41aead9 | 74 16                              | je 0x41aeaf1
-    0x41aeadb | 45 3b 08                           | cmp r9d, dword ptr [r8]
-    0x41aeade | 72 11                              | jb 0x41aeaf1
-    0x41aeae0 | ff c3                              | inc ebx
-    0x41aeae2 | 49 8b 06                           | mov rax, qword ptr [r14]
-    0x41aeae5 | 49 8b ce                           | mov rcx, r14
-    0x41aeae8 | ff 50 10                           | call qword ptr [rax + 0x10]
-    0x41aeaeb | 03 c3                              | add eax, ebx
-    0x41aeaed | 3b c7                              | cmp eax, edi
-    0x41aeaef | 72 90                              | jb 0x41aea81
-    L_0x41aeaf1:
-    0x41aeaf1 | 49 8b 06                           | mov rax, qword ptr [r14]
-    0x41aeaf4 | 49 8b ce                           | mov rcx, r14
-    0x41aeaf7 | ff 50 10                           | call qword ptr [rax + 0x10]
-    0x41aeafa | 8d 14 03                           | lea edx, [rbx + rax]
-    0x41aeafd | 49 8b ce                           | mov rcx, r14
-    0x41aeb00 | e8 7b 2b ff ff                     | call 0x41a1680
-    0x41aeb05 | 41 8b 7e 10                        | mov edi, dword ptr [r14 + 0x10]
-    0x41aeb09 | 45 33 c0                           | xor r8d, r8d
-    0x41aeb0c | 8b 95 48 04 00 00                  | mov edx, dword ptr [rbp + 0x448]
-    0x41aeb12 | 49 8b ce                           | mov rcx, r14
-    0x41aeb15 | e8 96 2f ff ff                     | call 0x41a1ab0
-    0x41aeb1a | 66 89 5c 24 64                     | mov word ptr [rsp + 0x64], bx
-    0x41aeb1f | e8 1c c1 fd ff                     | call 0x418ac40
-    0x41aeb24 | 84 c0                              | test al, al
-    0x41aeb26 | 75 1c                              | jne 0x41aeb44
-    0x41aeb28 | 41 b8 02 00 00 00                  | mov r8d, 0x2
-    0x41aeb2e | 48 8d 54 24 68                     | lea rdx, [rsp + 0x68]
-    0x41aeb33 | 48 8d 4c 24 64                     | lea rcx, [rsp + 0x64]
-    0x41aeb38 | e8 43 2f ff ff                     | call 0x41a1a80
-    0x41aeb3d | 48 8d 54 24 68                     | lea rdx, [rsp + 0x68]
-    0x41aeb42 | eb 05                              | jmp 0x41aeb49
-    L_0x41aeb44:
-    0x41aeb44 | 48 8d 54 24 64                     | lea rdx, [rsp + 0x64]
-    L_0x41aeb49:
-    0x41aeb49 | 41 b1 01                           | mov r9b, 0x1
-    0x41aeb4c | 41 b8 10 00 00 00                  | mov r8d, 0x10
-    0x41aeb52 | 49 8b ce                           | mov rcx, r14
-    0x41aeb55 | e8 86 34 ff ff                     | call 0x41a1fe0
-    0x41aeb5a | 45 33 c0                           | xor r8d, r8d
-    0x41aeb5d | 8b d7                              | mov edx, edi
-    0x41aeb5f | 49 8b ce                           | mov rcx, r14
-    0x41aeb62 | e8 49 2f ff ff                     | call 0x41a1ab0
-    0x41aeb67 | f2 0f 10 3d e9 86 c7 05            | movsd xmm7, qword ptr [rip + 0x5c786e9] ; 1.0
-    0x41aeb6f | 85 db                              | test ebx, ebx
-    0x41aeb71 | 74 05                              | je 0x41aeb78
-    0x41aeb73 | 0f 28 f7                           | movaps xmm6, xmm7
-    0x41aeb76 | eb 03                              | jmp 0x41aeb7b
-    L_0x41aeb78:
-    0x41aeb78 | 0f 57 f6                           | xorps xmm6, xmm6
-    L_0x41aeb7b:
-    0x41aeb7b | 0f 28 c6                           | movaps xmm0, xmm6
-    0x41aeb7e | e8 49 85 97 04                     | call 0x8b270cc ; api-ms-win-crt-math-l1-1-0!_dclass
-    0x41aeb83 | 66 85 c0                           | test ax, ax
-    0x41aeb86 | 7f 67                              | jg 0x41aebef
-    0x41aeb88 | f2 0f 10 96 50 0e 00 00            | movsd xmm2, qword ptr [rsi + 0xe50]
-    0x41aeb90 | f2 0f 5c fa                        | subsd xmm7, xmm2
-    0x41aeb94 | 80 be 70 0e 00 00 00               | cmp byte ptr [rsi + 0xe70], 0x0
-    0x41aeb9b | 74 05                              | je 0x41aeba2
-    0x41aeb9d | 0f 28 ce                           | movaps xmm1, xmm6
-    0x41aeba0 | eb 16                              | jmp 0x41aebb8
-    L_0x41aeba2:
-    0x41aeba2 | 0f 28 cf                           | movaps xmm1, xmm7
-    0x41aeba5 | f2 0f 59 8e 60 0e 00 00            | mulsd xmm1, qword ptr [rsi + 0xe60]
-    0x41aebad | 0f 28 c2                           | movaps xmm0, xmm2
-    0x41aebb0 | f2 0f 59 c6                        | mulsd xmm0, xmm6
-    0x41aebb4 | f2 0f 58 c8                        | addsd xmm1, xmm0
-    L_0x41aebb8:
-    0x41aebb8 | f2 0f 11 8e 60 0e 00 00            | movsd qword ptr [rsi + 0xe60], xmm1
-    0x41aebc0 | f2 0f 11 b6 58 0e 00 00            | movsd qword ptr [rsi + 0xe58], xmm6
-    0x41aebc8 | c6 86 70 0e 00 00 00               | mov byte ptr [rsi + 0xe70], 0x0
-    0x41aebcf | f2 0f 5c f1                        | subsd xmm6, xmm1
-    0x41aebd3 | f2 0f 59 f6                        | mulsd xmm6, xmm6
-    0x41aebd7 | f2 0f 59 be 68 0e 00 00            | mulsd xmm7, qword ptr [rsi + 0xe68]
-    0x41aebdf | f2 0f 59 d6                        | mulsd xmm2, xmm6
-    0x41aebe3 | f2 0f 58 fa                        | addsd xmm7, xmm2
-    0x41aebe7 | f2 0f 11 be 68 0e 00 00            | movsd qword ptr [rsi + 0xe68], xmm7
-    L_0x41aebef:
-    0x41aebef | 49 8b 06                           | mov rax, qword ptr [r14]
-    0x41aebf2 | 49 8b ce                           | mov rcx, r14
-    0x41aebf5 | ff 50 10                           | call qword ptr [rax + 0x10]
-    0x41aebf8 | 44 8b e8                           | mov r13d, eax
-    0x41aebfb | 80 3d c6 54 eb 09 00               | cmp byte ptr [rip + 0x9eb54c6], 0x0 ; DFFlagRakNetUseSlidingWindow4
-    0x41aec02 | 0f 84 a7 00 00 00                  | je 0x41aecaf
-    0x41aec08 | 48 8b be 00 0c 00 00               | mov rdi, qword ptr [rsi + 0xc00]
-    0x41aec0f | 48 8b 07                           | mov rax, qword ptr [rdi]
-    0x41aec12 | 48 8b 58 50                        | mov rbx, qword ptr [rax + 0x50]
-    0x41aec16 | 49 8b 06                           | mov rax, qword ptr [r14]
-    0x41aec19 | 49 8b ce                           | mov rcx, r14
-    0x41aec1c | ff 50 08                           | call qword ptr [rax + 0x8]
-    0x41aec1f | 4c 8b c0                           | mov r8, rax
-    0x41aec22 | 0f b7 44 24 62                     | movzx eax, word ptr [rsp + 0x62]
-    0x41aec27 | 4c 03 c0                           | add r8, rax
-    0x41aec2a | 45 8d 4d ee                        | lea r9d, [r13 - 0x12]
-    0x41aec2e | c6 44 24 20 01                     | mov byte ptr [rsp + 0x20], 0x1
-    0x41aec33 | 48 8b 95 30 04 00 00               | mov rdx, qword ptr [rbp + 0x430]
-    0x41aec3a | 48 8b cf                           | mov rcx, rdi
-    0x41aec3d | ff d3                              | call rbx
-    0x41aec3f | 80 3d 62 5b eb 09 00               | cmp byte ptr [rip + 0x9eb5b62], 0x0 ; FFlagCLI241527Transport
-    0x41aec46 | 74 67                              | je 0x41aecaf
-    0x41aec48 | 84 c0                              | test al, al
-    0x41aec4a | 75 63                              | jne 0x41aecaf
-    0x41aec4c | 41 b8 01 00 00 00                  | mov r8d, 0x1
-    0x41aec52 | 48 8d 15 47 78 23 06               | lea rdx, [rip + 0x6237847] ; [0xa3e64a0]
-    0x41aec59 | 48 8d 4d 30                        | lea rcx, [rbp + 0x30]
-    0x41aec5d | e8 ae 6e 6d fc                     | call 0x885b10
-    0x41aec62 | 90                                 | nop
-    0x41aec63 | 48 8b 50 08                        | mov rdx, qword ptr [rax + 0x8]
-    0x41aec67 | 4c 63 42 04                        | movsxd r8, dword ptr [rdx + 0x4]
-    0x41aec6b | 48 8d 48 08                        | lea rcx, [rax + 0x8]
-    0x41aec6f | 49 03 c8                           | add rcx, r8
-    0x41aec72 | 48 8b 01                           | mov rax, qword ptr [rcx]
-    0x41aec75 | ff 50 30                           | call qword ptr [rax + 0x30]
-    0x41aec78 | 90                                 | nop
-    0x41aec79 | 48 8d 8d 10 03 00 00               | lea rcx, [rbp + 0x310]
-    0x41aec80 | e8 db 26 6d fc                     | call 0x881360
-    0x41aec85 | 48 8d 8d a0 00 00 00               | lea rcx, [rbp + 0xa0]
-    0x41aec8c | e8 7f 27 6d fc                     | call 0x881410
-    0x41aec91 | c6 86 b4 01 00 00 01               | mov byte ptr [rsi + 0x1b4], 0x1
-    0x41aec98 | c7 86 b8 01 00 00 28 01 00 00      | mov dword ptr [rsi + 0x1b8], 0x128
-    0x41aeca2 | 49 8b cc                           | mov rcx, r12
-    0x41aeca5 | e8 46 88 66 fc                     | call 0x8174f0 ; std::shared_ptr::_Decref
-    0x41aecaa | e9 f8 03 00 00                     | jmp 0x41af0a7
-    L_0x41aecaf:
-    0x41aecaf | 80 3d d2 49 eb 09 00               | cmp byte ptr [rip + 0x9eb49d2], 0x0 ; FFlagCLI243920
-    0x41aecb6 | 74 0d                              | je 0x41aecc5
-    0x41aecb8 | 49 8b 06                           | mov rax, qword ptr [r14]
-    0x41aecbb | 49 8b ce                           | mov rcx, r14
-    0x41aecbe | ff 50 08                           | call qword ptr [rax + 0x8]
-    0x41aecc1 | 48 89 45 80                        | mov qword ptr [rbp - 0x80], rax
-    L_0x41aecc5:
-    0x41aecc5 | 0f b7 4c 24 62                     | movzx ecx, word ptr [rsp + 0x62]
-    0x41aecca | 48 01 4d 80                        | add qword ptr [rbp - 0x80], rcx
-    0x41aecce | 41 8b c5                           | mov eax, r13d
-    0x41aecd1 | 2b c1                              | sub eax, ecx
-    0x41aecd3 | 48 89 45 88                        | mov qword ptr [rbp - 0x78], rax
-    0x41aecd7 | 48 8d 55 80                        | lea rdx, [rbp - 0x80]
-    0x41aecdb | 48 8b 0e                           | mov rcx, qword ptr [rsi]
-    0x41aecde | e8 9d c1 00 00                     | call 0x41bae80
-    0x41aece3 | 48 63 d8                           | movsxd rbx, eax
-    0x41aece6 | 48 bf 77 be 9f 1a 2f dd 24 06      | mov rdi, 0x624dd2f1a9fbe77
-    0x41aecf0 | 85 c0                              | test eax, eax
-    0x41aecf2 | 75 35                              | jne 0x41aed29
-    0x41aecf4 | 48 c7 86 20 01 00 00 00 00 00 00   | mov qword ptr [rsi + 0x120], 0x0
-    0x41aecff | 48 8b c7                           | mov rax, rdi
-    0x41aed02 | 4c 8b 85 30 04 00 00               | mov r8, qword ptr [rbp + 0x430]
-    0x41aed09 | 49 f7 e0                           | mul r8
-    0x41aed0c | 49 8b c8                           | mov rcx, r8
-    0x41aed0f | 48 2b ca                           | sub rcx, rdx
-    0x41aed12 | 48 d1 e9                           | shr rcx, 0x1
-    0x41aed15 | 48 03 ca                           | add rcx, rdx
-    0x41aed18 | 48 c1 e9 09                        | shr rcx, 0x9
-    0x41aed1c | 89 8e 28 01 00 00                  | mov dword ptr [rsi + 0x128], ecx
-    0x41aed22 | 33 c0                              | xor eax, eax
-    0x41aed24 | e9 0d 01 00 00                     | jmp 0x41aee36
-    L_0x41aed29:
-    0x41aed29 | 48 ff 86 18 01 00 00               | inc qword ptr [rsi + 0x118]
-    0x41aed30 | 48 ff 86 20 01 00 00               | inc qword ptr [rsi + 0x120]
-    0x41aed37 | 41 b8 01 00 00 00                  | mov r8d, 0x1
-    0x41aed3d | 48 8d 15 e4 76 23 06               | lea rdx, [rip + 0x62376e4] ; [0xa3e6428]
-    0x41aed44 | 48 8d 4d 30                        | lea rcx, [rbp + 0x30]
-    0x41aed48 | e8 a3 29 1d fe                     | call 0x23816f0
-    0x41aed4d | 90                                 | nop
-    0x41aed4e | 48 8d 8d 10 03 00 00               | lea rcx, [rbp + 0x310]
-    0x41aed55 | e8 06 ed 97 ff                     | call 0x3b2da60
-    0x41aed5a | 48 8d 8d 10 03 00 00               | lea rcx, [rbp + 0x310]
-    0x41aed61 | e8 aa 9c 97 ff                     | call 0x3b28a10
-    0x41aed66 | 48 8d 05 4b 93 23 06               | lea rax, [rip + 0x623934b] ; "encryptionResult"
-    0x41aed6d | 48 89 45 a0                        | mov qword ptr [rbp - 0x60], rax
-    0x41aed71 | 48 c7 45 a8 10 00 00 00            | mov qword ptr [rbp - 0x58], 0x10
-    0x41aed79 | 0f 28 45 a0                        | movaps xmm0, xmmword ptr [rbp - 0x60]
-    0x41aed7d | 66 0f 7f 45 e0                     | movdqa xmmword ptr [rbp - 0x20], xmm0
-    0x41aed82 | 4c 8b c3                           | mov r8, rbx
-    0x41aed85 | 41 b9 01 00 00 00                  | mov r9d, 0x1
-    0x41aed8b | 48 8d 55 e0                        | lea rdx, [rbp - 0x20]
-    0x41aed8f | 48 8d 8d 10 03 00 00               | lea rcx, [rbp + 0x310]
-    0x41aed96 | e8 d5 ab 97 ff                     | call 0x3b29970
-    0x41aed9b | 4c 63 05 aa bd e7 09               | movsxd r8, dword ptr [rip + 0x9e7bdaa] ; [0xe02ab4c]
-    0x41aeda2 | 48 8d 05 27 93 23 06               | lea rax, [rip + 0x6239327] ; "datacenter"
-    0x41aeda9 | 48 89 45 b0                        | mov qword ptr [rbp - 0x50], rax
-    0x41aedad | 48 c7 45 b8 0a 00 00 00            | mov qword ptr [rbp - 0x48], 0xa
-    0x41aedb5 | 0f 28 45 b0                        | movaps xmm0, xmmword ptr [rbp - 0x50]
-    0x41aedb9 | 66 0f 7f 45 f0                     | movdqa xmmword ptr [rbp - 0x10], xmm0
-    0x41aedbe | 41 b9 01 00 00 00                  | mov r9d, 0x1
-    0x41aedc4 | 48 8d 55 f0                        | lea rdx, [rbp - 0x10]
-    0x41aedc8 | 48 8d 8d 10 03 00 00               | lea rcx, [rbp + 0x310]
-    0x41aedcf | e8 9c ab 97 ff                     | call 0x3b29970
-    0x41aedd4 | 48 8b 0e                           | mov rcx, qword ptr [rsi]
-    0x41aedd7 | e8 14 c3 00 00                     | call 0x41bb0f0
-    0x41aeddc | 48 8d 0d a5 92 23 06               | lea rcx, [rip + 0x62392a5] ; "rakIsAesGcm"
-    0x41aede3 | 48 89 4d c0                        | mov qword ptr [rbp - 0x40], rcx
-    0x41aede7 | 48 c7 45 c8 0b 00 00 00            | mov qword ptr [rbp - 0x38], 0xb
-    0x41aedef | 0f 28 45 c0                        | movaps xmm0, xmmword ptr [rbp - 0x40]
-    0x41aedf3 | 66 0f 7f 45 00                     | movdqa xmmword ptr [rbp], xmm0
-    0x41aedf8 | 41 b9 01 00 00 00                  | mov r9d, 0x1
-    0x41aedfe | 44 0f b6 c0                        | movzx r8d, al
-    0x41aee02 | 48 8d 55 00                        | lea rdx, [rbp]
-    0x41aee06 | 48 8d 8d 10 03 00 00               | lea rcx, [rbp + 0x310]
-    0x41aee0d | e8 de b0 97 ff                     | call 0x3b29ef0
-    0x41aee12 | 48 8d 8d 58 03 00 00               | lea rcx, [rbp + 0x358]
-    0x41aee19 | e8 92 c1 98 ff                     | call 0x3b3afb0
-    0x41aee1e | 90                                 | nop
-    0x41aee1f | 48 8d 4d 30                        | lea rcx, [rbp + 0x30]
-    0x41aee23 | e8 28 27 6d fc                     | call 0x881550
-    0x41aee28 | 48 8b 86 20 01 00 00               | mov rax, qword ptr [rsi + 0x120]
-    0x41aee2f | 4c 8b 85 30 04 00 00               | mov r8, qword ptr [rbp + 0x430]
-    L_0x41aee36:
-    0x41aee36 | 48 63 0d 33 53 eb 09               | movsxd rcx, dword ptr [rip + 0x9eb5333] ; DFIntEncryptionFailThreshold
-    0x41aee3d | 48 3b c1                           | cmp rax, rcx
-    0x41aee40 | 76 26                              | jbe 0x41aee68
-    0x41aee42 | 48 8b c7                           | mov rax, rdi
-    0x41aee45 | 49 f7 e0                           | mul r8
-    0x41aee48 | 4d 8b c8                           | mov r9, r8
-    0x41aee4b | 4c 2b ca                           | sub r9, rdx
-    0x41aee4e | 49 d1 e9                           | shr r9, 0x1
-    0x41aee51 | 4c 03 ca                           | add r9, rdx
-    0x41aee54 | 49 c1 e9 09                        | shr r9, 0x9
-    0x41aee58 | 44 8b c3                           | mov r8d, ebx
-    0x41aee5b | 48 8b 54 24 70                     | mov rdx, qword ptr [rsp + 0x70]
-    0x41aee60 | 48 8b ce                           | mov rcx, rsi
-    0x41aee63 | e8 d8 45 00 00                     | call 0x41b3440
-    L_0x41aee68:
-    0x41aee68 | 85 db                              | test ebx, ebx
-    0x41aee6a | 74 20                              | je 0x41aee8c
-    0x41aee6c | 49 8b 5c 24 08                     | mov rbx, qword ptr [r12 + 0x8]
-    0x41aee71 | e9 02 02 00 00                     | jmp 0x41af078 ; std::shared_ptr::_Decref
-    L_0x41aee76:
-    0x41aee76 | c6 44 24 60 00                     | mov byte ptr [rsp + 0x60], 0x0
-    0x41aee7b | c6 86 b4 01 00 00 01               | mov byte ptr [rsi + 0x1b4], 0x1
-    0x41aee82 | c7 86 b8 01 00 00 2c 01 00 00      | mov dword ptr [rsi + 0x1b8], 0x12c
-    L_0x41aee8c:
-    0x41aee8c | 48 8d 8e b8 0d 00 00               | lea rcx, [rsi + 0xdb8]
-    0x41aee93 | 41 8b dd                           | mov ebx, r13d
-    0x41aee96 | 45 8b c5                           | mov r8d, r13d
-    0x41aee99 | 48 8b bd 30 04 00 00               | mov rdi, qword ptr [rbp + 0x430]
-    0x41aeea0 | 48 8b d7                           | mov rdx, rdi
-    0x41aeea3 | e8 88 e1 ff ff                     | call 0x41ad030
-    0x41aeea8 | 89 be 4c 01 00 00                  | mov dword ptr [rsi + 0x14c], edi
-    0x41aeeae | 48 8b 44 24 70                     | mov rax, qword ptr [rsp + 0x70]
-    0x41aeeb3 | 0f 10 00                           | movups xmm0, xmmword ptr [rax]
-    0x41aeeb6 | 0f 11 45 10                        | movups xmmword ptr [rbp + 0x10], xmm0
-    0x41aeeba | 0f 10 48 10                        | movups xmm1, xmmword ptr [rax + 0x10]
-    0x41aeebe | 0f 11 4d 20                        | movups xmmword ptr [rbp + 0x20], xmm1
-    0x41aeec2 | 48 8d 15 bf 95 5c 0a               | lea rdx, [rip + 0xa5c95bf] ; [0xe778488]
-    0x41aeec9 | 48 8d 8e f0 0f 00 00               | lea rcx, [rsi + 0xff0]
-    0x41aeed0 | e8 5b 13 ff ff                     | call 0x41a0230
-    0x41aeed5 | 84 c0                              | test al, al
-    0x41aeed7 | 74 10                              | je 0x41aeee9
-    0x41aeed9 | 48 8d 96 f0 0f 00 00               | lea rdx, [rsi + 0xff0]
-    0x41aeee0 | 48 8d 4d 10                        | lea rcx, [rbp + 0x10]
-    0x41aeee4 | e8 d7 12 ff ff                     | call 0x41a01c0
-    L_0x41aeee9:
-    0x41aeee9 | 48 8b be 98 0e 00 00               | mov rdi, qword ptr [rsi + 0xe98]
-    0x41aeef0 | 49 8b 06                           | mov rax, qword ptr [r14]
-    0x41aeef3 | 49 8b ce                           | mov rcx, r14
-    0x41aeef6 | ff 50 08                           | call qword ptr [rax + 0x8]
-    0x41aeef9 | 48 8b d0                           | mov rdx, rax
-    0x41aeefc | 0f 57 c0                           | xorps xmm0, xmm0
-    0x41aeeff | f3 0f 7f 44 24 70                  | movdqu xmmword ptr [rsp + 0x70], xmm0
-    0x41aef05 | 49 8b 4c 24 08                     | mov rcx, qword ptr [r12 + 0x8]
-    0x41aef0a | 48 85 c9                           | test rcx, rcx
-    0x41aef0d | 74 09                              | je 0x41aef18
-    0x41aef0f | f0 ff 41 08                        | lock inc dword ptr [rcx + 0x8]
-    0x41aef13 | 49 8b 4c 24 08                     | mov rcx, qword ptr [r12 + 0x8]
-    L_0x41aef18:
-    0x41aef18 | 49 8b 04 24                        | mov rax, qword ptr [r12]
-    0x41aef1c | 48 89 44 24 70                     | mov qword ptr [rsp + 0x70], rax
-    0x41aef21 | 48 89 4c 24 78                     | mov qword ptr [rsp + 0x78], rcx
-    0x41aef26 | c7 44 24 50 00 00 00 00            | mov dword ptr [rsp + 0x50], 0x0
-    0x41aef2e | 48 8d 05 3b e3 c5 05               | lea rax, [rip + 0x5c5e33b] ; [0x9e0d270]
-    0x41aef35 | 48 89 44 24 48                     | mov qword ptr [rsp + 0x48], rax
-    0x41aef3a | 48 8b 85 30 04 00 00               | mov rax, qword ptr [rbp + 0x430]
-    0x41aef41 | 48 89 44 24 40                     | mov qword ptr [rsp + 0x40], rax
-    0x41aef46 | 48 89 74 24 38                     | mov qword ptr [rsp + 0x38], rsi
-    0x41aef4b | 48 89 7c 24 30                     | mov qword ptr [rsp + 0x30], rdi
-    0x41aef50 | c6 44 24 28 01                     | mov byte ptr [rsp + 0x28], 0x1
-    0x41aef55 | 48 8b 45 98                        | mov rax, qword ptr [rbp - 0x68]
-    0x41aef59 | 48 89 44 24 20                     | mov qword ptr [rsp + 0x20], rax
-    0x41aef5e | 4c 8d 4d 10                        | lea r9, [rbp + 0x10]
-    0x41aef62 | 45 8b c5                           | mov r8d, r13d
-    0x41aef65 | 48 8d 4c 24 70                     | lea rcx, [rsp + 0x70]
-    0x41aef6a | e8 a1 3d ff ff                     | call 0x41a2d10
-    0x41aef6f | 44 8b e0                           | mov r12d, eax
-    0x41aef72 | 8b d0                              | mov edx, eax
-    0x41aef74 | 48 8b 8e 98 0e 00 00               | mov rcx, qword ptr [rsi + 0xe98]
-    0x41aef7b | e8 e0 0a ff ff                     | call 0x419fa60
-    0x41aef80 | 80 3d 41 51 eb 09 00               | cmp byte ptr [rip + 0x9eb5141], 0x0 ; DFFlagRakNetUseSlidingWindow4
-    0x41aef87 | 0f 84 b3 00 00 00                  | je 0x41af040
-    0x41aef8d | 80 7c 24 60 00                     | cmp byte ptr [rsp + 0x60], 0x0
-    0x41aef92 | 0f 85 a8 00 00 00                  | jne 0x41af040
-    0x41aef98 | 48 8b be 00 0c 00 00               | mov rdi, qword ptr [rsi + 0xc00]
-    0x41aef9f | 4c 8b 07                           | mov r8, qword ptr [rdi]
-    0x41aefa2 | 49 8b 58 50                        | mov rbx, qword ptr [r8 + 0x50]
-    0x41aefa6 | 4d 8b 06                           | mov r8, qword ptr [r14]
-    0x41aefa9 | 49 8b ce                           | mov rcx, r14
-    0x41aefac | 41 ff 50 08                        | call qword ptr [r8 + 0x8]
-    0x41aefb0 | 4c 8b c0                           | mov r8, rax
-    0x41aefb3 | 0f b7 44 24 62                     | movzx eax, word ptr [rsp + 0x62]
-    0x41aefb8 | 4c 03 c0                           | add r8, rax
-    0x41aefbb | c6 44 24 20 00                     | mov byte ptr [rsp + 0x20], 0x0
-    0x41aefc0 | 45 8b cd                           | mov r9d, r13d
-    0x41aefc3 | 48 8b 95 30 04 00 00               | mov rdx, qword ptr [rbp + 0x430]
-    0x41aefca | 48 8b cf                           | mov rcx, rdi
-    0x41aefcd | ff d3                              | call rbx
-    0x41aefcf | 80 3d d2 57 eb 09 00               | cmp byte ptr [rip + 0x9eb57d2], 0x0 ; FFlagCLI241527Transport
-    0x41aefd6 | 74 65                              | je 0x41af03d
-    0x41aefd8 | 84 c0                              | test al, al
-    0x41aefda | 75 61                              | jne 0x41af03d
-    0x41aefdc | 41 b8 01 00 00 00                  | mov r8d, 0x1
-    0x41aefe2 | 48 8d 15 b7 74 23 06               | lea rdx, [rip + 0x62374b7] ; [0xa3e64a0]
-    0x41aefe9 | 48 8d 4d 30                        | lea rcx, [rbp + 0x30]
-    0x41aefed | e8 1e 6b 6d fc                     | call 0x885b10
-    0x41aeff2 | 90                                 | nop
-    0x41aeff3 | 48 8b 48 08                        | mov rcx, qword ptr [rax + 0x8]
-    0x41aeff7 | 48 63 51 04                        | movsxd rdx, dword ptr [rcx + 0x4]
-    0x41aeffb | 48 8d 48 08                        | lea rcx, [rax + 0x8]
-    0x41aefff | 48 03 ca                           | add rcx, rdx
-    0x41af002 | 48 8b 01                           | mov rax, qword ptr [rcx]
-    0x41af005 | ff 50 30                           | call qword ptr [rax + 0x30]
-    0x41af008 | 90                                 | nop
-    0x41af009 | 48 8d 8d 10 03 00 00               | lea rcx, [rbp + 0x310]
-    0x41af010 | e8 4b 23 6d fc                     | call 0x881360
-    0x41af015 | 48 8d 8d a0 00 00 00               | lea rcx, [rbp + 0xa0]
-    0x41af01c | e8 ef 23 6d fc                     | call 0x881410
-    0x41af021 | c6 86 b4 01 00 00 01               | mov byte ptr [rsi + 0x1b4], 0x1
-    0x41af028 | c7 86 b8 01 00 00 28 01 00 00      | mov dword ptr [rsi + 0x1b8], 0x128
-    0x41af032 | 48 8b 4d 90                        | mov rcx, qword ptr [rbp - 0x70]
-    0x41af036 | e8 b5 84 66 fc                     | call 0x8174f0 ; std::shared_ptr::_Decref
-    0x41af03b | eb 6a                              | jmp 0x41af0a7
-    L_0x41af03d:
-    0x41af03d | 41 8b dd                           | mov ebx, r13d
-    L_0x41af040:
-    0x41af040 | 41 80 7e 08 00                     | cmp byte ptr [r14 + 0x8], 0x0
-    0x41af045 | 74 07                              | je 0x41af04e
-    0x41af047 | 48 01 9e a8 03 00 00               | add qword ptr [rsi + 0x3a8], rbx
-    L_0x41af04e:
-    0x41af04e | 80 3d 73 50 eb 09 00               | cmp byte ptr [rip + 0x9eb5073], 0x0 ; DFFlagRakNetUseSlidingWindow4
-    0x41af055 | 74 07                              | je 0x41af05e
-    0x41af057 | 44 01 ae 38 04 00 00               | add dword ptr [rsi + 0x438], r13d
-    L_0x41af05e:
-    0x41af05e | 45 85 e4                           | test r12d, r12d
-    0x41af061 | 74 06                              | je 0x41af069
-    0x41af063 | 41 83 fc fd                        | cmp r12d, -0x3
-    0x41af067 | 75 07                              | jne 0x41af070
-    L_0x41af069:
-    0x41af069 | 48 01 9e 88 03 00 00               | add qword ptr [rsi + 0x388], rbx
-    L_0x41af070:
-    0x41af070 | 48 8b 5d 90                        | mov rbx, qword ptr [rbp - 0x70]
-    0x41af074 | 48 8b 5b 08                        | mov rbx, qword ptr [rbx + 0x8]
-    L_0x41af078:
-    0x41af078 | 48 85 db                           | test rbx, rbx
-    0x41af07b | 74 2a                              | je 0x41af0a7
-    0x41af07d | 41 8b c7                           | mov eax, r15d
-    0x41af080 | f0 0f c1 43 08                     | lock xadd dword ptr [rbx + 0x8], eax
-    0x41af085 | 83 f8 01                           | cmp eax, 0x1
-    0x41af088 | 75 1d                              | jne 0x41af0a7
-    0x41af08a | 48 8b 03                           | mov rax, qword ptr [rbx]
-    0x41af08d | 48 8b cb                           | mov rcx, rbx
-    0x41af090 | ff 10                              | call qword ptr [rax]
-    0x41af092 | f0 44 0f c1 7b 0c                  | lock xadd dword ptr [rbx + 0xc], r15d
-    0x41af098 | 41 83 ff 01                        | cmp r15d, 0x1
-    0x41af09c | 75 09                              | jne 0x41af0a7
-    0x41af09e | 48 8b 03                           | mov rax, qword ptr [rbx]
-    0x41af0a1 | 48 8b cb                           | mov rcx, rbx
-    0x41af0a4 | ff 50 08                           | call qword ptr [rax + 0x8]
-    L_0x41af0a7:
-    0x41af0a7 | 48 8b 8d 90 03 00 00               | mov rcx, qword ptr [rbp + 0x390]
-    0x41af0ae | 48 33 cc                           | xor rcx, rsp
-    0x41af0b1 | e8 ea 60 97 04                     | call 0x8b251a0 ; __security_check_cookie
-    0x41af0b6 | 0f 28 b4 24 b0 04 00 00            | movaps xmm6, xmmword ptr [rsp + 0x4b0]
-    0x41af0be | 0f 28 bc 24 a0 04 00 00            | movaps xmm7, xmmword ptr [rsp + 0x4a0]
-    0x41af0c6 | 48 81 c4 c8 04 00 00               | add rsp, 0x4c8
-    0x41af0cd | 41 5f                              | pop r15
-    0x41af0cf | 41 5e                              | pop r14
-    0x41af0d1 | 41 5d                              | pop r13
-    0x41af0d3 | 41 5c                              | pop r12
-    0x41af0d5 | 5f                                 | pop rdi
-    0x41af0d6 | 5e                                 | pop rsi
-    0x41af0d7 | 5b                                 | pop rbx
-    0x41af0d8 | 5d                                 | pop rbp
-    0x41af0d9 | c3                                 | ret
 
 [Strings .rdata na função]
   * "[DFLog::RakNetMissingPingPong] Decryption failure rate: {}, failed to decrypt last {} packets"  [@rdata 0xa3e6f90, ref @0x41a9beb, FLog format]
@@ -4951,9 +4784,6 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
   * "[DFLog::NetworkTrace] Incoming packet error: incomingAcks.Deserialize failed, length=%d, address"  [@rdata 0xa3e7050, ref @0x41a9fe1, FLog format]
   * "[DFLog::NetworkTrace] Incoming packet error: incomingAcks minIndex > maxIndex, length=%d, addres"  [@rdata 0xa3e70c0, ref @0x41aa496, FLog format]
   * "[DFLog::NetworkTrace] Incoming packet error: incomingNAKs.Deserialize failed, length=%d, address"  [@rdata 0xa3e7130, ref @0x41aa55f, FLog format]
-  * "encryptionResult"  [@rdata 0xa3e80b8, ref @0x41aed66, string_view len=16]
-  * "datacenter"  [@rdata 0xa3e80d0, ref @0x41aeda2, string_view len=10]
-  * "rakIsAesGcm"  [@rdata 0xa3e8088, ref @0x41aeddc, string_view len=11]
 
 [Co-Flags na mesma função]
   * DFFlagRakNetEarlyOutDeadConnection = true (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagRakNetEarlyOutDeadConnection.txt
@@ -4963,11 +4793,8 @@ Operação  : 0x41aa88f: mov/math reg, [flag] ; fn=0x41a9990..0x41abd2d
   * DFLogRakNetMissingPingPong = 6 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFLogRakNetMissingPingPong.txt
   * DFIntRakNetNakResendDelayMs = 0 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRakNetNakResendDelayMs.txt
   * DFIntRakNetNakResendDelayMsMax = 0 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRakNetNakResendDelayMsMax.txt
-  * DFFlagRakNetUseSlidingWindow4 = false (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagRakNetUseSlidingWindow4.txt
-  * FFlagCLI241527Transport = false (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagCLI241527Transport.txt
-  * FFlagCLI243920 = false (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagCLI243920.txt
-  * DFIntEncryptionFailThreshold = 100 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntEncryptionFailThreshold.txt
   * DFLogTxBwStatLog = 0 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFLogTxBwStatLog.txt
   * DFFlagDebugDisableTimeoutDisconnect = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagDebugDisableTimeoutDisconnect.txt
+  * DFFlagRakNetUseSlidingWindow4 = false (default, atual = true) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagRakNetUseSlidingWindow4.txt
   * DFIntRaknetInfluxHundredthsPercentage = 0 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRaknetInfluxHundredthsPercentage.txt
   * DFIntRaknetBwStatsInfluxReportDurationInSeconds = 3 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntRaknetBwStatsInfluxReportDurationInSeconds.txt

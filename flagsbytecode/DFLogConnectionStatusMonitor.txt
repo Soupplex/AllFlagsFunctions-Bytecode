@@ -9,7 +9,8 @@ Operação  : 0x35397a7: mov/math reg, [flag] ; fn=0x3539750..0x3539968
     Classe  : RBX::EngineSubsystem (Inferido)
     Padrão  : DFLogConnectionStatusMonitor = 0 (default) [log, mode=2]
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
-    Fórmula : (uint8_t)DFLogConnectionStatusMonitor >= 6 && (uint8_t)((uint64_t)DFLogConnectionStatusMonitor >> 8) >= 3
+    Fórmula : FLog::ShouldLog(DFLogConnectionStatusMonitor, 6, 3)
+    Fórmula : std::bit_cast<double>(DFLogConnectionStatusMonitor)
     Fórmula : *(uint32_t*)((uint8_t*)&DFLogConnectionStatusMonitor + 0x4)
     Fórmula : *(uint32_t*)((uint8_t*)&DFLogConnectionStatusMonitor + 0x8)
     Fórmula : *(uint32_t*)((uint8_t*)&DFLogConnectionStatusMonitor + 0xc)
@@ -21,87 +22,67 @@ Operação  : 0x35397a7: mov/math reg, [flag] ; fn=0x3539750..0x3539968
     // FFlag: DFLogConnectionStatusMonitor(0)
     // Co-flags: DFStringDebugRomarkTestOwners(""), DFFlagDebugEnableDisconnectionLabel(false), DFFlagDebugPerfMode(false)
     void func_0x3539750() {
-      void* v1;
-      void* prev_0;
-      void* ret_0x88f980_8;
+      uint64_t local_0x38;
+      uint64_t local_0x30;
+      int64_t local_0x2c;
+      int64_t local_0x28;
       uint64_t local_0x20;
     
       if (DFFlagDebugEnableDisconnectionLabel && global_0xee00410 != 0) { // current: false
     
         if (DFFlagDebugPerfMode) { // current: false
           auto ret_0x88f980_1 = call_0x88f980(&local_0x20);
-          void* prev_0x0_1 = ret_0x88f980_1->ptr_0;
-          ret_0x88f980_1->ptr_0 = 0;
-          int64_t local_0x2c;
-          int64_t local_0x28;
+          void* prev_0 = ret_0x88f980_1->u64_0;
+          ret_0x88f980_1->u64_0 = 0;
     
-          if ((uint8_t)DFLogConnectionStatusMonitor >= 6 && (uint8_t)((uint64_t)DFLogConnectionStatusMonitor >> 8) >= 3) {
-            local_0x20 = DFLogConnectionStatusMonitor;
+          if (FLog::ShouldLog(DFLogConnectionStatusMonitor, 6, 3)) {
+            local_0x20 = std::bit_cast<double>(DFLogConnectionStatusMonitor);
             auto local_0x24 = *(uint32_t*)((uint8_t*)&DFLogConnectionStatusMonitor + 0x4);
             local_0x28 = *(uint32_t*)((uint8_t*)&DFLogConnectionStatusMonitor + 0x8);
             local_0x2c = *(uint32_t*)((uint8_t*)&DFLogConnectionStatusMonitor + 0xc);
-            call_0x42be2a0(&local_0x20);
+            call_0x42be2a0(&local_0x20, "[DFLog::ConnectionStatusMonitor] Removing connection status label", 0);
           }
     
           auto ret_0x42b4530_3 = call_0x42b4530(32);
-          uint64_t local_0x30 = 16;
-          uint64_t local_0x38 = 31;
+          local_0x30 = 16;
+          local_0x38 = 31;
           ret_0x42b4530_3->u64_0 = "connectionStatus";
           ret_0x42b4530_3->u8_10 = 0;
-          local_0x20 = ret_0x42b4530_3;
-          call_0x34f3d50(prev_0x0_1 != 0 ? ret_0x88f980_1->ptr_0->u64_18 : 0, &local_0x20);
+          local_0x20 = std::bit_cast<double>(ret_0x42b4530_3);
+          call_0x34f3d50(prev_0 != 0 ? prev_0->u64_18 : 0, &local_0x20);
           local_0x20.~basic_string();
     
-          if (prev_0x0_1 != 0) {
-            ret_0x88f980_1->ptr_0->vfunc_0x10(prev_0x0_1);
+          if (prev_0) {
+            prev_0->vfunc_0x10(prev_0);
           }
-    
-          if (DFFlagDebugPerfMode && DFStringDebugRomarkTestOwners.size() != 0) { // current: false
-            ret_0x88f980_8 = call_0x88f980(&local_0x20);
-            prev_0 = ret_0x88f980_8->ptr_0;
-            ret_0x88f980_8->ptr_0 = 0;
-            v1 = 0;
-    
-            if (prev_0 != 0) {
-              v1 = ret_0x88f980_8->ptr_0->u64_18;
-            }
-    
-            L_0x35398a8:
-            local_0x38 = 15;
-            local_0x30 = 15;
-            local_0x20 = "Playtest_Owners";
-            local_0x28 = global_0xa14db88;
-            local_0x2c = global_0xa14db8c;
-            auto local_0x2e = global_0xa14db8e;
-            auto local_0x2f = 0;
-            call_0x34f3d50(v1, &local_0x20);
-            local_0x20.~basic_string();
-    
-            if (prev_0 != 0) {
-              ret_0x88f980_8->ptr_0->vfunc_0x10(prev_0);
-              return;
-            }
-    
-            return;
-          }
-    
+        } else {
           return;
         }
-    
-        return;
       }
     
-      if (DFFlagDebugPerfMode && DFStringDebugRomarkTestOwners.size() != 0) { // current: false
-        ret_0x88f980_8 = call_0x88f980(&local_0x20);
-        prev_0 = ret_0x88f980_8->ptr_0;
-        ret_0x88f980_8->ptr_0 = 0;
-        v1 = 0;
+      if (!DFFlagDebugPerfMode || DFStringDebugRomarkTestOwners.empty()) return; // current: false
+      auto ret_0x88f980_7 = call_0x88f980(&local_0x20);
+      void* prev_0x0_2 = ret_0x88f980_7->u64_0;
+      ret_0x88f980_7->u64_0 = 0;
+      void* v1 = 0;
     
-        if (prev_0 != 0) {
-          v1 = ret_0x88f980_8->ptr_0->u64_18;
-        }
+      if (prev_0x0_2) {
+        v1 = prev_0x0_2->u64_18;
+      }
     
-        goto L_0x35398a8;
+      local_0x38 = 15;
+      local_0x30 = 15;
+      local_0x20 = std::bit_cast<double>("Playtest_Owners");
+      local_0x28 = global_0xa14db88;
+      local_0x2c = global_0xa14db8c;
+      auto local_0x2e = global_0xa14db8e;
+      auto local_0x2f = 0;
+      call_0x34f3d50(v1, &local_0x20);
+      local_0x20.~basic_string();
+    
+      if (prev_0x0_2) {
+        prev_0x0_2->vfunc_0x10(prev_0x0_2);
+        return;
       }
     }
   
@@ -279,34 +260,35 @@ Operação  : 0x35397a7: mov/math reg, [flag] ; fn=0x3539750..0x3539968
     };
     
     void RBX::ConnectionStatus::func_0x353a710(RBX::ConnectionStatus* this) {
-      if (global_0xee00410 != 0 && DFFlagDebugPerfMode) { // current: false
-        uint64_t local_0x20;
-        auto ret_0x88f980_1 = call_0x88f980(&local_0x20);
-        void* prev_s32_0 = ret_0x88f980_1->ptr_0;
-        ret_0x88f980_1->ptr_0 = 0;
-        uint64_t local_0x30;
+      if (global_0xee00410 == 0 || !DFFlagDebugPerfMode) return; // current: false
+      uint64_t local_0x20;
+      auto ret_0x88f980_1 = call_0x88f980(&local_0x20);
+      void* prev_s32_0 = ret_0x88f980_1->u64_0;
+      ret_0x88f980_1->u64_0 = 0;
+      uint64_t local_0x30;
     
-        if ((uint8_t)DFLogConnectionStatusMonitor >= 6 && (uint8_t)((uint64_t)DFLogConnectionStatusMonitor >> 8) >= 3) {
-          local_0x30 = DFLogConnectionStatusMonitor;
-          FLog::Log("[DFLog::ConnectionStatusMonitor] Labeling connection status %d", this->s32_0);
-        }
-    
-        local_0x30 = 0;
-        auto ret_0x42b4530_2 = call_0x42b4530(32);
-        ret_0x42b4530_2->u64_0 = "connectionStatus";
-        ret_0x42b4530_2->u8_10 = 0;
-        local_0x30 = ret_0x42b4530_2;
-        auto local_0x40 = 16;
-        auto local_0x44 = 0;
-        auto local_0x48 = 31;
-        call_0x34f3020(prev_s32_0 != 0 ? ret_0x88f980_1->ptr_0->u64_18 : 0, &local_0x30, this->s32_0);
-        local_0x30.~basic_string();
-    
-        if (prev_s32_0 != 0) {
-          ret_0x88f980_1->ptr_0->vfunc_0x10(prev_s32_0);
-          return;
-        }
+      if (FLog::ShouldLog(DFLogConnectionStatusMonitor, 6, 3)) {
+        local_0x30 = DFLogConnectionStatusMonitor;
+        FLog::Log("[DFLog::ConnectionStatusMonitor] Labeling connection status %d", this->s32_0);
       }
+    
+      local_0x30 = 0;
+      auto ret_0x42b4530_2 = call_0x42b4530(32);
+      ret_0x42b4530_2->u64_0 = "connectionStatus";
+      ret_0x42b4530_2->u8_10 = 0;
+      local_0x30 = ret_0x42b4530_2;
+      auto local_0x40 = 16;
+      auto local_0x44 = 0;
+      auto local_0x48 = 31;
+      call_0x34f3020(prev_s32_0 != 0 ? prev_s32_0->u64_18 : 0, &local_0x30, this->s32_0);
+      local_0x30.~basic_string();
+    
+      if (prev_s32_0) {
+        prev_s32_0->vfunc_0x10(prev_s32_0);
+        return;
+      }
+    
+      uint64_t local_0x28 = prev_s32_0;
     }
   
   === [Instrucoes x86-64 do XREF Runtime #2 (0x353a710..0x353a876)] ===

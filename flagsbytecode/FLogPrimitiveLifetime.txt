@@ -9,7 +9,7 @@ Operação  : 0xadacca: mov/math reg, [flag] ; fn=0xadaa40..0xadad61
     Classe  : RBX::IPipelined (RTTI Resolvido)
     Padrão  : FLogPrimitiveLifetime = 0 (default) [log, mode=1]
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
-    Fórmula : (uint8_t)FLogPrimitiveLifetime >= 6 && (uint8_t)((uint64_t)FLogPrimitiveLifetime >> 8) >= 3
+    Fórmula : FLog::ShouldLog(FLogPrimitiveLifetime, 6, 3)
     Fórmula : *(uint32_t*)((uint8_t*)&FLogPrimitiveLifetime + 0x4)
     Fórmula : *(uint32_t*)((uint8_t*)&FLogPrimitiveLifetime + 0x8)
     Fórmula : *(uint32_t*)((uint8_t*)&FLogPrimitiveLifetime + 0xc)
@@ -17,20 +17,15 @@ Operação  : 0xadacca: mov/math reg, [flag] ; fn=0xadaa40..0xadad61
   
   === [Contexto do Chamador (Parent Caller Stack Trace & RCX/RDX)] ===
     Caller @0xadaa0f (in fn_0xada9f0): call 0xadaa40  [rcx = rcx (this), arg2 = rdx/xmm1 (param_2)]
-    [XREF #2 @0xae41cb] Classe  : RBX::PrimitiveLifetime (Inferido)
-    [XREF #2 @0xae41cb] Fórmula : (uint8_t)PrimitiveLifetime < 6
-    [XREF #2 @0xae41cb] Fórmula : (uint8_t)((uint64_t)PrimitiveLifetime >> 8) < 3
-    [XREF #2 @0xae41cb] Fórmula : *(uint32_t*)((uint8_t*)&PrimitiveLifetime + 0x4)
-    [XREF #2 @0xae41cb] Fórmula : *(uint32_t*)((uint8_t*)&PrimitiveLifetime + 0x8)
-    [XREF #2 @0xae41cb] Fórmula : *(uint32_t*)((uint8_t*)&PrimitiveLifetime + 0xc)
-    [XREF #2 @0xae41cb] Fórmula : call_0x42be260(&local_0x30, "[FLog::PrimitiveLifetime] Owner %p set on primitive %p", param_2, param_2, 0)
-    [XREF #2 @0xae41cb] Altera  : this->u64_220
-    [XREF #3 @0xadae64] Classe  : RBX::Primitive (RTTI Resolvido)
-    [XREF #3 @0xadae64] Fórmula : (uint8_t)FLogPrimitiveLifetime >= 6 && (uint8_t)((uint64_t)FLogPrimitiveLifetime >> 8) >= 3
-    [XREF #3 @0xadae64] Fórmula : *(uint32_t*)((uint8_t*)&FLogPrimitiveLifetime + 0x4)
-    [XREF #3 @0xadae64] Fórmula : *(uint32_t*)((uint8_t*)&FLogPrimitiveLifetime + 0x8)
-    [XREF #3 @0xadae64] Fórmula : *(uint32_t*)((uint8_t*)&FLogPrimitiveLifetime + 0xc)
-    [XREF #3 @0xadae64] Altera  : this->ptr_0, this->ptr_10, this->u64_220, this->ptr_210, this->u64_230, this->ptr_1f0
+    [XREF #2 @0xadae64] Classe  : RBX::Primitive (RTTI Resolvido)
+    [XREF #2 @0xadae64] Fórmula : *(uint32_t*)((uint8_t*)&FLogPrimitiveLifetime + 0x8)
+    [XREF #2 @0xadae64] Fórmula : FLog::ShouldLog(FLogPrimitiveLifetime, 6, 3)
+    [XREF #2 @0xadae64] Fórmula : *(uint32_t*)((uint8_t*)&FLogPrimitiveLifetime + 0x4)
+    [XREF #2 @0xadae64] Fórmula : *(uint32_t*)((uint8_t*)&FLogPrimitiveLifetime + 0xc)
+    [XREF #2 @0xadae64] Altera  : this->ptr_0, this->ptr_10, this->u64_220, this->ptr_210, this->u64_230, this->ptr_1f0
+    [XREF #3 @0xae41cb] Classe  : RBX::PrimitiveLifetime (Inferido)
+    [XREF #3 @0xae41cb] Fórmula : call_0x42be260(&local_0x30, "[FLog::PrimitiveLifetime] Owner %p set on primitive %p", param_2, param_2, 0)
+    [XREF #3 @0xae41cb] Altera  : this->u64_220
   
   === [Decompilacao C++ da Funcao 0xadaa40..0xadad61] ===
     // FFlag: FLogPrimitiveLifetime(0)
@@ -127,8 +122,8 @@ Operação  : 0xadacca: mov/math reg, [flag] ; fn=0xadaa40..0xadad61
       auto local_0x70 = &this->ptr_10;
       auto ret_0x42e11c0_3 = call_0x42e11c0(&local_0x70);
       this->u64_1e0 = ret_0x42e11c0_3->ptr_0;
-      ret_0x42e11c0_3->ptr_0->u64_40++;
-      int32_t atomic_4 = atomic_fetch_sub(&ret_0x42e11c0_3->ptr_0->u64_40, 1);
+      atomic_fetch_add(&ret_0x42e11c0_3->ptr_0->s32_40, 1);
+      int32_t atomic_4 = atomic_fetch_sub(&ret_0x42e11c0_3->ptr_0->s32_40, 1);
     
       if (atomic_4 == 1) {
         call_0x9b3ea0(global_0xe514140, ret_0x42e11c0_3->ptr_0);
@@ -148,10 +143,10 @@ Operação  : 0xadacca: mov/math reg, [flag] ; fn=0xadaa40..0xadad61
       call_0xada860(&this->u64_240);
       auto ret_0xaded50_9 = call_0xaded50();
       this->u64_248 = ret_0xaded50_9->ptr_0;
-      ret_0xaded50_9->ptr_0->u64_20++;
+      atomic_fetch_add(&ret_0xaded50_9->ptr_0->s32_20, 1);
       this->u16_256 = 256;
     
-      if (global_0xe53bd8c > (__readgsqword(0x58)->ptr_0[global_0xefa29f8 * 8])[40]) {
+      if (global_0xe53bd8c > (__readgsqword(0x58)[global_0xefa29f8 * 8])[40]) {
         call_0x12e0(&sym_0xe53bd8c);
     
         if (global_0xe53bd8c == -1) {
@@ -174,12 +169,12 @@ Operação  : 0xadacca: mov/math reg, [flag] ; fn=0xadaa40..0xadad61
         call_0xb487f0(&this->u64_68, 1, 0);
       }
     
-      if ((uint8_t)FLogPrimitiveLifetime >= 6 && (uint8_t)((uint64_t)FLogPrimitiveLifetime >> 8) >= 3) {
+      if (FLog::ShouldLog(FLogPrimitiveLifetime, 6, 3)) {
         auto local_0x20 = FLogPrimitiveLifetime;
         auto local_0x24 = *(uint32_t*)((uint8_t*)&FLogPrimitiveLifetime + 0x4);
         auto local_0x28 = *(uint32_t*)((uint8_t*)&FLogPrimitiveLifetime + 0x8);
         auto local_0x2c = *(uint32_t*)((uint8_t*)&FLogPrimitiveLifetime + 0xc);
-        call_0x42be2a0(&local_0x20);
+        call_0x42be2a0(&local_0x20, "[FLog::PrimitiveLifetime] Primitive %p created", this);
       }
     
       if (!FFlagDMCTMigrateBasePartSurfaces) { // current: true
@@ -485,13 +480,11 @@ Operação  : 0xadacca: mov/math reg, [flag] ; fn=0xadaa40..0xadad61
     auto SubObj_0xae1fc0::func_0xae1fc0(SubObj_0xae1fc0* this, int64_t param_2) {
       auto ret_0x42bbc10_1 = call_0x42bbc10(global_0xe53ce08);
       int64_t v1;
-      uint64_t local_0x40;
     
       if ((uint8_t)param_2 <= 7) {
         switch ((uint8_t)param_2) {
           case 0:
             auto ret_0x42b4530_16 = call_0x42b4530(32);
-            local_0x40 = ret_0x42b4530_16;
             int64_t v2 = ret_0x42b4530_16;
     
             if (ret_0x42b4530_16 != 0) {
@@ -506,7 +499,6 @@ Operação  : 0xadacca: mov/math reg, [flag] ; fn=0xadaa40..0xadad61
             break;
           case 1:
             auto ret_0x42b4530_14 = call_0x42b4530(32);
-            local_0x40 = ret_0x42b4530_14;
             int64_t v3;
     
             if (ret_0x42b4530_14 != 0) {
@@ -519,7 +511,6 @@ Operação  : 0xadacca: mov/math reg, [flag] ; fn=0xadaa40..0xadad61
             break;
           case 2:
             auto ret_0x42b4530_12 = call_0x42b4530(24);
-            local_0x40 = ret_0x42b4530_12;
             int64_t v4 = ret_0x42b4530_12;
     
             if (ret_0x42b4530_12 != 0) {
@@ -533,7 +524,6 @@ Operação  : 0xadacca: mov/math reg, [flag] ; fn=0xadaa40..0xadad61
             break;
           case 3:
             auto ret_0x42b4530_10 = call_0x42b4530(24);
-            local_0x40 = ret_0x42b4530_10;
             int64_t v5 = ret_0x42b4530_10;
     
             if (ret_0x42b4530_10 != 0) {
@@ -549,7 +539,6 @@ Operação  : 0xadacca: mov/math reg, [flag] ; fn=0xadaa40..0xadad61
             break;
           case 4:
             auto ret_0x42b4530_8 = call_0x42b4530(24);
-            local_0x40 = ret_0x42b4530_8;
             int64_t v6 = ret_0x42b4530_8;
     
             if (ret_0x42b4530_8 != 0) {
@@ -565,7 +554,6 @@ Operação  : 0xadacca: mov/math reg, [flag] ; fn=0xadaa40..0xadad61
             break;
           case 5:
             auto ret_0x42b4530_6 = call_0x42b4530(1936);
-            local_0x40 = ret_0x42b4530_6;
             int64_t v7;
     
             if (ret_0x42b4530_6 != 0) {
@@ -578,7 +566,6 @@ Operação  : 0xadacca: mov/math reg, [flag] ; fn=0xadaa40..0xadad61
             break;
           case 6:
             auto ret_0x42b4530_4 = call_0x42b4530(64);
-            local_0x40 = ret_0x42b4530_4;
             int64_t v8;
     
             if (ret_0x42b4530_4 != 0) {
@@ -592,7 +579,6 @@ Operação  : 0xadacca: mov/math reg, [flag] ; fn=0xadaa40..0xadad61
         }
       } else {
         auto ret_0x42b4530_2 = call_0x42b4530(24);
-        local_0x40 = ret_0x42b4530_2;
     
         if (ret_0x42b4530_2 != 0) {
           call_0x43405c0(ret_0x42b4530_2);
@@ -777,10 +763,11 @@ Operação  : 0xadacca: mov/math reg, [flag] ; fn=0xadaa40..0xadad61
       call_0x33e5a80(global_0xe53ce30);
       uint64_t local_0x30;
       call_0xad8110(global_0xe53ce30 + 8, &local_0x30, &local_0x58);
+      void* ptr_1 = global_0xe53ce30->u64_8 + global_0xe53ce30->s32_18 * 8;
       void* v1 = local_0x30;
     
-      if (local_0x30 == global_0xe53ce30->u64_8 + global_0xe53ce30->u64_18 * 8) {
-        auto ret_0x42b4530_3 = call_0x42b4530(36, global_0xe53ce30->u64_8 + global_0xe53ce30->u64_18 * 8);
+      if (local_0x30 == ptr_1) {
+        auto ret_0x42b4530_3 = call_0x42b4530(36, ptr_1);
         uint64_t local_0x90 = ret_0x42b4530_3;
     
         if (ret_0x42b4530_3 != 0) {
@@ -800,7 +787,7 @@ Operação  : 0xadacca: mov/math reg, [flag] ; fn=0xadaa40..0xadad61
       int32_t atomic_5 = atomic_fetch_add(&v1->ptr_0->s32_1c, 1);
     
       if (atomic_5 == 0) {
-        v1->ptr_0->u64_20++;
+        v1->ptr_0->s32_20++;
       }
     
       void* prev_u64_0 = v1->ptr_0;
@@ -878,53 +865,149 @@ Operação  : 0xadacca: mov/math reg, [flag] ; fn=0xadaa40..0xadad61
     0xada965 | 41 5e                              | pop r14
     0xada967 | c3                                 | ret
   
-  === [Sub-Rotina Chamada: 0xaded50..0xadeee0 via call @0xadac1d (Direct Engine Sub-Call)] ===
+  === [Sub-Rotina Chamada: 0xaded50..0xadefc5 via call @0xadac1d (Direct Engine Sub-Call)] ===
     void func_0xaded50() {
-      if (global_0xe53ce28 > (__readgsqword(0x58)->ptr_0[global_0xefa29f8 * 8])[40]) {
-        call_0x12e0(&sym_0xe53ce28);
+      if (global_0xe53ce28 <= (__readgsqword(0x58)[global_0xefa29f8 * 8])[40]) return;
+      call_0x12e0(&sym_0xe53ce28);
     
-        if (global_0xe53ce28 == -1) {
-          uint64_t local_0xb0 = "Default";
-          call_0x33e5a80(global_0xe514148);
-          uint64_t local_0xc0;
-          bool ret_0xad7e00_3 = call_0xad7e00(global_0xe514148 + 8, &local_0xb0, &local_0xc0);
-          void* v1 = local_0xc0;
+      if (global_0xe53ce28 != -1) return;
+      uint64_t local_0xb0 = "Default";
+      call_0x33e5a80(global_0xe514148);
+      uint64_t local_0xc0;
+      bool ret_0xad7e00_3 = call_0xad7e00(global_0xe514148 + 8, &local_0xb0, &local_0xc0);
+      void* v1 = local_0xc0;
     
-          if (!ret_0xad7e00_3) {
-            v1 = global_0xe514148->u64_8 + global_0xe514148->u64_18 * 8;
-          }
+      if (!ret_0xad7e00_3) {
+        void* ptr_1 = global_0xe514148->u64_8 + global_0xe514148->s32_18 * 8;
+        v1 = ptr_1;
+      }
     
-          if (v1 != (global_0xe514148->u64_8 + (global_0xe514148->u64_18 * 8))) goto L_0xadefa5; // [out of decoded window]
-          auto ret_0x42b4530_4 = call_0x42b4530(40);
-          uint64_t local_0xc8 = ret_0x42b4530_4;
+      void* ptr_2 = global_0xe514148->u64_8 + global_0xe514148->s32_18 * 8;
+      void* v2 = v1;
     
-          if (ret_0x42b4530_4 == 0) goto L_0xadef81; // [out of decoded window]
+      if (v1 == ptr_2) {
+        auto ret_0x42b4530_4 = call_0x42b4530(40);
+        uint64_t local_0xc8 = ret_0x42b4530_4;
+        int64_t v3 = ret_0x42b4530_4;
+    
+        if (ret_0x42b4530_4 != 0) {
           uint64_t local_0x50 = 0;
           uint64_t local_0x68 = 15;
           uint64_t i_ebx = -1;
-          do { // L_0xadeda0
+          do {
             i_ebx++;
     
             if ("Default"[i_ebx] == 0) break;
-          } while (true); // loop -> L_0xadeda0
+          } while (true);
+    
+          void* ret_0x95af20_14;
+          uint64_t local_0x38;
+          uint64_t local_0xb8;
+          uint64_t local_0x60;
     
           if (0) {
-            uint64_t local_0x60 = i_ebx;
+            local_0x60 = i_ebx;
             VCRUNTIME140!memmove(&local_0x50, "Default", i_ebx);
             (*(uint8_t*)((uint8_t*)&local_0x50 + i_ebx)) = 0;
             call_0x93fe10(ret_0x42b4530_4, &local_0x50);
-            tailcall_0xadef84();
-            return;
-          }
+            L_0xadef84:
+            local_0xb8 = v3;
+            ret_0x95af20_14 = call_0x95af20(global_0xe514148 + 8, &local_0x38, &local_0xb8);
+            v2 = ret_0x95af20_14->u64_0;
+          } else if (i_ebx > 0x7fffffffffffffff) {
+            std::_Xlength_error();
+            return; // noreturn
+          } else {
+            uint64_t v4;
+            uint64_t v5 = 0x7fffffffffffffff;
+            void* v6;
+            uint64_t v7 = 0;
+            int64_t ret_0x42b4530_7;
     
-          if (i_ebx <= 0x7fffffffffffffff) goto L_0xadeee1; // [out of decoded window]
-          std::_Xlength_error();
-          return; // noreturn
+            if ((i_ebx | 0xfULL) > 0x7fffffffffffffff) {
+              v4 = 0x8000000000000027;
+              ret_0x42b4530_7 = call_0x42b4530(v4);
+    
+              if (ret_0x42b4530_7 != 0) {
+                ((ret_0x42b4530_7 + 0x27) & 0xffffffffffffffe0ULL)->field_m0x8 = ret_0x42b4530_7;
+                v6 = v5;
+                v7 = ret_0x42b4530_7 + 0x27 & 0xffffffffffffffe0ULL;
+                L_0xadef51:
+                local_0x60 = i_ebx;
+                local_0x68 = v6;
+                VCRUNTIME140!memcpy(v7, "Default", i_ebx);
+                v7[i_ebx] = 0;
+                local_0x50 = v7;
+                call_0x93fe10(ret_0x42b4530_4, &local_0x50);
+                local_0xb8 = v3;
+                ret_0x95af20_14 = call_0x95af20(global_0xe514148 + 8, &local_0x38, &local_0xb8);
+                v2 = ret_0x95af20_14->u64_0;
+              } else {
+                api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
+                return; // noreturn
+              }
+            } else {
+              void* v8 = std::max(i_ebx | 0xfULL, 22);
+    
+              if (v8 + 1 >= 4096) {
+                if (v8 + 0x28 <= v8 + 1) {
+                  call_0x81cac0();
+                  return; // noreturn
+                } else {
+                  v4 = v8 + 0x28;
+                  v5 = v8;
+                  ret_0x42b4530_7 = call_0x42b4530(v4);
+    
+                  if (ret_0x42b4530_7 != 0) {
+                    ((ret_0x42b4530_7 + 0x27) & 0xffffffffffffffe0ULL)->field_m0x8 = ret_0x42b4530_7;
+                    v6 = v5;
+                    v7 = ret_0x42b4530_7 + 0x27 & 0xffffffffffffffe0ULL;
+                    goto L_0xadef51;
+                  }
+    
+                  api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
+                  return; // noreturn
+                }
+              } else {
+                if (v8 != -1) {
+                  auto ret_0x42b4530_5 = call_0x42b4530(v8 + 1);
+                  v6 = v8;
+                  v7 = ret_0x42b4530_5;
+                } else {
+                  v6 = v8;
+                }
+    
+                goto L_0xadef51;
+              }
+            }
+          }
+        } else {
+          v3 = 0;
+          goto L_0xadef84;
         }
       }
+    
+      int32_t atomic_15 = atomic_fetch_add(&v2->ptr_0->s32_20, 1);
+      void* prev_0;
+    
+      if (atomic_15 == 0) {
+        v2->ptr_0->s32_24++;
+        prev_0 = v2->ptr_0;
+        call_0x33e5b20(global_0xe514148);
+        global_0xe53ce20 = prev_0;
+        call_0x8b25014(&sym_0x9c676a0);
+        call_0x13b0(&sym_0xe53ce28);
+        return;
+      }
+    
+      prev_0 = v2->ptr_0;
+      call_0x33e5b20(global_0xe514148);
+      global_0xe53ce20 = prev_0;
+      call_0x8b25014(&sym_0x9c676a0);
+      call_0x13b0(&sym_0xe53ce28);
     }
   
-  === [Instrucoes x86-64 da Sub-Rotina Chamada (0xaded50..0xadeee0)] ===
+  === [Instrucoes x86-64 da Sub-Rotina Chamada (0xaded50..0xadefc5)] ===
     0xaded50 | 40 53                              | push rbx
     0xaded52 | 55                                 | push rbp
     0xaded53 | 56                                 | push rsi
@@ -957,6 +1040,7 @@ Operação  : 0xadacca: mov/math reg, [flag] ; fn=0xadaa40..0xadad61
     0xadeda3 | 41 38 3c 1e                        | cmp byte ptr [r14 + rbx], dil
     0xadeda7 | 74 2d                              | je 0xadedd6
     0xadeda9 | eb f5                              | jmp 0xadeda0
+    L_0xadedab:
     0xadedab | 49 8b cd                           | mov rcx, r13
     0xadedae | e8 6d 6d 90 02                     | call 0x33e5b20
     0xadedb3 | 90                                 | nop
@@ -1025,47 +1109,73 @@ Operação  : 0xadacca: mov/math reg, [flag] ; fn=0xadaa40..0xadad61
     0xadeed6 | 48 3b de                           | cmp rbx, rsi
     0xadeed9 | 76 06                              | jbe 0xadeee1
     0xadeedb | e8 70 df d3 ff                     | call 0x81ce50 ; std::_Xlength_error
+    L_0xadeee1:
+    0xadeee1 | 48 8b c3                           | mov rax, rbx
+    0xadeee4 | 48 83 c8 0f                        | or rax, 0xf
+    0xadeee8 | 48 3b c6                           | cmp rax, rsi
+    0xadeeeb | 76 25                              | jbe 0xadef12
+    0xadeeed | 48 b8 27 00 00 00 00 00 00 80      | mov rax, 0x8000000000000027
+    L_0xadeef7:
+    0xadeef7 | 48 8b c8                           | mov rcx, rax
+    0xadeefa | e8 31 56 7d 03                     | call 0x42b4530
+    0xadeeff | 48 85 c0                           | test rax, rax
+    0xadef02 | 74 39                              | je 0xadef3d
+    0xadef04 | 48 8d 78 27                        | lea rdi, [rax + 0x27]
+    0xadef08 | 48 83 e7 e0                        | and rdi, -0x20
+    0xadef0c | 48 89 47 f8                        | mov qword ptr [rdi - 0x8], rax
+    0xadef10 | eb 3f                              | jmp 0xadef51
+    L_0xadef12:
+    0xadef12 | 48 8b f0                           | mov rsi, rax
+    0xadef15 | b9 16 00 00 00                     | mov ecx, 0x16
+    0xadef1a | 48 3b c1                           | cmp rax, rcx
+    0xadef1d | 48 0f 42 f1                        | cmovb rsi, rcx
+    0xadef21 | 48 8d 4e 01                        | lea rcx, [rsi + 0x1]
+    0xadef25 | 48 81 f9 00 10 00 00               | cmp rcx, 0x1000
+    0xadef2c | 72 16                              | jb 0xadef44
+    0xadef2e | 48 8d 41 27                        | lea rax, [rcx + 0x27]
+    0xadef32 | 48 3b c1                           | cmp rax, rcx
+    0xadef35 | 77 c0                              | ja 0xadeef7
+    0xadef37 | e8 84 db d3 ff                     | call 0x81cac0 ; std::_Deallocate
+    L_0xadef3d:
+    0xadef3d | ff 15 75 c5 2d 09                  | call qword ptr [rip + 0x92dc575] ; api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn (0x9dbb4b8)
+    L_0xadef44:
+    0xadef44 | 48 85 c9                           | test rcx, rcx
+    0xadef47 | 74 08                              | je 0xadef51
+    0xadef49 | e8 e2 55 7d 03                     | call 0x42b4530
+    0xadef4e | 48 8b f8                           | mov rdi, rax
+    L_0xadef51:
+    0xadef51 | 48 89 5c 24 60                     | mov qword ptr [rsp + 0x60], rbx
+    0xadef56 | 48 89 74 24 68                     | mov qword ptr [rsp + 0x68], rsi
+    0xadef5b | 4c 8b c3                           | mov r8, rbx
+    0xadef5e | 49 8b d6                           | mov rdx, r14
+    0xadef61 | 48 8b cf                           | mov rcx, rdi
+    0xadef64 | e8 c1 7b 04 08                     | call 0x8b26b2a ; VCRUNTIME140!memcpy
+    0xadef69 | c6 04 1f 00                        | mov byte ptr [rdi + rbx], 0x0
+    0xadef6d | 48 89 7c 24 50                     | mov qword ptr [rsp + 0x50], rdi
+    0xadef72 | 48 8d 54 24 50                     | lea rdx, [rsp + 0x50]
+    0xadef77 | 48 8b cd                           | mov rcx, rbp
+    0xadef7a | e8 91 0e e6 ff                     | call 0x93fe10
+    0xadef7f | eb 03                              | jmp 0xadef84
+    L_0xadef81:
+    0xadef81 | 48 8b ef                           | mov rbp, rdi
+    L_0xadef84:
+    0xadef84 | 48 89 ac 24 b8 00 00 00            | mov qword ptr [rsp + 0xb8], rbp
+    0xadef8c | 4c 8d 84 24 b8 00 00 00            | lea r8, [rsp + 0xb8]
+    0xadef94 | 48 8d 54 24 38                     | lea rdx, [rsp + 0x38]
+    0xadef99 | 49 8d 4d 08                        | lea rcx, [r13 + 0x8]
+    0xadef9d | e8 7e bf e7 ff                     | call 0x95af20
+    0xadefa2 | 48 8b 18                           | mov rbx, qword ptr [rax]
+    L_0xadefa5:
+    0xadefa5 | 48 8b 1b                           | mov rbx, qword ptr [rbx]
+    0xadefa8 | b8 01 00 00 00                     | mov eax, 0x1
+    0xadefad | f0 0f c1 43 20                     | lock xadd dword ptr [rbx + 0x20], eax
+    0xadefb2 | ff c0                              | inc eax
+    0xadefb4 | 83 f8 01                           | cmp eax, 0x1
+    0xadefb7 | 0f 85 ee fd ff ff                  | jne 0xadedab
+    0xadefbd | ff 43 24                           | inc dword ptr [rbx + 0x24]
+    0xadefc0 | e9 e6 fd ff ff                     | jmp 0xadedab
   
-  === [Decompilacao C++ do XREF Runtime #2: 0xae41c0..0xae420f (insn @0xae41cb: mov/math reg, [flag])] ===
-    // FFlag: FLogPrimitiveLifetime(0)
-    struct RBX::PrimitiveLifetime {
-      /* +0x220 */ uint64_t u64_220;
-    };
-    
-    void RBX::PrimitiveLifetime::func_0xae41c0(RBX::PrimitiveLifetime* this, int64_t param_2) {
-      this->u64_220 = param_2;
-    
-      if ((uint8_t)FLogPrimitiveLifetime >= 6 && (uint8_t)((uint64_t)FLogPrimitiveLifetime >> 8) >= 3) {
-        auto local_0x30 = FLogPrimitiveLifetime;
-        auto local_0x34 = *(uint32_t*)((uint8_t*)&FLogPrimitiveLifetime + 0x4);
-        auto local_0x38 = *(uint32_t*)((uint8_t*)&FLogPrimitiveLifetime + 0x8);
-        auto local_0x3c = *(uint32_t*)((uint8_t*)&FLogPrimitiveLifetime + 0xc);
-        call_0x42be260(&local_0x30, "[FLog::PrimitiveLifetime] Owner %p set on primitive %p", param_2, param_2, 0);
-      }
-    }
-  
-  === [Instrucoes x86-64 do XREF Runtime #2 (0xae41c0..0xae420f)] ===
-    0xae41c0 | 48 83 ec 48                        | sub rsp, 0x48
-    0xae41c4 | 48 89 91 20 02 00 00               | mov qword ptr [rcx + 0x220], rdx
-    0xae41cb | 48 8b 05 de 41 5b 0d               | mov rax, qword ptr [rip + 0xd5b41de] ; FLogPrimitiveLifetime
-    0xae41d2 | 3c 06                              | cmp al, 0x6
-    0xae41d4 | 72 34                              | jb 0xae420a
-    0xae41d6 | 48 c1 e8 08                        | shr rax, 0x8
-    0xae41da | 3c 03                              | cmp al, 0x3
-    0xae41dc | 72 2c                              | jb 0xae420a
-    0xae41de | 0f 10 05 cb 41 5b 0d               | movups xmm0, xmmword ptr [rip + 0xd5b41cb] ; FLogPrimitiveLifetime
-    0xae41e5 | 4c 8b ca                           | mov r9, rdx
-    0xae41e8 | 48 c7 44 24 20 00 00 00 00         | mov qword ptr [rsp + 0x20], 0x0
-    0xae41f1 | 4c 8b c2                           | mov r8, rdx
-    0xae41f4 | 48 8d 4c 24 30                     | lea rcx, [rsp + 0x30]
-    0xae41f9 | 48 8d 15 98 11 37 09               | lea rdx, [rip + 0x9371198] ; "[FLog::PrimitiveLifetime] Owner %p set on primitive %p"
-    0xae4200 | 0f 29 44 24 30                     | movaps xmmword ptr [rsp + 0x30], xmm0
-    0xae4205 | e8 56 a0 7d 03                     | call 0x42be260
-    L_0xae420a:
-    0xae420a | 48 83 c4 48                        | add rsp, 0x48
-    0xae420e | c3                                 | ret
-  
-  === [Decompilacao C++ do XREF Runtime #3: 0xadadf0..0xadb0b3 (insn @0xadae64: mov/math reg, [flag])] ===
+  === [Decompilacao C++ do XREF Runtime #2: 0xadadf0..0xadb0b3 (insn @0xadae64: mov/math reg, [flag])] ===
     // FFlag: FLogPrimitiveLifetime(0)
     // Co-flags: FFlagDMCTMigrateBasePartSurfaces(true)
     struct RBX::Primitive {
@@ -1090,11 +1200,11 @@ Operação  : 0xadacca: mov/math reg, [flag] ; fn=0xadaa40..0xadad61
       /* +0x278 */ void*   ptr_278;
     };
     
-    void RBX::Primitive::func_0xadadf0(RBX::Primitive* this) {
+    void RBX::Primitive::func_0xadadf0(RBX::Primitive* this, int64_t param_3, int64_t param_4) {
       this->ptr_0 = &sym_0x9e54e60;
       this->ptr_10 = &sym_0x9e54e80;
     
-      if (this->ptr_210 != 0) {
+      if (this->ptr_210) {
         this->ptr_210->vfunc_0x0(this->ptr_210, 1);
       }
     
@@ -1105,29 +1215,31 @@ Operação  : 0xadacca: mov/math reg, [flag] ; fn=0xadaa40..0xadad61
         void* prev_u64_230 = this->u64_230;
         this->u64_230 = 0;
     
-        if (prev_u64_230 != 0) {
+        if (prev_u64_230) {
           call_0x42b45a0(prev_u64_230);
         }
       }
     
-      if ((uint8_t)FLogPrimitiveLifetime >= 6 && (uint8_t)((uint64_t)FLogPrimitiveLifetime >> 8) >= 3) {
+      auto v1 = *(uint32_t*)((uint8_t*)&FLogPrimitiveLifetime + 0x8);
+    
+      if (FLog::ShouldLog(FLogPrimitiveLifetime, 6, 3)) {
         auto local_0x20 = FLogPrimitiveLifetime;
         auto local_0x24 = *(uint32_t*)((uint8_t*)&FLogPrimitiveLifetime + 0x4);
-        auto local_0x28 = *(uint32_t*)((uint8_t*)&FLogPrimitiveLifetime + 0x8);
+        auto local_0x28 = v1;
         auto local_0x2c = *(uint32_t*)((uint8_t*)&FLogPrimitiveLifetime + 0xc);
-        call_0x42be2a0(&local_0x20);
+        call_0x42be2a0(&local_0x20, "[FLog::PrimitiveLifetime] Primitive %p destroyed", this);
       }
     
       int32_t atomic_4 = atomic_fetch_sub(&this->ptr_278->u64_40, 1);
     
       if (atomic_4 == 1) {
-        call_0x9b3ea0(global_0xe514140, this->ptr_278);
+        call_0x9b3ea0(global_0xe514140, this->ptr_278, param_3, param_4, FLogPrimitiveLifetime, v1);
       }
     
       int32_t atomic_6 = atomic_fetch_sub(&this->ptr_248->u64_20, 1);
     
       if (atomic_6 == 1) {
-        global_0xe514148->append(this->ptr_248);
+        call_0x952560(global_0xe514148, this->ptr_248);
       }
     
       int32_t atomic_8 = atomic_fetch_sub(&this->ptr_240->s32_1c, 1);
@@ -1150,28 +1262,26 @@ Operação  : 0xadacca: mov/math reg, [flag] ; fn=0xadaa40..0xadad61
       int32_t atomic_13 = atomic_fetch_sub(&this->ptr_1e0->u64_40, 1);
     
       if (atomic_13 == 1) {
-        call_0x9b3ea0(global_0xe514140, this->ptr_1e0);
+        call_0x9b3ea0(global_0xe514140, this->ptr_1e0, param_3, param_4, FLogPrimitiveLifetime, v1);
       }
     
       this->ptr_1a0 = &sym_0x9e54d40;
-      int64_t v1;
-      uint64_t v2;
     
       if (this->u64_188 != 0) {
-        void* v3 = this->u64_188;
+        void* v2 = this->u64_188;
+        uint64_t v3 = this->u64_198 - this->u64_188 & 0xfffffffffffffff8ULL;
     
-        if ((this->u64_198 - this->u64_188 & 0xfffffffffffffff8ULL) >= 4096) {
+        if ((uint64_t)(this->u64_198 - this->u64_188 & 0xfffffffffffffff8ULL) >= 4096) {
           if (this->u64_188 - this->u64_188->field_m0x8 >= 8 && this->u64_188 - this->u64_188->field_m0x8 <= 39) {
-            v3 = this->u64_188->field_m0x8;
+            v2 = this->u64_188->field_m0x8;
+            v3 = (this->u64_198 - this->u64_188 & 0xfffffffffffffff8ULL) + 0x27;
           } else {
-            v1 = this->u64_188 - this->u64_188->field_m0x8;
-            v2 = (this->u64_198 - this->u64_188 & 0xfffffffffffffff8ULL) + 0x27;
-            api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn(v1, v2);
+            api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
             return; // noreturn
           }
         }
     
-        call_0x42b45a0(v3);
+        call_0x42b45a0(v2, v3);
         this->u64_188 = 0;
         this->u64_190 = 0;
         this->u64_198 = 0;
@@ -1179,33 +1289,33 @@ Operação  : 0xadacca: mov/math reg, [flag] ; fn=0xadaa40..0xadad61
     
       if (this->u64_170 != 0) {
         void* v4 = this->u64_170;
+        uint64_t v5 = this->u64_180 - this->u64_170 & 0xfffffffffffffff8ULL;
     
-        if ((this->u64_180 - this->u64_170 & 0xfffffffffffffff8ULL) >= 4096) {
+        if ((uint64_t)(this->u64_180 - this->u64_170 & 0xfffffffffffffff8ULL) >= 4096) {
           if (this->u64_170 - this->u64_170->field_m0x8 >= 8 && this->u64_170 - this->u64_170->field_m0x8 <= 39) {
             v4 = this->u64_170->field_m0x8;
+            v5 = (this->u64_180 - this->u64_170 & 0xfffffffffffffff8ULL) + 0x27;
           } else {
-            v1 = this->u64_170 - this->u64_170->field_m0x8;
-            v2 = (this->u64_180 - this->u64_170 & 0xfffffffffffffff8ULL) + 0x27;
-            api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn(v1, v2);
+            api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
             return; // noreturn
           }
         }
     
-        call_0x42b45a0(v4);
+        call_0x42b45a0(v4, v5);
         this->u64_170 = 0;
         this->u64_178 = 0;
         this->u64_180 = 0;
       }
     
-      auto* v5 = this->ptr_168;
+      auto* v6 = this->ptr_168;
     
-      if (v5 != 0) {
-        int32_t atomic_18 = atomic_fetch_sub(&v5->u64_0, 1);
+      if (v6) {
+        int32_t atomic_18 = atomic_fetch_sub(&v6->u64_0, 1);
     
         if (atomic_18 == 1) {
           void* prev_ptr_168 = this->ptr_168;
           call_0x42c0cf0(prev_ptr_168);
-          int32_t atomic_20 = atomic_fetch_sub(&this->ptr_168->s32_4, 1);
+          int32_t atomic_20 = atomic_fetch_sub(&prev_ptr_168->s32_4, 1);
     
           if (atomic_20 == 1) {
             call_0x42c1290(prev_ptr_168);
@@ -1219,7 +1329,7 @@ Operação  : 0xadacca: mov/math reg, [flag] ; fn=0xadaa40..0xadad61
       this->ptr_0 = &sym_0x9e54d90;
     }
   
-  === [Instrucoes x86-64 do XREF Runtime #3 (0xadadf0..0xadb0b3)] ===
+  === [Instrucoes x86-64 do XREF Runtime #2 (0xadadf0..0xadb0b3)] ===
     0xadadf0 | 48 89 5c 24 10                     | mov qword ptr [rsp + 0x10], rbx
     0xadadf5 | 48 89 74 24 18                     | mov qword ptr [rsp + 0x18], rsi
     0xadadfa | 48 89 7c 24 20                     | mov qword ptr [rsp + 0x20], rdi
@@ -1280,7 +1390,7 @@ Operação  : 0xadacca: mov/math reg, [flag] ; fn=0xadaa40..0xadad61
     0xadaed5 | 75 14                              | jne 0xadaeeb
     0xadaed7 | 48 8b 93 48 02 00 00               | mov rdx, qword ptr [rbx + 0x248]
     0xadaede | 48 8b 0d 63 92 a3 0d               | mov rcx, qword ptr [rip + 0xda39263] ; [0xe514148]
-    0xadaee5 | e8 76 76 e7 ff                     | call 0x952560 ; std::string::append
+    0xadaee5 | e8 76 76 e7 ff                     | call 0x952560
     0xadaeea | 90                                 | nop
     L_0xadaeeb:
     0xadaeeb | 48 8b 8b 40 02 00 00               | mov rcx, qword ptr [rbx + 0x240]
@@ -1396,6 +1506,47 @@ Operação  : 0xadacca: mov/math reg, [flag] ; fn=0xadaa40..0xadad61
     L_0xadb0ad:
     0xadb0ad | ff 15 05 04 2e 09                  | call qword ptr [rip + 0x92e0405] ; api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn (0x9dbb4b8)
   
+  === [Decompilacao C++ do XREF Runtime #3: 0xae41c0..0xae420f (insn @0xae41cb: mov/math reg, [flag])] ===
+    // FFlag: FLogPrimitiveLifetime(0)
+    struct RBX::PrimitiveLifetime {
+      /* +0x220 */ uint64_t u64_220;
+    };
+    
+    auto RBX::PrimitiveLifetime::func_0xae41c0(RBX::PrimitiveLifetime* this, int64_t param_2) {
+      this->u64_220 = param_2;
+    
+      if (FLog::ShouldLog(FLogPrimitiveLifetime, 6, 3)) {
+        auto local_0x30 = FLogPrimitiveLifetime;
+        auto local_0x34 = *(uint32_t*)((uint8_t*)&FLogPrimitiveLifetime + 0x4);
+        auto local_0x38 = *(uint32_t*)((uint8_t*)&FLogPrimitiveLifetime + 0x8);
+        auto local_0x3c = *(uint32_t*)((uint8_t*)&FLogPrimitiveLifetime + 0xc);
+        return call_0x42be260(&local_0x30, "[FLog::PrimitiveLifetime] Owner %p set on primitive %p", param_2, param_2, 0);
+      }
+    
+      return (uint64_t)FLogPrimitiveLifetime >> 8;
+    }
+  
+  === [Instrucoes x86-64 do XREF Runtime #3 (0xae41c0..0xae420f)] ===
+    0xae41c0 | 48 83 ec 48                        | sub rsp, 0x48
+    0xae41c4 | 48 89 91 20 02 00 00               | mov qword ptr [rcx + 0x220], rdx
+    0xae41cb | 48 8b 05 de 41 5b 0d               | mov rax, qword ptr [rip + 0xd5b41de] ; FLogPrimitiveLifetime
+    0xae41d2 | 3c 06                              | cmp al, 0x6
+    0xae41d4 | 72 34                              | jb 0xae420a
+    0xae41d6 | 48 c1 e8 08                        | shr rax, 0x8
+    0xae41da | 3c 03                              | cmp al, 0x3
+    0xae41dc | 72 2c                              | jb 0xae420a
+    0xae41de | 0f 10 05 cb 41 5b 0d               | movups xmm0, xmmword ptr [rip + 0xd5b41cb] ; FLogPrimitiveLifetime
+    0xae41e5 | 4c 8b ca                           | mov r9, rdx
+    0xae41e8 | 48 c7 44 24 20 00 00 00 00         | mov qword ptr [rsp + 0x20], 0x0
+    0xae41f1 | 4c 8b c2                           | mov r8, rdx
+    0xae41f4 | 48 8d 4c 24 30                     | lea rcx, [rsp + 0x30]
+    0xae41f9 | 48 8d 15 98 11 37 09               | lea rdx, [rip + 0x9371198] ; "[FLog::PrimitiveLifetime] Owner %p set on primitive %p"
+    0xae4200 | 0f 29 44 24 30                     | movaps xmmword ptr [rsp + 0x30], xmm0
+    0xae4205 | e8 56 a0 7d 03                     | call 0x42be260
+    L_0xae420a:
+    0xae420a | 48 83 c4 48                        | add rsp, 0x48
+    0xae420e | c3                                 | ret
+  
   === [Estrutura RTTI & VTable da Classe (RBX::IPipelined)] ===
     VTable  : 0x9e54d90 (offset +0x0, 3 slots virtuais)
     +0x0 -> fn_0xadb820
@@ -1415,6 +1566,6 @@ Operação  : 0xadacca: mov/math reg, [flag] ; fn=0xadaa40..0xadad61
   * FLogPartInstanceLifetime = 0 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogPartInstanceLifetime.txt
   * FLogJointInstanceLifetime = 0 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogJointInstanceLifetime.txt
   * FLogJointLifetime = 0 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogJointLifetime.txt
-  * FLogRenderBreakdown = 2 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogRenderBreakdown.txt
-  * FLogRenderBreakdownDetails = 2 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogRenderBreakdownDetails.txt
+  * FLogRenderBreakdown = 2 (default, atual = 0) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogRenderBreakdown.txt
+  * FLogRenderBreakdownDetails = 2 (default, atual = 0) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogRenderBreakdownDetails.txt
   * FLogFullRenderObjects = 0 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogFullRenderObjects.txt

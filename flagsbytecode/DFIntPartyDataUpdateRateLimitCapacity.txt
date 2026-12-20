@@ -7,7 +7,7 @@ Operação  : 0x5b2802b: mov/math reg, [flag] ; fn=0x5b27290..0x5b285bb
 [Disassembly .text]
   === [Resumo do Efeito da FFlag no Engine (RBX::Player)] ===
     Classe  : RBX::Player (RTTI Resolvido)
-    Padrão  : DFIntPartyDataUpdateRateLimitCapacity = 40 (default) [int, mode=2]
+    Padrão  : DFIntPartyDataUpdateRateLimitCapacity = 40 (default, atual = 2147483647) [int, mode=2]
     Papel   : Parâmetro de configuração lido diretamente pela rotina
     Altera  : this->ptr_0, this->u64_18, this->ptr_b8, this->u64_430, this->u64_438, this->u64_440
     [XREF #2 @0x5b2ed42] Classe  : RBX::PartyData (Inferido)
@@ -341,8 +341,8 @@ Operação  : 0x5b2802b: mov/math reg, [flag] ; fn=0x5b27290..0x5b285bb
       auto ret_0xfaf200_3 = call_0xfaf200();
       auto ret_0x341de90_4 = call_0x341de90(ret_0xfaf200_3);
       call_0x341dbe0(ret_0x341de90_4);
-      call_0x5b285c0(&this->ptr_b8);
-      global_0xee8bc58++;
+      call_0x5b285c0(&this->ptr_b8, param_2);
+      atomic_fetch_add(&global_0xee8bc58, 1);
       this->ptr_0 = &sym_0xa6c4bf8;
       this->ptr_b8 = &sym_0xa6c4e60;
       this->u64_430 = 0;
@@ -418,7 +418,8 @@ Operação  : 0x5b2802b: mov/math reg, [flag] ; fn=0x5b27290..0x5b285bb
       this->s32_654 = -1.0f;
       auto local_0x38 = 0.0;
       auto local_0x48 = this;
-      call_0x848010(&this->u64_658, &local_0x38);
+      uint64_t local_0x40;
+      call_0x848010(&this->u64_658, &local_0x38, &local_0x40);
       this->u64_6a8 = 0;
       this->u64_6b0 = 15;
       this->u8_698 = 0;
@@ -782,7 +783,7 @@ Operação  : 0x5b2802b: mov/math reg, [flag] ; fn=0x5b27290..0x5b285bb
       call_0x884dd0(ret_0x3415b40_57, 4, "create", "Player");
       std::string local_0x350;
       call_0x81d870(&local_0x350, "Player", 6);
-      call_0x34a3450(this);
+      call_0x34a3450(this, &local_0x350);
       local_0x350.~basic_string();
     
       if (FFlagDebugUseCustomSimRadius) { // current: false
@@ -2033,7 +2034,7 @@ Operação  : 0x5b2802b: mov/math reg, [flag] ; fn=0x5b27290..0x5b285bb
     auto SubObj_0x5b27170::func_0x5b27170(SubObj_0x5b27170* this, float param_2, float param_3, float param_4, int64_t param_5) {
       void* v1 = param_5;
     
-      if (((int8_t)(uint8_t)param_5->u64_18 >> 1 & 0x1) == 0) {
+      if (((param_5->u64_18 >> 1) & 1) == 0) {
         v1 = param_5->u64_0;
       }
     
@@ -2044,18 +2045,18 @@ Operação  : 0x5b2802b: mov/math reg, [flag] ; fn=0x5b27290..0x5b285bb
       this->f32_14 = param_4;
       call_0x8119f0(&this->u64_18, param_5);
     
-      if ((param_5->u64_18 & 0xfffffffffffffffcULL & 0xfffffffffffffff8ULL) != 0) {
-        if (((uint8_t)(~((int8_t)(uint8_t)(param_5->u64_18 & 0xfffffffffffffffcULL) >> 2)) & 0x1) == 0) {
+      if ((param_5->u64_18 & 0xfffffffffffffff8ULL) != 0) {
+        if ((((param_5->u64_18 & 0xfffffffffffffffcULL) >> 2) & 1) != 0) {
           void* v2 = param_5;
     
-          if (((int8_t)(uint8_t)param_5->u64_18 >> 1 & 0x1) == 0) {
+          if (((param_5->u64_18 >> 1) & 1) == 0) {
             v2 = param_5->u64_0;
           }
     
           (*((param_5->u64_18 & 0xfffffffffffffffcULL) & 0xfffffffffffffff8ULL)->u64_10)(v2);
         }
     
-        if (((int8_t)(uint8_t)param_5->u64_18 >> 1 & 0x1) == 0) {
+        if (((param_5->u64_18 >> 1) & 1) == 0) {
           call_0x42ba5d0(param_5->u64_0);
         }
       }
@@ -2216,38 +2217,30 @@ Operação  : 0x5b2802b: mov/math reg, [flag] ; fn=0x5b27290..0x5b285bb
       uint64_t local_0x20;
     
       if (&this->ptr_8 != &local_0x20) {
-        if (this->ptr_8 != 0) {
+        if (this->ptr_8) {
+          int64_t idx_1 = ((int64_t)(this->u64_18 - this->ptr_8) >> 3) * 8;
           void* v1 = this->ptr_8;
+          int64_t v2 = idx_1;
     
-          if (((int64_t)(this->u64_18 - this->ptr_8) >> 3) * 8 >= 4096) {
+          if (idx_1 >= 4096) {
             if (this->ptr_8 - this->ptr_8->field_m0x8 >= 8 && this->ptr_8 - this->ptr_8->field_m0x8 <= 39) {
               v1 = this->ptr_8->field_m0x8;
-              call_0x42b45a0(v1);
-              this->ptr_8 = 0;
-              L_0x5b27129:
-              this->ptr_8 = ret_0x42b4530_4;
-              this->u64_10 = ret_0x42b4530_4 + 0x48;
-              this->u64_18 = ret_0x42b4530_4 + 0x48;
+              v2 = idx_1 + 0x27;
             } else {
-              api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn(this->ptr_8 - this->ptr_8->field_m0x8, ((int64_t)(this->u64_18 - this->ptr_8) >> 3) * 8 + 0x27);
-    
-              if (ret_0x42b4530_4 != 0) {
-                call_0x42b45a0(ret_0x42b4530_4);
-              }
+              api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
+              return; // noreturn
             }
-    
-            return this;
           }
     
-          call_0x42b45a0(v1);
+          call_0x42b45a0(v1, v2);
           this->ptr_8 = 0;
         }
     
-        goto L_0x5b27129;
-      }
-    
-      if (ret_0x42b4530_4 != 0) {
-        call_0x42b45a0(ret_0x42b4530_4);
+        this->ptr_8 = ret_0x42b4530_4;
+        this->u64_10 = ret_0x42b4530_4 + 0x48;
+        this->u64_18 = ret_0x42b4530_4 + 0x48;
+      } else if (ret_0x42b4530_4 != 0) {
+        call_0x42b45a0(ret_0x42b4530_4, 72);
       }
     
       return this;
@@ -2463,22 +2456,22 @@ Operação  : 0x5b2802b: mov/math reg, [flag] ; fn=0x5b27290..0x5b285bb
   * DFIntMpsRateLimitCapacity = 10 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntMpsRateLimitCapacity.txt
   * DFIntAudioMetadataLimitDuration = 1 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAudioMetadataLimitDuration.txt
   * DFIntAudioMetadataLimitCapacity = 10 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAudioMetadataLimitCapacity.txt
-  * DFIntCsFilterMessageSignalRateLimitDuration = 0 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntCsFilterMessageSignalRateLimitDuration.txt
-  * DFIntCsFilterMessageSignalRateLimitCapacity = 0 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntCsFilterMessageSignalRateLimitCapacity.txt
-  * DFIntLogServiceSignalRateLimitDuration = 0 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntLogServiceSignalRateLimitDuration.txt
-  * DFIntLogServiceSignalRateLimitCapacity = 0 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntLogServiceSignalRateLimitCapacity.txt
-  * DFIntAvatarChatServiceRateLimitDuration = 10 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAvatarChatServiceRateLimitDuration.txt
-  * DFIntAvatarChatServiceRateLimitCapacity = 1000 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAvatarChatServiceRateLimitCapacity.txt
+  * DFIntCsFilterMessageSignalRateLimitDuration = 0 (default, atual = 1)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntCsFilterMessageSignalRateLimitDuration.txt
+  * DFIntCsFilterMessageSignalRateLimitCapacity = 0 (default, atual = 2147483647)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntCsFilterMessageSignalRateLimitCapacity.txt
+  * DFIntLogServiceSignalRateLimitDuration = 0 (default, atual = 1)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntLogServiceSignalRateLimitDuration.txt
+  * DFIntLogServiceSignalRateLimitCapacity = 0 (default, atual = 2147483647)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntLogServiceSignalRateLimitCapacity.txt
+  * DFIntAvatarChatServiceRateLimitDuration = 10 (default, atual = 1)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAvatarChatServiceRateLimitDuration.txt
+  * DFIntAvatarChatServiceRateLimitCapacity = 1000 (default, atual = 2147483647)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntAvatarChatServiceRateLimitCapacity.txt
   * DFIntVoiceChatServiceUpdateTurnAuthRequestRateLimitDuration = 1 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntVoiceChatServiceUpdateTurnAuthRequestRateLimitDuration.txt
   * DFIntVoiceChatServiceUpdateTurnAuthRequestRateLimitCapacity = 5 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntVoiceChatServiceUpdateTurnAuthRequestRateLimitCapacity.txt
   * DFIntVoiceChatServiceRetryJoinRequestRateLimitDuration = 1 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntVoiceChatServiceRetryJoinRequestRateLimitDuration.txt
   * DFIntVoiceChatServiceRetryJoinRequestRateLimitCapacity = 2 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntVoiceChatServiceRetryJoinRequestRateLimitCapacity.txt
   * DFIntVoiceChatServicePublishHandshakeRateLimitDuration = 1 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntVoiceChatServicePublishHandshakeRateLimitDuration.txt
-  * DFIntVoiceChatServicePublishHandshakeRateLimitCapacity = 2 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntVoiceChatServicePublishHandshakeRateLimitCapacity.txt
+  * DFIntVoiceChatServicePublishHandshakeRateLimitCapacity = 2 (default, atual = 2147483647)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntVoiceChatServicePublishHandshakeRateLimitCapacity.txt
   * DFIntVoiceChatServiceSubscriptionHandshakeAckRateLimitDuration = 1 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntVoiceChatServiceSubscriptionHandshakeAckRateLimitDuration.txt
-  * DFIntVoiceChatServiceSubscriptionHandshakeAckRateLimitCapacity = 50 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntVoiceChatServiceSubscriptionHandshakeAckRateLimitCapacity.txt
+  * DFIntVoiceChatServiceSubscriptionHandshakeAckRateLimitCapacity = 50 (default, atual = 2147483647)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntVoiceChatServiceSubscriptionHandshakeAckRateLimitCapacity.txt
   * DFIntVoiceChatServiceIceCandidatesRateLimitDuration = 1 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntVoiceChatServiceIceCandidatesRateLimitDuration.txt
   * DFIntVoiceChatServiceIceCandidatesRateLimitCapacity = 10 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntVoiceChatServiceIceCandidatesRateLimitCapacity.txt
   * DFIntVoiceChatServiceStateChangeRateLimitDuration = 1 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntVoiceChatServiceStateChangeRateLimitDuration.txt
-  * DFIntVoiceChatServiceStateChangeRateLimitCapacity = 5 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntVoiceChatServiceStateChangeRateLimitCapacity.txt
+  * DFIntVoiceChatServiceStateChangeRateLimitCapacity = 5 (default, atual = 9999)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntVoiceChatServiceStateChangeRateLimitCapacity.txt
   * DFIntVoiceChatServiceSubscribeStateChangeRateLimitDuration = 1 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntVoiceChatServiceSubscribeStateChangeRateLimitDuration.txt

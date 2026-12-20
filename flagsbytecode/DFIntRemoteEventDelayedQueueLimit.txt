@@ -7,15 +7,15 @@ Operação  : 0x5245f69: mov/math reg, [flag] ; fn=0x5245ed0..0x5245fac
 [Disassembly .text]
   === [Resumo do Efeito da FFlag no Engine (RBX::RemoteEvent)] ===
     Classe  : RBX::RemoteEvent (Inferido)
-    Padrão  : DFIntRemoteEventDelayedQueueLimit = 256 (default) [int, mode=2]
+    Padrão  : DFIntRemoteEventDelayedQueueLimit = 256 (default, atual = 50000) [int, mode=2]
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
-    Fórmula : DFIntRemoteEventDelayedQueueLimit > 0 && this->u64_178 >= DFIntRemoteEventDelayedQueueLimit
+    Fórmula : DFIntRemoteEventDelayedQueueLimit > 0 && (uint64_t)this->u64_178 >= DFIntRemoteEventDelayedQueueLimit
     Altera  : this->s32_18c, this->s32_190
   
   === [Contexto do Chamador (Parent Caller Stack Trace & RCX/RDX)] ===
     Caller @0x5246dcf (in fn_0x5246d90): jmp 0x5245ed0  [rcx = rcx (this), arg2 = rdx/xmm1 (param_2)]
     [XREF #2 @0x524608e] Classe  : RBX::EnforceLua (Inferido)
-    [XREF #2 @0x524608e] Fórmula : DFIntRemoteEventDelayedQueueLimit > 0 && this->u64_100 >= DFIntRemoteEventDelayedQueueLimit
+    [XREF #2 @0x524608e] Fórmula : DFIntRemoteEventDelayedQueueLimit > 0 && (uint64_t)this->u64_100 >= DFIntRemoteEventDelayedQueueLimit
     [XREF #2 @0x524608e] Altera  : this->s32_114, this->s32_118, this->u8_199
   
   === [Decompilacao C++ da Funcao 0x5245ed0..0x5245fac] ===
@@ -29,14 +29,18 @@ Operação  : 0x5245f69: mov/math reg, [flag] ; fn=0x5245ed0..0x5245fac
     };
     
     bool RBX::RemoteEvent::func_0x5245ed0(RBX::RemoteEvent* this, void* param_2) {
-      if (DFIntRemoteEventSingleInvocationSizeLimit > 0 && (param_2->s32_0 * 5 << 4) + param_2->s32_4 > DFIntRemoteEventSingleInvocationSizeLimit) {
-        call_0x5246250(&this->u64_130, "single invocation memory size exceeded");
-        return true;
+      if (DFIntRemoteEventSingleInvocationSizeLimit > 0) {
+        int64_t idx_1 = (param_2->s32_0 * 5 << 4) + param_2->s32_4;
+    
+        if (idx_1 > DFIntRemoteEventSingleInvocationSizeLimit) {
+          call_0x5246250(&this->u64_130, "single invocation memory size exceeded", idx_1);
+          return true;
+        }
       }
     
       auto* v1 = this->ptr_138;
     
-      if (v1 == 0 || v1->u64_8 == 0) {
+      if (!v1 || v1->u64_8 == 0) {
         void* v2;
     
         if (DFIntRemoteEventMaxQueueMemBytes > 0 && (this->s32_18c * 5 << 4) + this->s32_190 > DFIntRemoteEventMaxQueueMemBytes) {
@@ -45,7 +49,7 @@ Operação  : 0x5245f69: mov/math reg, [flag] ; fn=0x5245ed0..0x5245fac
           return true;
         }
     
-        if (DFIntRemoteEventDelayedQueueLimit > 0 && this->u64_178 >= DFIntRemoteEventDelayedQueueLimit) {
+        if (DFIntRemoteEventDelayedQueueLimit > 0 && (uint64_t)this->u64_178 >= DFIntRemoteEventDelayedQueueLimit) {
           v2 = "queue exhausted";
           call_0x5246250(&this->u64_130, v2);
           return true;
@@ -53,7 +57,7 @@ Operação  : 0x5245f69: mov/math reg, [flag] ; fn=0x5245ed0..0x5245fac
     
         auto* v3 = this->ptr_138;
     
-        if (v3 == 0 || v3->u64_8 == 0) {
+        if (!v3 || v3->u64_8 == 0) {
           this->s32_18c = this->s32_18c + param_2->s32_0;
           this->s32_190 = this->s32_190 + param_2->s32_4;
         }
@@ -137,53 +141,53 @@ Operação  : 0x5245f69: mov/math reg, [flag] ; fn=0x5245ed0..0x5245fac
     void SubObj_0x5246250::func_0x5246250(SubObj_0x5246250* this, int64_t param_2) {
       auto prev_s32_58 = this->s32_58;
       this->s32_58++;
-      int32_t v1;
-      uint64_t local_0x38;
+    
+      if ((prev_s32_58 & this->s32_58) != 0) return;
+      void* v1;
+      int32_t v2;
+      uint64_t local_0x58;
       uint64_t local_0x78;
+      auto* v3 = this->ptr_18;
     
-      if ((prev_s32_58 & this->s32_58) == 0) {
-        void* v2;
-        int32_t v3;
-        uint64_t local_0x58;
-        auto* v4 = this->ptr_18;
-    
-        if (v4 != 0) {
-          auto v5 = v4->vfunc_0xb0(v4, &local_0x78);
-          v2 = v5;
-          v3 = 1;
-        } else {
-          auto ret_0x42b4530_1 = call_0x42b4530(32);
-          uint64_t local_0x70 = 31;
-          ret_0x42b4530_1->u64_0 = "unknown instance";
-          ret_0x42b4530_1->u8_10 = 0;
-          local_0x58 = ret_0x42b4530_1;
-          v2 = &local_0x58;
-          v3 = 2;
-        }
-    
-        local_0x38 = 0;
-        uint64_t local_0x50;
-        local_0x38 = v2->u64_0;
-        local_0x50 = v2->u64_18;
-        v2->u64_10 = 0;
-        v2->u64_18 = 15;
-        v2->u64_0 = 0;
-        v1 = v3;
-    
-        if (((uint8_t)v3 & 0x2) != 0) {
-          local_0x58.~basic_string();
-          v1 = v3 & 0xfffffffd;
-        }
+      if (v3) {
+        auto v4 = v3->vfunc_0xb0(v3, &local_0x78);
+        v1 = v4;
+        v2 = 1;
+      } else {
+        auto ret_0x42b4530_1 = call_0x42b4530(32);
+        uint64_t local_0x70 = 31;
+        ret_0x42b4530_1->u64_0 = "unknown instance";
+        ret_0x42b4530_1->u8_10 = 0;
+        local_0x58 = ret_0x42b4530_1;
+        v1 = &local_0x58;
+        v2 = 2;
+        uint64_t local_0x68 = 16;
       }
     
-      if (((uint8_t)v1 & 0x1) != 0) {
+      uint64_t local_0x38 = 0;
+      uint64_t local_0x50;
+      local_0x38 = v1->u64_0;
+      local_0x50 = v1->u64_18;
+      auto prev_10 = v1->u64_10;
+      v1->u64_10 = 0;
+      v1->u64_18 = 15;
+      v1->u64_0 = 0;
+      int32_t v5 = v2;
+    
+      if (((uint8_t)v2 & 0x2) != 0) {
+        local_0x58.~basic_string();
+        v5 = v2 & 0xfffffffd;
+      }
+    
+      if (((uint8_t)v5 & 0x1) != 0) {
         local_0x78.~basic_string();
-        uint64_t local_0x90 = 15;
-        local_0x78 = 0;
+        std::string local_0x78;
       }
     
       call_0x344f140(3, "Remote event invocation %s for %s; did you forget to implement %s? (%u events dropped)", param_2, local_0x38.c_str(), this->u64_20, this->s32_58);
       local_0x38.~basic_string();
+      uint64_t local_0x48 = prev_10;
+      uint64_t local_0x40 = v1->u64_8;
     }
   
   === [Instrucoes x86-64 da Sub-Rotina Chamada (0x5246250..0x5246456)] ===
@@ -335,14 +339,18 @@ Operação  : 0x5245f69: mov/math reg, [flag] ; fn=0x5245ed0..0x5245fac
     };
     
     bool RBX::EnforceLua::func_0x5245fb0(RBX::EnforceLua* this, void* param_2) {
-      if (DFIntRemoteEventSingleInvocationSizeLimit > 0 && (param_2->s32_0 * 5 << 4) + param_2->s32_4 > DFIntRemoteEventSingleInvocationSizeLimit) {
-        call_0x5246250(&this->u64_b8, "single invocation memory size exceeded");
-        return true;
+      if (DFIntRemoteEventSingleInvocationSizeLimit > 0) {
+        int64_t idx_1 = (param_2->s32_0 * 5 << 4) + param_2->s32_4;
+    
+        if (idx_1 > DFIntRemoteEventSingleInvocationSizeLimit) {
+          call_0x5246250(&this->u64_b8, "single invocation memory size exceeded", idx_1);
+          return true;
+        }
       }
     
       auto* f_c0 = this->ptr_c0;
     
-      if (f_c0 == 0 || f_c0->u64_8 == 0) {
+      if (!f_c0 || f_c0->u64_8 == 0) {
         void* v1;
     
         if (DFIntRemoteEventMaxQueueMemBytes > 0 && (this->s32_114 * 5 << 4) + this->s32_118 > DFIntRemoteEventMaxQueueMemBytes) {
@@ -352,14 +360,14 @@ Operação  : 0x5245f69: mov/math reg, [flag] ; fn=0x5245ed0..0x5245fac
           return true;
         }
     
-        if (DFIntRemoteEventDelayedQueueLimit > 0 && this->u64_100 >= DFIntRemoteEventDelayedQueueLimit) {
+        if (DFIntRemoteEventDelayedQueueLimit > 0 && (uint64_t)this->u64_100 >= DFIntRemoteEventDelayedQueueLimit) {
           v1 = "queue exhausted";
           call_0x5246250(&this->u64_b8, v1);
           return true;
         }
       }
     
-      if (this->u8_198 != 0 && param_2->s32_0 > DFIntMaxVariantCountRRS) {
+      if (this->u8_198 != 0 && (uint32_t)param_2->s32_0 > DFIntMaxVariantCountRRS) {
         if (this->u8_199 == 0) {
           this->u8_199 = 1;
           call_0x5246a30(this, param_2->s32_0);
@@ -373,7 +381,7 @@ Operação  : 0x5245f69: mov/math reg, [flag] ; fn=0x5245ed0..0x5245fac
       } else {
         auto* f_c0_2 = this->ptr_c0;
     
-        if (f_c0_2 == 0 || f_c0_2->u64_8 == 0) {
+        if (!f_c0_2 || f_c0_2->u64_8 == 0) {
           this->s32_114 = this->s32_114 + param_2->s32_0;
           this->s32_118 = this->s32_118 + param_2->s32_4;
         }

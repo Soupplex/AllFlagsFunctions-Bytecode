@@ -21,7 +21,7 @@ Operação  : 0x24a61da: cmp byte [flag], imm8 ; fn=0x24a61b0..0x24a63ec
       /* +0xe8 */ int32_t s32_e8;
     };
     
-    void RBX::Studio::QuickOpenController::func_0x24a61b0(RBX::Studio::QuickOpenController* this, int64_t param_3, int64_t param_4) {
+    void RBX::Studio::QuickOpenController::func_0x24a61b0(RBX::Studio::QuickOpenController* this) {
       if (FFlagMigrateQuickOpenControllerTelemetryToV2) { // current: false
         uint64_t local_0x50;
         call_0x885cd0(&local_0x50, &sym_0xa09e398, 1);
@@ -54,33 +54,64 @@ Operação  : 0x24a61da: cmp byte [flag], imm8 ; fn=0x24a61b0..0x24a63ec
       void* v2 = 0;
     
       if (global_0xe020b70 != 0) {
-        global_0xe020b70->s32_c++;
+        atomic_fetch_add(&global_0xe020b70->s32_c, 1);
         v1 = global_0xe020b70;
         v2 = global_0xe020b68;
       }
     
       uint64_t local_0x20 = 0;
       void* local_0x28 = 0;
+      int32_t atomic_15;
+      int32_t atomic_10;
+      int32_t atomic_13;
     
-      if (v1 != 0) {
-        int32_t i_eax = v1->u64_8;
+      if (v1) {
+        int32_t i_eax = v1->s32_8;
     
-        if (v1->u64_8 != 0) {
-          do { // L_0x24a6340
-            if (atomic_cas(&v1->u64_8, i_eax, i_eax + 1)) {
+        if (v1->s32_8 != 0) {
+          do {
+            if (atomic_cas(&v1->s32_8, i_eax, i_eax + 1)) {
               local_0x20 = v2;
               local_0x28 = v1;
-              break;
+    
+              if (v1) {
+                atomic_10 = atomic_fetch_sub(&v1->s32_c, 1);
+    
+                if (atomic_10 == 1) {
+                  v1->vfunc_0x8(v1);
+                }
+              }
+    
+              if (local_0x20 != 0) {
+                call_0x8107a90(local_0x20, 0);
+              }
+    
+              if (local_0x28) {
+                atomic_13 = atomic_fetch_sub(&local_0x28->s32_8, 1);
+    
+                if (atomic_13 == 1) {
+                  local_0x28->vfunc_0x0(local_0x28);
+                  atomic_15 = atomic_fetch_sub(&local_0x28->s32_c, 1);
+    
+                  if (atomic_15 == 1) {
+                    local_0x28->vfunc_0x8();
+                  }
+    
+                  return;
+                }
+              }
+    
+              return;
             }
-          } while (i_eax != 0); // loop -> L_0x24a6340
+          } while (i_eax != 0);
         }
       }
     
-      if (v1 != 0) {
-        int32_t atomic_11 = atomic_fetch_sub(&v1->s32_c, 1);
+      if (v1) {
+        atomic_10 = atomic_fetch_sub(&v1->s32_c, 1);
     
-        if (atomic_11 == 1) {
-          v1->vfunc_0x8(v1, v1, param_3, param_4, 0, 0);
+        if (atomic_10 == 1) {
+          v1->vfunc_0x8(v1);
         }
       }
     
@@ -88,21 +119,18 @@ Operação  : 0x24a61da: cmp byte [flag], imm8 ; fn=0x24a61b0..0x24a63ec
         call_0x8107a90(local_0x20, 0);
       }
     
-      if (local_0x28 != 0) {
-        int32_t atomic_14 = atomic_fetch_sub(&local_0x28->u64_8, 1);
+      if (!local_0x28) return;
+      atomic_13 = atomic_fetch_sub(&local_0x28->s32_8, 1);
     
-        if (atomic_14 == 1) {
-          local_0x28->vfunc_0x0(local_0x28, v1, param_3, param_4, 0, 0);
-          int32_t atomic_16 = atomic_fetch_sub(&local_0x28->s32_c, 1);
+      if (atomic_13 != 1) return;
+      local_0x28->vfunc_0x0(local_0x28);
+      atomic_15 = atomic_fetch_sub(&local_0x28->s32_c, 1);
     
-          if (atomic_16 == 1) {
-            local_0x28->vfunc_0x8();
-            return;
-          }
-    
-          return;
-        }
+      if (atomic_15 == 1) {
+        local_0x28->vfunc_0x8();
       }
+    
+      return;
     }
   
   === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===
@@ -272,4 +300,4 @@ Operação  : 0x24a61da: cmp byte [flag], imm8 ; fn=0x24a61b0..0x24a63ec
   * FFlagDisableRESTRICTEDStudioUtilitiesLegacyTelemetry = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagDisableRESTRICTEDStudioUtilitiesLegacyTelemetry.txt
   * FFlagDisableDebuggerAnalyticsLegacyTelemetry = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagDisableDebuggerAnalyticsLegacyTelemetry.txt
   * FFlagMigrateGameEngineStudioFileLockAlertingTelemetryToV2 = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagMigrateGameEngineStudioFileLockAlertingTelemetryToV2.txt
-  * FFlagDisableGameEngineStudioFileLockAlertingLegacyTelemetryMetrics = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagDisableGameEngineStudioFileLockAlertingLegacyTelemetryMetrics.txt
+  * FFlagDisableGameEngineStudioFileLockAlertingLegacyTelemetryMetrics = false (default, atual = true) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagDisableGameEngineStudioFileLockAlertingLegacyTelemetryMetrics.txt

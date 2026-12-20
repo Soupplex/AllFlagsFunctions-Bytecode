@@ -7,18 +7,18 @@ Operação  : 0x441ebec: lea reg, [flag] [ptr-table] ; fn=0x441eba0..0x441ecb8
 [Disassembly .text]
   === [Resumo do Efeito da FFlag no Engine (RBX::VideoSampler)] ===
     Classe  : RBX::VideoSampler (Inferido)
-    Padrão  : DFIntVideoSamplerCreatedHundredthsPercent = 500 (default) [int, mode=2]
+    Padrão  : DFIntVideoSamplerCreatedHundredthsPercent = 500 (default, atual = 0) [int, mode=2]
     Papel   : Parâmetro de configuração lido diretamente pela rotina
     [XREF #2 @0x44215d0] Classe  : RBX::VideoSampler (Inferido)
   
   === [Decompilacao C++ da Funcao 0x441eba0..0x441ecb8] ===
-    // Flags: DFIntVideoSamplerGetSamplesAtTimesAsyncHundredthsPercent(500)
+    // FFlag: DFIntVideoSamplerCreatedHundredthsPercent(500)
     void RBX::VideoSampler::func_0x441eba0(RBX::VideoSampler* this, void* param_2) {
       void* local_0x28 = param_2->u64_8;
       param_2->u64_0 = 0;
       param_2->u64_8 = 0;
       uint64_t local_0x50;
-      call_0x8ab790(&local_0x50, &sym_0xa4b44f8, 1);
+      call_0x8ab790(&local_0x50, &cfg_VideoSamplerCreated, 1);
       call_0x44218f0(&local_0x50, &this->u64_20);
       void* local_0x20;
     
@@ -28,30 +28,27 @@ Operação  : 0x441ebec: lea reg, [flag] [ptr-table] ; fn=0x441eba0..0x441ecb8
     
       uint64_t local_0x378;
       call_0x3b3afb0(&local_0x378);
-      void* mem_1_1 = local_0x20;
+      auto mem_1_1 = local_0x20;
       local_0x20 = 0;
-      void* mem_2_2 = local_0x28;
+      auto mem_2_2 = local_0x28;
       local_0x28 = 0;
       auto local_0x40 = mem_1_1;
       auto local_0x48 = mem_2_2;
       call_0x899970(this, &local_0x40);
       call_0x881550(&local_0x50);
     
-      if (local_0x28 != 0) {
-        int32_t atomic_7 = atomic_fetch_sub(&local_0x28->u64_8, 1);
+      if (!local_0x28) return;
+      int32_t atomic_7 = atomic_fetch_sub(&local_0x28->s32_8, 1);
     
-        if (atomic_7 == 1) {
-          local_0x28->vfunc_0x0(local_0x28);
-          int32_t atomic_9 = atomic_fetch_sub(&local_0x28->s32_c, 1);
+      if (atomic_7 != 1) return;
+      local_0x28->vfunc_0x0(local_0x28);
+      int32_t atomic_9 = atomic_fetch_sub(&local_0x28->s32_c, 1);
     
-          if (atomic_9 == 1) {
-            local_0x28->vfunc_0x8(local_0x28);
-            return;
-          }
-    
-          return;
-        }
+      if (atomic_9 == 1) {
+        local_0x28->vfunc_0x8(local_0x28);
       }
+    
+      return;
     }
   
   === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===
@@ -94,7 +91,7 @@ Operação  : 0x441ebec: lea reg, [flag] [ptr-table] ; fn=0x441eba0..0x441ecb8
     0x441ec42 | 66 0f 7f 4c 24 20                  | movdqa xmmword ptr [rsp + 0x20], xmm1
     0x441ec48 | 48 8d 54 24 40                     | lea rdx, [rsp + 0x40]
     0x441ec4d | 48 8b cb                           | mov rcx, rbx
-    0x441ec50 | e8 1b ad 47 fc                     | call 0x899970 ; std::shared_ptr::_Decref
+    0x441ec50 | e8 1b ad 47 fc                     | call 0x899970
     0x441ec55 | 90                                 | nop
     0x441ec56 | 48 8d 4c 24 50                     | lea rcx, [rsp + 0x50]
     0x441ec5b | e8 f0 28 46 fc                     | call 0x881550
@@ -127,22 +124,25 @@ Operação  : 0x441ebec: lea reg, [flag] [ptr-table] ; fn=0x441eba0..0x441ecb8
   
   === [Sub-Rotina Chamada: 0x44218f0..0x4421b48 via call @0x441ec07 (Direct Engine Sub-Call)] ===
     struct SubObj_0x44218f0 {
-      /* +0x8 */ uint64_t u64_8[];
+      /* +0x8 */ void*   ptr_8;
     };
     
     void SubObj_0x44218f0::func_0x44218f0(SubObj_0x44218f0* this, void* param_2) {
+      auto* f_8 = this->ptr_8;
+      void* ptr_1 = (uint8_t*)&f_8 + f_8->u64_8;
       std::string local_0x20;
-      auto* f_8 = this->u64_8;
-      (*(((uint8_t*)&f_8 + f_8->u64_8)->ptr_0)->u64_e8)(((uint8_t*)&f_8 + f_8->u64_8), &local_0x20);
+      ptr_1->vfunc_0xe8(ptr_1, &local_0x20);
       local_0x20.~basic_string();
-      (*(((this->u64_8->u64_8 + 8) + this)->ptr_0)->u64_f0)();
-      (*(((this->u64_8->u64_8 + 8) + this)->ptr_0)->u64_100)();
-      auto* f_8_2 = this->u64_8;
-      void* v1 = f_8_2[f_8_2->u64_8]->u64_8;
+      void* ptr_2 = this->ptr_8->u64_8 + 8 + this;
+      ptr_2->vfunc_0xf0();
+      void* ptr_3 = this->ptr_8->u64_8 + 8 + this;
+      ptr_3->vfunc_0x100();
+      auto* f_8_2 = this->ptr_8;
+      void* v1 = *(uint64_t*)((uint8_t*)this + (f_8_2->u64_8 + 8))->u64_8;
       int64_t v2 = f_8_2->u64_8;
     
-      if (global_0xee14730 > (__readgsqword(0x58)->ptr_0[global_0xefa29f8 * 8])[40]) {
-        void* prev_u64_8 = f_8_2[f_8_2->u64_8]->u64_8;
+      if (global_0xee14730 > (__readgsqword(0x58)[global_0xefa29f8 * 8])[40]) {
+        void* prev_ptr_8 = *(uint64_t*)((uint8_t*)this + (f_8_2->u64_8 + 8))->u64_8;
         auto prev_0x8_2 = f_8_2->u64_8;
         call_0x12e0(&sym_0xee14730);
     
@@ -150,31 +150,30 @@ Operação  : 0x441ebec: lea reg, [flag] [ptr-table] ; fn=0x441eba0..0x441ecb8
           call_0x8c820b0(&sym_0xee146b0);
           call_0x8b25014(&sym_0x9d3a820);
           call_0x13b0(&sym_0xee14730);
-          v1 = prev_u64_8;
-          v2 = prev_0x8_2;
-        } else {
-          v1 = prev_u64_8;
-          v2 = prev_0x8_2;
         }
+    
+        v1 = prev_ptr_8;
+        v2 = prev_0x8_2;
       }
     
       std::string local_0x40;
       call_0x34102d0(&sym_0xee146b0, &local_0x40, param_2->s32_0);
       local_0x20 = "ContentType";
       uint64_t local_0x28 = 11;
-      (*v1)((&this->u64_8 + v2), &local_0x20, local_0x40.c_str(), 1);
+      (*v1)((&this->ptr_8 + v2), &local_0x20, local_0x40.c_str(), 1);
       local_0x40.~basic_string();
-      void* prev_0x8_3 = ((this + this->u64_8->u64_8)->u64_8)->u64_8;
-      auto ret_0x40a0de0_14 = call_0x40a0de0(param_2);
-      void* v3 = ret_0x40a0de0_14 + 8;
+      void* ptr_4 = this + this->ptr_8->u64_8;
+      void* prev_0x8_3 = ptr_4->ptr_8->u64_8;
+      auto ret_0x40a0de0_12 = call_0x40a0de0(param_2);
+      void* v3 = ret_0x40a0de0_12 + 8;
     
-      if ((ret_0x40a0de0_14 + 8)->u64_18 >= 16) {
-        v3 = (ret_0x40a0de0_14 + 8)->ptr_0;
+      if ((uint64_t)(ret_0x40a0de0_12 + 8)->u64_18 >= 16) {
+        v3 = (ret_0x40a0de0_12 + 8)->u64_0;
       }
     
       local_0x20 = "ContentId";
       local_0x28 = 9;
-      (*prev_0x8_3)(((this + this->u64_8->u64_8) + 8), &local_0x20, v3, 1);
+      (*prev_0x8_3)(&ptr_4->ptr_8, &local_0x20, v3, 1);
     }
   
   === [Instrucoes x86-64 da Sub-Rotina Chamada (0x44218f0..0x4421b48)] ===
@@ -338,9 +337,10 @@ Operação  : 0x441ebec: lea reg, [flag] [ptr-table] ; fn=0x441eba0..0x441ecb8
     
     void SubObj_0x44a1760::func_0x44a1760(SubObj_0x44a1760* this, void* param_2) {
       uint64_t local_0x30 = 0;
+      void* idx_1 = param_2 + 8 + param_2->ptr_8->s32_8;
       void* v1 = &this->u64_170;
     
-      if (this->u64_188 >= 16) {
+      if ((uint64_t)this->u64_188 >= 16) {
         v1 = this->u64_170;
       }
     
@@ -348,46 +348,49 @@ Operação  : 0x441ebec: lea reg, [flag] [ptr-table] ; fn=0x441eba0..0x441ecb8
       uint64_t local_0x48 = this->u64_180;
       uint64_t local_0x20 = "FormatName";
       uint64_t local_0x28 = 10;
-      (*(((param_2 + 8) + param_2->ptr_8->u64_8)->u64_0)->u64_10)(((param_2 + 8) + param_2->ptr_8->u64_8), &local_0x20, &local_0x40, 1);
+      idx_1->vfunc_0x10(idx_1, &local_0x20, &local_0x40, 1);
       void* v2;
-      void* v3 = param_2->ptr_8->u64_8->u64_8[param_2]->u64_8;
-      int64_t v4 = param_2->ptr_8->u64_8;
+      auto v3 = (uint8_t*)param_2->ptr_8->s32_8 + (param_2 + 8);
+      void* v4 = *(uint64_t*)v3->u64_8;
+      int64_t v5 = param_2->ptr_8->s32_8;
     
       if (this->u64_190 != 0) {
-        void* prev_8 = param_2->ptr_8->u64_8->u64_8[param_2]->u64_8;
-        void* prev_0x8_2 = param_2->ptr_8->u64_8;
+        void* prev_8 = *(uint64_t*)v3->u64_8;
+        void* prev_0x8_2 = param_2->ptr_8->s32_8;
         auto ret_0x41e8200_2 = call_0x41e8200(this->u64_190, &local_0x40);
-        local_0x30 = 1;
+        local_0x30 = std::bit_cast<double>(1);
     
-        if (ret_0x41e8200_2->u64_18 >= 16) {
+        if ((uint64_t)ret_0x41e8200_2->u64_18 >= 16) {
           v2 = ret_0x41e8200_2->u64_0;
-          v3 = prev_8;
-          v4 = prev_0x8_2;
         } else {
           v2 = ret_0x41e8200_2;
-          v3 = prev_8;
-          v4 = prev_0x8_2;
         }
+    
+        v4 = prev_8;
+        v5 = prev_0x8_2;
       } else {
         v2 = &sym_0x9e0d270;
       }
     
       local_0x20 = "VideoType";
       local_0x28 = 9;
-      (*v3)(((param_2 + 8) + v4), &local_0x20, v2, 1);
+      (*v4)(((param_2 + 8) + v5), &local_0x20, v2, 1);
       std::string::_Tidy_deallocate(local_0x40);
+      void* idx_2 = param_2->ptr_8->s32_8 + 8 + param_2;
       local_0x20 = "OriginalWidth";
       local_0x28 = 13;
-      (*(((param_2->ptr_8->u64_8 + 8) + param_2)->u64_0)->u64_28)(((param_2->ptr_8->u64_8 + 8) + param_2), &local_0x20, this->s32_228, 1);
+      idx_2->vfunc_0x28(idx_2, &local_0x20, this->s32_228, 1);
+      void* idx_3 = param_2->ptr_8->s32_8 + 8 + param_2;
       local_0x20 = "OriginalHeight";
       local_0x28 = 14;
-      (*(((param_2->ptr_8->u64_8 + 8) + param_2)->u64_0)->u64_28)(((param_2->ptr_8->u64_8 + 8) + param_2), &local_0x20, this->s32_22c, 1);
-      local_0x30 = this->u64_230;
+      idx_3->vfunc_0x28(idx_3, &local_0x20, this->s32_22c, 1);
+      void* idx_4 = param_2->ptr_8->s32_8 + param_2 + 8;
+      local_0x30 = std::bit_cast<double>(this->u64_230);
       local_0x40 = "TimeLength";
       local_0x48 = 10;
       local_0x20 = local_0x40;
       local_0x28 = local_0x48;
-      (*((param_2->ptr_8->u64_8 + (param_2 + 8))->u64_0)->u64_18)((param_2->ptr_8->u64_8 + (param_2 + 8)), &local_0x20, local_0x30, 1);
+      idx_4->vfunc_0x18(idx_4, &local_0x20, local_0x30, 1);
     }
   
   === [Instrucoes x86-64 da Sub-Rotina Chamada (0x44a1760..0x44a19c8)] ===
@@ -539,27 +542,27 @@ Operação  : 0x441ebec: lea reg, [flag] [ptr-table] ; fn=0x441eba0..0x441ecb8
     0x44a19c7 | c3                                 | ret
   
   === [Decompilacao C++ do XREF Runtime #2: 0x44215a0..0x44216ef (insn @0x44215d0: lea reg, [flag])] ===
-    // Flags: DFIntVideoSamplerGetSamplesAtTimesAsyncHundredthsPercent(500)
+    // FFlag: DFIntVideoSamplerCreatedHundredthsPercent(500)
     void RBX::VideoSampler::func_0x44215a0(RBX::VideoSampler* this, void* param_2) {
       uint64_t local_0x48;
-      call_0x8ab790(&local_0x48, &sym_0xa4b44f8, 1);
+      call_0x8ab790(&local_0x48, &cfg_VideoSamplerCreated, 1);
       call_0x44218f0(&local_0x48, &this->u64_20);
       void* v1 = param_2;
     
-      if (param_2->u64_18 >= 16) {
-        v1 = param_2->u8_0;
+      if ((uint64_t)param_2->u64_18 >= 16) {
+        v1 = param_2->u64_0;
       }
     
       uint64_t local_0x328;
       call_0x3b29680(&local_0x328, std::string_view("Error", 5), v1, 1);
       uint64_t local_0x370;
       call_0x3b3afb0(&local_0x370);
-      void* prev_10 = param_2->u64_10;
+      auto prev_10 = param_2->u64_10;
       param_2->u64_10 = 0;
-      void* prev_18 = param_2->u64_18;
+      auto prev_18 = param_2->u64_18;
       param_2->u64_18 = 15;
-      void* prev_0 = param_2->u8_0;
-      param_2->u8_0 = 0;
+      auto prev_0 = param_2->u64_0;
+      param_2->u64_0 = 0;
       auto local_0x20 = prev_0;
       auto local_0x28 = param_2->u64_8;
       auto local_0x30 = prev_10;
@@ -567,9 +570,10 @@ Operação  : 0x441ebec: lea reg, [flag] [ptr-table] ; fn=0x441eba0..0x441ecb8
       auto local_0x40 = param_2;
       call_0x823d30(this, &local_0x20);
       call_0x881550(&local_0x48);
-      param_2->~basic_string();
+      (uint64_t)param_2->~basic_string();
+      param_2->u64_10 = 0;
       param_2->u64_18 = 15;
-      param_2->u8_0 = 0;
+      param_2->u64_0 = 0;
     }
   
   === [Instrucoes x86-64 do XREF Runtime #2 (0x44215a0..0x44216ef)] ===
@@ -685,7 +689,7 @@ Operação  : 0x441ebec: lea reg, [flag] [ptr-table] ; fn=0x441eba0..0x441ecb8
   * DFStringVideoAllCapturesGraphicsAPIBlacklistForGPUsCsv = "Intel,AMD,Qualcomm" (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFStringVideoAllCapturesGraphicsAPIBlacklistForGPUsCsv.txt
   * DFStringVideoRodeoCapturesBlacklistForGPUsCsv = "" (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFStringVideoRodeoCapturesBlacklistForGPUsCsv.txt
   * DFStringVideoAllCapturesBlacklistForGPUsCsv = "" (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFStringVideoAllCapturesBlacklistForGPUsCsv.txt
-  * DFIntVideoSamplerGetSamplesAtTimesAsyncHundredthsPercent = 500 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntVideoSamplerGetSamplesAtTimesAsyncHundredthsPercent.txt
+  * DFIntVideoSamplerGetSamplesAtTimesAsyncHundredthsPercent = 500 (default, atual = 0) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntVideoSamplerGetSamplesAtTimesAsyncHundredthsPercent.txt
   * FFlagEnableVideoApiStudio = false (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagEnableVideoApiStudio.txt
   * FFlagVideoPlayerFixOnServiceProviderLoad = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagVideoPlayerFixOnServiceProviderLoad.txt
   * FFlagVideoPlayerFixLocalPlayback = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagVideoPlayerFixLocalPlayback.txt

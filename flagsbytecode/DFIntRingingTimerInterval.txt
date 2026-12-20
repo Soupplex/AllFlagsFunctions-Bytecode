@@ -7,7 +7,7 @@ Operação  : 0x952a12d: mov/math reg, [flag] ; fn=0x9529f00..0x952a346
 [Disassembly .text]
   === [Resumo do Efeito da FFlag no Engine (RBX::RingingTimer)] ===
     Classe  : RBX::RingingTimer (Inferido)
-    Padrão  : DFIntRingingTimerInterval = 60 (default) [int, mode=2]
+    Padrão  : DFIntRingingTimerInterval = 60 (default, atual = 15) [int, mode=2]
     Papel   : Parâmetro de configuração lido diretamente pela rotina
     Fórmula : (double)RingingTimerInterval - (double)(local_0x78 / 1000 - ret_0xc923b0_7) / 1000.0 <= 5.0 ? &local_0x88 : &local_0x80
     [XREF #2 @0x952f265] Classe  : RBX::RingingTimer (Inferido)
@@ -35,42 +35,43 @@ Operação  : 0x952a12d: mov/math reg, [flag] ; fn=0x9529f00..0x952a346
       }
     
       call_0x33e5a80(&this->u64_80);
+      void* prev_u64_88 = this->u64_88;
       uint64_t local_0x120;
-      call_0xf85b60(this->u64_88, &local_0x120);
+      call_0xf85b60(prev_u64_88, &local_0x120);
       auto ret_0xc923b0_7 = call_0xc923b0(this->u64_88);
       call_0x33e5b20(&this->u64_80);
       uint64_t local_0xa0;
       auto ret_0x8a4e90_9 = call_0x8a4e90(&local_0xa0, this);
       void* prev_0 = ret_0x8a4e90_9->u64_0;
       ret_0x8a4e90_9->u64_0 = 0;
-      void* prev_8 = ret_0x8a4e90_9->ptr_8;
-      ret_0x8a4e90_9->ptr_8 = 0;
+      void* prev_8 = ret_0x8a4e90_9->u64_8;
+      ret_0x8a4e90_9->u64_8 = 0;
       uint64_t local_0x30 = 0;
       void* local_0x38 = 0;
     
-      if (prev_8 != 0) {
+      if (prev_8) {
         local_0x30 = prev_0;
         local_0x38 = prev_8;
-        ret_0x8a4e90_9->ptr_8->s32_c++;
+        atomic_fetch_add(&prev_8->s32_c, 1);
       }
     
-      if (prev_8 != 0) {
-        int32_t atomic_10 = atomic_fetch_sub(&ret_0x8a4e90_9->ptr_8->u64_8, 1);
+      if (prev_8) {
+        int32_t atomic_10 = atomic_fetch_sub(&prev_8->s32_8, 1);
     
         if (atomic_10 == 1) {
-          ret_0x8a4e90_9->ptr_8->vfunc_0x0(prev_8);
-          int32_t atomic_12 = atomic_fetch_sub(&ret_0x8a4e90_9->ptr_8->s32_c, 1);
+          prev_8->vfunc_0x0(prev_8);
+          int32_t atomic_12 = atomic_fetch_sub(&prev_8->s32_c, 1);
     
           if (atomic_12 == 1) {
-            ret_0x8a4e90_9->ptr_8->vfunc_0x8(prev_8);
+            prev_8->vfunc_0x8(prev_8);
           }
         }
       }
     
       void* local_0xa8;
     
-      if (local_0xa8 != 0) {
-        int32_t atomic_14 = atomic_fetch_sub(&local_0xa8->u64_8, 1);
+      if (local_0xa8) {
+        int32_t atomic_14 = atomic_fetch_sub(&local_0xa8->s32_8, 1);
     
         if (atomic_14 == 1) {
           local_0xa8->vfunc_0x0(local_0xa8);
@@ -83,12 +84,16 @@ Operação  : 0x952a12d: mov/math reg, [flag] ; fn=0x9529f00..0x952a346
       }
     
       double v1;
+      int64_t local_0x98 = 0;
+      void* local_0x90 = &this->u64_80;
     
       if ((uint8_t)param_2 != 0) {
         v1 = (double)DFIntConnectingTimerInterval;
       } else {
         uint64_t local_0xd0;
         auto ret_0x3448590_18 = call_0x3448590(&local_0xd0);
+        local_0x90 = &this->u64_80;
+        local_0x98 = 0;
         auto local_0x44 = -2;
         auto local_0x58 = 0x7ffffffffffffffe;
         uint64_t local_0x60;
@@ -103,16 +108,17 @@ Operação  : 0x952a12d: mov/math reg, [flag] ; fn=0x9529f00..0x952a346
           auto local_0x68 = 0;
           uint64_t local_0x70;
           call_0x90f800(&local_0x70, &local_0x48, &local_0x68);
-          auto local_0x90 = &this->u64_80;
-          auto local_0x98 = 0;
           uint64_t local_0x78;
           call_0xa88840(&local_0x78, ret_0x3448590_18, &local_0x70);
-          uint64_t local_0x80;
-          uint64_t local_0x88;
-          void* v2 = (double)DFIntRingingTimerInterval - (double)(local_0x78 / 1000 - ret_0xc923b0_7) / 1000.0 <= 5.0 ? &local_0x88 : &local_0x80;
-          v1 = v2->u64_0;
+          double v2 = (double)(local_0x78 / 1000 - ret_0xc923b0_7);
+          double local_0x80;
+          double local_0x88;
+          void* v3 = (double)DFIntRingingTimerInterval - v2 / 1000.0 <= 5.0 ? &local_0x88 : &local_0x80;
+          v1 = v3->f64_0;
+          local_0x88 = 5.0;
+          local_0x80 = (double)DFIntRingingTimerInterval - v2 / 1000.0;
         } else {
-          call_0x42c2df0("Invalid Datetime.\\n", param_2, &local_0x58);
+          call_0x42c2df0("Invalid Datetime.\\n");
           return; // noreturn
         }
       }
@@ -120,53 +126,51 @@ Operação  : 0x952a12d: mov/math reg, [flag] ; fn=0x9529f00..0x952a346
       uint64_t local_0x140 = 0;
       void* stk_3;
     
-      if (local_0x38 != 0) {
+      if (local_0x38) {
         local_0x140 = local_0x30;
-        local_0x38->s32_c++;
+        atomic_fetch_add(&local_0x38->s32_c, 1);
         stk_3 = local_0x38;
       } else {
         stk_3 = 0;
       }
     
+      auto local_0x148 = stk_3;
       uint64_t local_0x150;
       call_0x816960(&local_0x150, &local_0x120);
-      uint64_t local_0x28 = &sym_0x1b3ecd0;
-      uint64_t local_0x20 = &sym_0xc2c9ef0;
-      auto local_0x148 = stk_3;
+      auto local_0x170 = (uint8_t)param_2;
       uint64_t local_0xe0;
       call_0x81dd30(&local_0xe0, 56, 8, &local_0x140, &sym_0xc2c9ef0, &sym_0x1b3ecd0);
       uint64_t local_0xb0;
       auto ret_0x3512110_27 = call_0x3512110(&local_0xb0, &local_0xe0, v1);
       call_0x856390(&this->u64_98, ret_0x3512110_27);
-      std::shared_ptr::_Decref(&local_0xb0);
+      call_0x8174f0(&local_0xb0);
       call_0x81eca0(&local_0xe0);
       call_0x942270(&local_0x140);
       uint64_t local_0x178 = 0;
       void* stk_4;
     
-      if (local_0x38 != 0) {
+      if (local_0x38) {
         local_0x178 = local_0x30;
-        local_0x38->s32_c++;
+        atomic_fetch_add(&local_0x38->s32_c, 1);
         stk_4 = local_0x38;
       } else {
         stk_4 = 0;
       }
     
+      auto local_0x180 = stk_4;
       uint64_t local_0x188;
       call_0x816960(&local_0x188, &local_0x120);
-      local_0x28 = &sym_0x1b3ecd0;
-      local_0x20 = &sym_0xc2c9f30;
-      auto local_0x180 = stk_4;
+      auto local_0x1a8 = (uint8_t)param_2;
       uint64_t local_0x100;
       call_0x81dd30(&local_0x100, 56, 8, &local_0x178, &sym_0xc2c9f30, &sym_0x1b3ecd0);
       uint64_t local_0xc0;
       auto ret_0x3512050_34 = call_0x3512050(&local_0xc0, &local_0x100, (double)DFIntPendingPollingInterval, (uint8_t)param_2 ^ 0x1);
       call_0x856390(&this->u64_a8, ret_0x3512050_34);
-      std::shared_ptr::_Decref(&local_0xc0);
+      call_0x8174f0(&local_0xc0);
       call_0x81eca0(&local_0x100);
       call_0x942270(&local_0x178);
     
-      if (local_0x38 != 0) {
+      if (local_0x38) {
         int32_t atomic_39 = atomic_fetch_sub(&local_0x38->s32_c, 1);
     
         if (atomic_39 == 1) {
@@ -174,7 +178,7 @@ Operação  : 0x952a12d: mov/math reg, [flag] ; fn=0x9529f00..0x952a346
         }
       }
     
-      call_0x812680(&local_0x120);
+      local_0x120.~basic_string();
     }
   
   === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===
@@ -218,7 +222,7 @@ Operação  : 0x952a12d: mov/math reg, [flag] ; fn=0x9529f00..0x952a346
     0x9529f8c | 90                                 | nop
     0x9529f8d | 48 8d 55 20                        | lea rdx, [rbp + 0x20]
     0x9529f91 | 48 8b 8f 88 00 00 00               | mov rcx, qword ptr [rdi + 0x88]
-    0x9529f98 | e8 c3 bb a5 f7                     | call 0xf85b60 ; RBX::Studio::QtKeyValueStorage::fn_0xf85b60
+    0x9529f98 | e8 c3 bb a5 f7                     | call 0xf85b60
     0x9529f9d | 90                                 | nop
     0x9529f9e | 48 8b 8f 88 00 00 00               | mov rcx, qword ptr [rdi + 0x88]
     0x9529fa5 | e8 06 84 76 f7                     | call 0xc923b0 ; RBX::JointInstance::fn_0xc923b0
@@ -372,9 +376,9 @@ Operação  : 0x952a12d: mov/math reg, [flag] ; fn=0x9529f00..0x952a346
     0x952a1f1 | e8 1a 7f fe f9                     | call 0x3512110
     0x952a1f6 | 48 8b d0                           | mov rdx, rax
     0x952a1f9 | 49 8b cf                           | mov rcx, r15
-    0x952a1fc | e8 8f c1 32 f7                     | call 0x856390 ; std::shared_ptr::_Decref
+    0x952a1fc | e8 8f c1 32 f7                     | call 0x856390
     0x952a201 | 48 8d 4d b0                        | lea rcx, [rbp - 0x50]
-    0x952a205 | e8 e6 d2 2e f7                     | call 0x8174f0 ; std::shared_ptr::_Decref
+    0x952a205 | e8 e6 d2 2e f7                     | call 0x8174f0
     0x952a20a | 90                                 | nop
     0x952a20b | 48 8d 4d e0                        | lea rcx, [rbp - 0x20]
     0x952a20f | e8 8c 4a 2f f7                     | call 0x81eca0
@@ -417,9 +421,9 @@ Operação  : 0x952a12d: mov/math reg, [flag] ; fn=0x9529f00..0x952a346
     0x952a2b5 | e8 96 7d fe f9                     | call 0x3512050
     0x952a2ba | 48 8b d0                           | mov rdx, rax
     0x952a2bd | 49 8b ce                           | mov rcx, r14
-    0x952a2c0 | e8 cb c0 32 f7                     | call 0x856390 ; std::shared_ptr::_Decref
+    0x952a2c0 | e8 cb c0 32 f7                     | call 0x856390
     0x952a2c5 | 48 8d 4d c0                        | lea rcx, [rbp - 0x40]
-    0x952a2c9 | e8 22 d2 2e f7                     | call 0x8174f0 ; std::shared_ptr::_Decref
+    0x952a2c9 | e8 22 d2 2e f7                     | call 0x8174f0
     0x952a2ce | 90                                 | nop
     0x952a2cf | 48 8d 4d 00                        | lea rcx, [rbp]
     0x952a2d3 | e8 c8 49 2f f7                     | call 0x81eca0
@@ -438,7 +442,7 @@ Operação  : 0x952a12d: mov/math reg, [flag] ; fn=0x9529f00..0x952a346
     0x952a2fd | 90                                 | nop
     L_0x952a2fe:
     0x952a2fe | 48 8d 4d 20                        | lea rcx, [rbp + 0x20]
-    0x952a302 | e8 79 83 2e f7                     | call 0x812680 ; Luau::FrontendModuleResolver::fn_0x812680
+    0x952a302 | e8 79 83 2e f7                     | call 0x812680 ; std::string::~basic_string
     0x952a307 | 90                                 | nop
     0x952a308 | 48 8b 8d b0 00 00 00               | mov rcx, qword ptr [rbp + 0xb0]
     0x952a30f | 48 33 cc                           | xor rcx, rsp
@@ -480,13 +484,15 @@ Operação  : 0x952a12d: mov/math reg, [flag] ; fn=0x9529f00..0x952a346
     
       this->s32_0 = param_2;
     
-      if (param_2 <= 6) {
+      if ((uint32_t)param_2 <= 6) {
+        void* ptr_1 = *(uint32_t*)((uint8_t*)__ImageBase + (param_2 * 4 + 0x952f3ac)) + __ImageBase;
+    
         switch (param_2) {
           case 3:
             uint64_t local_0x30;
             uint64_t local_0x20;
-            uint64_t local_0x40;
             uint64_t local_0x50;
+            uint64_t local_0x40;
     
             if (param_3->u8_20 != 0) {
               call_0x952e350(this, param_3);
@@ -497,11 +503,12 @@ Operação  : 0x952a12d: mov/math reg, [flag] ; fn=0x9529f00..0x952a346
               call_0x42d0980(param_3, &local_0x40, &local_0x50);
               bool ret_0x42cfd60_25 = call_0x42cfd60(&local_0x40);
               uint64_t local_0x21;
+              int64_t ret_0x42cfa50_26;
     
               if (ret_0x42cfd60_25) {
-                auto ret_0x42cfa50_26 = call_0x42cfa50(&local_0x40);
+                ret_0x42cfa50_26 = call_0x42cfa50(&local_0x40, 0);
     
-                if (this->s32_0 > 1) {
+                if ((uint32_t)this->s32_0 > 1) {
                   local_0x20 = (uint8_t)ret_0x42cfa50_26;
                   local_0x21 = 1;
                   this->u16_119 = local_0x20;
@@ -512,13 +519,13 @@ Operação  : 0x952a12d: mov/math reg, [flag] ; fn=0x9529f00..0x952a346
               local_0x54 = *(uint32_t*)((uint8_t*)&global_0xa5ea098 + 0x4);
               local_0x58 = *(uint32_t*)((uint8_t*)&global_0xa5ea098 + 0x8);
               local_0x5c = *(uint32_t*)((uint8_t*)&global_0xa5ea098 + 0xc);
-              call_0x42d0980(param_3, &local_0x30, &local_0x50);
+              call_0x42d0980(param_3, &local_0x30, &local_0x50, 0, (uint8_t)ret_0x42cfa50_26);
               bool ret_0x42cfd60_28 = call_0x42cfd60(&local_0x30);
     
               if (ret_0x42cfd60_28) {
-                auto ret_0x42cfa50_29 = call_0x42cfa50(&local_0x30);
+                auto ret_0x42cfa50_29 = call_0x42cfa50(&local_0x30, 0);
     
-                if (this->s32_0 > 1) {
+                if ((uint32_t)this->s32_0 > 1) {
                   local_0x20 = (uint8_t)ret_0x42cfa50_29;
                   local_0x21 = 1;
                   this->u16_11b = local_0x20;
@@ -532,7 +539,13 @@ Operação  : 0x952a12d: mov/math reg, [flag] ; fn=0x9529f00..0x952a346
               call_0x952e000(this, param_3);
     
               if (&this->u64_f8 != &this->u64_38) {
-                call_0x81d870(&this->u64_f8, &this->u64_38, this->u64_48);
+                void* v1 = &this->u64_38;
+    
+                if ((uint64_t)this->u64_50 >= 16) {
+                  v1 = this->u64_38;
+                }
+    
+                call_0x81d870(&this->u64_f8, v1, this->u64_48);
               }
             }
     
@@ -558,8 +571,8 @@ Operação  : 0x952a12d: mov/math reg, [flag] ; fn=0x9529f00..0x952a346
                 this->u8_f0 = local_0x30 / 1000 - this->u64_a0 > DFIntRingingTimerInterval * 1000; // 60000
                 auto ret_0x811cd0_13 = call_0x811cd0(&sym_0xe0d0450, &this->u64_38);
                 auto ret_0x8129c0_14 = call_0x8129c0(&sym_0xe0d0450, &local_0x68, &this->u64_38, ret_0x811cd0_13);
-                void* v1 = ret_0x8129c0_14->u64_8 != 0 ? ret_0x8129c0_14->u64_8 : global_0xe0d0458;
-                this->u8_f1 = v1 != global_0xe0d0458;
+                void* v2 = ret_0x8129c0_14->u64_8 != 0 ? ret_0x8129c0_14->u64_8 : global_0xe0d0458;
+                this->u8_f1 = v2 != global_0xe0d0458;
                 call_0x938ab0(&sym_0xe0d0450, &local_0x68, &this->u64_38);
                 local_0x40 = global_0xc2c9fa0;
                 auto local_0x44 = *(uint32_t*)((uint8_t*)&global_0xc2c9fa0 + 0x4);
@@ -571,10 +584,10 @@ Operação  : 0x952a12d: mov/math reg, [flag] ; fn=0x9529f00..0x952a346
                 if (ret_0x42cfd00_17) {
                   auto ret_0x841120_18 = std::_Deallocate(&local_0x50, &local_0x68);
                   call_0x819150(&this->u64_f8, ret_0x841120_18);
-                  call_0x812680(&local_0x68);
+                  local_0x68.~basic_string();
                 }
               } else {
-                call_0x42c2df0("Invalid Datetime.\\n", param_2, &local_0x60);
+                call_0x42c2df0("Invalid Datetime.\\n");
                 return; // noreturn
               }
             }
@@ -594,7 +607,7 @@ Operação  : 0x952a12d: mov/math reg, [flag] ; fn=0x9529f00..0x952a346
             goto L_0x952f33f;
             break;
           case 6:
-            this->u64_a8 = call_0x42c3700(__ImageBase->ptr_952f3ac[param_2] + __ImageBase);
+            this->u64_a8 = call_0x42c3700(ptr_1);
             break;
           case 0:
             call_0x952e690(this, 0);
@@ -636,7 +649,7 @@ Operação  : 0x952a12d: mov/math reg, [flag] ; fn=0x9529f00..0x952a346
     0x952f09f | 48 8b d6                           | mov rdx, rsi
     0x952f0a2 | 48 8b cf                           | mov rcx, rdi
     0x952f0a5 | e8 a6 f2 ff ff                     | call 0x952e350
-    0x952f0aa | 0f 10 05 d7 af 0b 01               | movups xmm0, xmmword ptr [rip + 0x10bafd7] ; {0x7ff6f5977bfc, 0x5} [0xa5ea088]
+    0x952f0aa | 0f 10 05 d7 af 0b 01               | movups xmm0, xmmword ptr [rip + 0x10bafd7] ; {0x7ff769ce7bfc, 0x5} [0xa5ea088]
     0x952f0b1 | 4c 8d 45 07                        | lea r8, [rbp + 0x7]
     0x952f0b5 | 48 8b ce                           | mov rcx, rsi
     0x952f0b8 | 48 8d 55 f7                        | lea rdx, [rbp - 0x9]
@@ -656,7 +669,7 @@ Operação  : 0x952a12d: mov/math reg, [flag] ; fn=0x9529f00..0x952a346
     0x952f0e9 | 0f b7 45 d7                        | movzx eax, word ptr [rbp - 0x29]
     0x952f0ed | 66 89 87 19 01 00 00               | mov word ptr [rdi + 0x119], ax
     L_0x952f0f4:
-    0x952f0f4 | 0f 10 05 9d af 0b 01               | movups xmm0, xmmword ptr [rip + 0x10baf9d] ; {0x7ff6f602a0a8, 0xa} [0xa5ea098]
+    0x952f0f4 | 0f 10 05 9d af 0b 01               | movups xmm0, xmmword ptr [rip + 0x10baf9d] ; {0x7ff76a39a0a8, 0xa} [0xa5ea098]
     0x952f0fb | 4c 8d 45 07                        | lea r8, [rbp + 0x7]
     0x952f0ff | 48 8b ce                           | mov rcx, rsi
     0x952f102 | 48 8d 55 e7                        | lea rdx, [rbp - 0x19]
@@ -767,7 +780,7 @@ Operação  : 0x952a12d: mov/math reg, [flag] ; fn=0x9529f00..0x952a346
     0x952f2d4 | 0f 95 c0                           | setne al
     0x952f2d7 | 88 87 f1 00 00 00                  | mov byte ptr [rdi + 0xf1], al
     0x952f2dd | e8 ce 97 40 f7                     | call 0x938ab0
-    0x952f2e2 | 0f 10 05 b7 ac d9 02               | movups xmm0, xmmword ptr [rip + 0x2d9acb7] ; {0x7ff6f593f2d0, 0xe} [0xc2c9fa0]
+    0x952f2e2 | 0f 10 05 b7 ac d9 02               | movups xmm0, xmmword ptr [rip + 0x2d9acb7] ; {0x7ff769caf2d0, 0xe} [0xc2c9fa0]
     0x952f2e9 | 4c 8d 45 f7                        | lea r8, [rbp - 0x9]
     0x952f2ed | 48 8b ce                           | mov rcx, rsi
     0x952f2f0 | 48 8d 55 07                        | lea rdx, [rbp + 0x7]
@@ -785,7 +798,7 @@ Operação  : 0x952a12d: mov/math reg, [flag] ; fn=0x9529f00..0x952a346
     0x952f326 | 48 8b d0                           | mov rdx, rax
     0x952f329 | e8 22 9e 2e f7                     | call 0x819150
     0x952f32e | 48 8d 4d 1f                        | lea rcx, [rbp + 0x1f]
-    0x952f332 | e8 49 33 2e f7                     | call 0x812680 ; Luau::FrontendModuleResolver::fn_0x812680
+    0x952f332 | e8 49 33 2e f7                     | call 0x812680 ; std::string::~basic_string
     0x952f337 | eb 42                              | jmp 0x952f37b
     L_0x952f339: ; case 2:
     0x952f339 | 80 7e 20 00                        | cmp byte ptr [rsi + 0x20], 0x0
@@ -826,11 +839,11 @@ Operação  : 0x952a12d: mov/math reg, [flag] ; fn=0x9529f00..0x952a346
   * "Invalid Datetime.\n"  [@rdata 0xa020280, ref @0x952a33a, literal, 19B]
 
 [Co-Flags na mesma função]
-  * DFIntConnectingTimerInterval = 55 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntConnectingTimerInterval.txt
+  * DFIntConnectingTimerInterval = 55 (default, atual = 1)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntConnectingTimerInterval.txt
   * DFIntPendingPollingInterval = 10 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntPendingPollingInterval.txt
   * DFIntLocationRecordPeriod = 10000 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntLocationRecordPeriod.txt
   * DFIntLocationRecordDelta = 5 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntLocationRecordDelta.txt
   * DFIntInitializingTimerInterval = 20 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntInitializingTimerInterval.txt
   * DFIntFinishedPollingInterval = 30 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntFinishedPollingInterval.txt
   * DFFlagIrisMoreDetailedErrorResponse = true (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFFlagIrisMoreDetailedErrorResponse.txt
-  * FLogCallManager = 6 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogCallManager.txt
+  * FLogCallManager = 6 (default, atual = 0) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogCallManager.txt

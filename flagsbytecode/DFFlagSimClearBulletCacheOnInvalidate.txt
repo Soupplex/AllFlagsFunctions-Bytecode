@@ -7,7 +7,7 @@ Operação  : 0x495fa42: cmp byte [flag], imm8 ; fn=0x495fa30..0x495faa6
 [Disassembly .text]
   === [Resumo do Efeito da FFlag no Engine (RBX::Collision::BulletContact)] ===
     Classe  : RBX::Collision::BulletContact (RTTI Resolvido)
-    Padrão  : DFFlagSimClearBulletCacheOnInvalidate = false (default) [bool, mode=2]
+    Padrão  : DFFlagSimClearBulletCacheOnInvalidate = false (default, atual = true) [bool, mode=2]
     Papel   : Chave condicional (if/else gate) que ativa ou desativa este bloco de execução
     Fórmula : !SimClearBulletCacheOnInvalidate
     Altera  : this->field_0xa0->field_0x0, this->field_0xa0->field_0x8, this->field_0xa0->field_0x10
@@ -25,21 +25,20 @@ Operação  : 0x495fa42: cmp byte [flag], imm8 ; fn=0x495fa30..0x495faa6
     void RBX::Collision::BulletContact::func_0x495fa30(RBX::Collision::BulletContact* this) {
       call_0x4ac6d70(this->u64_60);
     
-      if (DFFlagSimClearBulletCacheOnInvalidate) { // current: false
-        uint64_t local_0x20;
-        auto ret_0x4ab2790_2 = call_0x4ab2790(&local_0x20);
-        memcpy(&this->u64_70, &ret_0x4ab2790_2->u64_0, 16);
-        memcpy(&this->u64_80, &ret_0x4ab2790_2->u64_10, 16);
-        memcpy(&this->u64_90, &ret_0x4ab2790_2->u64_20, 16);
+      if (!DFFlagSimClearBulletCacheOnInvalidate) return; // current: false
+      uint64_t local_0x20;
+      auto ret_0x4ab2790_2 = call_0x4ab2790(&local_0x20);
+      memcpy(&this->u64_70, &ret_0x4ab2790_2->u64_0, 16);
+      memcpy(&this->u64_80, &ret_0x4ab2790_2->u64_10, 16);
+      memcpy(&this->u64_90, &ret_0x4ab2790_2->u64_20, 16);
     
-        if (this->ptr_a0 != 0) {
-          call_0x495ee70(this->ptr_a0, 0);
-          auto* f_a0 = this->ptr_a0;
-          f_a0->u64_0 = 0;
-          f_a0->u64_8 = &sym_0xee397e0;
-          f_a0->u64_10 = 0;
-          return;
-        }
+      if (this->ptr_a0) {
+        call_0x495ee70(this->ptr_a0, 0);
+        auto* f_a0 = this->ptr_a0;
+        f_a0->u64_0 = 0;
+        f_a0->u64_8 = &sym_0xee397e0;
+        f_a0->u64_10 = 0;
+        return;
       }
     }
   
@@ -81,17 +80,17 @@ Operação  : 0x495fa42: cmp byte [flag], imm8 ; fn=0x495fa30..0x495faa6
     };
     
     void SubObj_0x4ac6d70::func_0x4ac6d70(SubObj_0x4ac6d70* this) {
-      if (this != 0) {
-        if (this->s32_1c0 > 0) {
-          int32_t i_edi = 0;
-          do { // L_0x4ac6d90
-            call_0x4ab1a80(this, i_edi * 112 + this);
-            i_edi++;
-          } while (i_edi < this->s32_1c0); // loop -> L_0x4ac6d90
-        }
+      if (this == 0) return;
     
-        this->s32_1c0 = 0;
+      if (this->s32_1c0 > 0) {
+        int32_t i_edi = 0;
+        do {
+          call_0x4ab1a80(this, i_edi * 112 + this);
+          i_edi++;
+        } while (i_edi < this->s32_1c0);
       }
+    
+      this->s32_1c0 = 0;
     }
   
   === [Instrucoes x86-64 da Sub-Rotina Chamada (0x4ac6d70..0x4ac6dc1)] ===
@@ -167,36 +166,56 @@ Operação  : 0x495fa42: cmp byte [flag], imm8 ; fn=0x495fa30..0x495faa6
     void SubObj_0x495ee70::func_0x495ee70(SubObj_0x495ee70* this, int64_t param_2) {
       if (this->u64_0 != 0) {
         void* i_ecx = this->u64_0;
-        do { // L_0x495eea2
+        do {
           void* v1;
     
-          if (i_ecx->ptr_0 == 0) {
-            if (i_ecx >= &this->ptr_8->u64_10 && i_ecx < &this->ptr_8->u64_50010 && (i_ecx - this->ptr_8 - 0x10) / 80 != -1) {
-              uint64_t local_0x40 = std::min<uint32_t>(-1, (i_ecx - this->ptr_8 - 0x10) / 80);
-              uint64_t i_eax = this->ptr_8->u64_8;
-              do { // L_0x495eefb
-                uint64_t local_0x44 = ((uint64_t)i_eax >> 32) + 1;
-                i_ecx->ptr_0 = i_eax >= 0x1000 ? 0 : (i_eax * 5 << 4) + 0x10 + this->ptr_8;
+          if (!i_ecx->ptr_0) {
+            int64_t v2 = param_2;
+            void* prev_ptr_8;
     
-                if (atomic_cas(&this->ptr_8->u64_8, i_eax, local_0x40)) {
-                  v1 = i_ecx->u64_8;
-                  break;
-                }
-              } while (true); // loop -> L_0x495eefb
+            if (i_ecx >= &this->ptr_8->u64_10 && i_ecx < &this->ptr_8->u64_50010) {
+              int64_t idx_1 = (i_ecx - this->ptr_8 - 0x10) / 80;
+    
+              if (idx_1 != -1) {
+                uint64_t local_0x40 = std::min<uint32_t>(-1, idx_1);
+                uint64_t i_eax = this->ptr_8->u64_8;
+                do {
+                  void* v3;
+    
+                  if (i_eax >= 0x1000) {
+                    v3 = 0;
+                  } else {
+                    void* ptr_2 = (i_eax * 5 << 4) + 0x10 + this->ptr_8;
+                    v3 = ptr_2;
+                  }
+    
+                  i_ecx->ptr_0 = v3;
+    
+                  if (atomic_cas(&this->ptr_8->u64_8, i_eax, local_0x40)) {
+                    v1 = i_ecx->u64_8;
+                    break;
+                  }
+                } while (true);
+              } else {
+                v2 = idx_1;
+                prev_ptr_8 = i_ecx->u64_8;
+                call_0x42ba5d0(i_ecx, v2);
+                v1 = prev_ptr_8;
+              }
             } else {
-              void* prev_ptr_8 = i_ecx->u64_8;
-              call_0x42ba5d0(i_ecx);
+              prev_ptr_8 = i_ecx->u64_8;
+              call_0x42ba5d0(i_ecx, v2);
               v1 = prev_ptr_8;
             }
           } else {
             void* prev_u64_0 = i_ecx->ptr_0;
             i_ecx->ptr_0 = i_ecx->ptr_0->u64_8;
-            i_ecx->ptr_0->u64_8 = i_ecx;
+            prev_u64_0->u64_8 = i_ecx;
             v1 = prev_u64_0;
           }
     
           i_ecx = v1;
-        } while (i_ecx != 0); // loop -> L_0x495eea2
+        } while (i_ecx != 0);
       }
     
       if (((uint8_t)param_2 & 0x1) != 0) {

@@ -7,7 +7,7 @@ Operação  : 0x7716a1a: mov/math reg, [flag] ; fn=0x77169f0..0x7716ab7
 [Disassembly .text]
   === [Resumo do Efeito da FFlag no Engine (RBX::PopLatency)] ===
     Classe  : RBX::PopLatency (Inferido)
-    Padrão  : DFIntPopLatencyProbeWarmupBursts = 5 (default) [int, mode=2]
+    Padrão  : DFIntPopLatencyProbeWarmupBursts = 5 (default, atual = 25) [int, mode=2]
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
     Fórmula : this->field_0x0->field_0x90 < (PopLatencyProbeWarmupOnly ? max(1, PopLatencyProbeWarmupBursts) : PopLatencyProbeWarmupBursts)
     Fórmula : call_0x7719420(this->field_0x0, PopLatencyProbeWarmupOnly ? max(1, PopLatencyProbeWarmupBursts) : PopLatencyProbeWarmupBursts)
@@ -21,11 +21,10 @@ Operação  : 0x7716a1a: mov/math reg, [flag] ; fn=0x77169f0..0x7716ab7
     [XREF #3 @0x77187aa] Fórmula : call_0x77190a0(this, DFFlagPopLatencyProbeWarmupOnly ? v2 : DFIntPopLatencyProbeWarmupBursts)
     [XREF #3 @0x77187aa] Fórmula : (int64_t)(this->u64_20 - this->u64_18) >> 6 != 0 && this->u64_90 >= (DFFlagPopLatencyProbeWarmupOnly ? v2 : DFIntPopLatencyProbeWarmupBursts)
     [XREF #3 @0x77187aa] Altera  : this->u8_2c8
-    [XREF #4 @0x771a7e5] Classe  : RBX::RbxTransport (Inferido)
-    [XREF #4 @0x771a7e5] Fórmula : std::max(1, DFIntPopLatencyProbeWarmupBursts)
-    [XREF #4 @0x771a7e5] Altera  : this->u64_18, this->u64_20, this->u64_28
-    [XREF #5 @0x7716c1a] Classe  : RBX::PopLatency (Inferido)
-    [XREF #5 @0x7716c1a] Altera  : this->field_0x0->field_0x1c0, this->field_0x0->field_0x468, this->field_0x0->field_0x2ca
+    [XREF #4 @0x7716c1a] Classe  : RBX::PopLatency (Inferido)
+    [XREF #4 @0x7716c1a] Altera  : this->field_0x0->field_0x1c0, this->field_0x0->field_0x468, this->field_0x0->field_0x2ca
+    [XREF #5 @0x771a7e5] Classe  : RBX::RbxTransport (Inferido)
+    [XREF #5 @0x771a7e5] Altera  : this->u64_18, this->u64_20, this->u64_28
   
   === [Decompilacao C++ da Funcao 0x77169f0..0x7716ab7] ===
     // FFlag: DFIntPopLatencyProbeWarmupBursts(5)
@@ -37,21 +36,21 @@ Operação  : 0x7716a1a: mov/math reg, [flag] ; fn=0x77169f0..0x7716ab7
     void RBX::PopLatency::func_0x77169f0(RBX::PopLatency* this) {
       auto* v1 = this->ptr_0;
     
-      if (v1->u64_8 != 0 && v1->u8_35a == 0) {
-        if (v1->s32_35c == 0 && DFFlagPopLatencyProbeWarmupOnly && DFFlagPopLatencyProbeWarmupOnlyCleanup != v1->s32_35c && (int64_t)(v1->u64_20 - v1->u64_18) >> 6 != 0 && v1->u64_90 >= (DFFlagPopLatencyProbeWarmupOnly ? std::max(1, DFIntPopLatencyProbeWarmupBursts) : DFIntPopLatencyProbeWarmupBursts)) { // current: DFFlagPopLatencyProbeWarmupOnly=false, DFFlagPopLatencyProbeWarmupOnlyCleanup=false
-          tailcall_0x7719540(v1);
-          return;
-        }
+      if (v1->u64_8 == 0 || v1->u8_35a != 0) return;
     
-        auto* v2 = this->ptr_0;
-    
-        if (DFFlagPopLatencyProbeSuspendAware || v2->s32_35c != 0) { // current: false
-          uint64_t local_0x20;
-          call_0x7717e60(v2, &local_0x20);
-        }
-    
-        call_0x7719420(this->ptr_0, DFFlagPopLatencyProbeWarmupOnly ? std::max(1, DFIntPopLatencyProbeWarmupBursts) : DFIntPopLatencyProbeWarmupBursts);
+      if (v1->s32_35c == 0 && DFFlagPopLatencyProbeWarmupOnly && DFFlagPopLatencyProbeWarmupOnlyCleanup != v1->s32_35c && (int64_t)(v1->u64_20 - v1->u64_18) >> 6 != 0 && v1->u64_90 >= (DFFlagPopLatencyProbeWarmupOnly ? std::max(1, DFIntPopLatencyProbeWarmupBursts) : DFIntPopLatencyProbeWarmupBursts)) { // current: DFFlagPopLatencyProbeWarmupOnly=false, DFFlagPopLatencyProbeWarmupOnlyCleanup=false
+        tailcall_0x7719540(v1);
+        return;
       }
+    
+      auto* v2 = this->ptr_0;
+    
+      if (DFFlagPopLatencyProbeSuspendAware || v2->s32_35c != 0) { // current: false
+        uint64_t local_0x20;
+        call_0x7717e60(v2, &local_0x20);
+      }
+    
+      call_0x7719420(this->ptr_0, DFFlagPopLatencyProbeWarmupOnly ? std::max(1, DFIntPopLatencyProbeWarmupBursts) : DFIntPopLatencyProbeWarmupBursts);
     }
   
   === [Instrucoes x86-64 Decodificadas (Alinhadas por RVA & Bytes)] ===
@@ -127,11 +126,13 @@ Operação  : 0x7716a1a: mov/math reg, [flag] ; fn=0x77169f0..0x7716ab7
     };
     
     void SubObj_0x7717e60::func_0x7717e60(SubObj_0x7717e60* this, void* param_2) {
+      int64_t local_0x48 = param_2;
+    
       if (this->u8_168 == 0) {
         if ((param_2->u64_18 & 0xfffffffffffffff8ULL) != 0) {
           void* v1 = param_2;
     
-          if (((int8_t)(uint8_t)param_2->u64_18 >> 1 & 0x1) == 0) {
+          if (((param_2->u64_18 >> 1) & 1) == 0) {
             v1 = param_2->u64_0;
           }
     
@@ -139,69 +140,70 @@ Operação  : 0x7716a1a: mov/math reg, [flag] ; fn=0x77169f0..0x7716ab7
         }
     
         if ((param_2->u64_18 & 0xfffffffffffffff8ULL) != 0) {
-          if (((uint8_t)(~((int8_t)(uint8_t)(param_2->u64_18 & 0xfffffffffffffffcULL) >> 2)) & 0x1) == 0) {
+          if ((((param_2->u64_18 & 0xfffffffffffffffcULL) >> 2) & 1) != 0) {
             void* v2 = param_2;
     
-            if (((int8_t)(uint8_t)param_2->u64_18 >> 1 & 0x1) == 0) {
+            if (((param_2->u64_18 >> 1) & 1) == 0) {
               v2 = param_2->u64_0;
             }
     
             (*(param_2->u64_18 & 0xfffffffffffffff8ULL)->u64_10)(v2);
           }
     
-          if (((int8_t)(uint8_t)param_2->u64_18 >> 1 & 0x1) == 0) {
+          if (((param_2->u64_18 >> 1) & 1) == 0) {
             call_0x42ba5d0(param_2->u64_0);
           }
         }
+      } else {
+        if ((param_2->u64_18 & 0xfffffffffffffff8ULL) != 0) {
+          int64_t v3;
     
-        return;
-      }
-    
-      if ((param_2->u64_18 & 0xfffffffffffffff8ULL) != 0) {
-        int64_t v3;
-    
-        if (this->s32_3d0 + 1 <= this->s32_3d4) {
-          v3 = param_2;
-        } else {
-          uint64_t v4;
-    
-          if (param_2 >= this->u64_3c8 && param_2 < (this->s32_3d0 << 5) + this->u64_3c8) {
-            auto prev_u64_3c8 = this->u64_3c8;
-            call_0x7718240(&this->u64_3c8);
-            v4 = (param_2 - prev_u64_3c8 & 0xffffffffffffffe0ULL) + this->u64_3c8;
+          if ((uint64_t)(this->s32_3d0 + 1) <= this->s32_3d4) {
+            v3 = param_2;
           } else {
-            call_0x7718240(&this->u64_3c8);
-            v4 = param_2;
+            void* ptr_1 = (this->s32_3d0 << 5) + this->u64_3c8;
+            int64_t v4;
+    
+            if ((uint64_t)param_2 >= this->u64_3c8 && (uint64_t)param_2 < ptr_1) {
+              uint64_t prev_u64_3c8 = this->u64_3c8;
+              call_0x7718240(&this->u64_3c8, this->s32_3d0 + 1);
+              int64_t idx_2 = (param_2 - prev_u64_3c8 & 0xffffffffffffffe0ULL) + this->u64_3c8;
+              v4 = idx_2;
+            } else {
+              call_0x7718240(&this->u64_3c8, this->s32_3d0 + 1);
+              v4 = param_2;
+            }
+    
+            v3 = v4;
           }
     
-          v3 = v4;
+          call_0x8119f0((this->s32_3d0 << 5) + this->u64_3c8, v3);
+    
+          if ((uint64_t)(this->s32_3d0 + 1) <= 0xffffffffffffffffULL) {
+            this->s32_3d0++;
+          } else {
+            call_0x42bc9a0(0, &sym_0x9e0d270);
+            return; // noreturn
+          }
         }
     
-        call_0x8119f0((this->s32_3d0 << 5) + this->u64_3c8, v3);
+        local_0x48 = param_2;
     
-        if ((uint64_t)(this->s32_3d0 + 1) <= 0xffffffffffffffffULL) {
-          this->s32_3d0++;
-        } else {
-          call_0x42bc9a0(0, &sym_0x9e0d270);
-          return; // noreturn
+        if (this->u8_3c0 == 0) {
+          this->u8_3c0 = 1;
+    
+          if (this->u8_468 != 0) {
+            call_0x3e47060(&this->u64_418);
+          }
+    
+          auto local_0x28 = this;
+          auto local_0x40 = &sym_0xaa8f330 & 0xfffffffffffffffbULL | 0x2ULL;
+          local_0x48 = param_2;
+          &this->ptr_98->vfunc_0x8(&this->ptr_98, &local_0x28);
         }
+    
+        call_0x818190(param_2);
       }
-    
-      if (this->u8_3c0 == 0) {
-        this->u8_3c0 = 1;
-    
-        if (this->u8_468 != 0) {
-          call_0x3e47060();
-        }
-    
-        auto local_0x28 = this;
-        auto local_0x40 = &sym_0xaa8f330 & 0xfffffffffffffffbULL | 0x2ULL;
-        auto local_0x48 = param_2;
-        auto* f_98 = this->ptr_98;
-        (&f_98)->vfunc_0x8(&f_98, &local_0x28, f_98->u64_8);
-      }
-    
-      call_0x818190(param_2);
     }
   
   === [Instrucoes x86-64 da Sub-Rotina Chamada (0x7717e60..0x7718028)] ===
@@ -363,21 +365,20 @@ Operação  : 0x7716a1a: mov/math reg, [flag] ; fn=0x77169f0..0x7716ab7
     };
     
     void SubObj_0x7719420::func_0x7719420(SubObj_0x7719420* this, int64_t param_2) {
-      if (this->u8_8 != 0 && this->u8_1c0 != 0) {
-        int64_t v1 = 200;
+      if (this->u8_8 == 0 || this->u8_1c0 == 0) return;
+      int64_t v1 = 200;
     
-        if ((this->u64_20 - this->u64_18 & 0xffffffffffffffc0ULL) != 0) {
-          if (this->u64_90 < param_2) {
-            tailcall_0x77194c0(this, std::max(100, DFIntPopLatencyProbeWarmupIntervalMs) * 1000000);
-            return;
-          }
-    
-          int64_t v2 = (this->u8_35c != 0 ? (this->u64_360 == this->u64_368 ? 5000 : 200) : DFIntPopLatencyProbePeriodMs) > 100 ? (this->u8_35c != 0 ? (this->u64_360 == this->u64_368 ? 5000 : 200) : DFIntPopLatencyProbePeriodMs) : 100;
-          v1 = v2;
+      if ((this->u64_20 - this->u64_18 & 0xffffffffffffffc0ULL) != 0) {
+        if (this->u64_90 < param_2) {
+          tailcall_0x77194c0(this, std::max(100, DFIntPopLatencyProbeWarmupIntervalMs) * 1000000);
+          return;
         }
     
-        tailcall_0x77194c0(this, v1 * 1000000);
+        int64_t v2 = (this->u8_35c != 0 ? (this->u64_360 == this->u64_368 ? 5000 : 200) : DFIntPopLatencyProbePeriodMs) > 100 ? (this->u8_35c != 0 ? (this->u64_360 == this->u64_368 ? 5000 : 200) : DFIntPopLatencyProbePeriodMs) : 100;
+        v1 = v2;
       }
+    
+      tailcall_0x77194c0(this, v1 * 1000000);
     }
   
   === [Instrucoes x86-64 da Sub-Rotina Chamada (0x7719420..0x77194b9)] ===
@@ -464,7 +465,7 @@ Operação  : 0x7716a1a: mov/math reg, [flag] ; fn=0x77169f0..0x7716ab7
         this->u8_359 = 0;
     
         if ((uint8_t)param_2 != 0) {
-          call_0x3e47060();
+          call_0x3e47060(&this->u64_418);
           uint64_t local_0x38;
           uint64_t local_0x20;
     
@@ -488,27 +489,28 @@ Operação  : 0x7716a1a: mov/math reg, [flag] ; fn=0x77169f0..0x7716ab7
           }
         } else if (this->u64_18 != this->u64_20) {
           if ((uint8_t)param_2 != 0) {
-            int64_t v3 = 0;
+            void* v3 = 0;
     
             if (this->u64_3a8 != 0) {
               int64_t v4 = this->u64_360 == this->u64_368 ? 0x12a05f200 : 200000000;
-              v3 = std::max(v3, v4 - ret_0x7718460_1 + this->u64_3a8);
+              void* ptr_3 = v4 - ret_0x7718460_1 + this->u64_3a8;
+              v3 = std::max(0, ptr_3);
             }
     
             call_0x77194c0(this, v3);
           } else if (local_0x80 != 0 && DFFlagPopLatencyProbeWarmupOnlyCleanup && (int64_t)(this->u64_20 - this->u64_18) >> 6 != 0 && this->u64_90 >= (DFFlagPopLatencyProbeWarmupOnly ? v1 : DFIntPopLatencyProbeWarmupBursts)) { // current: false
             call_0x7719540(this);
           } else {
-            int64_t v5;
-            auto v6 = std::max(100, DFIntPopLatencyProbePeriodMs);
+            void* ptr_1 = std::max(100, DFIntPopLatencyProbePeriodMs) * 1000000 + this->u64_3a8;
+            int64_t v6;
     
-            if (this->u64_3a8 != 0 && v6 * 1000000 + this->u64_3a8 > ret_0x7718460_1) {
-              v5 = v6 * 1000000 + this->u64_3a8 - ret_0x7718460_1;
+            if (this->u64_3a8 != 0 && ptr_1 > ret_0x7718460_1) {
+              v6 = ptr_1 - ret_0x7718460_1;
             } else {
-              v5 = v6 * 1000000;
+              v6 = std::max(100, DFIntPopLatencyProbePeriodMs) * 1000000;
             }
     
-            call_0x77194c0(this, std::max(v5, this->u64_3b0 - ret_0x7718460_1));
+            call_0x77194c0(this, std::max(v6, this->u64_3b0 - ret_0x7718460_1));
           }
         } else {
           call_0x7719420(this, DFFlagPopLatencyProbeWarmupOnly ? v1 : DFIntPopLatencyProbeWarmupBursts);
@@ -716,39 +718,42 @@ Operação  : 0x7716a1a: mov/math reg, [flag] ; fn=0x77169f0..0x7716ab7
     };
     
     void RBX::RbxTransport::func_0x7718770(RBX::RbxTransport* this) {
-      if (this->u8_8 != 0 && this->u8_35a == 0) {
-        if (this->u8_35c == 0 && !DFFlagPopLatencyProbeSuspendAware) { // current: false
-          bool v1 = DFFlagPopLatencyProbeWarmupOnly && DFFlagPopLatencyProbeWarmupOnlyCleanup;
-        } else {
-          v1 = 1;
-        }
+      if (this->u8_8 == 0 || this->u8_35a != 0) return;
     
-        int64_t ret_0x77190a0_2;
-        auto v2 = std::max(1, DFIntPopLatencyProbeWarmupBursts);
+      if (this->u8_35c == 0 && !DFFlagPopLatencyProbeSuspendAware) { // current: false
+        bool v1 = DFFlagPopLatencyProbeWarmupOnly && DFFlagPopLatencyProbeWarmupOnlyCleanup;
+      } else {
+        v1 = 1;
+      }
     
-        if (FFlagPopLatencyProbeQuietBindFailures && this->u64_18 == this->u64_20) { // current: false
-          L_0x7718951:
-          call_0x7719420(this, DFFlagPopLatencyProbeWarmupOnly ? v2 : DFIntPopLatencyProbeWarmupBursts);
-        } else if (!v1 && this->u8_168 == v1) {
-          bool ret_0x7718a90_1 = call_0x7718a90(this);
+      int64_t ret_0x77190a0_2;
+      auto v2 = std::max(1, DFIntPopLatencyProbeWarmupBursts);
     
-          if (ret_0x7718a90_1) {
-            if (this->u64_18 != this->u64_20) {
-              uint8_t v3;
+      if (FFlagPopLatencyProbeQuietBindFailures && this->u64_18 == this->u64_20) { // current: false
+        L_0x7718951:
+        call_0x7719420(this, DFFlagPopLatencyProbeWarmupOnly ? v2 : DFIntPopLatencyProbeWarmupBursts);
+      } else if (!v1 && this->u8_168 == v1) {
+        bool ret_0x7718a90_1 = call_0x7718a90(this);
     
-              if (v1) {
-                ret_0x77190a0_2 = call_0x77190a0(this, DFFlagPopLatencyProbeWarmupOnly ? v2 : DFIntPopLatencyProbeWarmupBursts);
+        if (ret_0x7718a90_1) {
+          if (this->u64_18 != this->u64_20) {
+            uint64_t local_0x5c;
+            int64_t local_0x58;
+            uint64_t local_0x70;
+            uint8_t v3;
+            uint64_t local_0x54;
+            uint64_t local_0x50;
     
-                if ((uint8_t)ret_0x77190a0_2 != 0) {
-                  L_0x7718866:
-                  uint8_t local_0x60;
-                  uint64_t local_0x70;
-                  void* ret_0x42b4b40_3;
-                  uint64_t local_0x50;
+            if (v1) {
+              ret_0x77190a0_2 = call_0x77190a0(this, DFFlagPopLatencyProbeWarmupOnly ? v2 : DFIntPopLatencyProbeWarmupBursts);
     
-                  if (this->u8_35c == 0 && DFFlagPopLatencyProbeWarmupOnly) { // current: false
+              if ((uint8_t)ret_0x77190a0_2 != 0) {
+                L_0x7718866:
+                void* ret_0x42b4b40_3;
     
-                    if ((int64_t)(this->u64_20 - this->u64_18) >> 6 != 0 && this->u64_90 >= (DFFlagPopLatencyProbeWarmupOnly ? v2 : DFIntPopLatencyProbeWarmupBursts)) { // current: false
+                if (this->u8_35c == 0 && DFFlagPopLatencyProbeWarmupOnly) { // current: false
+    
+                  if ((int64_t)(this->u64_20 - this->u64_18) >> 6 != 0 && this->u64_90 >= (DFFlagPopLatencyProbeWarmupOnly ? v2 : DFIntPopLatencyProbeWarmupBursts)) { // current: false
     
                     if (DFFlagPopLatencyProbeWarmupOnlyCleanup) { // current: false
                     call_0x7719540(this);
@@ -756,19 +761,19 @@ Operação  : 0x7716a1a: mov/math reg, [flag] ; fn=0x77169f0..0x7716ab7
                     if (this->u8_2c8 == 0) {
                     this->u8_2c8 = 1;
     
-                    if ((uint8_t)DFLogRbxTransportStunPopProbe >= 6 && (uint8_t)((uint64_t)DFLogRbxTransportStunPopProbe >> 8) >= 4) {
-                    L_0x77188dc:
+                    if (FLog::ShouldLog(DFLogRbxTransportStunPopProbe, 6, 4)) {
                     local_0x70 = this->u64_90;
-                    int64_t local_0x30 = 3;
-                    void* local_0x38 = &local_0x70;
                     local_0x50 = DFLogRbxTransportStunPopProbe;
-                    FLog::Log("[DFLog::RbxTransportStunPopProbe] warm-up complete after {} bursts; parking (PopLatencyProbeWarmupOnly)", 1);
+                    FLog::Log("[DFLog::RbxTransportStunPopProbe] warm-up complete after {} bursts; parking (PopLatencyProbeWarmupOnly)", local_0x70);
+                    local_0x54 = *(uint32_t*)((uint8_t*)&DFLogRbxTransportStunPopProbe + 0x4);
+                    local_0x58 = *(uint32_t*)((uint8_t*)&DFLogRbxTransportStunPopProbe + 0x8);
+                    local_0x5c = *(uint32_t*)((uint8_t*)&DFLogRbxTransportStunPopProbe + 0xc);
                     }
                     }
     
                     call_0x7719420(this, DFFlagPopLatencyProbeWarmupOnly ? v2 : DFIntPopLatencyProbeWarmupBursts);
                     }
-                    } else {
+                  } else {
                     this->u8_2c8 = 0;
                     L_0x77189a9:
                     if (DFFlagPopLatencyProbeWarmupOnlyCleanup && DFFlagPopLatencyProbeWarmupOnly) { // current: false
@@ -787,103 +792,104 @@ Operação  : 0x7716a1a: mov/math reg, [flag] ; fn=0x77169f0..0x7716ab7
                     } else {
                     local_0x50 = this;
                     ret_0x42b4b40_3 = call_0x42b4b40(32, 8);
-                    int64_t local_0x58 = DFFlagPopLatencyProbeWarmupOnly ? v2 : DFIntPopLatencyProbeWarmupBursts;
+                    local_0x58 = DFFlagPopLatencyProbeWarmupOnly ? v2 : DFIntPopLatencyProbeWarmupBursts;
                     local_0x70 = ret_0x42b4b40_3;
-                    local_0x60 = DFFlagPopLatencyProbeWarmupOnly;
-                    void* local_0x68 = this->u64_3a0;
                     memcpy(&ret_0x42b4b40_3->u64_0, &local_0x50, 16);
-                    memcpy(&ret_0x42b4b40_3->u64_10, &local_0x60, 16);
+                    ret_0x42b4b40_3->u64_10 = DFFlagPopLatencyProbeWarmupOnly;
+                    ret_0x42b4b40_3->u64_18 = this->u64_3a0;
                     auto local_0x78 = 32;
                     auto local_0x80 = 8;
                     auto local_0x88 = &sym_0xaa8f360 & 0xfffffffffffffff9ULL;
                     auto local_0x8c = 0;
                     call_0x7717e60(this, &local_0x70);
                     }
-                    }
-                  } else {
-                    this->u8_2c8 = 0;
-    
-                    if (this->u8_35c == 0) {
-                    v3 = DFFlagPopLatencyProbeWarmupOnlyCleanup && DFFlagPopLatencyProbeWarmupOnly;
-                    } else {
-                    goto L_0x77189b7;
-                    }
-    
-                    if (!v1) {
-                    call_0x77196b0(this, DFFlagPopLatencyProbeWarmupOnly ? v2 : DFIntPopLatencyProbeWarmupBursts, DFFlagPopLatencyProbeWarmupOnly);
-                    goto L_0x7718951;
-                    } else if (this->u8_168 != 0 && this->u8_3c0 == 0) {
-                    call_0x7717db0(this, DFFlagPopLatencyProbeWarmupOnly ? v2 : DFIntPopLatencyProbeWarmupBursts, DFFlagPopLatencyProbeWarmupOnly, v3);
-                    } else {
-                    local_0x50 = this;
-                    ret_0x42b4b40_3 = call_0x42b4b40(32, 8);
-                    int64_t local_0x58 = DFFlagPopLatencyProbeWarmupOnly ? v2 : DFIntPopLatencyProbeWarmupBursts;
-                    local_0x70 = ret_0x42b4b40_3;
-                    local_0x60 = DFFlagPopLatencyProbeWarmupOnly;
-                    void* local_0x68 = this->u64_3a0;
-                    memcpy(&ret_0x42b4b40_3->u64_0, &local_0x50, 16);
-                    memcpy(&ret_0x42b4b40_3->u64_10, &local_0x60, 16);
-                    auto local_0x78 = 32;
-                    auto local_0x80 = 8;
-                    auto local_0x88 = &sym_0xaa8f360 & 0xfffffffffffffff9ULL;
-                    auto local_0x8c = 0;
-                    call_0x7717e60(this, &local_0x70);
-                    }
-                  }
-                }
-              } else {
-                if (this->u8_35c == 0 && DFFlagPopLatencyProbeWarmupOnly) { // current: false
-    
-                  if ((int64_t)(this->u64_20 - this->u64_18) >> 6 != 0 && this->u64_90 >= (DFFlagPopLatencyProbeWarmupOnly ? v2 : DFIntPopLatencyProbeWarmupBursts)) { // current: false
-    
-                    if (DFFlagPopLatencyProbeWarmupOnlyCleanup) { // current: false
-                    call_0x7719540(this);
-                    } else {
-                    if (this->u8_2c8 == 0) {
-                    this->u8_2c8 = 1;
-    
-                    if ((uint8_t)DFLogRbxTransportStunPopProbe >= 6 && (uint8_t)((uint64_t)DFLogRbxTransportStunPopProbe >> 8) >= 4) {
-                    goto L_0x77188dc;
-                    }
-                    }
-    
-                    goto L_0x7718951;
-                    }
-                  } else {
-                    this->u8_2c8 = 0;
-                    goto L_0x77189a9;
                   }
                 } else {
                   this->u8_2c8 = 0;
     
                   if (this->u8_35c == 0) {
-                    goto L_0x77189a9;
+                    v3 = DFFlagPopLatencyProbeWarmupOnlyCleanup && DFFlagPopLatencyProbeWarmupOnly;
                   } else {
                     goto L_0x77189b7;
                   }
     
-                  goto L_0x77189b9;
+                  if (!v1) {
+                    call_0x77196b0(this, DFFlagPopLatencyProbeWarmupOnly ? v2 : DFIntPopLatencyProbeWarmupBursts, DFFlagPopLatencyProbeWarmupOnly);
+                    goto L_0x7718951;
+                  } else if (this->u8_168 != 0 && this->u8_3c0 == 0) {
+                    call_0x7717db0(this, DFFlagPopLatencyProbeWarmupOnly ? v2 : DFIntPopLatencyProbeWarmupBursts, DFFlagPopLatencyProbeWarmupOnly, v3);
+                  } else {
+                    local_0x50 = this;
+                    ret_0x42b4b40_3 = call_0x42b4b40(32, 8);
+                    local_0x58 = DFFlagPopLatencyProbeWarmupOnly ? v2 : DFIntPopLatencyProbeWarmupBursts;
+                    local_0x70 = ret_0x42b4b40_3;
+                    memcpy(&ret_0x42b4b40_3->u64_0, &local_0x50, 16);
+                    ret_0x42b4b40_3->u64_10 = DFFlagPopLatencyProbeWarmupOnly;
+                    ret_0x42b4b40_3->u64_18 = this->u64_3a0;
+                    auto local_0x78 = 32;
+                    auto local_0x80 = 8;
+                    auto local_0x88 = &sym_0xaa8f360 & 0xfffffffffffffff9ULL;
+                    auto local_0x8c = 0;
+                    call_0x7717e60(this, &local_0x70);
+                  }
                 }
               }
             } else {
-              goto L_0x7718951;
+              if (this->u8_35c == 0 && DFFlagPopLatencyProbeWarmupOnly) { // current: false
+    
+                if ((int64_t)(this->u64_20 - this->u64_18) >> 6 != 0 && this->u64_90 >= (DFFlagPopLatencyProbeWarmupOnly ? v2 : DFIntPopLatencyProbeWarmupBursts)) { // current: false
+    
+                  if (DFFlagPopLatencyProbeWarmupOnlyCleanup) { // current: false
+                    call_0x7719540(this);
+                  } else {
+                    if (this->u8_2c8 == 0) {
+                    this->u8_2c8 = 1;
+    
+                    if (FLog::ShouldLog(DFLogRbxTransportStunPopProbe, 6, 4)) {
+                    local_0x70 = this->u64_90;
+                    local_0x50 = DFLogRbxTransportStunPopProbe;
+                    FLog::Log("[DFLog::RbxTransportStunPopProbe] warm-up complete after {} bursts; parking (PopLatencyProbeWarmupOnly)", local_0x70);
+                    local_0x54 = *(uint32_t*)((uint8_t*)&DFLogRbxTransportStunPopProbe + 0x4);
+                    local_0x58 = *(uint32_t*)((uint8_t*)&DFLogRbxTransportStunPopProbe + 0x8);
+                    local_0x5c = *(uint32_t*)((uint8_t*)&DFLogRbxTransportStunPopProbe + 0xc);
+                    }
+                    }
+    
+                    goto L_0x7718951;
+                  }
+                } else {
+                  this->u8_2c8 = 0;
+                  goto L_0x77189a9;
+                }
+              } else {
+                this->u8_2c8 = 0;
+    
+                if (this->u8_35c == 0) {
+                  goto L_0x77189a9;
+                }
+    
+                goto L_0x77189b7;
+                goto L_0x77189b9;
+              }
             }
           } else {
             goto L_0x7718951;
           }
-        } else if (this->u64_18 != this->u64_20) {
-          if (v1) {
-            ret_0x77190a0_2 = call_0x77190a0(this, DFFlagPopLatencyProbeWarmupOnly ? v2 : DFIntPopLatencyProbeWarmupBursts);
-    
-            if ((uint8_t)ret_0x77190a0_2 != 0) {
-              goto L_0x7718866;
-            }
-          } else {
-            goto L_0x7718866;
-          }
         } else {
           goto L_0x7718951;
         }
+      } else if (this->u64_18 != this->u64_20) {
+        if (v1) {
+          ret_0x77190a0_2 = call_0x77190a0(this, DFFlagPopLatencyProbeWarmupOnly ? v2 : DFIntPopLatencyProbeWarmupBursts);
+    
+          if ((uint8_t)ret_0x77190a0_2 != 0) {
+            goto L_0x7718866;
+          }
+        } else {
+          goto L_0x7718866;
+        }
+      } else {
+        goto L_0x7718951;
       }
     }
   
@@ -1082,7 +1088,96 @@ Operação  : 0x7716a1a: mov/math reg, [flag] ; fn=0x77169f0..0x7716ab7
     0x7718a77 | e8 e4 f3 ff ff                     | call 0x7717e60
     0x7718a7c | e9 db fe ff ff                     | jmp 0x771895c
   
-  === [Decompilacao C++ do XREF Runtime #4: 0x771a380..0x771a95b (insn @0x771a7e5: mov/math reg, [flag])] ===
+  === [Decompilacao C++ do XREF Runtime #4: 0x7716ba0..0x7716c4b (insn @0x7716c1a: mov/math reg, [flag])] ===
+    // FFlag: DFIntPopLatencyProbeWarmupBursts(5)
+    // Co-flags: DFFlagPopLatencyProbeWarmupOnly(false)
+    struct RBX::PopLatency {
+      /* +0x0 */ void*   ptr_0;
+    };
+    
+    auto RBX::PopLatency::func_0x7716ba0(RBX::PopLatency* this) {
+      auto* v1 = this->ptr_0;
+      void* v2 = v1->u64_0;
+    
+      if (v1->u64_1c0 != 0) {
+        void* prev_ptr_0 = v1->u64_0;
+        this->vfunc_0x170->u64_0(&v1->u64_170, 0);
+        this->ptr_0->u64_1c0 = 0;
+        v2 = prev_ptr_0;
+      }
+    
+      call_0x3e46ef0(&this->ptr_0->u64_170, v2);
+      auto* v3 = this->ptr_0;
+      v3->u64_1c0 = 1;
+      void* v4 = v3->u64_0;
+    
+      if (v3->u64_468 != 0) {
+        void* prev_0x0_2 = v3->u64_0;
+        this->vfunc_0x418->u64_0(&v3->u64_418, 0);
+        this->ptr_0->u64_468 = 0;
+        v4 = prev_0x0_2;
+      }
+    
+      call_0x3e46ef0(&this->ptr_0->u64_418, v4);
+      auto* v5 = this->ptr_0;
+      v5->u64_468 = 1;
+      v5->u8_2ca = 0;
+      return tailcall_0x7719420(v5, std::max(1, DFIntPopLatencyProbeWarmupBursts));
+    }
+  
+  === [Instrucoes x86-64 do XREF Runtime #4 (0x7716ba0..0x7716c4b)] ===
+    0x7716ba0 | 48 89 5c 24 08                     | mov qword ptr [rsp + 0x8], rbx
+    0x7716ba5 | 48 89 74 24 10                     | mov qword ptr [rsp + 0x10], rsi
+    0x7716baa | 57                                 | push rdi
+    0x7716bab | 48 83 ec 20                        | sub rsp, 0x20
+    0x7716baf | 48 8b 19                           | mov rbx, qword ptr [rcx]
+    0x7716bb2 | 48 8b 33                           | mov rsi, qword ptr [rbx]
+    0x7716bb5 | 48 8d bb 70 01 00 00               | lea rdi, [rbx + 0x170]
+    0x7716bbc | 80 7f 50 00                        | cmp byte ptr [rdi + 0x50], 0x0
+    0x7716bc0 | 74 0e                              | je 0x7716bd0
+    0x7716bc2 | 48 8b 07                           | mov rax, qword ptr [rdi]
+    0x7716bc5 | 33 d2                              | xor edx, edx
+    0x7716bc7 | 48 8b cf                           | mov rcx, rdi
+    0x7716bca | ff 10                              | call qword ptr [rax]
+    0x7716bcc | c6 47 50 00                        | mov byte ptr [rdi + 0x50], 0x0
+    L_0x7716bd0:
+    0x7716bd0 | 48 8b d6                           | mov rdx, rsi
+    0x7716bd3 | 48 8b cf                           | mov rcx, rdi
+    0x7716bd6 | e8 15 03 73 fc                     | call 0x3e46ef0
+    0x7716bdb | c6 47 50 01                        | mov byte ptr [rdi + 0x50], 0x1
+    0x7716bdf | 48 8d bb 18 04 00 00               | lea rdi, [rbx + 0x418]
+    0x7716be6 | 80 7f 50 00                        | cmp byte ptr [rdi + 0x50], 0x0
+    0x7716bea | 48 8b 33                           | mov rsi, qword ptr [rbx]
+    0x7716bed | 74 0e                              | je 0x7716bfd
+    0x7716bef | 48 8b 07                           | mov rax, qword ptr [rdi]
+    0x7716bf2 | 33 d2                              | xor edx, edx
+    0x7716bf4 | 48 8b cf                           | mov rcx, rdi
+    0x7716bf7 | ff 10                              | call qword ptr [rax]
+    0x7716bf9 | c6 47 50 00                        | mov byte ptr [rdi + 0x50], 0x0
+    L_0x7716bfd:
+    0x7716bfd | 48 8b d6                           | mov rdx, rsi
+    0x7716c00 | 48 8b cf                           | mov rcx, rdi
+    0x7716c03 | e8 e8 02 73 fc                     | call 0x3e46ef0
+    0x7716c08 | c6 47 50 01                        | mov byte ptr [rdi + 0x50], 0x1
+    0x7716c0c | c6 83 ca 02 00 00 00               | mov byte ptr [rbx + 0x2ca], 0x0
+    0x7716c13 | 80 3d f6 7f 9b 06 00               | cmp byte ptr [rip + 0x69b7ff6], 0x0 ; DFFlagPopLatencyProbeWarmupOnly
+    0x7716c1a | 48 63 05 bf 7f 9b 06               | movsxd rax, dword ptr [rip + 0x69b7fbf] ; DFIntPopLatencyProbeWarmupBursts
+    0x7716c21 | 74 0e                              | je 0x7716c31
+    0x7716c23 | ba 01 00 00 00                     | mov edx, 0x1
+    0x7716c28 | 48 3b c2                           | cmp rax, rdx
+    0x7716c2b | 48 0f 4f d0                        | cmovg rdx, rax
+    0x7716c2f | eb 03                              | jmp 0x7716c34
+    L_0x7716c31:
+    0x7716c31 | 48 8b d0                           | mov rdx, rax
+    L_0x7716c34:
+    0x7716c34 | 48 8b cb                           | mov rcx, rbx
+    0x7716c37 | 48 8b 5c 24 30                     | mov rbx, qword ptr [rsp + 0x30]
+    0x7716c3c | 48 8b 74 24 38                     | mov rsi, qword ptr [rsp + 0x38]
+    0x7716c41 | 48 83 c4 20                        | add rsp, 0x20
+    0x7716c45 | 5f                                 | pop rdi
+    0x7716c46 | e9 d5 27 00 00                     | jmp 0x7719420
+  
+  === [Decompilacao C++ do XREF Runtime #5: 0x771a380..0x771a95b (insn @0x771a7e5: mov/math reg, [flag])] ===
     // FFlag: DFIntPopLatencyProbeWarmupBursts(5)
     // Co-flags: DFLogRbxTransportStunPopProbe(6), DFFlagPopLatencyProbeWarmupOnly(false)
     struct RBX::RbxTransport {
@@ -1094,28 +1189,31 @@ Operação  : 0x7716a1a: mov/math reg, [flag] ; fn=0x77169f0..0x7716ab7
     
     void RBX::RbxTransport::func_0x771a380(RBX::RbxTransport* this, void* param_2) {
       uint64_t local_0x30 = this;
+      int64_t local_0x80 = param_2;
     
       if (this->u8_35a == 0) {
         uint64_t local_0x40 = (int64_t)(param_2->u64_8 - param_2->ptr_0) >> 6;
         uint64_t v1 = (int64_t)(param_2->u64_8 - param_2->ptr_0) >> 6;
         void* v2 = this;
+        local_0x80 = param_2;
     
         if ((int64_t)(this->u64_20 - this->u64_18) >> 6 == (int64_t)(param_2->u64_8 - param_2->ptr_0) >> 6) {
           uint64_t v3 = (int64_t)(param_2->u64_8 - param_2->ptr_0) >> 6;
+          local_0x80 = param_2;
+          int64_t local_0xb8;
           uint64_t local_0xb0;
           uint64_t local_0x48;
           int64_t local_0x98;
           uint64_t local_0x90;
           uint64_t local_0x38;
-          uint64_t local_0x20;
     
           if ((int64_t)(this->u64_20 - this->u64_18) >> 6 != 0) {
             uint8_t* i_ebx_3 = this->u64_18;
             uint8_t* i_edi = param_2->ptr_0 + 0x3f;
             int32_t i_r14d = 0;
-            int64_t local_0x80 = param_2;
+            local_0x80 = param_2;
             uint64_t v4;
-            do { // L_0x771a410
+            do {
               void* prev_0x8;
               uint8_t* i_ebx;
               uint64_t local_0x60;
@@ -1135,8 +1233,7 @@ Operação  : 0x7716a1a: mov/math reg, [flag] ; fn=0x77169f0..0x7716ab7
                   if (v1 <= 0x924924924924924) {
                     call_0x7717be0(&local_0x50, v1);
                   } else {
-                    L_0x771a956:
-                    std::vector::_Xlength_error();
+                    std::vector::_Xlength_error(v1);
                     return; // noreturn
                   }
                 }
@@ -1148,7 +1245,7 @@ Operação  : 0x7716a1a: mov/math reg, [flag] ; fn=0x77169f0..0x7716ab7
                   i_ebx = param_2->ptr_0;
                   prev_0x8 = param_2->u64_8;
                   L_0x771a5a0:
-                  do { // L_0x771a5a0
+                  do {
                     local_0x30 = i_ebx + 8;
                     local_0x38 = i_ebx->u8_3f;
                     call_0x3e461f0(&local_0xc0, &local_0x30, i_ebx->u16_3c);
@@ -1165,183 +1262,175 @@ Operação  : 0x7716a1a: mov/math reg, [flag] ; fn=0x77169f0..0x7716ab7
     
                     call_0x820c40();
                     i_ebx += 0x40;
-                  } while (i_ebx != prev_0x8); // loop -> L_0x771a5a0
+                  } while (i_ebx != prev_0x8);
                 }
     
                 L_0x771a62d:
                 void* local_0x68;
                 call_0x771c050(&local_0x68, &this->u64_18, param_2);
-                auto ret_0x771c280_12 = call_0x771c280(&local_0x68);
+                auto ret_0x771c280_13 = call_0x771c280(&local_0x68);
                 local_0x90 = &v2->u64_10;
                 call_0x33e5a80(&v2->u64_10);
-                int64_t v5;
-                int64_t v6;
     
                 if (&this->u64_18 != param_2) {
                   if (this->u64_18 != 0) {
-                    void* v7 = this->u64_18;
+                    void* v5 = this->u64_18;
+                    uint64_t v6 = this->u64_28 - this->u64_18 & 0xffffffffffffffc0ULL;
     
-                    if ((this->u64_28 - this->u64_18 & 0xffffffffffffffc0ULL) >= 4096) {
+                    if ((uint64_t)(this->u64_28 - this->u64_18 & 0xffffffffffffffc0ULL) >= 4096) {
                     if (this->u64_18 - this->u64_18->field_m0x8 >= 8 && this->u64_18 - this->u64_18->field_m0x8 <= 39) {
-                    v7 = this->u64_18->field_m0x8;
-                    L_0x771a69e:
-                    call_0x42b45a0(v7);
+                    v5 = this->u64_18->field_m0x8;
+                    v6 = (this->u64_28 - this->u64_18 & 0xffffffffffffffc0ULL) + 0x27;
+                    } else {
+                    api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
+                    return; // noreturn
+                    }
+                    }
+    
+                    call_0x42b45a0(v5, v6);
                     this->u64_18 = 0;
                     this->u64_20 = 0;
                     this->u64_28 = 0;
-                    L_0x771a6af:
-                    this->u64_18 = param_2->ptr_0;
-                    this->u64_20 = param_2->u64_8;
-                    this->u64_28 = param_2->u64_10;
-                    param_2->ptr_0 = 0;
-                    param_2->u64_8 = 0;
-                    param_2->u64_10 = 0;
-    
-                    if (&v2->u64_30 != &local_0x50) {
-                    L_0x771a6df:
-                    call_0xd37f40(&v2->u64_30);
-                    v2->u64_30 = local_0x50;
-                    v2->u64_38 = local_0x58;
-                    v2->u64_40 = local_0x60;
-                    local_0x50 = 0;
-                    local_0x58 = 0;
-                    local_0x60 = 0;
-                    }
-    
-                    L_0x771a70f:
-                    local_0x98 = 1;
-                    call_0x771cf30(&v2->u64_48, &local_0x68);
-                    call_0x33e5b20(&v2->u64_10);
-                    call_0x7719270(v2);
-    
-                    if ((uint8_t)DFLogRbxTransportStunPopProbe >= 6 && (uint8_t)((uint64_t)DFLogRbxTransportStunPopProbe >> 8) >= 4) {
-                    auto mem_9_9 = local_0x40;
-                    local_0x40 = "[DFLog::RbxTransportStunPopProbe] TURN seed: {} PoPs (carried {}, fresh {})";
-                    local_0x48 = 75;
-                    local_0x90 = mem_9_9;
-                    local_0xb0 = ret_0x771c280_12;
-                    local_0x30 = mem_9_9 - ret_0x771c280_12;
-                    local_0xc0 = local_0x90;
-                    local_0xe0 = local_0x30;
-                    local_0x30 = 1092;
-                    local_0x38 = &local_0xc0;
-                    local_0x90 = local_0x30;
-                    local_0xb0 = local_0x40;
-                    local_0x30 = DFLogRbxTransportStunPopProbe;
-                    auto mem_15_15 = local_0x38;
-                    local_0x38 = *(uint32_t*)((uint8_t*)&DFLogRbxTransportStunPopProbe + 0x8);
-                    local_0x20 = 1;
-                    FLog::Log("[DFLog::RbxTransportStunPopProbe] TURN seed: {} PoPs (carried {}, fresh {})", local_0x30);
-                    local_0x98 = mem_15_15;
-                    }
-    
-                    if (v2->u64_90 == 0) {
-                    if (DFFlagPopLatencyProbeWarmupOnly) { // current: false
-                    v6 = std::max(1, DFIntPopLatencyProbeWarmupBursts);
-                    } else {
-                    v5 = DFIntPopLatencyProbeWarmupBursts;
-                    v6 = v5;
-                    }
-    
-                    call_0x7719420(v2, v6);
-                    }
-                    } else {
-                    auto v8 = api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn(this->u64_18 - this->u64_18->field_m0x8, (this->u64_28 - this->u64_18 & 0xffffffffffffffc0ULL) + 0x27);
-                    v5 = v8;
-                    v6 = v5;
-                    call_0x7719420(v2, v6);
-                    }
-                    } else {
-                    goto L_0x771a69e;
-                    }
-                  } else {
-                    goto L_0x771a6af;
-                  }
-                } else {
-                  if (&v2->u64_30 != &local_0x50) {
-                    goto L_0x771a6df;
                   }
     
-                  goto L_0x771a70f;
+                  this->u64_18 = param_2->ptr_0;
+                  this->u64_20 = param_2->u64_8;
+                  this->u64_28 = param_2->u64_10;
+                  param_2->ptr_0 = 0;
+                  param_2->u64_8 = 0;
+                  param_2->u64_10 = 0;
                 }
     
-                if (local_0x68 != 0) {
-                  void* v9 = local_0x68;
-                  uint64_t local_0x78;
-    
-                  if (((int64_t)(local_0x78 - local_0x68) >> 3) * 8 >= 4096) {
-                    if (local_0x68 - local_0x68->field_m0x8 < 8 || local_0x68 - local_0x68->field_m0x8 > 39) {
-                    api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn(local_0x68->field_m0x8, ((int64_t)(local_0x78 - local_0x68) >> 3) * 8 + 0x27);
-                    } else {
-                    v9 = local_0x68->field_m0x8;
-                    }
-                  }
-    
-                  call_0x42b45a0(v9);
-                  local_0x68 = 0;
-                }
-    
-                if (local_0x50 != 0) {
-                  uint64_t i_ebx_2 = local_0x50;
-    
-                  if (local_0x50 != local_0x58) {
-                    do { // L_0x771a887
-                    call_0x820c40();
-                    i_ebx_2 += 0x1c;
-                    } while (i_ebx_2 != local_0x58); // loop -> L_0x771a887
-                  }
-    
-                  void* v10 = local_0x50;
-    
-                  if (((local_0x60 - local_0x50) / 28) * 28 >= 4096) {
-                    if (local_0x50 - local_0x50->field_m0x8 < 8 || local_0x50 - local_0x50->field_m0x8 > 39) {
-                    auto mem_18_18 = local_0x50->field_m0x8;
-                    api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn(local_0x60 - local_0x50, ((local_0x60 - local_0x50) / 28) * 28 + 0x27);
-                    v10 = mem_18_18;
-                    } else {
-                    v10 = local_0x50->field_m0x8;
-                    }
-                  }
-    
-                  call_0x42b45a0(v10);
+                if (&v2->u64_30 != &local_0x50) {
+                  call_0xd37f40(&v2->u64_30);
+                  v2->u64_30 = local_0x50;
+                  v2->u64_38 = local_0x58;
+                  v2->u64_40 = local_0x60;
                   local_0x50 = 0;
                   local_0x58 = 0;
                   local_0x60 = 0;
                 }
     
-                if (param_2->ptr_0 != 0) {
-                  void* v11 = param_2->ptr_0;
+                local_0x98 = 1;
+                call_0x771cf30(&v2->u64_48, &local_0x68);
+                call_0x33e5b20(&v2->u64_10);
+                call_0x7719270(v2);
     
-                  if ((param_2->u64_10 - param_2->ptr_0 & 0xffffffffffffffc0ULL) >= 4096) {
+                if (FLog::ShouldLog(DFLogRbxTransportStunPopProbe, 6, 4)) {
+                  auto mem_9_9 = local_0x40;
+                  local_0x40 = "[DFLog::RbxTransportStunPopProbe] TURN seed: {} PoPs (carried {}, fresh {})";
+                  local_0x48 = 75;
+                  local_0x90 = mem_9_9;
+                  local_0xb0 = ret_0x771c280_13;
+                  local_0x30 = mem_9_9 - ret_0x771c280_13;
+                  local_0xc0 = local_0x90;
+                  local_0xe0 = local_0x30;
+                  local_0x30 = 1092;
+                  auto mem_11_11 = local_0x38;
+                  local_0x38 = &local_0xc0;
+                  local_0x90 = local_0x30;
+                  auto mem_13_13 = local_0x98;
+                  local_0x98 = local_0x38;
+                  auto mem_14_14 = local_0xb0;
+                  local_0xb0 = local_0x40;
+                  local_0x30 = DFLogRbxTransportStunPopProbe;
+                  local_0x38 = *(uint32_t*)((uint8_t*)&DFLogRbxTransportStunPopProbe + 0x8);
+                  FLog::Log("[DFLog::RbxTransportStunPopProbe] TURN seed: {} PoPs (carried {}, fresh {})", local_0xc0, mem_14_14, local_0xe0);
+                  uint64_t local_0xd0 = mem_14_14;
+                  uint64_t local_0xd8 = local_0xb8;
+                  uint64_t local_0xc8 = mem_13_13;
+                  local_0xb8 = local_0x48;
+                  uint64_t local_0xe8 = mem_11_11;
+                  uint64_t local_0x34 = *(uint32_t*)((uint8_t*)&DFLogRbxTransportStunPopProbe + 0x4);
+                  uint64_t local_0x3c = *(uint32_t*)((uint8_t*)&DFLogRbxTransportStunPopProbe + 0xc);
+                }
+    
+                if (v2->u64_90 == 0) {
+                  call_0x7719420(v2, DFFlagPopLatencyProbeWarmupOnly ? std::max(1, DFIntPopLatencyProbeWarmupBursts) : DFIntPopLatencyProbeWarmupBursts);
+                }
+    
+                if (local_0x68) {
+                  uint64_t local_0x78;
+                  int64_t idx_2 = ((int64_t)(local_0x78 - local_0x68) >> 3) * 8;
+                  void* v7 = local_0x68;
+                  int64_t v8 = idx_2;
+    
+                  if (idx_2 >= 4096) {
+                    if (local_0x68 - local_0x68->field_m0x8 < 8 || local_0x68 - local_0x68->field_m0x8 > 39) {
+                    api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
+                    return; // noreturn
+                    } else {
+                    v7 = local_0x68->field_m0x8;
+                    v8 = idx_2 + 0x27;
+                    }
+                  }
+    
+                  call_0x42b45a0(v7, v8);
+                  local_0x68 = 0;
+                  uint64_t local_0x70 = 0;
+                  local_0x78 = 0;
+                }
+    
+                if (local_0x50) {
+                  uint64_t i_ebx_2 = local_0x50;
+    
+                  if (local_0x50 != local_0x58) {
+                    do {
+                    call_0x820c40();
+                    i_ebx_2 += 0x1c;
+                    } while (i_ebx_2 != local_0x58);
+                  }
+    
+                  uint64_t v9 = ((local_0x60 - local_0x50) / 28) * 28;
+                  void* v10 = local_0x50;
+    
+                  if (((local_0x60 - local_0x50) / 28) * 28 >= 4096) {
+                    if (local_0x50 - local_0x50->field_m0x8 < 8 || local_0x50 - local_0x50->field_m0x8 > 39) {
+                    api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
+                    return; // noreturn
+                    } else {
+                    v9 = ((local_0x60 - local_0x50) / 28) * 28 + 0x27;
+                    v10 = local_0x50->field_m0x8;
+                    }
+                  }
+    
+                  call_0x42b45a0(v10, v9);
+                  local_0x50 = 0;
+                  local_0x58 = 0;
+                  local_0x60 = 0;
+                }
+    
+                if (param_2->ptr_0) {
+                  void* v11 = param_2->ptr_0;
+                  uint64_t v12 = param_2->u64_10 - param_2->ptr_0 & 0xffffffffffffffc0ULL;
+    
+                  if ((uint64_t)(param_2->u64_10 - param_2->ptr_0 & 0xffffffffffffffc0ULL) >= 4096) {
                     if (param_2->ptr_0 - param_2->ptr_0->field_m0x8 >= 8 && param_2->ptr_0 - param_2->ptr_0->field_m0x8 <= 39) {
                     v11 = param_2->ptr_0->field_m0x8;
-                    call_0x42b45a0(v11);
+                    v12 = (param_2->u64_10 - param_2->ptr_0 & 0xffffffffffffffc0ULL) + 0x27;
+                    call_0x42b45a0(v11, v12);
                     param_2->ptr_0 = 0;
                     param_2->u64_8 = 0;
                     param_2->u64_10 = 0;
                     return;
                     }
     
-                    api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn(param_2->ptr_0 - param_2->ptr_0->field_m0x8, (param_2->u64_10 - param_2->ptr_0 & 0xffffffffffffffc0ULL) + 0x27);
-                    std::vector::_Xlength_error();
+                    api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
                     return; // noreturn
                   }
     
-                  call_0x42b45a0(v11);
+                  call_0x42b45a0(v11, v12);
                   param_2->ptr_0 = 0;
                   param_2->u64_8 = 0;
                   param_2->u64_10 = 0;
                   return;
                 }
-    
-                break;
               }
     
               v4 = (int64_t)(this->u64_20 - this->u64_18) >> 6;
     
               if (i_edi->field_m0x1 != 0) {
-                auto prev_u64_18 = this->u64_18;
-                auto ret_0x8b26b24_1 = VCRUNTIME140!memcmp(i_ebx_3, param_2->ptr_0 - prev_u64_18 + i_ebx_3, i_edi->field_m0x1);
+                auto ret_0x8b26b24_1 = VCRUNTIME140!memcmp(i_ebx_3, param_2->ptr_0 - this->u64_18 + i_ebx_3, i_edi->field_m0x1);
     
                 if (ret_0x8b26b24_1 != 0) {
                   v1 = local_0x40;
@@ -1354,7 +1443,8 @@ Operação  : 0x7716a1a: mov/math reg, [flag] ; fn=0x77169f0..0x7716ab7
                     if (v1 <= 0x924924924924924) {
                     call_0x7717be0(&local_0x50, v1);
                     } else {
-                    goto L_0x771a956;
+                    std::vector::_Xlength_error(v1);
+                    return; // noreturn
                     }
                   }
     
@@ -1391,23 +1481,24 @@ Operação  : 0x7716a1a: mov/math reg, [flag] ; fn=0x77169f0..0x7716ab7
               i_r14d++;
               i_edi += 0x40;
               i_ebx_3 += 0x40;
-            } while (i_r14d < v4); // loop -> L_0x771a410
+            } while (i_r14d < v4);
     
             v3 = local_0x40;
           }
     
-          if ((uint8_t)DFLogRbxTransportStunPopProbe >= 6 && (uint8_t)((uint64_t)DFLogRbxTransportStunPopProbe >> 8) >= 4) {
+          if (FLog::ShouldLog(DFLogRbxTransportStunPopProbe, 6, 4)) {
             local_0x40 = &sym_0xaa8eee0;
             local_0x48 = 86;
             local_0x30 = v3;
             local_0xb0 = local_0x30;
             local_0x30 = 4;
+            auto mem_20_20 = local_0x38;
             local_0x38 = &local_0xb0;
             local_0x90 = DFLogRbxTransportStunPopProbe;
-            local_0x20 = 1;
             auto local_0x94 = *(uint32_t*)((uint8_t*)&DFLogRbxTransportStunPopProbe + 0x4);
             local_0x98 = *(uint32_t*)((uint8_t*)&DFLogRbxTransportStunPopProbe + 0x8);
             auto local_0x9c = *(uint32_t*)((uint8_t*)&DFLogRbxTransportStunPopProbe + 0xc);
+            local_0xb8 = mem_20_20;
             call_0x42be820(&local_0x90, 4, &local_0x40, &local_0x30, 1);
           }
         } else {
@@ -1418,7 +1509,7 @@ Operação  : 0x7716a1a: mov/math reg, [flag] ; fn=0x77169f0..0x7716ab7
       call_0x8f8ca0(param_2);
     }
   
-  === [Instrucoes x86-64 do XREF Runtime #4 (0x771a380..0x771a95b)] ===
+  === [Instrucoes x86-64 do XREF Runtime #5 (0x771a380..0x771a95b)] ===
     0x771a380 | 48 89 5c 24 18                     | mov qword ptr [rsp + 0x18], rbx
     0x771a385 | 55                                 | push rbp
     0x771a386 | 56                                 | push rsi
@@ -1576,7 +1667,7 @@ Operação  : 0x7716a1a: mov/math reg, [flag] ; fn=0x77169f0..0x7716ab7
     0x771a5d2 | 48 8d 4d e0                        | lea rcx, [rbp - 0x20]
     0x771a5d6 | e8 65 e5 0f f9                     | call 0x818b40 ; std::_Deallocate
     0x771a5db | 48 8d 4d c0                        | lea rcx, [rbp - 0x40]
-    0x771a5df | e8 5c 66 10 f9                     | call 0x820c40 ; TypedPropertyDescriptor::GetSet::fn_0x820c40
+    0x771a5df | e8 5c 66 10 f9                     | call 0x820c40
     0x771a5e4 | 90                                 | nop
     0x771a5e5 | 48 8b 44 24 58                     | mov rax, qword ptr [rsp + 0x58]
     0x771a5ea | 48 3b 44 24 60                     | cmp rax, qword ptr [rsp + 0x60]
@@ -1594,7 +1685,7 @@ Operação  : 0x7716a1a: mov/math reg, [flag] ; fn=0x77169f0..0x7716ab7
     0x771a616 | 90                                 | nop
     L_0x771a617:
     0x771a617 | 48 8d 4d 90                        | lea rcx, [rbp - 0x70]
-    0x771a61b | e8 20 66 10 f9                     | call 0x820c40 ; TypedPropertyDescriptor::GetSet::fn_0x820c40
+    0x771a61b | e8 20 66 10 f9                     | call 0x820c40
     0x771a620 | 48 83 c3 40                        | add rbx, 0x40
     0x771a624 | 48 3b df                           | cmp rbx, rdi
     0x771a627 | 0f 85 73 ff ff ff                  | jne 0x771a5a0
@@ -1758,7 +1849,7 @@ Operação  : 0x7716a1a: mov/math reg, [flag] ; fn=0x77169f0..0x7716ab7
     0x771a885 | 74 16                              | je 0x771a89d
     L_0x771a887:
     0x771a887 | 48 8b cb                           | mov rcx, rbx
-    0x771a88a | e8 b1 63 10 f9                     | call 0x820c40 ; TypedPropertyDescriptor::GetSet::fn_0x820c40
+    0x771a88a | e8 b1 63 10 f9                     | call 0x820c40
     0x771a88f | 48 83 c3 1c                        | add rbx, 0x1c
     0x771a893 | 48 3b df                           | cmp rbx, rdi
     0x771a896 | 75 ef                              | jne 0x771a887
@@ -1816,95 +1907,6 @@ Operação  : 0x7716a1a: mov/math reg, [flag] ; fn=0x77169f0..0x7716ab7
     0x771a955 | 90                                 | nop
     L_0x771a956:
     0x771a956 | e8 15 25 10 f9                     | call 0x81ce70 ; std::vector::_Xlength_error
-  
-  === [Decompilacao C++ do XREF Runtime #5: 0x7716ba0..0x7716c4b (insn @0x7716c1a: mov/math reg, [flag])] ===
-    // FFlag: DFIntPopLatencyProbeWarmupBursts(5)
-    // Co-flags: DFFlagPopLatencyProbeWarmupOnly(false)
-    struct RBX::PopLatency {
-      /* +0x0 */ void*   ptr_0;
-    };
-    
-    auto RBX::PopLatency::func_0x7716ba0(RBX::PopLatency* this) {
-      auto* v1 = this->ptr_0;
-      void* v2 = v1->u64_0;
-    
-      if (v1->u64_1c0 != 0) {
-        void* prev_ptr_0 = v1->u64_0;
-        this->vfunc_0x170->u64_0(&v1->u64_170, 0);
-        this->ptr_0->u64_1c0 = 0;
-        v2 = prev_ptr_0;
-      }
-    
-      call_0x3e46ef0(&this->ptr_0->u64_170, v2);
-      auto* v3 = this->ptr_0;
-      v3->u64_1c0 = 1;
-      void* v4 = v3->u64_0;
-    
-      if (v3->u64_468 != 0) {
-        void* prev_0x0_2 = v3->u64_0;
-        this->vfunc_0x418->u64_0(&v3->u64_418, 0);
-        this->ptr_0->u64_468 = 0;
-        v4 = prev_0x0_2;
-      }
-    
-      call_0x3e46ef0(&this->ptr_0->u64_418, v4);
-      auto* v5 = this->ptr_0;
-      v5->u64_468 = 1;
-      v5->u8_2ca = 0;
-      return tailcall_0x7719420(v5, std::max(1, DFIntPopLatencyProbeWarmupBursts));
-    }
-  
-  === [Instrucoes x86-64 do XREF Runtime #5 (0x7716ba0..0x7716c4b)] ===
-    0x7716ba0 | 48 89 5c 24 08                     | mov qword ptr [rsp + 0x8], rbx
-    0x7716ba5 | 48 89 74 24 10                     | mov qword ptr [rsp + 0x10], rsi
-    0x7716baa | 57                                 | push rdi
-    0x7716bab | 48 83 ec 20                        | sub rsp, 0x20
-    0x7716baf | 48 8b 19                           | mov rbx, qword ptr [rcx]
-    0x7716bb2 | 48 8b 33                           | mov rsi, qword ptr [rbx]
-    0x7716bb5 | 48 8d bb 70 01 00 00               | lea rdi, [rbx + 0x170]
-    0x7716bbc | 80 7f 50 00                        | cmp byte ptr [rdi + 0x50], 0x0
-    0x7716bc0 | 74 0e                              | je 0x7716bd0
-    0x7716bc2 | 48 8b 07                           | mov rax, qword ptr [rdi]
-    0x7716bc5 | 33 d2                              | xor edx, edx
-    0x7716bc7 | 48 8b cf                           | mov rcx, rdi
-    0x7716bca | ff 10                              | call qword ptr [rax]
-    0x7716bcc | c6 47 50 00                        | mov byte ptr [rdi + 0x50], 0x0
-    L_0x7716bd0:
-    0x7716bd0 | 48 8b d6                           | mov rdx, rsi
-    0x7716bd3 | 48 8b cf                           | mov rcx, rdi
-    0x7716bd6 | e8 15 03 73 fc                     | call 0x3e46ef0
-    0x7716bdb | c6 47 50 01                        | mov byte ptr [rdi + 0x50], 0x1
-    0x7716bdf | 48 8d bb 18 04 00 00               | lea rdi, [rbx + 0x418]
-    0x7716be6 | 80 7f 50 00                        | cmp byte ptr [rdi + 0x50], 0x0
-    0x7716bea | 48 8b 33                           | mov rsi, qword ptr [rbx]
-    0x7716bed | 74 0e                              | je 0x7716bfd
-    0x7716bef | 48 8b 07                           | mov rax, qword ptr [rdi]
-    0x7716bf2 | 33 d2                              | xor edx, edx
-    0x7716bf4 | 48 8b cf                           | mov rcx, rdi
-    0x7716bf7 | ff 10                              | call qword ptr [rax]
-    0x7716bf9 | c6 47 50 00                        | mov byte ptr [rdi + 0x50], 0x0
-    L_0x7716bfd:
-    0x7716bfd | 48 8b d6                           | mov rdx, rsi
-    0x7716c00 | 48 8b cf                           | mov rcx, rdi
-    0x7716c03 | e8 e8 02 73 fc                     | call 0x3e46ef0
-    0x7716c08 | c6 47 50 01                        | mov byte ptr [rdi + 0x50], 0x1
-    0x7716c0c | c6 83 ca 02 00 00 00               | mov byte ptr [rbx + 0x2ca], 0x0
-    0x7716c13 | 80 3d f6 7f 9b 06 00               | cmp byte ptr [rip + 0x69b7ff6], 0x0 ; DFFlagPopLatencyProbeWarmupOnly
-    0x7716c1a | 48 63 05 bf 7f 9b 06               | movsxd rax, dword ptr [rip + 0x69b7fbf] ; DFIntPopLatencyProbeWarmupBursts
-    0x7716c21 | 74 0e                              | je 0x7716c31
-    0x7716c23 | ba 01 00 00 00                     | mov edx, 0x1
-    0x7716c28 | 48 3b c2                           | cmp rax, rdx
-    0x7716c2b | 48 0f 4f d0                        | cmovg rdx, rax
-    0x7716c2f | eb 03                              | jmp 0x7716c34
-    L_0x7716c31:
-    0x7716c31 | 48 8b d0                           | mov rdx, rax
-    L_0x7716c34:
-    0x7716c34 | 48 8b cb                           | mov rcx, rbx
-    0x7716c37 | 48 8b 5c 24 30                     | mov rbx, qword ptr [rsp + 0x30]
-    0x7716c3c | 48 8b 74 24 38                     | mov rsi, qword ptr [rsp + 0x38]
-    0x7716c41 | 48 83 c4 20                        | add rsp, 0x20
-    0x7716c45 | 5f                                 | pop rdi
-    0x7716c46 | e9 d5 27 00 00                     | jmp 0x7719420
 
 [Strings .rdata na função]
   * "[DFLog::RbxTransportStunPopProbe] warm-up complete after {} bursts; parking (PopLatencyProbeWarm"  [@rdata 0xaa8f200, ref @0x77188e1, FLog format]
@@ -1918,5 +1920,5 @@ Operação  : 0x7716a1a: mov/math reg, [flag] ; fn=0x77169f0..0x7716ab7
   * FFlagPopLatencyProbeQuietBindFailures = false (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagPopLatencyProbeQuietBindFailures.txt
   * DFLogRbxTransportStunPopProbe = 6 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFLogRbxTransportStunPopProbe.txt
   * DFIntPopLatencyProbePeriodMs = 300000 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntPopLatencyProbePeriodMs.txt
-  * DFIntPopLatencyProbeWarmupIntervalMs = 500 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntPopLatencyProbeWarmupIntervalMs.txt
+  * DFIntPopLatencyProbeWarmupIntervalMs = 500 (default, atual = 2)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntPopLatencyProbeWarmupIntervalMs.txt
   * DFLogMLPostProcess = 6 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFLogMLPostProcess.txt

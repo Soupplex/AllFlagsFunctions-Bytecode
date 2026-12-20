@@ -7,9 +7,9 @@ Operação  : 0x5a628fa: mov/math reg, [flag] ; fn=0x5a62810..0x5a62a92
 [Disassembly .text]
   === [Resumo do Efeito da FFlag no Engine (RBX::HttpRbx)] ===
     Classe  : RBX::HttpRbx (Inferido)
-    Padrão  : DFIntHttpRbxApiMaxThrottledQueueSize = 50 (default) [int, mode=2]
+    Padrão  : DFIntHttpRbxApiMaxThrottledQueueSize = 50 (default, atual = 200) [int, mode=2]
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
-    Fórmula : param_4->u64_8 < DFIntHttpRbxApiMaxThrottledQueueSize
+    Fórmula : (uint64_t)param_4->u64_8 < DFIntHttpRbxApiMaxThrottledQueueSize
   
   === [Decompilacao C++ da Funcao 0x5a62810..0x5a62a92] ===
     // FFlag: DFIntHttpRbxApiMaxThrottledQueueSize(50)
@@ -19,10 +19,12 @@ Operação  : 0x5a628fa: mov/math reg, [flag] ; fn=0x5a62810..0x5a62a92
     };
     
     bool RBX::HttpRbx::func_0x5a62810(RBX::HttpRbx* this, int64_t param_2, void* param_3, void* param_4, int64_t param_5) {
+      int64_t local_0x90 = param_5;
+    
       if (param_3->f32_0 < 0.0) {
         uint64_t local_0x40;
     
-        if ((uint8_t)FLogHttpRbxApiBudget >= 6 && (uint8_t)((uint64_t)FLogHttpRbxApiBudget >> 8) >= 3) {
+        if (FLog::ShouldLog(FLogHttpRbxApiBudget, 6, 3)) {
           local_0x40 = FLogHttpRbxApiBudget;
           auto local_0x44 = *(uint32_t*)((uint8_t*)&FLogHttpRbxApiBudget + 0x4);
           auto local_0x48 = *(uint32_t*)((uint8_t*)&FLogHttpRbxApiBudget + 0x8);
@@ -36,13 +38,15 @@ Operação  : 0x5a628fa: mov/math reg, [flag] ; fn=0x5a62810..0x5a62a92
         if (!FFlagDisableHttpRbxApiServiceLegacyTelemetry && this->u8_218 != FFlagDisableHttpRbxApiServiceLegacyTelemetry) { // current: false
           local_0x30 = &sym_0x5a61f50;
           local_0x40 = &local_0x30;
-          call_0x33e5440();
+          call_0x33e5440(FFlagDisableHttpRbxApiServiceLegacyTelemetry);
           call_0x33e5690(&local_0xc0, &local_0x40, &sym_0x126b760);
           call_0x33e68a0(&sym_0xef02a18, &local_0xc0);
           call_0x33e56c0(&local_0xc0);
         }
     
-        if (param_4->u64_8 < DFIntHttpRbxApiMaxThrottledQueueSize) {
+        local_0x90 = param_5;
+    
+        if ((uint64_t)param_4->u64_8 < DFIntHttpRbxApiMaxThrottledQueueSize) {
           call_0x5a58b10(param_4);
           call_0x5a55690((param_4->u64_8 + param_4->u64_0 & param_4->u64_28) * 456 + param_4->u64_10, param_2);
           param_4->u64_8++;
@@ -50,7 +54,7 @@ Operação  : 0x5a628fa: mov/math reg, [flag] ; fn=0x5a62810..0x5a62a92
           if (!FFlagDisableHttpRbxApiServiceLegacyTelemetry && this->u8_218 != FFlagDisableHttpRbxApiServiceLegacyTelemetry) { // current: false
             local_0x40 = &sym_0x5a61f80;
             local_0x30 = &local_0x40;
-            call_0x33e5440();
+            call_0x33e5440(FFlagDisableHttpRbxApiServiceLegacyTelemetry);
             call_0x33e5690(&local_0xc0, &local_0x30, &sym_0x126b760);
             call_0x33e68a0(&sym_0xef02a20, &local_0xc0);
             call_0x33e56c0(&local_0xc0);
@@ -60,12 +64,14 @@ Operação  : 0x5a628fa: mov/math reg, [flag] ; fn=0x5a62810..0x5a62a92
           void* v1 = "number of API requests/minute exceeded limit for HTTP API throttle. Please don't issue more than %i API requests/minute with server scripts and no more than %i API requests/minute with local scripts.";
           std::string local_0x98;
           call_0x42c2c70(&local_0x98, v1, ret_0x5a58a40_11 * DFIntHttpRbxApiRequestsPerMinutePerPlayerInServerLimit + DFIntHttpRbxApiRequestsPerMinuteServerLimit, DFIntHttpRbxApiClientPerMinuteRequestLimit);
+          auto local_0x68 = 0;
+          auto local_0x6c = 0;
+          local_0x90 = param_5;
           uint64_t local_0x50;
           call_0x823dc0(&local_0x50, param_5);
           local_0x40 = &local_0x50;
-          uint64_t local_0x68;
     
-          if ((local_0x68 & 0xfffffffffffffffcULL & 0xfffffffffffffff8ULL) != 0) {
+          if ((local_0x68 & 0xfffffffffffffff8ULL) != 0) {
             uint64_t local_0x70;
             auto ret_0x816960_14 = call_0x816960(&local_0x70, &local_0x98);
             call_0x823d30(&local_0x50, ret_0x816960_14);
@@ -80,7 +86,7 @@ Operação  : 0x5a628fa: mov/math reg, [flag] ; fn=0x5a62810..0x5a62a92
       }
     
       param_3->f32_0 = param_3->f32_0 - 1.0f;
-      call_0x81eca0(param_5);
+      call_0x81eca0(param_5, param_2, param_3, 0.0);
       return false;
     }
   
@@ -261,193 +267,191 @@ Operação  : 0x5a628fa: mov/math reg, [flag] ; fn=0x5a62810..0x5a62a92
       /* +0x28 */ uint64_t u64_28;
     };
     
-    void SubObj_0x5a58b10::func_0x5a58b10(SubObj_0x5a58b10* this, int64_t param_4) {
-      int64_t v1 = ((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2) + ((uint64_t)((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2) >> 63);
+    void SubObj_0x5a58b10::func_0x5a58b10(SubObj_0x5a58b10* this) {
+      int64_t idx_1 = ((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2) + ((uint64_t)((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2) >> 63);
     
-      if (this->u64_8 == v1) {
-        uint64_t local_0x20 = 0;
-        uint64_t local_0x28 = 0;
-        uint64_t local_0x30 = 0;
-        void* v2;
-        uint64_t v3 = std::max<uint64_t>(32, this->u64_8 * 2);
-        void* v4;
-        void* v5;
-        void* v6;
-        uint64_t i_edi_2;
-        void* v7;
-        void* v8;
-        int64_t v9;
-        int64_t v10;
-        int64_t v11;
+      if (this->u64_8 != idx_1) return;
+      int64_t idx_2 = this->u64_8 * 2;
+      uint64_t local_0x20 = 0;
+      uint64_t local_0x28 = 0;
+      uint64_t local_0x30 = 0;
+      void* v1;
+      int64_t v2;
+      int64_t v3;
+      void* v4;
+      uint64_t i_edi_2;
+      int64_t idx_6;
+      void* v5;
+      void* v6;
+      void* v7;
+      void* ptr_5;
+      void* v8;
+      int64_t idx_4;
     
-        if (std::max<uint64_t>(32, this->u64_8 * 2) != 0) {
-          if (std::max<uint64_t>(32, this->u64_8 * 2) <= 0x8fb823ee08fb82) {
-            uint64_t v12;
-            int64_t v13 = std::max<uint64_t>(32, this->u64_8 * 2) * 456;
+      if (std::max<uint64_t>(32, idx_2) != 0) {
+        if (std::max<uint64_t>(32, idx_2) <= 0x8fb823ee08fb82) {
+          uint64_t v9;
     
-            if (std::max<uint64_t>(32, this->u64_8 * 2) * 456 >= 4096) {
-              int64_t idx_1 = std::max<uint64_t>(32, this->u64_8 * 2) * 456;
+          if (std::max<uint64_t>(32, idx_2) * 456 >= 4096) {
+            int64_t idx_3 = std::max<uint64_t>(32, idx_2) * 456 + 0x27;
     
-              if (idx_1 + 0x27 > idx_1) {
-                auto ret_0x42b4530_4 = call_0x42b4530(idx_1 + 0x27, v1, this->u64_18, param_4, 0, 0, 0);
+            if (idx_3 > std::max<uint64_t>(32, idx_2) * 456) {
+              auto ret_0x42b4530_4 = call_0x42b4530(idx_3, idx_1);
     
-                if (ret_0x42b4530_4 != 0) {
-                  ((ret_0x42b4530_4 + 0x27) & 0xffffffffffffffe0ULL)->field_m0x8 = ret_0x42b4530_4;
-                  v12 = ret_0x42b4530_4 + 0x27 & 0xffffffffffffffe0ULL;
-                  v13 = idx_1;
-                  L_0x5a58bed:
-                  local_0x20 = v12;
-                  local_0x28 = v12;
-                  local_0x30 = v13 + v12;
-                  uint64_t local_0x40 = v12;
-                  uint64_t i_ebx = v12;
-                  uint64_t i_edi = std::max<uint64_t>(32, this->u64_8 * 2);
-                  int64_t local_0x38 = v12;
-                  void* local_0x48 = &local_0x20;
-                  void* local_0x80 = &local_0x20;
-                  do { // L_0x5a58c15
-                    call_0x5a547c0(i_ebx);
-                    i_ebx += 0x1c8;
-                    local_0x40 = i_ebx;
-                    i_edi--;
-                  } while (i_edi != 0); // loop -> L_0x5a58c15
+              if (ret_0x42b4530_4 != 0) {
+                ((ret_0x42b4530_4 + 0x27) & 0xffffffffffffffe0ULL)->field_m0x8 = ret_0x42b4530_4;
+                v9 = ret_0x42b4530_4 + 0x27 & 0xffffffffffffffe0ULL;
+                L_0x5a58bed:
+                local_0x20 = v9;
+                local_0x28 = v9;
+                local_0x30 = std::max<uint64_t>(32, idx_2) * 456 + v9;
+                uint64_t local_0x40 = v9;
+                uint64_t i_ebx = v9;
+                uint64_t i_edi = std::max<uint64_t>(32, idx_2);
+                int64_t local_0x38 = v9;
+                void* local_0x48 = &local_0x20;
+                void* local_0x80 = &local_0x20;
+                do {
+                  call_0x5a547c0(i_ebx);
+                  i_ebx += 0x1c8;
+                  local_0x40 = i_ebx;
+                  i_edi--;
+                } while (i_edi != 0);
     
-                  local_0x28 = i_ebx;
-                  v2 = i_ebx;
-                  v9 = ((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2) + ((uint64_t)((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2) >> 63);
-                  v8 = v2;
+                local_0x28 = i_ebx;
+                v1 = i_ebx;
+                idx_4 = ((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2) + ((uint64_t)((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2) >> 63);
+                v8 = v1;
     
-                  if (((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2) + ((uint64_t)((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2) >> 63) != 0) {
-                    call_0x5a538e0(this->u64_10 + this->u64_0 * 456, this->u64_10 + this->u64_0 * 456 + (v9 - this->u64_0) * 456, local_0x20);
-                    call_0x5a538e0(this->u64_10, (this->u64_8 - (v9 - this->u64_0)) * 456 + this->u64_10, local_0x20 + (v9 - this->u64_0) * 456);
-                    v8 = local_0x28;
-                  }
-    
-                  this->u64_0 = 0;
-                  v7 = v8;
-    
-                  if (&this->u64_10 != &local_0x20) {
-                    L_0x5a58cad:
-                    void* prev_u64_10 = this->u64_10;
-                    this->u64_10 = local_0x20;
-                    local_0x20 = prev_u64_10;
-                    void* prev_u64_18 = this->u64_18;
-                    this->u64_18 = v8;
-                    local_0x28 = prev_u64_18;
-                    void* prev_u64_20 = this->u64_20;
-                    this->u64_20 = local_0x30;
-                    local_0x30 = prev_u64_20;
-                    v7 = prev_u64_18;
-                    v6 = prev_u64_10;
-                  } else {
-                    v6 = local_0x20;
-                  }
-    
-                  v10 = ((uint64_t)((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2) >> 63) - 1 + ((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2);
-                  this->u64_28 = v10;
-    
-                  if (v6 != 0) {
-                    v5 = v6;
-    
-                    if (v6 != v7) {
-                    i_edi_2 = v6;
-                    L_0x5a58d10:
-                    do { // L_0x5a58d10
-                    call_0x5a55160(i_edi_2);
-                    i_edi_2 += 0x1c8;
-                    } while (i_edi_2 != v7); // loop -> L_0x5a58d10
-    
-                    v5 = local_0x20;
-                    }
-    
-                    v11 = ((int64_t)mulhi(0x23ee08fb823ee09, local_0x30 - v5) >> 2) + ((uint64_t)((int64_t)mulhi(0x23ee08fb823ee09, local_0x30 - v5) >> 2) >> 63);
-    
-                    if (v11 * 456 >= 4096) {
-                    if (v5 - v5->field_m0x8 < 8 || v5 - v5->field_m0x8 > 39) {
-                    v3 = v5->field_m0x8;
-                    L_0x5a58d6b:
-                    api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
-                    v4 = v3;
-                    } else {
-                    v4 = v5->field_m0x8;
-                    }
-                    } else {
-                    v4 = v5;
-                    }
-    
-                    L_0x5a58d72:
-                    call_0x42b45a0(v4);
-                  }
-    
-                  return;
+                if (((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2) + ((uint64_t)((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2) >> 63) != 0) {
+                  ptr_5 = this->u64_10 + this->u64_0 * 456;
+                  call_0x5a538e0(ptr_5, ptr_5 + (idx_4 - this->u64_0) * 456, local_0x20);
+                  call_0x5a538e0(this->u64_10, (this->u64_8 - (idx_4 - this->u64_0)) * 456 + this->u64_10, local_0x20 + (idx_4 - this->u64_0) * 456);
+                  v8 = local_0x28;
                 }
     
-                api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
-                v4 = v3;
-                call_0x42b45a0(v4);
-              } else {
-                call_0x81cac0(idx_1 + 0x27, v1, this->u64_18, param_4, 0, 0, 0);
-                return; // noreturn
-              }
-            } else {
-              if (std::max<uint64_t>(32, this->u64_8 * 2) * 456 != 0) {
-                v12 = call_0x42b4530(std::max<uint64_t>(32, this->u64_8 * 2) * 456, v1, this->u64_18, param_4, 0, 0, 0);
-              } else {
-                v12 = 0;
+                this->u64_0 = 0;
+                v7 = v8;
+    
+                if (&this->u64_10 != &local_0x20) {
+                  L_0x5a58cad:
+                  void* prev_u64_10 = this->u64_10;
+                  this->u64_10 = local_0x20;
+                  local_0x20 = prev_u64_10;
+                  void* prev_u64_18 = this->u64_18;
+                  this->u64_18 = v8;
+                  local_0x28 = prev_u64_18;
+                  void* prev_u64_20 = this->u64_20;
+                  this->u64_20 = local_0x30;
+                  local_0x30 = prev_u64_20;
+                  v7 = prev_u64_18;
+                  v6 = prev_u64_10;
+                } else {
+                  v6 = local_0x20;
+                }
+    
+                idx_6 = ((uint64_t)((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2) >> 63) - 1 + ((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2);
+                this->u64_28 = idx_6;
+    
+                if (v6) {
+                  v4 = v6;
+    
+                  if (v6 != v7) {
+                    i_edi_2 = v6;
+                    L_0x5a58d10:
+                    do {
+                    call_0x5a55160(i_edi_2);
+                    i_edi_2 += 0x1c8;
+                    } while (i_edi_2 != v7);
+    
+                    v4 = local_0x20;
+                  }
+    
+                  v3 = ((int64_t)mulhi(0x23ee08fb823ee09, local_0x30 - v4) >> 2) + ((uint64_t)((int64_t)mulhi(0x23ee08fb823ee09, local_0x30 - v4) >> 2) >> 63);
+                  v2 = v3 * 456;
+                  v5 = v4;
+    
+                  if (v3 * 456 >= 4096) {
+                    if (v4 - v4->field_m0x8 < 8 || v4 - v4->field_m0x8 > 39) {
+                    L_0x5a58d6b:
+                    api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
+                    return; // noreturn
+                    } else {
+                    v2 = v3 * 456 + 0x27;
+                    v5 = v4->field_m0x8;
+                    }
+                  }
+    
+                  call_0x42b45a0(v5, v2);
+                }
+    
+                return;
               }
     
-              goto L_0x5a58bed;
+              api-ms-win-crt-runtime-l1-1-0!_invalid_parameter_noinfo_noreturn();
+              return; // noreturn
+            } else {
+              std::_Deallocate(idx_3, idx_1);
+              return; // noreturn
             }
           } else {
-            std::vector::_Xlength_error(this, v1, this->u64_18, param_4, 0, 0, 0);
-            return; // noreturn
+            if (std::max<uint64_t>(32, idx_2) * 456 != 0) {
+              v9 = call_0x42b4530(std::max<uint64_t>(32, idx_2) * 456, idx_1);
+            } else {
+              v9 = 0;
+            }
+    
+            goto L_0x5a58bed;
           }
         } else {
-          v2 = local_0x28;
-          v9 = ((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2) + ((uint64_t)((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2) >> 63);
-          v8 = v2;
+          std::vector::_Xlength_error(this, idx_1);
+          return; // noreturn
+        }
+      } else {
+        v1 = local_0x28;
+        idx_4 = ((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2) + ((uint64_t)((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2) >> 63);
+        v8 = v1;
     
-          if (((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2) + ((uint64_t)((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2) >> 63) != 0) {
-            call_0x5a538e0(this->u64_10 + this->u64_0 * 456, this->u64_10 + this->u64_0 * 456 + (v9 - this->u64_0) * 456, local_0x20);
-            call_0x5a538e0(this->u64_10, (this->u64_8 - (v9 - this->u64_0)) * 456 + this->u64_10, local_0x20 + (v9 - this->u64_0) * 456);
-            v8 = local_0x28;
+        if (((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2) + ((uint64_t)((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2) >> 63) != 0) {
+          ptr_5 = this->u64_10 + this->u64_0 * 456;
+          call_0x5a538e0(ptr_5, ptr_5 + (idx_4 - this->u64_0) * 456, local_0x20);
+          call_0x5a538e0(this->u64_10, (this->u64_8 - (idx_4 - this->u64_0)) * 456 + this->u64_10, local_0x20 + (idx_4 - this->u64_0) * 456);
+          v8 = local_0x28;
+        }
+    
+        this->u64_0 = 0;
+        v7 = v8;
+    
+        if (&this->u64_10 != &local_0x20) {
+          goto L_0x5a58cad;
+        }
+    
+        v6 = local_0x20;
+        idx_6 = ((uint64_t)((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2) >> 63) - 1 + ((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2);
+        this->u64_28 = idx_6;
+    
+        if (v6) {
+          v4 = v6;
+    
+          if (v6 != v7) {
+            i_edi_2 = v6;
+            goto L_0x5a58d10;
           }
     
-          this->u64_0 = 0;
-          v7 = v8;
+          v3 = ((int64_t)mulhi(0x23ee08fb823ee09, local_0x30 - v4) >> 2) + ((uint64_t)((int64_t)mulhi(0x23ee08fb823ee09, local_0x30 - v4) >> 2) >> 63);
+          v2 = v3 * 456;
+          v5 = v4;
     
-          if (&this->u64_10 != &local_0x20) {
-            goto L_0x5a58cad;
-          } else {
-            v6 = local_0x20;
-          }
-    
-          v10 = ((uint64_t)((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2) >> 63) - 1 + ((int64_t)mulhi(0x23ee08fb823ee09, this->u64_18 - this->u64_10) >> 2);
-          this->u64_28 = v10;
-    
-          if (v6 != 0) {
-            v5 = v6;
-    
-            if (v6 != v7) {
-              i_edi_2 = v6;
-              goto L_0x5a58d10;
+          if (v3 * 456 >= 4096) {
+            if (v4 - v4->field_m0x8 < 8 || v4 - v4->field_m0x8 > 39) {
+              goto L_0x5a58d6b;
             }
     
-            v11 = ((int64_t)mulhi(0x23ee08fb823ee09, local_0x30 - v5) >> 2) + ((uint64_t)((int64_t)mulhi(0x23ee08fb823ee09, local_0x30 - v5) >> 2) >> 63);
-    
-            if (v11 * 456 >= 4096) {
-              if (v5 - v5->field_m0x8 < 8 || v5 - v5->field_m0x8 > 39) {
-                v3 = v5->field_m0x8;
-                goto L_0x5a58d6b;
-              } else {
-                v4 = v5->field_m0x8;
-              }
-            } else {
-              v4 = v5;
-            }
-    
-            goto L_0x5a58d72;
+            v2 = v3 * 456 + 0x27;
+            v5 = v4->field_m0x8;
           }
+    
+          call_0x42b45a0(v5, v2);
         }
       }
     }
@@ -639,7 +643,7 @@ Operação  : 0x5a628fa: mov/math reg, [flag] ; fn=0x5a62810..0x5a62a92
     0x5a58d91 | 5d                                 | pop rbp
     0x5a58d92 | c3                                 | ret
     L_0x5a58d93:
-    0x5a58d93 | e8 28 3d dc fa                     | call 0x81cac0
+    0x5a58d93 | e8 28 3d dc fa                     | call 0x81cac0 ; std::_Deallocate
     L_0x5a58d99:
     0x5a58d99 | e8 d2 40 dc fa                     | call 0x81ce70 ; std::vector::_Xlength_error
   
@@ -657,15 +661,33 @@ Operação  : 0x5a628fa: mov/math reg, [flag] ; fn=0x5a62810..0x5a62a92
       this->u8_b8 = param_2->u8_b8;
     
       if (&this->u64_c0 != param_2 + 0xc0) {
-        call_0x81d870(&this->u64_c0, param_2 + 0xc0, (param_2 + 0xc0)->u64_10);
+        void* v1 = param_2 + 0xc0;
+    
+        if ((uint64_t)(param_2 + 0xc0)->u64_18 >= 16) {
+          v1 = (param_2 + 0xc0)->u64_0;
+        }
+    
+        call_0x81d870(&this->u64_c0, v1, (param_2 + 0xc0)->u64_10);
       }
     
       if (&this->u64_e0 != param_2 + 0xe0) {
-        call_0x81d870(&this->u64_e0, param_2 + 0xe0, (param_2 + 0xe0)->u64_10);
+        void* v2 = param_2 + 0xe0;
+    
+        if ((uint64_t)(param_2 + 0xe0)->u64_18 >= 16) {
+          v2 = (param_2 + 0xe0)->u64_0;
+        }
+    
+        call_0x81d870(&this->u64_e0, v2, (param_2 + 0xe0)->u64_10);
       }
     
       if (&this->u64_100 != param_2 + 0x100) {
-        call_0x81d870(&this->u64_100, param_2 + 0x100, (param_2 + 0x100)->u64_10);
+        void* v3 = param_2 + 0x100;
+    
+        if ((uint64_t)(param_2 + 0x100)->u64_18 >= 16) {
+          v3 = (param_2 + 0x100)->u64_0;
+        }
+    
+        call_0x81d870(&this->u64_100, v3, (param_2 + 0x100)->u64_10);
       }
     
       this->u8_120 = param_2->u8_120;
@@ -673,10 +695,10 @@ Operação  : 0x5a628fa: mov/math reg, [flag] ; fn=0x5a62810..0x5a62a92
       this->s32_138 = param_2->s32_138;
       this->s32_13c = param_2->s32_13c;
       this->u64_140 = param_2->u64_140;
-      call_0x8b77c0(&this->u64_148);
-      call_0x8b77c0(&this->u64_168);
-      call_0x8b77c0(&this->u64_188);
-      call_0x8b77c0(&this->u64_1a8);
+      call_0x8b77c0(&this->u64_148, param_2 + 0x148);
+      call_0x8b77c0(&this->u64_168, param_2 + 0x168);
+      call_0x8b77c0(&this->u64_188, param_2 + 0x188);
+      call_0x8b77c0(&this->u64_1a8, param_2 + 0x1a8);
       return this;
     }
   
@@ -726,7 +748,7 @@ Operação  : 0x5a628fa: mov/math reg, [flag] ; fn=0x5a62810..0x5a62a92
     0x5a5572b | 48 8d 97 28 01 00 00               | lea rdx, [rdi + 0x128]
     0x5a55732 | 48 8d 8b 28 01 00 00               | lea rcx, [rbx + 0x128]
     0x5a55739 | 88 83 20 01 00 00                  | mov byte ptr [rbx + 0x120], al
-    0x5a5573f | e8 2c b6 ff fc                     | call 0x2a50d70 ; std::shared_ptr::_Decref
+    0x5a5573f | e8 2c b6 ff fc                     | call 0x2a50d70
     0x5a55744 | 8b 87 38 01 00 00                  | mov eax, dword ptr [rdi + 0x138]
     0x5a5574a | 48 8d 97 48 01 00 00               | lea rdx, [rdi + 0x148]
     0x5a55751 | 89 83 38 01 00 00                  | mov dword ptr [rbx + 0x138], eax
@@ -761,21 +783,21 @@ Operação  : 0x5a628fa: mov/math reg, [flag] ; fn=0x5a62810..0x5a62a92
         auto* f_60 = this->ptr_60;
         void* v1 = f_60;
     
-        if (f_60 != 0) {
+        if (f_60) {
           if (f_60->u64_60 != 0) {
-            void* prev_ptr_60 = f_60;
-            v1 = call_0x870510(prev_ptr_60->u64_60);
+            v1 = call_0x870510(f_60->u64_60);
           }
         } else {
           v1 = this;
         }
     
-        if (v1 != 0) {
+        if (v1) {
+          void* prev_18 = v1->u64_18;
           auto ret_0x34ea020_2 = call_0x34ea020();
-          void* v2 = v1->ptr_18->u64_1c0 - ret_0x34ea020_2->u16_1c0 <= ret_0x34ea020_2->u16_1c2 ? v1 : 0;
+          void* v2 = (uint32_t)(prev_18->u16_1c0 - ret_0x34ea020_2->u16_1c0) <= ret_0x34ea020_2->u16_1c2 ? v1 : 0;
     
-          if (v2 != 0) {
-            auto ret_0x982100_3 = call_0x982100(v2);
+          if (v2) {
+            auto ret_0x982100_3 = call_0x982100(v2, ret_0x34ea020_2->u16_1c2, prev_18->u16_1c0 - ret_0x34ea020_2->u16_1c0);
             int32_t v3 = 0;
     
             if (ret_0x982100_3 != 0) {
@@ -848,11 +870,11 @@ Operação  : 0x5a628fa: mov/math reg, [flag] ; fn=0x5a62810..0x5a62a92
 [Co-Flags na mesma função]
   * FLogHttpRbxApiBudget = 0 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogHttpRbxApiBudget.txt
   * FFlagDisableHttpRbxApiServiceLegacyTelemetry = false (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagDisableHttpRbxApiServiceLegacyTelemetry.txt
-  * DFIntHttpRbxApiClientPerMinuteRequestLimit = 300 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntHttpRbxApiClientPerMinuteRequestLimit.txt
-  * DFIntHttpRbxApiRequestsPerMinutePerPlayerInServerLimit = 100 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntHttpRbxApiRequestsPerMinutePerPlayerInServerLimit.txt
-  * DFIntHttpRbxApiRequestsPerMinuteServerLimit = 300 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntHttpRbxApiRequestsPerMinuteServerLimit.txt
-  * DFIntHttpRbxApiMaxBudgetMultiplier = 1 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntHttpRbxApiMaxBudgetMultiplier.txt
+  * DFIntHttpRbxApiClientPerMinuteRequestLimit = 300 (default, atual = 1500)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntHttpRbxApiClientPerMinuteRequestLimit.txt
+  * DFIntHttpRbxApiRequestsPerMinutePerPlayerInServerLimit = 100 (default, atual = 50000000)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntHttpRbxApiRequestsPerMinutePerPlayerInServerLimit.txt
+  * DFIntHttpRbxApiRequestsPerMinuteServerLimit = 300 (default, atual = 15000000)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntHttpRbxApiRequestsPerMinuteServerLimit.txt
+  * DFIntHttpRbxApiMaxBudgetMultiplier = 1 (default, atual = 5) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntHttpRbxApiMaxBudgetMultiplier.txt
   * DFIntHttpRbxApiMaxRetryBudgetPerMinute = 10 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntHttpRbxApiMaxRetryBudgetPerMinute.txt
   * DFIntHttpRbxApiMaxRetryCount = 3 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntHttpRbxApiMaxRetryCount.txt
-  * DFIntHttpRbxApiMaxRetryQueueSize = 500 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntHttpRbxApiMaxRetryQueueSize.txt
-  * DFIntHttpRbxApiMaxSyncRetries = 3 (default) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntHttpRbxApiMaxSyncRetries.txt
+  * DFIntHttpRbxApiMaxRetryQueueSize = 500 (default, atual = 100) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntHttpRbxApiMaxRetryQueueSize.txt
+  * DFIntHttpRbxApiMaxSyncRetries = 3 (default, atual = 0) [vizinha em .data]  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/DFIntHttpRbxApiMaxSyncRetries.txt

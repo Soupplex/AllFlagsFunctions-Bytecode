@@ -16,12 +16,11 @@ Operação  : 0x54ba24e: mov/math reg, [flag] ; fn=0x54ba190..0x54ba43e
     [Child @0x54bdc00] Fórmula : (double)((uint64_t)(RenderTextureLoadingMinMB << 20) >> 1 | RenderTextureLoadingMinMB << 20 & 0x1)
     [Child @0x54bdc00] Fórmula : call_0x42c0c80(RenderTextureTotalBudgetMB, std::clamp((uint64_t)((int64_t)fxmm0_5 + v_rax_4) >> 20, RenderTextureLoadingMinMB, 4095))
     [XREF #2 @0x54cad8c] Classe  : RBX::RenderTexture (Inferido)
-    [XREF #2 @0x54cad8c] Fórmula : max(this->field_0x1740, std::max<uint64_t>(ret_0x5675cc0_1 + prev_0x1728_1, RenderTextureLoadingMinMB << 20))
-    [XREF #2 @0x54cad8c] Fórmula : max(std::max<uint64_t>(ret_0x5675cc0_2 + this->field_0x1788, RenderTextureLoadingMinMB << 20), this->field_0x17b0)
-    [XREF #2 @0x54cad8c] Fórmula : std::max<uint64_t>(ret_0x5675cc0_1 + prev_0x1728_1, RenderTextureLoadingMinMB << 20) < 0
-    [XREF #2 @0x54cad8c] Fórmula : (uint64_t)std::max<uint64_t>(ret_0x5675cc0_1 + prev_0x1728_1, RenderTextureLoadingMinMB << 20) >> 1 | std::max<uint64_t>(ret_0x5675cc0_1 + prev_0x1728_1, RenderTextureLoadingMinMB << 20) & 0x1
+    [XREF #2 @0x54cad8c] Fórmula : max(this->field_0x1740, max(ret_0x5675cc0_1 + prev_0x1728_1, RenderTextureLoadingMinMB << 20))
+    [XREF #2 @0x54cad8c] Fórmula : max(max(max(ptr_3, RenderTextureLoadingMinMB << 20), this->field_0x17b0), this->field_0x17b8)
+    [XREF #2 @0x54cad8c] Fórmula : (double)((uint64_t)max(ret_0x5675cc0_1 + prev_0x1728_1, RenderTextureLoadingMinMB << 20) >> 1 | max(ret_0x5675cc0_1 + prev_0x1728_1, RenderTextureLoadingMinMB << 20) & 0x1) + (double)((uint64_t)sel_rdi_1 >> 1 | sel_rdi_1 & 0x1)
     [XREF #3 @0x54c7d70] Classe  : RBX::TextureManager2 (Inferido)
-    [XREF #3 @0x54c7d70] Fórmula : std::max((uint64_t)(this->u64_17b0 <= this->u64_17a0 ? 0 : this->u64_17b0 - this->u64_17a0) >> 20, FIntRenderTextureLoadingMinMB)
+    [XREF #3 @0x54c7d70] Fórmula : std::max((uint64_t)((uint64_t)this->u64_17b0 <= this->u64_17a0 ? 0 : this->u64_17b0 - this->u64_17a0) >> 20, FIntRenderTextureLoadingMinMB)
     [XREF #3 @0x54c7d70] Altera  : this->u64_17c0, this->u64_17b8
   
   === [Decompilacao C++ da Funcao 0x54ba190..0x54ba43e] ===
@@ -32,23 +31,20 @@ Operação  : 0x54ba24e: mov/math reg, [flag] ; fn=0x54ba190..0x54ba43e
     };
     
     void RBX::RenderTexture::func_0x54ba190(RBX::RenderTexture* this, double param_2) {
-      if (!FFlagTextureManager2DisableBudgetControl) { // current: false
+      if (FFlagTextureManager2DisableBudgetControl) return; // current: false
     
-        if (FFlagTextureStreamingMemoryBudgetOverride && param_2 > 0.0) { // current: false
-          call_0x54bdc00(this->ptr_0, param_2);
-          return;
-        }
-    
+      if (FFlagTextureStreamingMemoryBudgetOverride && param_2 > 0.0) { // current: false
+        call_0x54bdc00(this->ptr_0, param_2);
+      } else {
         uint64_t v1 = 0;
         double v2 = param_2;
     
         if (param_2 >= 9.22337e+18) {
           if (param_2 - 9.22337e+18 < 9.22337e+18) {
             v1 = 0x8000000000000000;
-            v2 = param_2 - 9.22337e+18;
-          } else {
-            v2 = param_2 - 9.22337e+18;
           }
+    
+          v2 = param_2 - 9.22337e+18;
         }
     
         uint64_t local_0x40 = (int64_t)v2 + v1;
@@ -80,16 +76,39 @@ Operação  : 0x54ba24e: mov/math reg, [flag] ; fn=0x54ba190..0x54ba43e
           FIntRenderTextureLoadingMaxMB = v5;
         }
     
-        if ((uint8_t)FLogTextureManager2 >= 6 && (uint8_t)((uint64_t)FLogTextureManager2 >> 8) >= 3) {
-          float v7 = (float)FIntRenderTextureTotalBudgetMB * 9.53674e-07f; // 9766
-          float v8 = (float)v6 * 9.53674e-07f;
-          FLog::Log("[FLog::TextureManager2] PerfControl: TextureStreaming: new budget {} MB  becomes new Total {} MB and LoadingMax {} MB", (float)v3 * 9.53674e-07f, v7, v8);
+        if (FLog::ShouldLog(FLogTextureManager2, 6, 3)) {
+          float v7 = (float)v3;
+          float v8 = (float)FIntRenderTextureTotalBudgetMB * 9.53674e-07f; // 9766
+          float v9 = (float)v6 * 9.53674e-07f;
+          FLog::Log("[FLog::TextureManager2] PerfControl: TextureStreaming: new budget {} MB  becomes new Total {} MB and LoadingMax {} MB", v7 * 9.53674e-07f, v8, v9);
+          double local_0x70 = v7 * 9.53674e-07f;
+          uint64_t local_0x38;
+          uint64_t local_0x78 = local_0x38;
+          local_0x38 = &local_0x70;
+          uint64_t local_0x80 = v8;
+          uint64_t local_0x88 = local_0x38;
+          uint64_t local_0x50 = "[FLog::TextureManager2] PerfControl: TextureStreaming: new budget {} MB  becomes new Total {} MB and LoadingMax {} MB";
+          uint64_t local_0x90 = v9;
+          uint64_t local_0x34;
+          uint64_t local_0x74 = local_0x34;
+          uint64_t local_0x3c;
+          uint64_t local_0x7c = local_0x3c;
+          uint64_t local_0x58 = 117;
+          uint64_t local_0x98 = local_0x38;
+          uint64_t local_0x60 = FLogTextureManager2;
+          uint64_t local_0x84 = local_0x34;
+          uint64_t local_0x8c = local_0x3c;
+          uint64_t local_0x94 = local_0x34;
+          uint64_t local_0x9c = local_0x3c;
+          uint64_t local_0x64 = *(uint32_t*)((uint8_t*)&FLogTextureManager2 + 0x4);
+          uint64_t local_0x68 = *(uint32_t*)((uint8_t*)&FLogTextureManager2 + 0x8);
+          uint64_t local_0x6c = *(uint32_t*)((uint8_t*)&FLogTextureManager2 + 0xc);
         }
     
-        auto* v9 = this->ptr_0;
-        v9->u64_17c0 = v3;
-        void* v10 = v9->u64_17b8 >= v3 ? &v9->u64_17b8 : &local_0x40;
-        v9->u64_17b8 = v10->u64_0;
+        auto* v10 = this->ptr_0;
+        v10->u64_17c0 = v3;
+        void* v11 = (uint64_t)v10->u64_17b8 >= v3 ? &v10->u64_17b8 : &local_0x40;
+        v10->u64_17b8 = v11->u64_0;
       }
     }
   
@@ -310,13 +329,35 @@ Operação  : 0x54ba24e: mov/math reg, [flag] ; fn=0x54ba190..0x54ba43e
     
       uint64_t local_0x30;
     
-      if ((uint8_t)FLogTextureManager2 >= 6 && (uint8_t)((uint64_t)FLogTextureManager2 >> 8) >= 4) {
+      if (FLog::ShouldLog(FLogTextureManager2, 6, 4)) {
         int32_t local_0x60 = v6;
         local_0x30 = 282;
         int32_t local_0x50 = FIntRenderTextureTotalBudgetMB;
-        uint64_t local_0x70;
+        double local_0x70;
         void* local_0x38 = &local_0x70;
-        FLog::Log("[FLog::TextureManager2] PerfControl: TextureStreaming experiment: grant {} MB becomes Total {} MB and LoadingMax {} MB", local_0x30);
+        float mem_2_2 = local_0x60;
+        local_0x60 = local_0x30;
+        auto mem_3_3 = local_0x50;
+        local_0x50 = "[FLog::TextureManager2] PerfControl: TextureStreaming experiment: grant {} MB becomes Total {} MB and LoadingMax {} MB";
+        FLog::Log("[FLog::TextureManager2] PerfControl: TextureStreaming experiment: grant {} MB becomes Total {} MB and LoadingMax {} MB", param_2 * 9.53674e-07, mem_3_3, mem_2_2);
+        uint64_t local_0x80 = mem_3_3;
+        uint64_t local_0x90 = mem_2_2;
+        uint64_t local_0x58;
+        uint64_t local_0x88 = local_0x58;
+        uint64_t local_0x78 = local_0x38;
+        local_0x70 = param_2 * 9.53674e-07;
+        uint64_t local_0x3c;
+        uint64_t local_0x7c = local_0x3c;
+        uint64_t local_0x74;
+        uint64_t local_0x34;
+        local_0x74 = local_0x34;
+        uint64_t local_0x64 = local_0x34;
+        uint64_t local_0x68 = local_0x38;
+        uint64_t local_0x6c = local_0x3c;
+        local_0x58 = 118;
+        uint64_t local_0x98 = local_0x68;
+        uint64_t local_0x94 = local_0x64;
+        uint64_t local_0x9c = local_0x6c;
       }
     
       this->u64_17c0 = (uint64_t)param_2;
@@ -549,15 +590,20 @@ Operação  : 0x54ba24e: mov/math reg, [flag] ; fn=0x54ba190..0x54ba43e
     void RBX::RenderTexture::func_0x54cad60(RBX::RenderTexture* this) {
       void* prev_u64_1728 = this->u64_1728;
       auto ret_0x5675cc0_1 = call_0x5675cc0();
-      uint64_t v1 = std::max(this->u64_1740, std::max<uint64_t>(ret_0x5675cc0_1 + prev_u64_1728, FIntRenderTextureLoadingMinMB << 20));
+      uint64_t v1 = std::max(ret_0x5675cc0_1 + prev_u64_1728, FIntRenderTextureLoadingMinMB << 20);
+      uint64_t v2 = std::max(this->u64_1740, v1);
       auto ret_0x5675cc0_2 = call_0x5675cc0();
-      void* v2 = std::max(std::max<uint64_t>(ret_0x5675cc0_2 + this->u64_1788, FIntRenderTextureLoadingMinMB << 20), this->u64_17b0);
-      uint64_t v3 = std::max(v2, this->u64_17b8);
-      uint64_t local_0x20 = (double)std::max<uint64_t>(ret_0x5675cc0_1 + prev_u64_1728, FIntRenderTextureLoadingMinMB << 20);
-      uint64_t local_0x28 = (double)v1;
+      void* ptr_3 = ret_0x5675cc0_2 + this->u64_1788;
+      void* v3 = std::max(ptr_3, FIntRenderTextureLoadingMinMB << 20);
+      uint64_t v5 = std::max(std::max(v3, this->u64_17b0), this->u64_17b8);
+      uint64_t local_0x20 = (double)v1;
+      uint64_t local_0x28 = (double)v2;
+      double v6 = (double)v5;
       uint64_t local_0x38 = 0;
+      local_0x20 = std::bit_cast<double>(local_0x20);
+      local_0x28 = std::bit_cast<double>(local_0x28);
       double local_0x40 = 0.0;
-      uint64_t local_0x30 = (double)v3;
+      uint64_t local_0x30 = v6;
       uint64_t local_0x50 = global_0x9e42f70;
       auto local_0x44 = 0.0;
       auto local_0x48 = 0.0;
@@ -565,30 +611,32 @@ Operação  : 0x54ba24e: mov/math reg, [flag] ; fn=0x54ba190..0x54ba43e
       auto local_0x54 = *(uint32_t*)((uint8_t*)&global_0x9e42f70 + 0x4);
       auto local_0x58 = *(uint32_t*)((uint8_t*)&global_0x9e42f70 + 0x8);
       auto local_0x5c = *(uint32_t*)((uint8_t*)&global_0x9e42f70 + 0xc);
-      auto* v4 = this->ptr_19c0;
-      call_0x3d70000(v4 != 0 ? v4->u64_18 : 0, this->s32_19c8, 1, &local_0x20);
-      uint64_t v5 = std::max(this->u64_230, FIntRenderTextureOrphanMinBudgetMB << 20);
-      void* v6 = 0;
       auto* v7 = this->ptr_19c0;
+      call_0x3d70000(v7 != 0 ? v7->u64_18 : 0, this->s32_19c8, 1, &local_0x20);
+      uint64_t v8 = std::max(this->u64_230, FIntRenderTextureOrphanMinBudgetMB << 20);
+      void* v9 = 0;
+      auto* v10 = this->ptr_19c0;
     
-      if (v7 != 0) {
-        v6 = v7->u64_18;
+      if (v10) {
+        v9 = v10->u64_18;
       }
     
       local_0x20 = (double)(FIntRenderTextureOrphanMinBudgetMB << 20);
-      local_0x28 = (double)v5;
-      double v8 = (double)(FIntRenderTextureOrphanMaxBudgetMB << 20);
+      local_0x28 = (double)v8;
+      double v11 = (double)(FIntRenderTextureOrphanMaxBudgetMB << 20);
       local_0x38 = 0;
+      local_0x20 = std::bit_cast<double>(local_0x20);
+      local_0x28 = std::bit_cast<double>(local_0x28);
       local_0x40 = 0.0;
       local_0x44 = 0.0;
       local_0x48 = 0.0;
       local_0x4c = 0.0;
-      local_0x30 = v8;
+      local_0x30 = v11;
       local_0x50 = global_0x9e42f70;
       local_0x54 = *(uint32_t*)((uint8_t*)&global_0x9e42f70 + 0x4);
       local_0x58 = *(uint32_t*)((uint8_t*)&global_0x9e42f70 + 0x8);
       local_0x5c = *(uint32_t*)((uint8_t*)&global_0x9e42f70 + 0xc);
-      call_0x3d70000(v6, this->s32_19cc, 1, &local_0x20);
+      call_0x3d70000(v9, this->s32_19cc, 1, &local_0x20);
     }
   
   === [Instrucoes x86-64 do XREF Runtime #2 (0x54cad60..0x54cafd2)] ===
@@ -778,7 +826,7 @@ Operação  : 0x54ba24e: mov/math reg, [flag] ; fn=0x54ba190..0x54ba43e
     };
     
     void RBX::TextureManager2::func_0x54c7be0(RBX::TextureManager2* this, int64_t param_2) {
-      if (global_0xeebaad0 > (__readgsqword(0x58)->ptr_0[global_0xefa29f8 * 8])[40]) {
+      if (global_0xeebaad0 > (__readgsqword(0x58)[global_0xefa29f8 * 8])[40]) {
         call_0x12e0(&sym_0xeebaad0);
     
         if (global_0xeebaad0 == -1) {
@@ -818,11 +866,11 @@ Operação  : 0x54ba24e: mov/math reg, [flag] ; fn=0x54ba190..0x54ba43e
     
         if (DFFlagTM2EndRenderOnlyWithContext) { // current: true
           v1 = ret_0x53255a0_7 != 0;
-          v2 = ret_0x53255a0_7;
         } else {
           v1 = 1;
-          v2 = ret_0x53255a0_7;
         }
+    
+        v2 = ret_0x53255a0_7;
       }
     
       if (!FFlagTM2DeferImageProcessingWithoutContext || v2 != 0) { // current: true
@@ -840,21 +888,20 @@ Operação  : 0x54ba24e: mov/math reg, [flag] ; fn=0x54ba190..0x54ba43e
       if (FFlagPerformanceControlTextureManager2Integrated4) { // current: false
         call_0x54cad60(this);
       } else if (!FFlagTextureManager2DisableBudgetControl) { // current: false
-        uint64_t local_0x20 = this->u64_17b0 <= this->u64_17a0 ? 0 : this->u64_17b0 - this->u64_17a0;
-        int64_t idx_1 = (int32_t)((uint64_t)(this->u64_17b0 <= this->u64_17a0 ? 0 : this->u64_17b0 - this->u64_17a0) >> 20) >> 31 & 0x7;
-        int64_t idx_2 = (uint64_t)(this->u64_17b0 <= this->u64_17a0 ? 0 : this->u64_17b0 - this->u64_17a0) >> 20;
+        int64_t idx_1 = (int32_t)((uint64_t)((uint64_t)this->u64_17b0 <= this->u64_17a0 ? 0 : this->u64_17b0 - this->u64_17a0) >> 20) >> 31 & 0x7;
+        int64_t idx_2 = (uint64_t)((uint64_t)this->u64_17b0 <= this->u64_17a0 ? 0 : this->u64_17b0 - this->u64_17a0) >> 20;
         int32_t v3;
     
-        if ((uint64_t)(this->u64_17b0 <= this->u64_17a0 ? 0 : this->u64_17b0 - this->u64_17a0) >> 20 > 4095) {
+        if ((uint64_t)((uint64_t)this->u64_17b0 <= this->u64_17a0 ? 0 : this->u64_17b0 - this->u64_17a0) >> 20 > 4095) {
           v3 = 4095;
         } else {
-          v3 = std::max((uint64_t)(this->u64_17b0 <= this->u64_17a0 ? 0 : this->u64_17b0 - this->u64_17a0) >> 20, FIntRenderTextureLoadingMinMB);
+          v3 = std::max((uint64_t)((uint64_t)this->u64_17b0 <= this->u64_17a0 ? 0 : this->u64_17b0 - this->u64_17a0) >> 20, FIntRenderTextureLoadingMinMB);
         }
     
         call_0x3d9fa20(FIntRenderTextureTotalBudgetMB, v3);
         call_0x3d9fa20(FIntRenderTextureLoadingMaxMB, std::clamp((int32_t)(idx_1 + idx_2) >> 3, FIntRenderTextureLoadingMinMB, 4095));
-        this->u64_17c0 = this->u64_17b0 <= this->u64_17a0 ? 0 : this->u64_17b0 - this->u64_17a0;
-        this->u64_17b8 = std::max(this->u64_17b0 <= this->u64_17a0 ? 0 : this->u64_17b0 - this->u64_17a0, this->u64_17b8);
+        this->u64_17c0 = (uint64_t)this->u64_17b0 <= this->u64_17a0 ? 0 : this->u64_17b0 - this->u64_17a0;
+        this->u64_17b8 = std::max((uint64_t)this->u64_17b0 <= this->u64_17a0 ? 0 : this->u64_17b0 - this->u64_17a0, this->u64_17b8);
       }
     
       call_0x54c7130(this);
@@ -1035,7 +1082,7 @@ Operação  : 0x54ba24e: mov/math reg, [flag] ; fn=0x54ba190..0x54ba43e
   * FFlagTextureManager2DisableBudgetControl = false (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagTextureManager2DisableBudgetControl.txt
   * FFlagTextureStreamingMemoryBudgetOverride = false (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FFlagTextureStreamingMemoryBudgetOverride.txt
   * FIntRenderTextureTotalBudgetMB = 1024 (default, atual = 4095)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntRenderTextureTotalBudgetMB.txt
-  * FIntRenderTextureLoadingMaxMB = 256 (default, atual = 1342)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntRenderTextureLoadingMaxMB.txt
+  * FIntRenderTextureLoadingMaxMB = 256 (default, atual = 1344)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntRenderTextureLoadingMaxMB.txt
   * FLogTextureManager2 = 0 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FLogTextureManager2.txt
   * FIntTextureStreamingFidelityBudgetPercent = 100 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntTextureStreamingFidelityBudgetPercent.txt
   * FIntTextureStreamingLatencyBudgetPercent = 100 (default)  // https://github.com/Soupplex/AllFlagsFunctions-Bytecode/blob/main/flagsbytecode/FIntTextureStreamingLatencyBudgetPercent.txt

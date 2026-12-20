@@ -7,7 +7,7 @@ Operação  : 0x4446a58: mov/math reg, [flag] ; fn=0x4446a40..0x4446b08
 [Disassembly .text]
   === [Resumo do Efeito da FFlag no Engine (RBX::VideoService)] ===
     Classe  : RBX::VideoService (Inferido)
-    Padrão  : DFLogVideoServiceClient = 6 (default) [log, mode=2]
+    Padrão  : DFLogVideoServiceClient = 6 (default, atual = 0) [log, mode=2]
     Papel   : Limite / Seletor (clamp / min / max / enum threshold) que restringe ou seleciona o modo na rotina
     Fórmula : (uint8_t)VideoServiceClient < 6
     Fórmula : (uint8_t)((uint64_t)VideoServiceClient >> 8) < 5
@@ -21,9 +21,12 @@ Operação  : 0x4446a58: mov/math reg, [flag] ; fn=0x4446a40..0x4446b08
     [Child @0x443e830] Fórmula : (uint8_t)((uint64_t)VideoServiceClient->field_0x0 >> 8) < 5
     [Child @0x443e830] Fórmula : VideoServiceClient->field_0x8
     [XREF #2 @0x4446dc7] Classe  : RBX::VideoService (Inferido)
+    [XREF #2 @0x4446dc7] Fórmula : (uint8_t)VideoServiceClient == 0
+    [XREF #2 @0x4446dc7] Fórmula : (uint8_t)VideoServiceClient < 6
+    [XREF #2 @0x4446dc7] Fórmula : (uint8_t)((uint64_t)VideoServiceClient >> 8) < 5
     [XREF #2 @0x4446dc7] Fórmula : "[DFLog::VideoServiceClient] Accumulated previous buffering stats on VideoStream destruction."
     [XREF #2 @0x4446dc7] Fórmula : "[DFLog::VideoServiceClient] Current buffering stats being merged:"
-    [XREF #2 @0x4446dc7] Fórmula : "[DFLog::VideoServiceClient] New accumulated buffering stats:"
+    [XREF #2 @0x4446dc7] Fórmula : *(uint32_t*)((uint8_t*)&VideoServiceClient + 0x8)
     [XREF #2 @0x4446dc7] Altera  : this->u8_170, this->u8_b8
     [XREF #3 @0x444729f] Classe  : RBX::VideoService (Inferido)
     [XREF #3 @0x444729f] Fórmula : (uint8_t)VideoServiceClient < 6
@@ -32,11 +35,15 @@ Operação  : 0x4446a58: mov/math reg, [flag] ; fn=0x4446a40..0x4446b08
   === [Decompilacao C++ da Funcao 0x4446a40..0x4446b08] ===
     // FFlag: DFLogVideoServiceClient(6)
     void RBX::VideoService::func_0x4446a40(RBX::VideoService* this, int64_t param_2) {
-      if ((uint8_t)DFLogVideoServiceClient >= 6 && (uint8_t)((uint64_t)DFLogVideoServiceClient >> 8) >= 5) {
-        int64_t local_0x30 = 4;
+      if (FLog::ShouldLog(DFLogVideoServiceClient, 6, 5)) {
+        int64_t local_0x30 = param_2;
+        auto mem_1_1 = local_0x30;
+        local_0x30 = 4;
         uint64_t local_0x60;
         void* local_0x38 = &local_0x60;
-        FLog::Log("[DFLog::VideoServiceClient] Buffering stats for video sequence id {}:", 1);
+        FLog::Log("[DFLog::VideoServiceClient] Buffering stats for video sequence id {}:", mem_1_1);
+        uint64_t local_0x68 = local_0x38;
+        local_0x60 = mem_1_1;
       }
     
       call_0x443e830(this, DFLogVideoServiceClient);
@@ -103,13 +110,15 @@ Operação  : 0x4446a58: mov/math reg, [flag] ; fn=0x4446a40..0x4446b08
       /* +0x58 */ double  f64_58;
     };
     
-    void SubObj_0x443e830::func_0x443e830(SubObj_0x443e830* this, int32_t DFLogVideoServiceClient) {
+    auto SubObj_0x443e830::func_0x443e830(SubObj_0x443e830* this, int32_t DFLogVideoServiceClient) {
       if ((uint8_t)DFLogVideoServiceClient->u64_0 >= 6 && (uint8_t)((uint64_t)DFLogVideoServiceClient->u64_0 >> 8) >= 5) {
         void* v1 = "[channel] Buffering stats: loadWhilePausedMs={}, playingMs={}, pausedMs={}, rebufferingMs={}, stutteringMs={}, waitingForDecodeMs={}, idleMs={}, endedMs={}, loadBeforeFirstPlayMs={}, loadAfterFirstPlayBeforeFirstReadyMs={}, unknownMs={}, seekCount={}, exte";
-        void* local_0xa0 = v1;
-        int64_t local_0xa8 = 348;
         auto local_0xf0 = DFLogVideoServiceClient->u64_0;
         auto local_0xf8 = DFLogVideoServiceClient->u64_8;
+        auto local_0x118 = this->f64_58 * 1000.0;
+        auto local_0x120 = this->f64_48 * 1000.0;
+        auto local_0xa0 = v1;
+        auto local_0xa8 = 348;
         auto local_0xe8 = this->f64_8 * 1000.0;
         auto local_0xe0 = this->f64_28 * 1000.0;
         auto local_0xd8 = this->f64_0 * 1000.0;
@@ -119,8 +128,10 @@ Operação  : 0x4446a58: mov/math reg, [flag] ; fn=0x4446a40..0x4446b08
         auto local_0xb8 = this->f64_30 * 1000.0;
         auto local_0xb0 = this->f64_38 * 1000.0;
         auto local_0x128 = this->f64_40 * 1000.0;
-        call_0x4439ba0(&local_0xf0, 5, &local_0xa0, &local_0xe8, &local_0xe0, &local_0xd8, &local_0xd0, &local_0xc8, &local_0xc0, &local_0xb8, &local_0xb0, &local_0x128);
+        return call_0x4439ba0(&local_0xf0, 5, &local_0xa0, &local_0xe8, &local_0xe0, &local_0xd8, &local_0xd0, &local_0xc8, &local_0xc0, &local_0xb8, &local_0xb0, &local_0x128);
       }
+    
+      return (uint64_t)DFLogVideoServiceClient->u64_0 >> 8;
     }
   
   === [Instrucoes x86-64 da Sub-Rotina Chamada (0x443e830..0x443e9d4)] ===
@@ -273,36 +284,14 @@ Operação  : 0x4446a58: mov/math reg, [flag] ; fn=0x4446a40..0x4446b08
           this->u8_170 = this->u8_b8;
         }
     
-        uint64_t local_0x50;
-        uint64_t local_0x20;
-        uint64_t local_0x110;
-        uint64_t local_0x38;
-        uint64_t local_0x48;
-        uint64_t local_0x40;
-        uint64_t local_0x30;
         auto v2 = (uint64_t)DFLogVideoServiceClient >> 8;
     
         if ((uint8_t)DFLogVideoServiceClient != 0 && (uint8_t)DFLogVideoServiceClient >= 6) {
           if ((uint8_t)v2 >= 5) {
-            local_0x30 = 0;
-            local_0x40 = "[DFLog::VideoServiceClient] Accumulated previous buffering stats on VideoStream destruction.";
-            local_0x48 = 92;
-            local_0x38 = &local_0x110;
-            local_0x20 = 1;
-            local_0x50 = DFLogVideoServiceClient;
             FLog::Log("[DFLog::VideoServiceClient] Accumulated previous buffering stats on VideoStream destruction.");
           }
     
           if ((uint8_t)DFLogVideoServiceClient >= 6 && (uint8_t)v2 >= 5) {
-            local_0x40 = 0;
-            local_0x30 = "[DFLog::VideoServiceClient] Current buffering stats being merged:";
-            local_0x38 = 65;
-            local_0x50 = local_0x40;
-            local_0x20 = 1;
-            local_0x40 = local_0x30;
-            local_0x48 = local_0x38;
-            local_0x30 = DFLogVideoServiceClient;
-            local_0x38 = *(uint32_t*)((uint8_t*)&DFLogVideoServiceClient + 0x8);
             FLog::Log("[DFLog::VideoServiceClient] Current buffering stats being merged:");
           }
         }
@@ -310,15 +299,6 @@ Operação  : 0x4446a58: mov/math reg, [flag] ; fn=0x4446a40..0x4446b08
         call_0x4446a40(&this->u64_8, this->u64_588);
     
         if ((uint8_t)DFLogVideoServiceClient >= 6 && (uint8_t)v2 >= 5) {
-          local_0x40 = 0;
-          local_0x30 = "[DFLog::VideoServiceClient] New accumulated buffering stats:";
-          local_0x38 = 60;
-          local_0x50 = local_0x40;
-          local_0x20 = 1;
-          local_0x40 = local_0x30;
-          local_0x48 = local_0x38;
-          local_0x30 = DFLogVideoServiceClient;
-          local_0x38 = *(uint32_t*)((uint8_t*)&DFLogVideoServiceClient + 0x8);
           FLog::Log("[DFLog::VideoServiceClient] New accumulated buffering stats:");
         }
     
@@ -504,11 +484,11 @@ Operação  : 0x4446a58: mov/math reg, [flag] ; fn=0x4446a40..0x4446b08
       uint64_t local_0x60;
       call_0x443b6c0(&local_0x60, &local_0x110, &this->u64_230);
     
-      if ((uint8_t)DFLogVideoServiceClient >= 6 && (uint8_t)((uint64_t)DFLogVideoServiceClient >> 8) >= 5) {
-        uint64_t local_0x78;
-        uint64_t local_0x70;
-        uint64_t local_0x88;
+      if (FLog::ShouldLog(DFLogVideoServiceClient, 6, 5)) {
         uint64_t local_0x80;
+        uint64_t local_0x88;
+        uint64_t local_0x70;
+        uint64_t local_0x78;
         FLog::Log("[DFLog::VideoServiceClient] Sending smoothness counter: playMs={}, rebufferingMs={}, stutteringMs={}, waitingForDecodeMs={}", local_0x88 * 1000.0, local_0x70 * 1000.0, local_0x78 * 1000.0, local_0x80 * 1000.0);
       }
     
